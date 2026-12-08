@@ -284,6 +284,9 @@ body.viewing .vback{display:flex}
 .wb p{margin:8px 0 12px;font-size:15px;line-height:1.75;word-break:auto-phrase;max-width:34em}
 .tags{display:flex;flex-wrap:wrap;gap:4px 12px;font:12px/1.6 var(--dot);color:var(--sub);margin-bottom:16px}
 .tags span:first-child{color:var(--ink)}
+.wmis{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;margin:-6px 0 16px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.wmis b{grid-row:span 2;font:700 10px/1 var(--dot);letter-spacing:.08em;color:#fff;background:var(--acc,#1d1d1b);padding:5px 7px;border-radius:6px}
+.wmis span{font:700 14px/1.4 var(--ui);color:var(--ink)}.wmis small{font:12px/1.4 var(--ui);color:var(--sub)}
 .wf{display:flex;gap:8px;margin-top:auto}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%),var(--acc);color:var(--ai,#fff);font:700 17px/1 var(--ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;}
 .btn.sub{flex:0 0 auto;padding:0 20px;background:rgba(120,120,128,.16);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);color:var(--ink);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 -1px 0 rgba(0,0,0,0),0 12px 26px -14px rgba(0,0,0,0),0 0 0 0 rgba(255,255,255,0);font-size:15px;font-weight:600}
@@ -324,7 +327,7 @@ body.viewing .vback{display:flex}
   <div class="wdots" id="wdots"></div>
  </div>
  <div class="wb">
-  <h2 id="wtitle"></h2><p id="wdesc"></p><div class="tags" id="wtags"></div>
+  <h2 id="wtitle"></h2><p id="wdesc"></p><div class="tags" id="wtags"></div><div class="wmis" id="wmis"></div>
   <div class="wf"><button class="btn sub" id="ej" data-t="eject">取り出す</button><a class="btn" id="play" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play">あそぶ</span></a></div>
  </div>
 </section>
@@ -628,7 +631,7 @@ function texts(){document.documentElement.lang=L?'en':'ja';document.title=L?'Hei
  $$('.ci').forEach(b=>b.setAttribute('aria-label',G[+b.dataset.i].t[L]));caption(true);renderYu();if(window.__dkReady)dkTexts();if(cur>=0)fillWin(cur)}
 let capI=-1;
 function caption(force){const i=clamp(Math.round(pos),0,G.length-1);if(i===capI&&!force)return;capI=i;slapFresh(i);const g=G[i];
- const set=()=>{$('#capD').textContent=SH[g.id][L];$('#capK').textContent=g.k.map(x=>x[L]).join(' / ')};
+ const set=()=>{$('#capD').textContent=SH[g.id][L];$('#capK').textContent=g.k.map(x=>'#'+x[L]).join('  ')};
  if(force){set();return}const c=$('#cap');c.classList.add('fade');clearTimeout(c._t);c._t=setTimeout(()=>{set();c.classList.remove('fade')},140)}
 $('#items').innerHTML=G.map((g,i)=>`<button class="ci" type="button" data-i="${i}" tabindex="-1"><i></i></button>`).join('');
 texts();
@@ -1078,13 +1081,13 @@ async function bootScreen(i){scr.mode='boot';scr.light=0;scr.sub=false;scr.ly=-9
 /* ===== 説明ウィンドウ ===== */
 const wt=$('#wt');let wk=0,wn=1;
 function fillWin(i){const g=G[i];$('#wtitle').textContent=g.t[L];$('#wdesc').textContent=g.d[L];
- $('#wtags').innerHTML=g.k.map(x=>`<span>${esc(x[L])}</span>`).join('');$('#play').href=g.url;$('#win').setAttribute('aria-label',g.t[L])}
+ $('#wtags').innerHTML=g.k.map(x=>`<span>#${esc(x[L])}</span>`).join('');$('#wmis').innerHTML=`<b>${L?'MISSION':'ミッション'}</b><span>${esc((MIS[g.id]||['',''])[L])}</span><small>${L?'Complete it to get this game’s logo sticker':'達成すると、このゲームのロゴシールがもらえます'}</small>`;$('#play').href=g.url;$('#win').setAttribute('aria-label',g.t[L])}
 function fillShots(i){const im=shots(G[i].id);{const R=winRect();if(R.sh/R.w>.75)im[0]=`img/sp/${G[i].id}.webp`}wn=im.length;wt.innerHTML=im.map(u=>`<figure><img src="${u}" alt="" decoding="async"></figure>`).join('');
  $('#wdots').innerHTML=im.map(()=>'<i></i>').join('');wt.scrollLeft=0;setWk(0,true)}
 function setWk(k,quiet){k=clamp(k,0,wn-1);if(k!==wk&&!quiet)SFX.roll();wk=k;$$('#wdots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#wcount').textContent=`${k+1} / ${wn}`}
 const wgo=d=>{if(wn<2)return;const k=((wk+d)%wn+wn)%wn;wt.scrollTo({left:k*wt.clientWidth,behavior:Math.abs(k-wk)>1?'auto':'smooth'})};
 let wAuto=0,wHover=false,wDown=null;
-const wAutoStart=()=>{clearInterval(wAuto);wAuto=setInterval(()=>{if(zoomed&&!wHover&&!wDown&&!document.hidden)wgo(1)},4200)};
+const wAutoStart=()=>{clearInterval(wAuto);wAuto=setInterval(()=>{if(zoomed&&!wHover&&!wDown&&!document.hidden)wgo(1)},10000)};
 const wAutoStop=()=>clearInterval(wAuto);
 wt.addEventListener('pointerdown',e=>{wDown={x:e.clientX,y:e.clientY}});
 wt.addEventListener('pointerup',e=>{const d=wDown;wDown=null;if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<8){wgo(1);wAutoStart()}});
@@ -1538,8 +1541,9 @@ async function ghostDrop(){if(!gh)return;const g=gh;gh=null;const h=hitShell(g.x
 // トレイから取り出す
 $('#dkTray').addEventListener('pointerdown',e=>{const it=e.target.closest('.dk-it');if(!it||busy||gh)return;e.preventDefault();const id=it.dataset.id;
  if(!owns(id)){it.classList.remove('shake');void it.offsetWidth;it.classList.add('shake');SFX.no?SFX.no():SFX.tick();const g=G.find(q=>q.id===id);dkHint(dkt('lock').replace('##',misOf(g)));return}
- it.classList.add('pdn');dkPtr={mode:'pend',id:e.pointerId,el:it,x:e.clientX,y:e.clientY,tid:id,mouse:e.pointerType==='mouse'};
- dkPtr.lp=setTimeout(()=>{if(dkPtr&&dkPtr.mode==='pend')startTrayDrag(dkPtr.lx||dkPtr.x,dkPtr.ly||dkPtr.y)},260)});
+ it.classList.add('pdn');dkPtr={mode:'pend',id:e.pointerId,el:it,x:e.clientX,y:e.clientY,tid:id,mouse:e.pointerType==='mouse',sl:$('#dkTray').scrollLeft,t:performance.now(),lx:e.clientX,v:0};
+ try{$('#dk').setPointerCapture(e.pointerId)}catch(_){}
+ dkPtr.lp=setTimeout(()=>{if(dkPtr&&dkPtr.mode==='pend')startTrayDrag(dkPtr.lx||dkPtr.x,dkPtr.ly||dkPtr.y)},380)});
 function startTrayDrag(x,y){const q=dkPtr;q.mode='ghost';clearTimeout(q.lp);ghostStart(q.tid,x,y,q.el);try{$('#dk').setPointerCapture(q.id)}catch(_){}}
 $('#dkTray').addEventListener('pointercancel',()=>{if(dkPtr&&dkPtr.mode==='pend'){clearTimeout(dkPtr.lp);dkPtr.el.classList.remove('pdn');dkPtr=null}});
 // 本体の上：長押しではがす／ドラッグで回す
@@ -1549,12 +1553,18 @@ $('#dkHit').addEventListener('pointerdown',e=>{if(busy||gh)return;const x=e.clie
  dkPtr={mode:'spin',id:e.pointerId,x,y,sx:spin.x,sy:spin.y,moved:false};
  if(dh){const id=dh.object.userData.id;dkPtr.lp=setTimeout(()=>{if(!dkPtr||dkPtr.moved)return;dropDecal(id);renderTray();dkPtr.mode='ghost';ghostStart(id,dkPtr.lx||x,dkPtr.ly||y,null);gh.home=null;buzz(10);dkHint(dkt('peel'))},300)}});
 $('#dk').addEventListener('pointermove',e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;dkPtr.lx=e.clientX;dkPtr.ly=e.clientY;
- if(dkPtr.mode==='pend'){const dx=e.clientX-dkPtr.x,dy=e.clientY-dkPtr.y;if(Math.hypot(dx,dy)>8){if(dkPtr.mouse||Math.abs(dy)>Math.abs(dx))startTrayDrag(e.clientX,e.clientY);else{clearTimeout(dkPtr.lp);dkPtr.el.classList.remove('pdn');dkPtr=null}}return}
+ if(dkPtr.mode==='scroll'){const tr=$('#dkTray'),now=performance.now();tr.scrollLeft=dkPtr.sl-(e.clientX-dkPtr.x);dkPtr.v=dkPtr.v*.6+(e.clientX-dkPtr.px)/Math.max(1,now-dkPtr.pt)*.4;dkPtr.px=e.clientX;dkPtr.pt=now;return}
+ if(dkPtr.mode==='pend'){const dx=e.clientX-dkPtr.x,dy=e.clientY-dkPtr.y;if(Math.hypot(dx,dy)>8){
+  // 横に動かした→列をスクロール／上（本体の方）に動かした→シールを持ち上げる
+  if(Math.abs(dx)>=Math.abs(dy)*.8){clearTimeout(dkPtr.lp);dkPtr.el.classList.remove('pdn');dkPtr.mode='scroll';const tr=$('#dkTray');tr.style.scrollSnapType='none';dkPtr.sl=tr.scrollLeft+dx;dkPtr.x=e.clientX;dkPtr.sl=tr.scrollLeft;dkPtr.px=e.clientX;dkPtr.pt=performance.now()}
+  else startTrayDrag(e.clientX,e.clientY)}return}
  if(dkPtr.mode==='ghost'){ghostMove(e.clientX,e.clientY);return}
  const dx=e.clientX-dkPtr.x,dy=e.clientY-dkPtr.y;if(!dkPtr.moved&&Math.hypot(dx,dy)>7){dkPtr.moved=true;clearTimeout(dkPtr.lp);spin.drag=true}
  if(dkPtr.moved){spin.y=dkPtr.sy+dx*.008;spin.x=clamp(dkPtr.sx+dy*.004,-.5,.5);spin.vx=spin.vy=0;dirty=true}});
-const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=null;clearTimeout(q.lp);if(q.mode==='pend'){q.el.classList.remove('pdn');placeCenter(q.tid);return}spin.drag=false;if(q.el)q.el.classList.remove('pdn');if(q.mode==='ghost')ghostDrop()};
+const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=null;clearTimeout(q.lp);
+ if(q.mode==='scroll'){const tr=$('#dkTray');let v=-(q.v||0)*16;const fl=()=>{if(Math.abs(v)<.5){tr.style.scrollSnapType='';return}tr.scrollLeft+=v;v*=.92;requestAnimationFrame(fl)};requestAnimationFrame(fl);return}if(q.mode==='pend'){q.el.classList.remove('pdn');placeCenter(q.tid);return}spin.drag=false;if(q.el)q.el.classList.remove('pdn');if(q.mode==='ghost')ghostDrop()};
 $('#dk').addEventListener('pointerup',dkEnd);
+$('#dkTray').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){$('#dkTray').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
 /* タップしたシールは本体の真ん中あたりに貼る（あとから長押しで はがして動かせる） */
 async function placeCenter(id){if(!owns(id)||busy)return;closeAll();con.updateMatrixWorld(true);
  for(let k=0;k<8;k++){const v=con.localToWorld(new THREE.Vector3((Math.random()-.5)*CW*.5,(Math.random()-.2)*CH*.35,CD/2)).project(cam);const x=(v.x+1)/2*vw,y=(1-v.y)/2*vh,h=hitShell(x,y);
@@ -1586,7 +1596,7 @@ const firstVisit=!st.get('hm_theme',null)||/[?&]intro\b/.test(location.search);
 function libBuild(){const cur=clamp(Math.round(pos),0,G.length-1);
  $('#libG').innerHTML=G.map((g,i)=>{const im=$(`.ci[data-i="${i}"] img`);return `<button class="lc${i===cur?' cur':''}" type="button" data-i="${i}" style="--n:${i}"><span class="im">${im?`<img src="${im.src}" alt="">`:'<i></i>'}</span><b>${g.t[L]}</b></button>`}).join('');
  $('#libN').textContent=G.length;libSel(cur,true)}
-let libI=0;function libSel(i,quiet){libI=i;$$('#libG .lc').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));const g=G[i];$('#liT').textContent=g.t[L];$('#liD').textContent=g.d[L];$('#liK').textContent=g.k.map(x=>x[L]).join(' / ');$('#liPlay').href=g.url;if(!quiet){const p=$('#libI');p.classList.remove('sw');void p.offsetWidth;p.classList.add('sw')}}
+let libI=0;function libSel(i,quiet){libI=i;$$('#libG .lc').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));const g=G[i];$('#liT').textContent=g.t[L];$('#liD').textContent=g.d[L];$('#liK').textContent=g.k.map(x=>'#'+x[L]).join('  ');$('#liPlay').href=g.url;if(!quiet){const p=$('#libI');p.classList.remove('sw');void p.offsetWidth;p.classList.add('sw')}}
 function libOpen(){if(phase!=='main'||inserted||held){try{SFX.tick()}catch(e){};const b=$('#libb');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
  libBuild();const L0=$('#lib');L0.classList.add('on');L0.setAttribute('aria-hidden','false');tabUI();try{SFX.slide()}catch(e){}
  const c=$('#libG .lc.cur');if(c)c.scrollIntoView({block:'center'})}
