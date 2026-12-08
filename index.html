@@ -936,14 +936,14 @@ addEventListener('resize',()=>{layout();if(zoomed){const R=winRect(),W=$('#win')
 function logoIdle(){const lh=270*290/1050;scr.mode='boot';scr.light=1;scr.sub=true;scr.ly=(SC.height-lh)/2-16;drawScreen();led.material.color.set(0xff3b2f)}
 /* ===== テーマ（思い出の色） ===== */
 let theme=TH.find(t=>t.id===st.get('hm_theme',''))||TH[0];
-const BGC={clear:{t:'#f6f6f3',m:'#e4e6e2',b:'#c3c5bf',h:['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8'],a:.7},
-grape:{t:'#efe6ff',m:'#b9a0f0',b:'#7a55d8',h:['#7a4dff','#ff5fc0','#4fc8ff','#c79bff'],a:.78},
-soda:{t:'#e6f2ff',m:'#8fbcf2',b:'#3f7fe0',h:['#1f6dff','#22dcff','#8a5cff','#7fffe0'],a:.78},
-mikan:{t:'#fff0e2',m:'#ffb37a',b:'#f2723a',h:['#ff4a2e','#ffd23f','#ff5f9a','#ffa63a'],a:.78},
-red:{t:'#5c2028',m:'#33121a',b:'#12070a',h:['#ff2d55','#ff7a3d','#c4001f','#ff5fa0'],a:.5},
-yellow:{t:'#4f84ec',m:'#2a55b8',b:'#0f2662',h:['#ffd60a','#ff9d00','#4fd0ff','#fff2a0'],a:.5},
-teal:{t:'#eaf8f2',m:'#93dccd',b:'#3fae9f',h:['#00b3a6','#6fffd2','#4fa8ff','#d8ff8a'],a:.78},
-black:{t:'#efeee9',m:'#c9c7c0',b:'#8d8a82',h:['#2a2a32','#9fe3ff','#ffc4ef','#e8e8f0'],a:.62}};
+const BGC={clear:{t:'#fafaf8',m:'#f0f1ee',b:'#dcdeda',h:['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8'],a:.62},
+grape:{t:'#fcfaff',m:'#f2ecfd',b:'#dccff6',h:['#7a4dff','#ff5fc0','#4fc8ff','#c79bff'],a:.5},
+soda:{t:'#fafcff',m:'#ebf3fd',b:'#cfe0f7',h:['#1f6dff','#22dcff','#8a5cff','#7fffe0'],a:.5},
+mikan:{t:'#fffcf9',m:'#fff1e5',b:'#fbd9bf',h:['#ff4a2e','#ffd23f','#ff5f9a','#ffa63a'],a:.5},
+red:{t:'#41444d',m:'#2a2c32',b:'#0f1115',h:['#ff2d55','#ff7a3d','#c4001f','#ff5fa0'],a:.36},
+yellow:{t:'#4a7be0',m:'#2f55a8',b:'#122b66',h:['#ffd60a','#ff9d00','#4fd0ff','#fff2a0'],a:.36},
+teal:{t:'#fbfefc',m:'#ecf8f4',b:'#c9ece4',h:['#00b3a6','#6fffd2','#4fa8ff','#d8ff8a'],a:.5},
+black:{t:'#fafaf8',m:'#efeeea',b:'#d8d6d0',h:['#2a2a32','#9fe3ff','#ffc4ef','#e8e8f0'],a:.5}};
 const bgc=th=>BGC[th.id]||BGC.clear;
 const bgImg=th=>{const c=bgc(th);return`radial-gradient(140% 85% at 50% 0%,${c.t} 0%,${c.m} 45%,${c.b} 100%)`};
 const YU={clear:['#f4f1ff','#14121f','multiply'],grape:['#ffe14a','#4b1fb8','multiply'],soda:['#ff6aa8','#0a2f9e','multiply'],mikan:['#2f5bff','#fff36a','screen'],red:['#ff2d3d','#fff7e0','screen'],yellow:['#ffe600','#1d3bc4','multiply'],teal:['#ff5f8f','#062e2a','multiply'],black:['#ff5b1f','#111111','multiply']};
