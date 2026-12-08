@@ -194,7 +194,7 @@ body.viewing .vback{display:flex}
 .arr{position:absolute;top:38%;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08),0 2px 8px rgba(0,0,0,.08);transition:transform .15s;display:none;place-items:center;cursor:pointer}
 .arr svg{width:14px;height:14px}
 .arr.l{left:max(8px,calc(50% - var(--cw,220px)/2 - 64px))}.arr.r{right:max(8px,calc(50% - var(--cw,220px)/2 - 64px))}
-@media (hover:hover) and (pointer:fine){.arr{display:grid}}
+/* 左右の矢印ボタンは使わない（カセットの裏に隠れて、ぼやけた丸が残像のように見えていたため）。移動は本体の十字キー・キーボードの←→・ドラッグで */
 </style>
 <section class="cf away" id="cf" aria-roledescription="carousel">
  <div id="items"></div>
@@ -613,8 +613,8 @@ const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.btn');if(!b||e.pointerType!=='mouse')return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')},{passive:true});
 function smpPrep(){const c=ac();if(!c)return;for(const k in SMP){const s=SMP[k];if(!s.dec)s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}}
 /* 録音の音の大きさをそろえる（録音ごとの大きさの差を補正）。PCのスピーカーやイヤホンでは録音が大きく聞こえやすいので、PCは少し下げる */
-const SMPGAIN={in:.42,out:.78,stk:.9,spin:.27,swish:.2},SMPDESK=matchMedia('(hover:hover) and (pointer:fine)').matches?.8:1;
-function smp(k,vol=1,rate=1,fin=0){const c=ac(),s=SMP[k];if(!c||!s)return false;vol*=(SMPGAIN[k]||1)*SMPDESK;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;n.playbackRate.value=rate;if(fin){const t0=c.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*.35,t0+fin*.5);g.gain.linearRampToValueAtTime(vol,t0+fin)}else g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
+const SMPGAIN={in:.42,out:.78,stk:.9,spin:.135,swish:.2},SMPDESK=matchMedia('(hover:hover) and (pointer:fine)').matches?.8:1;
+function smp(k,vol=1,rate=1,fin=0){const c=ac(),s=SMP[k];if(!c||!s)return false;vol*=(SMPGAIN[k]||1)*SMPDESK;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;n.playbackRate.value=rate;if(fin){const t0=c.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol*.2,t0+fin*.6);g.gain.linearRampToValueAtTime(vol,t0+fin)}else g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
  if(s.buf){go();return true}if(!s.dec){s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}s.dec.then(go);return true}
 let AC=null,unlocked=false;
 const ac=()=>{if(!unlocked||!SOUND)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
@@ -1096,7 +1096,7 @@ async function insert(i){if(busy||inserted||phase!=='main')return;busy=true;smpP
  // 本体をまっすぐに戻してから差す
  if(Math.abs(spin.x)+Math.abs(spin.y)>.002){const sx0=spin.x,sy0=spin.y;await tween(200,t=>{spin.x=sx0*(1-t);spin.y=sy0*(1-t);spin.vx=spin.vy=0})}
  spin.x=spin.y=spin.vx=spin.vy=0;con.rotation.set(baseRx,0,0);con.updateMatrixWorld(true);
- const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;if(!smp('spin',1,1.12,.26))SFX.whoosh();setTimeout(()=>smp('swish',.6,1+(Math.random()-.5)*.08),130);
+ const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;if(!smp('spin',1,1.12,.4))SFX.whoosh();setTimeout(()=>smp('swish',.6,1+(Math.random()-.5)*.08),130);
  await tween(720,t=>{m.position.lerpVectors(p0,above,t);m.position.z+=Math.sin(t*Math.PI)*1.4;m.rotation.set(r0.x+(baseRx-r0.x)*t,r0.y+(ry1-r0.y)*t,r0.z*(1-t));m.scale.setScalar(s0+(S-s0)*t)},E.io);
  con.attach(m);m.rotation.set(0,Math.PI,0);m.scale.setScalar(1);m.position.copy(slotLocal(KH/2+.55));
  const a=m.position.clone(),b=slotLocal(KH/2-.86*KH);SFX.slide();
