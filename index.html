@@ -960,7 +960,7 @@ document.documentElement.addEventListener('mouseleave',()=>{ptrUpAt=performance.
 setInterval(()=>{if(ptrDown||performance.now()-ptrUpAt<400)return;
  if(cfDrag&&!cfDrag.sw){const q=cfDrag;cfDrag=null;clearTimeout(q.lp);clearTimeout(q.pt);if(q.el)q.el.classList.remove('pdn','peel')}
  if(held&&!busy&&phase==='main'){const h=held;held=null;flyBack(h.i,h.mesh)}},500);
-addEventListener('keydown',e=>{if(phase==='intro'){if(e.key==='Enter'||e.key===' ')powerOn();return}if(zoomed){if(e.key==='Escape')closeWin();if(e.key==='ArrowRight')wgo(1);if(e.key==='ArrowLeft')wgo(-1);return}
+addEventListener('keydown',e=>{if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'')){e.preventDefault();return}if(phase==='intro'){if(e.key==='Enter'||e.key===' ')powerOn();return}if(zoomed){if(e.key==='Escape')closeWin();if(e.key==='ArrowRight')wgo(1);if(e.key==='ArrowLeft')wgo(-1);return}
  if(busy)return;if(e.key==='ArrowRight'){unlocked=true;go(Math.round(target)+1)}if(e.key==='ArrowLeft'){unlocked=true;go(Math.round(target)-1)}if(e.key==='Enter'){unlocked=true;insert(Math.round(pos))}});
 
 /* ===== アニメーション ===== */
@@ -1002,7 +1002,7 @@ const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.8
 /* 作品のかけらシール（採用素材 img/stk/。白フチは足してある） */
 const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471,"ghost":0.8479,"beginner":0.6896,"carsign":1.1268};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5);
-const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['beginner','wrong-way-highway','carsign'],yutuber:['cracked-rec-phone','red-splatter','ghost'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
+const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['beginner','wrong-way-highway','carsign'],yutuber:['cracked-rec-phone','red-splatter','ghost'],nebo:['n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
 const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','play':'a','beginner':'a','carsign':'e','ghost':'a','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
 /* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
@@ -1161,14 +1161,21 @@ async function flyBack(i,m){const r=itemRect(i),z=2.2,p0=m.position.clone(),r0=m
   if(d.moved){const free=phase==='view';spin.y=free?d.sy+dx*.008:clamp(d.sy+dx*.005,-.55,.55);spin.x=clamp(d.sy===undefined?0:d.sx+dy*(free?.004:.003),free?-.5:-.3,free?.5:.3);spin.vx=spin.vy=0;dirty=true}});
  const end=e=>{if(!d)return;const q=d;d=null;spin.drag=false;hit.style.cursor='';$('#cf').style.transform='';
   if(q.sw){const dy=e.clientY-q.y,fast=dy/(performance.now()-q.t)*1000;if(q.sw<0&&(dy<-50||fast<-500))openView();else if(q.sw>0&&(dy>50||fast>500))closeView();return}
-  if(q.moved||busy)return;if(phase==='view')return;
-  ndc.set(e.clientX/vw*2-1,-(e.clientY/vh)*2+1);ray.setFromCamera(ndc,cam);const hits=ray.intersectObjects([...dpad.children,...bA.children,...bB.children,sel,sta],true);const o=hits[0]&&hits[0].object;
-  if(!o){SFX.tick();const z=spin.x;spin.vx=-.03;return}
-  const g=dpad.children.includes(o)?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;SFX.btn();buzz(5);const z=g.position.z;tween(90,t=>g.position.z=z-.06*Math.sin(t*Math.PI));
+  if(q.moved||busy)return;
+  const hits=conBtnHit(e.clientX,e.clientY),o=hits[0]&&hits[0].object;
+  if(!o){if(phase==='view')return;SFX.tick();const z=spin.x;spin.vx=-.03;return}
+  const g=pressBtn(o);
+  // 拡大して見ている時（裏返し・シール帳）は、押した動きだけ
+  if(phase!=='main')return;
+  if(g===bB){nav('color');return}if(o===sel){nav('lib');return}if(o===sta){nav('deco');return}
   if(dpad.children.includes(o)){const lp=dpad.worldToLocal(hits[0].point.clone());go(Math.round(target)+(lp.x<0?-1:1))}
   if(bA.children.includes(o)&&!inserted)insert(Math.round(pos))};
  hit.addEventListener('pointerup',end);hit.addEventListener('pointercancel',()=>{d=null;spin.drag=false;$('#cf').style.transform=''})}
 
+/* 本体のボタン：押した見た目（へこんで戻る）。左下＝ソフト一覧、右下＝シール帳、B＝色、A＝挿す、十字＝左右 */
+function conBtnHit(x,y){ndc.set(x/vw*2-1,-(y/vh)*2+1);ray.setFromCamera(ndc,cam);con.updateMatrixWorld(true);return ray.intersectObjects([...dpad.children,...bA.children,...bB.children,sel,sta],true)}
+function pressBtn(o){const g=dpad.children.includes(o)?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;if(g._p)return g;g._p=1;SFX.btn();buzz(5);const z=g.position.z;
+ tween(110,t=>{g.position.z=z-.06*Math.sin(t*Math.PI);dirty=true}).then(()=>{g.position.z=z;g._p=0;dirty=true});return g}
 /* ===== ボタン類 ===== */
 document.addEventListener('pointerdown',e=>{unlocked=true;const b=e.target.closest('.btn,.tb,.wx,.arr');if(b)b.classList.add('pdn')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>$$('.pdn').forEach(b=>b.classList.remove('pdn')),true));
@@ -1595,6 +1602,7 @@ $('#dk').addEventListener('pointermove',e=>{if(!dkPtr||e.pointerId!==dkPtr.id)re
  const dx=e.clientX-dkPtr.x,dy=e.clientY-dkPtr.y;if(!dkPtr.moved&&Math.hypot(dx,dy)>7){dkPtr.moved=true;clearTimeout(dkPtr.lp);spin.drag=true}
  if(dkPtr.moved){spin.y=dkPtr.sy+dx*.008;spin.x=clamp(dkPtr.sx+dy*.004,-.5,.5);spin.vx=spin.vy=0;dirty=true}});
 const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=null;clearTimeout(q.lp);
+ if(q.mode==='spin'&&!q.moved){const h=conBtnHit(e.clientX,e.clientY)[0];if(h)pressBtn(h.object)}
  if(q.mode==='scroll'){const tr=$('#dkTray');let v=-(q.v||0)*16;const fl=()=>{if(Math.abs(v)<.5){tr.style.scrollSnapType='';return}tr.scrollLeft+=v;v*=.92;requestAnimationFrame(fl)};requestAnimationFrame(fl);return}if(q.mode==='pend'){q.el.classList.remove('pdn');placeCenter(q.tid);return}spin.drag=false;if(q.el)q.el.classList.remove('pdn');if(q.mode==='ghost')ghostDrop()};
 $('#dk').addEventListener('pointerup',dkEnd);
 $('#dkTray').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){$('#dkTray').scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
