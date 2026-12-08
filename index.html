@@ -936,9 +936,18 @@ addEventListener('resize',()=>{layout();if(zoomed){const R=winRect(),W=$('#win')
 function logoIdle(){const lh=270*290/1050;scr.mode='boot';scr.light=1;scr.sub=true;scr.ly=(SC.height-lh)/2-16;drawScreen();led.material.color.set(0xff3b2f)}
 /* ===== テーマ（思い出の色） ===== */
 let theme=TH.find(t=>t.id===st.get('hm_theme',''))||TH[0];
-const bgImg=th=>`radial-gradient(140% 85% at 50% 0%,${th.b1} 0%,color-mix(in srgb,${th.b1} 55%,${th.b2}) 45%,${th.b2} 100%)`;
+const BGC={clear:{t:'#f6f6f3',m:'#e4e6e2',b:'#c3c5bf',h:['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8'],a:.7},
+grape:{t:'#efe6ff',m:'#b9a0f0',b:'#7a55d8',h:['#7a4dff','#ff5fc0','#4fc8ff','#c79bff'],a:.78},
+soda:{t:'#e6f2ff',m:'#8fbcf2',b:'#3f7fe0',h:['#1f6dff','#22dcff','#8a5cff','#7fffe0'],a:.78},
+mikan:{t:'#fff0e2',m:'#ffb37a',b:'#f2723a',h:['#ff4a2e','#ffd23f','#ff5f9a','#ffa63a'],a:.78},
+red:{t:'#5c2028',m:'#33121a',b:'#12070a',h:['#ff2d55','#ff7a3d','#c4001f','#ff5fa0'],a:.5},
+yellow:{t:'#4f84ec',m:'#2a55b8',b:'#0f2662',h:['#ffd60a','#ff9d00','#4fd0ff','#fff2a0'],a:.5},
+teal:{t:'#eaf8f2',m:'#93dccd',b:'#3fae9f',h:['#00b3a6','#6fffd2','#4fa8ff','#d8ff8a'],a:.78},
+black:{t:'#efeee9',m:'#c9c7c0',b:'#8d8a82',h:['#2a2a32','#9fe3ff','#ffc4ef','#e8e8f0'],a:.62}};
+const bgc=th=>BGC[th.id]||BGC.clear;
+const bgImg=th=>{const c=bgc(th);return`radial-gradient(140% 85% at 50% 0%,${c.t} 0%,${c.m} 45%,${c.b} 100%)`};
 const YU={clear:['#f4f1ff','#14121f','multiply'],grape:['#ffe14a','#4b1fb8','multiply'],soda:['#ff6aa8','#0a2f9e','multiply'],mikan:['#2f5bff','#fff36a','screen'],red:['#ff2d3d','#fff7e0','screen'],yellow:['#ffe600','#1d3bc4','multiply'],teal:['#ff5f8f','#062e2a','multiply'],black:['#ff5b1f','#111111','multiply']};
-function themeVars(th){const r=document.documentElement.style;{const y=YU[th.id]||YU.clear;r.setProperty('--yuP',y[0]);r.setProperty('--yuI',y[1]);r.setProperty('--yuB',y[2])}r.setProperty('--bg',th.b1);r.setProperty('--bgimg',bgImg(th));r.setProperty('--ink',th.ink);r.setProperty('--sub',th.sub);r.setProperty('--line',th.line);r.setProperty('--orb',th.o);r.setProperty('--acc',th.acc);r.setProperty('--ai',th.ai);const hc=th.id==='clear'?['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8']:[th.o,'#9ff0e4','#ffc6ee','#fff1b8'];hc.forEach((c,k)=>r.setProperty('--h'+(k+1),c));r.setProperty('--holoA',th.dk?'.3':'.62');
+function themeVars(th){const r=document.documentElement.style;{const y=YU[th.id]||YU.clear;r.setProperty('--yuP',y[0]);r.setProperty('--yuI',y[1]);r.setProperty('--yuB',y[2])}r.setProperty('--bg',th.b1);r.setProperty('--bgimg',bgImg(th));r.setProperty('--ink',th.ink);r.setProperty('--sub',th.sub);r.setProperty('--line',th.line);r.setProperty('--orb',th.o);r.setProperty('--acc',th.acc);r.setProperty('--ai',th.ai);const hc=bgc(th).h;hc.forEach((c,k)=>r.setProperty('--h'+(k+1),c));r.setProperty('--holoA',String(bgc(th).a));
  document.documentElement.style.colorScheme=th.dk?'dark':'light'}
 function themeTextOnly(th){const r=document.documentElement.style;r.setProperty('--bg',th.b1);['ink','sub','line'].forEach(k=>r.setProperty('--'+k,th[k]));document.documentElement.style.colorScheme=th.dk?'dark':'light'}
 function applyTheme(th){theme=th;themeVars(th);back.visible=false;shellTheme(th);dirty=true}
@@ -1029,8 +1038,8 @@ function fxMix(a,b,t){const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round
 // 3Dの本体をそのまま写し取る（同じ瞬間に描いてから写すので保存設定は不要）
 function fxSnap(){const c=document.createElement('canvas');c.width=FXS.W;c.height=FXS.H;renderer.render(scene,cam);c.getContext('2d').drawImage(renderer.domElement,0,0,FXS.W,FXS.H);return c}
 function fxBg(th,snap){const W=FXS.W,H=FXS.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- x.save();x.setTransform(1.4*W/(.85*H),0,0,1,W/2,0);const g=x.createRadialGradient(0,0,0,0,0,.85*H);g.addColorStop(0,th.b1);g.addColorStop(.45,fxMix(th.b1,th.b2,.45));g.addColorStop(1,th.b2);x.fillStyle=g;x.fillRect(-W*3,0,W*6,H);x.restore();
- const hc=th.id==='clear'?['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8']:[th.o,'#9ff0e4','#ffc6ee','#fff1b8'];x.globalAlpha=th.dk?.22:.45;
+ x.save();x.setTransform(1.4*W/(.85*H),0,0,1,W/2,0);const g=x.createRadialGradient(0,0,0,0,0,.85*H);const bc=bgc(th);g.addColorStop(0,bc.t);g.addColorStop(.45,bc.m);g.addColorStop(1,bc.b);x.fillStyle=g;x.fillRect(-W*3,0,W*6,H);x.restore();
+ const hc=bgc(th).h;x.globalAlpha=bgc(th).a*.72;
  [[.2,.225,.45,.275,0,2],[.825,.6,.475,.3,1,3],[.3,.95,.4,.25,2,0]].forEach(([cx,cy,rx,ry,a,b])=>{[[a,-.12],[b,.12]].forEach(([k,o])=>{x.save();x.setTransform(rx*W/(ry*H),0,0,1,(cx+o*rx)*W,(cy-o*ry)*H);const rg=x.createRadialGradient(0,0,0,0,0,ry*H);const cc=hx(hc[k]).map(v=>Math.round(v*255)).join(',');rg.addColorStop(0,`rgba(${cc},1)`);rg.addColorStop(1,`rgba(${cc},0)`);x.fillStyle=rg;x.fillRect(-W*3,-H*2,W*6,H*4);x.restore()})});
  x.globalAlpha=1;if(snap)x.drawImage(snap,0,0,W,H);return c}
 const fxDot=th=>{const a=hx(th.b1);return(a[0]+a[1]+a[2])/3>.5?[1,1,1]:[.75,.8,.95]};
