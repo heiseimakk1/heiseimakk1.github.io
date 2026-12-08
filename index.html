@@ -1633,6 +1633,12 @@ async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
  {const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,re)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,re);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','if(vMapUv.x<0.||vMapUv.x>1.||vMapUv.y<0.||vMapUv.y>1.)discard;\n#include <map_fragment>')};mat.needsUpdate=true}
  const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;m.userData.o=o;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);decoOrder();scrDecals();dirty=true;return m}
+// 押した場所のシールを選ぶ：シールの絵の範囲（uvが0〜1）に当たったものだけ。重なっていたら、あとから貼った上のシールを優先
+function pickDecal(){const hs=ray.intersectObjects(Object.values(decals).filter(m=>m.visible),false).filter(h=>h.uv&&h.uv.x>=0&&h.uv.x<=1&&h.uv.y>=0&&h.uv.y<=1&&decalAlpha(h.object,h.uv)>.1);
+ if(!hs.length)return null;const d0=hs[0].distance;const near=hs.filter(h=>h.distance<d0+.12);const ix=id=>deco.findIndex(q=>q.id===id);near.sort((a,b)=>ix(b.object.userData.id)-ix(a.object.userData.id));return near[0]}
+// シールの絵の透明なところ（角のすき間など）は押しても取らない
+function decalAlpha(m,uv){try{const im=m.material.map&&m.material.map.image;if(!im||!im.width)return 1;let c=m.userData.ac;if(!c){c=document.createElement('canvas');c.width=Math.min(256,im.width);c.height=Math.round(c.width*im.height/im.width);c.getContext('2d').drawImage(im,0,0,c.width,c.height);m.userData.ac=c}
+ const x=Math.min(c.width-1,Math.floor(uv.x*c.width)),y=Math.min(c.height-1,Math.floor((m.material.map.flipY===false?uv.y:1-uv.y)*c.height));return c.getContext('2d').getImageData(x,y,1,1).data[3]/255}catch(e){return 1}}
 function decoOrder(){deco.forEach((q,i)=>{const m=decals[q.id];if(m){m.renderOrder=10+i;m.material.polygonOffsetFactor=-4-i;m.material.polygonOffsetUnits=-4-i}});dirty=true}
 function dropDecal(id){const m=decals[id];if(m){con.remove(m);m.geometry.dispose();delete decals[id];dirty=true}deco=deco.filter(o=>o.id!==id);st.set('hm_deco',deco)}
 deco.forEach(makeDecal);
@@ -1704,7 +1710,7 @@ $('#dkTray').addEventListener('pointercancel',()=>{if(dkPtr&&dkPtr.mode==='pend'
 // 本体の上：長押しではがす／ドラッグで回す
 let dkPtr=null;
 $('#dkHit').addEventListener('pointerdown',e=>{if(busy||gh)return;const x=e.clientX,y=e.clientY;ndc.set(x/vw*2-1,-(y/vh)*2+1);ray.setFromCamera(ndc,cam);
- const dh=ray.intersectObjects(Object.values(decals),false)[0];try{$('#dk').setPointerCapture(e.pointerId)}catch(_){}
+ const dh=pickDecal();try{$('#dk').setPointerCapture(e.pointerId)}catch(_){}
  dkPtr={mode:'spin',id:e.pointerId,x,y,sx:spin.x,sy:spin.y,moved:false};
  if(dh){const id=dh.object.userData.id;dkPtr.lp=setTimeout(()=>{if(!dkPtr||dkPtr.moved)return;dropDecal(id);renderTray();dkPtr.mode='ghost';ghostStart(id,dkPtr.lx||x,dkPtr.ly||y,null);gh.home=null;buzz(10);dkHint(dkt('peel'))},300)}});
 $('#dk').addEventListener('pointermove',e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;dkPtr.lx=e.clientX;dkPtr.ly=e.clientY;
