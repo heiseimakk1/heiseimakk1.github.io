@@ -1572,7 +1572,7 @@ const hasNew=()=>G.some(g=>clears[g.id]&&!cSeen[g.id]);
 function dkBadge(){$('#dkb').classList.toggle('new',hasNew()||!cSeen.heisei)}
 const texL=new THREE.TextureLoader(),logoTex={};
 /* シール帳のシール：ロゴシール（ミッションでもらう）と、作品のシール（最初から使える。id は s:名前） */
-const isArt=id=>id.startsWith('s:'),imgOf=id=>isArt(id)?`img/stk/${id.slice(2)}.webp`:`img/logo/${id}.webp`,arOf=id=>isArt(id)?(SKAR[id.slice(2)]||1):(LOGO_AR[id]||2);
+const isArt=id=>id.startsWith('s:'),imgOf=id=>isArt(id)?`img/stk/${id.slice(2)}.webp`:`img/logo/${id}.webp`,thumbOf=id=>isArt(id)?`img/stk/t/${id.slice(2)}.webp`:`img/logo/t/${id}.webp`,arOf=id=>isArt(id)?(SKAR[id.slice(2)]||1):(LOGO_AR[id]||2);
 const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['beginner','carsign','wrong-way-highway'],yutuber:['ghost','cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
  sea:['n08a','n08c','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'],shiji:['play','rabbit','duck-princess'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c','factory']};
 const owns=id=>isArt(id)||id==='heisei'||!!clears[id];
@@ -1647,7 +1647,7 @@ let decoPos=new THREE.Vector3(),Sd=1;
 function decoLayout(){const k=wpp(),tr=$('.dk-panel').getBoundingClientRect(),top=tr.bottom+8,bot=vh-16;
  Sd=Math.min(vw*.9*k/CW,(bot-top)*k/CH);const c=toWorld(vw/2,(top+bot)/2,0);decoPos.set(0,c.y,0)}
 function trayItem(id){const own=owns(id),used=deco.some(o=>o.id===id),nm=nameOf(id);
- return `<div class="dk-it${own?'':' lock'}${used?' used':''}${!isArt(id)&&own&&!cSeen[id]?' nw':''}" data-id="${id}" role="button" aria-label="${esc(nm)}">${id==='heisei'?`<span class="sk2 f-a dk-au" style="--m:url(img/logo/heisei.webp);--o:0;--mx:.35;--my:.45"><img src="img/logo/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="${imgOf(id)}" alt="" draggable="false">`}</div>`}
+ return `<div class="dk-it${own?'':' lock'}${used?' used':''}${!isArt(id)&&own&&!cSeen[id]?' nw':''}" data-id="${id}" role="button" aria-label="${esc(nm)}">${id==='heisei'?`<span class="sk2 f-a dk-au" style="--m:url(img/logo/t/heisei.webp);--o:0;--mx:.35;--my:.45"><img src="img/logo/t/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="${thumbOf(id)}" alt="" draggable="false" decoding="async">`}</div>`}
 function renderTray(){const tr=$('#dkTray');const fresh=G.filter(g=>clears[g.id]&&!cSeen[g.id]).map(g=>g.id);const ids=[...new Set([...fresh,...recent])].filter(owns).slice(0,10);
  tr.innerHTML=ids.map(trayItem).join('');$('#dkAllB').classList.toggle('nw',hasNew());if($('#dkAll').classList.contains('on'))renderAll()}
 function renderAll(){const sec=(t,ids)=>`<section><h3>${esc(t)}</h3><div class="dka-g">${ids.map(trayItem).join('')}</div></section>`;
