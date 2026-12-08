@@ -1271,7 +1271,7 @@ function finishLoader(){return new Promise(r=>{if(!LD){r();return}LD.out=perform
 /* ===== 色の玉と色変更（プリズム：すりガラスの玉＋本体の形に沿って広がる水面の波） ===== */
 const FXS={on:false,gl:null};
 const FXFS=`precision highp float;
-uniform vec2 R,HP,CC,CS;uniform float T,P,FX,DP,NE,KM;uniform sampler2D S0,S1,S2;uniform vec4 O[8];uniform vec3 A[8],B[8],C[8],ST[8];uniform vec3 N2,N3,D0,D1;
+uniform vec2 R,HP,CC,CS;uniform float T,P,FX,DP,NE,KM;uniform sampler2D S0,S1,S2;uniform vec4 O[8];uniform vec3 A[8],B[8],C[8],ST[8];uniform vec3 N1,N2,N3,D0,D1;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 scr(vec3 a,vec3 b){return 1.-(1.-a)*(1.-clamp(b,0.,1.));}
 float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
@@ -1283,12 +1283,17 @@ void main(){vec2 p=gl_FragCoord.xy,uv=p/R;float msk=smoothstep(.55,.95,texture2D
  float ee=P<.5?4.*P*P*P:1.-pow(-2.*P+2.,3.)/2.;float kF=-.06+ee*(KM+.45);float dk=(kq-kF)*hw;vec2 nrm=normalize(dd+.0001);
  float sp=6.*DP;vec2 gc=(floor(p/sp)+.5)*sp;float gk=km(gc);vec2 gn=normalize(gc-CC+.001);vec3 col;
  if(FX>.5){
-  float rip=sin(dk/(11.*DP))*exp(-max(0.,-dk)/(110.*DP))*exp(-max(0.,dk)/(8.*DP))*(1.-smoothstep(.8,1.,P));
-  vec2 o=nrm*rip*7.*DP/R;vec3 a=vec3(texture2D(S0,uv+o*.8).r,texture2D(S0,uv+o).g,texture2D(S0,uv+o*1.2).b);vec3 b=vec3(texture2D(S1,uv+o*.8).r,texture2D(S1,uv+o).g,texture2D(S1,uv+o*1.2).b);
-  vec3 cn=mix(a,b,smoothstep(4.*DP,-14.*DP,dk));cn=scr(cn,mix(vec3(1.),N3,.35)*pow(max(0.,rip),3.)*1.1);cn=scr(cn,vec3(1.)*exp(-abs(dk)/(3.*DP))*.5);
-  float wv=sin(dk/(13.*DP))*exp(-max(0.,-dk)/(130.*DP))*exp(-max(0.,dk)/(10.*DP))*(1.-smoothstep(.8,1.,P));
-  vec2 ob=nrm*wv*6.*DP/R;vec3 bg=mix(texture2D(S0,uv+ob).rgb,texture2D(S1,uv+ob).rgb,smoothstep(4.*DP,-20.*DP,dk));bg=scr(bg,N2*pow(max(0.,wv),3.)*.14);
-  col=mix(bg,cn,msk);col=scr(col,N3*exp(-length(p-HP)/(20.*DP+220.*DP*P))*(1.-smoothstep(0.,.25,P))*.8);
+  // 円の波紋：先頭は網点のグラデーションで新しい色へ。後ろに網点の細い輪が3本ついてくる（輪の色は、変わる先の背景の色を濃くしたもの）
+  float px=6.*DP;vec2 cell=floor(p/px);vec2 cc=(cell+.5)*px;float dc=(km(cc)-kF)*hw;
+  vec2 bq=mod(cell,4.);int bi=int(bq.y)*4+int(bq.x);float th=0.;
+  for(int k=0;k<16;k++){if(k==bi){th=k==0?0.:k==1?8.:k==2?2.:k==3?10.:k==4?12.:k==5?4.:k==6?14.:k==7?6.:k==8?3.:k==9?11.:k==10?1.:k==11?9.:k==12?15.:k==13?7.:k==14?13.:5.;}}
+  th=(th+.5)/16.;
+  float W=72.*DP;vec2 cuv=cc/R;vec3 a=texture2D(S0,uv).rgb,b=texture2D(S1,uv).rgb;
+  float t=clamp(-dc/(W*.45),0.,1.);col=t>th?b:a;
+  vec3 bc=texture2D(S1,cuv).rgb;float lu=dot(bc,vec3(.299,.587,.114));
+  for(int k=1;k<=3;k++){float rk=float(k)*W*.55;float g=1.-abs(-dc-rk)/(W*.14);float dens=g*(1.-float(k)*.22)*(1.-smoothstep(.82,1.,P));
+   vec3 rc=k==1?N3:k==2?N2:N1;vec3 ring=clamp(mix(vec3(lu),bc,2.2)*.86,0.,1.);ring=mix(ring,rc,.45);
+   if(dc<0.&&dens>th)col=ring;}
  }else{col=texture2D(S0,uv).rgb;}
  for(int i=0;i<8;i++){float r=O[i].z;if(r<.5)continue;vec2 d=p-O[i].xy;vec2 cd=d-vec2(.38,-.5)*r;float cl=length(cd)/r;
   col*=1.-.16*exp(-cl*cl*2.2);col=scr(col,B[i]*exp(-pow(cl-.55,2.)*10.)*.45+C[i]*exp(-cl*cl*9.)*.35);}
@@ -1308,7 +1313,7 @@ function fxInit(){if(FXS.gl)return true;const cv=$('#fxc'),g=cv.getContext('webg
  const sh=(t,src)=>{const x=g.createShader(t);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x};
  const pr=g.createProgram();g.attachShader(pr,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));g.attachShader(pr,sh(g.FRAGMENT_SHADER,FXFS));g.linkProgram(pr);g.useProgram(pr);
  const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const al=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
- const u={};['R','HP','CC','CS','T','P','FX','DP','NE','KM','S0','S1','S2','N2','N3','D0','D1'].forEach(k=>u[k]=g.getUniformLocation(pr,k));['O','A','B','C','ST'].forEach(k=>u[k]=g.getUniformLocation(pr,k+'[0]'));
+ const u={};['R','HP','CC','CS','T','P','FX','DP','NE','KM','S0','S1','S2','N1','N2','N3','D0','D1'].forEach(k=>u[k]=g.getUniformLocation(pr,k));['O','A','B','C','ST'].forEach(k=>u[k]=g.getUniformLocation(pr,k+'[0]'));
  const tx=[0,1,2].map(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);return t});
  Object.assign(FXS,{gl:g,u,tx,fO:new Float32Array(32),fA:new Float32Array(24),fB:new Float32Array(24),fC:new Float32Array(24),fS:new Float32Array(24)});return true}
 function fxUp(i,c){const g=FXS.gl;g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,FXS.tx[i]);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c)}
@@ -1328,12 +1333,12 @@ function fxLoop(now){if(!FXS.on)return;const g=FXS.gl,u=FXS.u,d=FXS.dpr,W=FXS.W,
  g.uniform4fv(u.O,FXS.fO);g.uniform3fv(u.A,FXS.fA);g.uniform3fv(u.B,FXS.fB);g.uniform3fv(u.C,FXS.fC);g.uniform3fv(u.ST,FXS.fS);
  const sh=FXS.shape;g.uniform2f(u.R,W,H);g.uniform1f(u.T,now/1000);g.uniform1f(u.P,FXS.P);g.uniform1f(u.FX,FXS.FX);g.uniform1f(u.DP,d);g.uniform1f(u.NE,sh.ne);g.uniform1f(u.KM,sh.km);
  g.uniform2f(u.HP,FXS.hit.x*d,H-FXS.hit.y*d);g.uniform2f(u.CC,sh.cx*d,H-sh.cy*d);g.uniform2f(u.CS,sh.hw*d,sh.hh*d);
- const nc=(OPAL[FXS.to.id]||OPAL.clear).map(hx);g.uniform3fv(u.N2,nc[1]);g.uniform3fv(u.N3,nc[2]);g.uniform3fv(u.D0,fxDot(theme===FXS.to&&FXS.from?FXS.from:theme));g.uniform3fv(u.D1,fxDot(FXS.to));
+ const nc=(OPAL[FXS.to.id]||OPAL.clear).map(hx);g.uniform3fv(u.N1,nc[0]);g.uniform3fv(u.N2,nc[1]);g.uniform3fv(u.N3,nc[2]);g.uniform3fv(u.D0,fxDot(theme===FXS.to&&FXS.from?FXS.from:theme));g.uniform3fv(u.D1,fxDot(FXS.to));
  [0,1,2].forEach(i=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,FXS.tx[i])});g.uniform1i(u.S0,0);g.uniform1i(u.S1,1);g.uniform1i(u.S2,2);
  g.drawArrays(g.TRIANGLE_STRIP,0,4);requestAnimationFrame(fxLoop)}
 function fxShape(withCon,ctr){if(withCon){con.updateMatrixWorld(true);const Pj=(x,y)=>{const v=con.localToWorld(new THREE.Vector3(x,y,CD/2)).project(cam);return{x:(v.x+1)/2*vw,y:(1-v.y)/2*vh}};
   const t=Pj(0,CH/2),b=Pj(0,-CH/2),l=Pj(-CW/2,0),r=Pj(CW/2,0),cx=(l.x+r.x)/2,cy=(t.y+b.y)/2,hw=(r.x-l.x)/2,hh=(b.y-t.y)/2;
-  const k=(px,py)=>Math.pow(Math.pow(Math.abs(px-cx)/hw,6)+Math.pow(Math.abs(py-cy)/hh,6),1/6);return{ne:6,cx,cy,hw,hh,km:Math.max(k(0,0),k(vw,0),k(0,vh),k(vw,vh)),hit:{x:cx,y:cy-hh*.27}}}
+  const hx2=cx,hy2=cy-hh*.27,rr2=Math.min(vw,vh)*.18;return{ne:2,cx:hx2,cy:hy2,hw:rr2,hh:rr2,km:Math.hypot(Math.max(hx2,vw-hx2),Math.max(hy2,vh-hy2))/rr2,hit:{x:hx2,y:hy2}}}
  const hw=Math.min(vw,vh)*.18;return{ne:2,cx:ctr.x,cy:ctr.y,hw,hh:hw,km:Math.hypot(Math.max(ctr.x,vw-ctr.x),Math.max(ctr.y,vh-ctr.y))/hw,hit:ctr}}
 function fxLive(withCon){if(!FXS.on)return;const W=FXS.W,H=FXS.H,sn=withCon?fxSnap():null;
  if(FXS.bgId!==theme.id||!FXS.bg||FXS.bg.width!==W){FXS.bg=BGF.shot(theme,W,H);FXS.bgId=theme.id}
