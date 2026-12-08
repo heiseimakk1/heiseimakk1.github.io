@@ -266,7 +266,7 @@ body.viewing .vback{display:flex}
 .wt::-webkit-scrollbar{display:none}
 .wt figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always;position:relative}
 .wt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.wt figure:first-child img{object-fit:cover}
+.wt figure:first-child img{object-fit:cover;object-position:50% 25%}
 .wx{position:absolute;right:12px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(30,30,32,.5);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);transition:transform .15s;box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 rgba(255,255,255,0);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
 .wx svg{width:14px;height:14px}
 .wcount{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:999px;background:#0009;color:#fff;font:12px/1.4 var(--dot);font-variant-numeric:tabular-nums;z-index:2}
@@ -873,7 +873,7 @@ const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.8
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
 const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
-const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['n04b','niku','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:['n07c','n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess'],kiai:['n10c','n10b'],tairyou:['n11a','n11b','n11c']};
+const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','n04b','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
 const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
 /* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
@@ -884,7 +884,7 @@ function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5
  if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
  el.innerHTML=`<img src="${u}" alt="" draggable="false">${RIM.has(name)?'<s class="rim"></s>':''}<i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b>`;
  return{el,gi,slot:{...slot,sz:slot.sz*(SZ2[name]||1)},W,img:true,gl:null,rb:null,seed:Math.random()*6.28,shown:false}}
-G.forEach((g,gi)=>(STK2[g.id]||[]).forEach((nm,k)=>{const o=mkSticker2(nm,gi,SLOTS[k%3]);(o.slot.f?$('#stkF'):$('#stkB')).appendChild(o.el);SK.push(o)}));
+G.forEach((g,gi)=>(STK2[g.id]||[]).forEach((nm,k)=>{if(!nm)return;const o=mkSticker2(nm,gi,SLOTS[k%3]);(o.slot.f?$('#stkF'):$('#stkB')).appendChild(o.el);SK.push(o)}));
 let skLast=0,skV=0,skOn=false;
 let skLastAct=0,skLive=true;
 function updStk(now){if(document.hidden)return;const on=phase==='main'&&!$('#cf').classList.contains('away');if(on!==skOn){skOn=on;$('#stkB').classList.toggle('off',!on);$('#stkF').classList.toggle('off',!on)}if(!on)return;
@@ -940,7 +940,7 @@ async function bootScreen(i){scr.mode='boot';scr.light=0;scr.sub=false;scr.ly=-9
 const wt=$('#wt');let wk=0,wn=1;
 function fillWin(i){const g=G[i];$('#wtitle').textContent=g.t[L];$('#wdesc').textContent=g.d[L];
  $('#wtags').innerHTML=g.k.map(x=>`<span>${esc(x[L])}</span>`).join('');$('#play').href=g.url;$('#win').setAttribute('aria-label',g.t[L])}
-function fillShots(i){const im=shots(G[i].id);wn=im.length;wt.innerHTML=im.map(u=>`<figure><img src="${u}" alt="" decoding="async"></figure>`).join('');
+function fillShots(i){const im=shots(G[i].id);{const R=winRect();if(R.sh/R.w>.75)im[0]=`img/sp/${G[i].id}.webp`}wn=im.length;wt.innerHTML=im.map(u=>`<figure><img src="${u}" alt="" decoding="async"></figure>`).join('');
  $('#wdots').innerHTML=im.map(()=>'<i></i>').join('');wt.scrollLeft=0;setWk(0,true)}
 function setWk(k,quiet){k=clamp(k,0,wn-1);if(k!==wk&&!quiet)SFX.roll();wk=k;$$('#wdots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#wcount').textContent=`${k+1} / ${wn}`}
 const wgo=d=>{if(wn<2)return;const k=((wk+d)%wn+wn)%wn;wt.scrollTo({left:k*wt.clientWidth,behavior:Math.abs(k-wk)>1?'auto':'smooth'})};
@@ -955,7 +955,7 @@ wt.addEventListener('scroll',()=>{const k=Math.round(wt.scrollLeft/wt.clientWidt
 $('#wl').onclick=()=>wgo(-1);$('#wr').onclick=()=>wgo(1);
 const SAT=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden';document.body.appendChild(p);const v=p.getBoundingClientRect().height;p.remove();return v};
 function winRect(){const desk=vw>=900,sa=SAT();
- if(desk){const w=Math.min(820,vw-96),h=Math.min(900,vh-64),sh=Math.round(Math.min(w*.5625,h-250));return{x:(vw-w)/2,y:(vh-h)/2,w,h,sh}}
+ if(desk){const w=Math.min(820,vw-96),h=Math.min(900,vh-64),sh=Math.round(Math.min(w*.625,h-230));return{x:(vw-w)/2,y:(vh-h)/2,w,h,sh}}
  const top=12+sa,w=vw-24,h=vh-top-12;return{x:12,y:top,w,h,sh:Math.round(Math.min(w*1.05,h*.56))}}
 function screenRect(){const pts=[[-1.25,1.125],[1.25,1.125],[-1.25,-1.125],[1.25,-1.125]].map(([x,y])=>{const v=screen.localToWorld(new THREE.Vector3(x,y,0)).project(cam);return[(v.x+1)/2*vw,(1-v.y)/2*vh]});
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
