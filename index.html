@@ -356,10 +356,10 @@ body.viewing .vback{display:flex}
 .dka-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.dka-hd h3{margin:0;font:700 16px/1.3 var(--ui);color:var(--ink)}.dka-hd .tb{width:40px;padding:0}.dka-hd .tb svg{display:block;margin:auto}
 .dka-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 .dka-list section{margin-top:10px}.dka-list h3{margin:0 4px 6px;font:600 12px/1.3 var(--ui);color:var(--sub)}
-.dka-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.dka-g .dk-it{flex:none;height:74px;background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
-.dk-it{position:relative;flex:0 0 108px;height:72px;scroll-snap-align:start;display:grid;place-items:center;border-radius:12px;cursor:grab;touch-action:none}
-.dk-it img{max-width:92%;max-height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0003);transition:transform .12s}
+.dka-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.dka-g .dk-it{flex:none;height:auto;aspect-ratio:1/1;background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
+.dk-it{position:relative;flex:0 0 84px;height:72px;overflow:hidden;scroll-snap-align:start;display:grid;place-items:center;border-radius:12px;cursor:grab;touch-action:none}
+.dk-it>img{position:absolute;left:10%;top:12%;width:80%;height:76%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0003);transition:transform .12s}
 .dk-it.pdn img{transform:scale(.94)}
 .dk-it .dk-au{position:relative;display:block;width:92%;filter:drop-shadow(0 2px 2px #0003)}
 .dk-it .dk-au img{max-width:none;max-height:none;width:100%;filter:none}
@@ -886,7 +886,7 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
 const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471,"ghost":0.8479};
-const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
+const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5);
 const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter','ghost'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
 const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','play':'a','ghost':'a','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
@@ -912,7 +912,7 @@ function updStk(now){if(document.hidden)return;const on=phase==='main'&&!$('#cf'
 function loop(now){updStk(now);requestAnimationFrame(loop);let any=cfStep();
  for(let i=tw.length-1;i>=0;i--){const a=tw[i],p=Math.min(1,(now-a.t0)/a.dur);a.fn(a.e(p));if(p>=1){tw.splice(i,1);a.r()}dirty=true}
  if(!spin.drag&&phase!=='deco'&&phase!=='view'&&(Math.abs(spin.x)>1e-4||Math.abs(spin.y)>1e-4||Math.abs(spin.vx)>1e-4)){spin.vx+=(-spin.x)*.12;spin.vy+=(-spin.y)*.12;spin.vx*=.72;spin.vy*=.72;spin.x+=spin.vx;spin.y+=spin.vy;dirty=true}
- if(!zoomed)con.rotation.set(baseRx+spin.x,spin.y,0);
+ if(!zoomed)con.rotation.set(baseRx+spin.x,spin.y,0);if(typeof foilU!=='undefined')foilU.value=spin.y*.9+spin.x*.6;
  if(held)dirty=true;
  if(dirty&&$('#gl').style.opacity!=='0'){renderer.render(scene,cam);dirty=false}}
 const slotLocal=(dy)=>new THREE.Vector3(0,CH/2+dy,-.27);
@@ -1319,8 +1319,8 @@ function dkBadge(){$('#dkb').classList.toggle('new',hasNew()||!cSeen.heisei)}
 const texL=new THREE.TextureLoader(),logoTex={};
 /* シール帳のシール：ロゴシール（ミッションでもらう）と、作品のシール（最初から使える。id は s:名前） */
 const isArt=id=>id.startsWith('s:'),imgOf=id=>isArt(id)?`img/stk/${id.slice(2)}.webp`:`img/logo/${id}.webp`,arOf=id=>isArt(id)?(SKAR[id.slice(2)]||1):(LOGO_AR[id]||2);
-const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run','n04b'],gyakusou:['n05b','wrong-way-highway'],yutuber:['ghost','cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
- sea:['n08a','n08c','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-coelacanth-k','sea-giant-squid-k'],shiji:['play','rabbit','duck-princess'],kiai:['n10c','good-luck','n10b'],tairyou:['n11a','n11b','n11c','factory']};
+const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['ghost','cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
+ sea:['n08a','n08c','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'],shiji:['play','rabbit','duck-princess'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c','factory']};
 const owns=id=>isArt(id)||id==='heisei'||!!clears[id];
 const nameOf=id=>{if(isArt(id)){const g=G.find(q=>(ART[q.id]||[]).includes(id.slice(2)));return g?g.t[L]:''}const g=TRAY.find(q=>q.id===id);return g?g.t[L]:''};
 let recent=st.get('hm_recent',null)||['heisei','s:n01a','s:niku','s:copy-me-little-bird','s:n05b','s:play','s:n11a','s:n10c'];
@@ -1329,13 +1329,31 @@ const getLogoTex=id=>logoTex[id]||(logoTex[id]=new Promise(r=>texL.load(imgOf(id
 
 const decalSrc=new THREE.Mesh(shell.geometry);decalSrc.updateMatrixWorld(true);
 const decals={};
+/* 貼ったシールの光り方：浮いているシールと同じ加工（a クリアホロ／b オーロラ／c ラメ／e メタル／f マット／g 金箔）。本体を回すと光が動く */
+const foilU={value:0};
+function foilMat(mat,f){const kind={a:1,b:2,c:3,e:4,f:0,g:5}[f]??1;
+ mat.onBeforeCompile=sh=>{sh.uniforms.uFoil=foilU;sh.uniforms.uKind={value:kind};
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`uniform float uFoil;uniform int uKind;
+vec3 hue3(float h){return clamp(abs(fract(h+vec3(0.,.333,.667))*6.-3.)-1.,0.,1.);}
+float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
+ if(uKind>0){vec2 u=vMapUv;float lum=dot(diffuseColor.rgb,vec3(.299,.587,.114));float rim=smoothstep(.78,.95,lum);
+  float ph=u.x*.75+u.y*.45-uFoil;float band=1.-smoothstep(0.,.16,abs(fract(ph)-.5));float wide=.5+.5*sin(ph*6.283);
+  vec3 c=diffuseColor.rgb;
+  if(uKind==1){c=mix(c,c*.7+hue3(ph*1.3)*.5,(.22+.5*rim)*wide);c+=band*.35*(.4+rim);}
+  else if(uKind==2){c=mix(c,hue3(ph*1.6+u.y*.4),.32+.35*rim);c+=band*.25;}
+  else if(uKind==3){vec2 g=floor(u*vec2(90.,90.));float r=hsh(g);float tw=step(.86,fract(r*7.+uFoil*1.7));c+=tw*(.55+.45*hue3(r))*.9;c+=band*.18;}
+  else if(uKind==4){float m=.55+.45*sin(ph*9.);c=mix(c,vec3(dot(c,vec3(.33))*.6+m*.5),.35+.3*rim);c+=band*.3;}
+  else if(uKind==5){vec3 gold=mix(vec3(.66,.44,.12),vec3(1.,.93,.6),.5+.5*sin(ph*8.));c=mix(c,c*gold*1.4,.45);c+=band*.3*vec3(1.,.9,.6);}
+  diffuseColor.rgb=c;}`)};
+ mat.needsUpdate=true}
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
  const ar=arOf(o.id),w=o.s,h=w/ar,n=new THREE.Vector3(...o.n).normalize(),p=new THREE.Vector3(...o.p);
  const ori=new THREE.Object3D();ori.position.copy(p);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
  const g=new DecalGeometry(decalSrc,p,ori.rotation,new THREE.Vector3(w,h,1.2));
  const pa=g.attributes.position,na=g.attributes.normal;for(let i=0;i<pa.count;i++)pa.setXYZ(i,pa.getX(i)+na.getX(i)*.03,pa.getY(i)+na.getY(i)*.03,pa.getZ(i)+na.getZ(i)*.03);
- const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?.18:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
- const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
+ const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?0:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
+ if(art)foilMat(mat,FIN[o.id.slice(2)]||'a');const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);decoOrder();dirty=true;return m}
 function decoOrder(){deco.forEach((q,i)=>{const m=decals[q.id];if(m){m.renderOrder=10+i;m.material.polygonOffsetFactor=-4-i;m.material.polygonOffsetUnits=-4-i}});dirty=true}
 function dropDecal(id){const m=decals[id];if(m){con.remove(m);m.geometry.dispose();delete decals[id];dirty=true}deco=deco.filter(o=>o.id!==id);st.set('hm_deco',deco)}
