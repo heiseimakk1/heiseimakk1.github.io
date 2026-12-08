@@ -1259,7 +1259,7 @@ function pxGlitch(){clearTimeout(pxT);const P=$('#pick');if(P.classList.contains
   for(let q=0;q<n;q++)glitchOrb(free[Math.floor(Math.random()*free.length)])}
  pxT=setTimeout(pxGlitch,260+Math.random()*700)}
 function orbSet(os){const P=$('#pick');P.querySelectorAll('.orb').forEach(o=>o.remove());
- return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<b class="gw"></b><i></i><s></s><u class="px"></u><em class="bk"></em>';{const c=OPAL[th.id];if(c){b.style.setProperty('--c1',c[0]);b.style.setProperty('--c2',c[1]);b.style.setProperty('--c3',c[2])}b.style.setProperty('--pxi',pxImg(th.id))}P.appendChild(b);return{b,bk:b.querySelector('.bk'),gl:b.querySelector('i'),th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
+ return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.opacity='0';b.style.transform='translate(-200px,-200px)';b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<b class="gw"></b><i></i><s></s><u class="px"></u><em class="bk"></em>';{const c=OPAL[th.id];if(c){b.style.setProperty('--c1',c[0]);b.style.setProperty('--c2',c[1]);b.style.setProperty('--c3',c[2])}b.style.setProperty('--pxi',pxImg(th.id))}P.appendChild(b);return{b,bk:b.querySelector('.bk'),gl:b.querySelector('i'),th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
 function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('scr');P.classList.add('on');$('#pq').style.opacity='0';$('#plogo').style.opacity='0';
  LD={os,orbs:orbSet(os),ang:-Math.PI/2,spd:0,t0:performance.now(),ex:0,out:0,live:true};
  const C=$('#plogo'),fr=now=>{if(!LD||!LD.live)return;const r=C.getBoundingClientRect(),ell=LD.ell,cx=ell?ell.cx:r.left+r.width/2,cy=ell?ell.cy:r.top+r.height/2,rad=Math.min(vw*.4,vh*.3,240),kx=ell?ell.rx/rad:1,ky=ell?ell.ry/rad:1,el=(now-LD.t0)/1000;
@@ -1366,10 +1366,11 @@ const HIT={clear:{n:[1047,1319,1568,2093],d:.125,s:.05,top:4186,low:220},   // �
  yellow:{n:[659,831,988,831,1319],d:.25,s:.05,top:2637,low:233},              // 黄：Eメジャーで弾むように一度戻る
  teal:{n:[587,659,880,988],d:.25,s:.075,top:1976,low:196},                    // ティール：ヨナ抜き風でゆったり
  black:{n:[262,311,392,466,523],d:.5,s:.06,top:1047,low:110}};                // 黒：低いマイナー7でクールに
-const SFXP={hit(th){const h=HIT[(th&&th.id)||'clear']||HIT.clear,k=.9;
+const SFXP={note(th,i){const h=HIT[(th&&th.id)||'clear']||HIT.clear;if(i<h.n.length)chip(h.n[i],h.s*1.3,.05,h.d,0);else chip(h.top/2,.16,.035,h.d/2,0)},
+ hit(th,sync){const h=HIT[(th&&th.id)||'clear']||HIT.clear,k=.9;
  tone(h.low,.55,.12*k,'sine',0,h.low*.41);tone(h.top*.63,.9,.035*k,'sine',.02);tone(h.top*.94,.7,.022*k,'sine',.05);
  h.n.forEach((f,i)=>tone(f*2,1.1,.022*k,'sine',.16+i*.07));noise(1.2,.025*k,5000,9000,.1,'bandpass',3);
- h.n.forEach((f,i)=>chip(f,h.s*1.3,.05,h.d,.04+i*h.s));chip(h.top/2,.16,.035,h.d/2,.04+h.n.length*h.s+.02)}};
+ if(sync)return;h.n.forEach((f,i)=>chip(f,h.s*1.3,.05,h.d,.04+i*h.s));chip(h.top/2,.16,.035,h.d/2,.04+h.n.length*h.s+.02)}};
 function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if(!LD)startLoader();P.classList.add('on');$('#pname').textContent='';
  if(mode==='con'){LD.ell=conEll();P.classList.add('scr')}
  const orbs=LD.orbs,now0=performance.now();LD.ex=now0;let chosen=null;
@@ -1395,9 +1396,14 @@ function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if
    const W=FXS.W,H=FXS.H,b0=BGF.shot(old,W,H);applyTheme(nw);const b1=BGF.shot(nw,W,H);
    const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},L0=mk(),L1=mk();
    const upd=()=>{const sn=FXS.withCon?fxSnap():null;[[L0,b0,0],[L1,b1,1]].forEach(([Lc,b,i])=>{const x=Lc.getContext('2d');x.drawImage(b,0,0);if(sn)x.drawImage(sn,0,0,W,H);fxUp(i,Lc)});if(sn)fxUp(2,sn)};
-   upd();FXS.FX=1;SFXP.hit(nw);const ry0=con.rotation.y;
+   upd();FXS.FX=1;SFXP.hit(nw,true);const ry0=con.rotation.y;
    const spin=FXS.withCon?tween(1900,t=>{con.rotation.y=ry0+Math.PI*6*(1-Math.pow(1-t,3.2));upd()},E.lin):Promise.resolve();
-   await tween(1300,t=>{FXS.P=t},E.lin);FXS.P=1;await spin;con.rotation.y=ry0;if(FXS.withCon)upd();await wait(40);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
+   {// 波の先頭が「輪」を生む位置を通るたびに、アルペジオの音を1つ鳴らす（見た目と音をそろえる）
+    const hn=(HIT[nw.id]||HIT.clear).n.length,sh=FXS.shape,pxs=Math.min(14,Math.max(6,Math.min(vw,vh)/80)),Wc=84*pxs/6;let nx=0;
+    const at=i=>i===0?0:i<=3?i*Wc*.55+Wc*.25:3*Wc*.55+Wc*.25+(i-3)*Wc*.45;
+    await tween(1300,t=>{FXS.P=t;const ee=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,front=(-.06+ee*(sh.km+.45))*sh.hw;
+     while(nx<=hn&&front>=at(nx)){SFXP.note(nw,nx);nx++}},E.lin);
+    while(nx<=hn){SFXP.note(nw,nx);nx++}}FXS.P=1;await spin;con.rotation.y=ry0;if(FXS.withCon)upd();await wait(40);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
   else{SFXP.hit(nw);applyTheme(nw);await wait(500);LD.live=false;LD=null}
   P.classList.remove('on');P.style.opacity='';P.querySelectorAll('.orb').forEach(q=>q.remove());res(o.th)}})}
 async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy(introPos).add(new THREE.Vector3(0,-1.2,0));con.scale.setScalar(Si*.9);con.rotation.set(baseRx+.25,0,0);renderer.render(scene,cam);
