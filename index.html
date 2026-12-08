@@ -193,18 +193,13 @@ body.viewing .vback{display:flex}
 @keyframes glowin{50%{transform:scale(.7) translate(10%,8%);opacity:.5}}
 @keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
 /* 色の玉 v2：シンプルな丸＋光のにじみ＋粒子。ぷるんと揺れて、たまにドット絵にチラつく */
-.orb s,.orb.skel s{background:radial-gradient(120% 120% at 34% 28%,var(--c3) 0,var(--c2) 52%,var(--c1) 100%);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
- animation:morph 6s ease-in-out infinite,jelly 3.4s ease-in-out infinite;animation-delay:calc(var(--dl,0s) * -1),calc(var(--dl,0s) * -.7)}
-.orb s::before{background-size:70px;opacity:.6;animation:grain .45s steps(3) infinite}
+.orb s,.orb.skel s{background:radial-gradient(120% 120% at 34% 28%,var(--c3) 0,var(--c2) 52%,var(--c1) 100%);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:50%;animation:none;will-change:transform}
+.orb s::before{display:none}
 .orb s::after{display:none}
 .orb .gw{position:absolute;inset:-48%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--c2) 70%,transparent) 0,color-mix(in srgb,var(--c2) 22%,transparent) 55%,transparent 100%);animation:breathe 3.2s ease-in-out infinite;animation-delay:calc(var(--dl,0s) * -.5)}
 .orb .px{position:absolute;inset:0;pointer-events:none;background:var(--pxi) center/100% 100% no-repeat;image-rendering:pixelated;visibility:hidden}
-.orb.px1 s{visibility:hidden}.orb.px1 .px{visibility:visible}
-.orb.px2 s{transform:translate(2px,-1px);filter:saturate(1.6) contrast(1.2)}.orb.px2 .px{visibility:visible;opacity:.55;transform:translate(-2px,1px)}
-@keyframes jelly{0%,100%{transform:scale(1,1)}22%{transform:scale(1.07,.93)}44%{transform:scale(.95,1.05)}66%{transform:scale(1.03,.97)}}
 @keyframes breathe{0%,100%{transform:scale(.88)}50%{transform:scale(1.08)}}
-@keyframes grain{0%{background-position:0 0}33%{background-position:-23px 11px}66%{background-position:17px -14px}}
-@media (prefers-reduced-motion:reduce){.orb s,.orb .gw,.orb s::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.orb .gw{animation:none}}
 .ripple{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:clip-path}
 .ring{position:fixed;z-index:13;pointer-events:none;border-radius:50%}
 .pq.top{top:calc(env(safe-area-inset-top) + 72px)}
@@ -953,9 +948,16 @@ function pxImg(id){if(PXC[id])return PXC[id];const c=OPAL[id]||['#888','#aaa','#
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const dx=i+.5-N/2,dy=j+.5-N/2;if(dx*dx+dy*dy>(N/2-.2)**2)continue;const t=Math.min(.999,Math.max(0,((N-i)+(N-j))/(2*N)*1.15-.05))*2,k=Math.floor(t),f=t-k;x.fillStyle=c[Math.min(2,k+(f>B[j%2][i%2]?1:0))];x.fillRect(i,j,1,1)}
  return PXC[id]=`url(${cv.toDataURL()})`}
 let pxT=0;
+// グリッチ：ドット絵の丸を横じまに切って、ずらしながら数コマだけ差し込む
+function glitchOrb(o){const u=o.b.querySelector('.px');if(!u||o.gl8)return;o.gl8=1;let n=2+Math.floor(Math.random()*3);
+ const step=()=>{if(n--<=0||o.lock){u.style.visibility='';u.style.clipPath='';u.style.transform='';o.gx=0;o.gl8=0;return}
+  const ys=[];let y=Math.random()*30;while(y<100){const h=6+Math.random()*22;ys.push([y,Math.min(100,y+h)]);y+=h+4+Math.random()*24}
+  const pts=['0% 0%'];ys.forEach(([a,b])=>pts.push(`0% ${a}%`,`100% ${a}%`,`100% ${b}%`,`0% ${b}%`));pts.push('0% 0%');
+  u.style.clipPath=`polygon(${pts.join(',')})`;u.style.transform=`translateX(${((Math.random()<.5?-1:1)*(3+Math.random()*9)).toFixed(1)}px)`;u.style.visibility='visible';
+  o.gx=Math.random()<.5?(Math.random()-.5)*6:0;setTimeout(step,35+Math.random()*55)};step()}
 function pxGlitch(){clearTimeout(pxT);const P=$('#pick');if(!P.classList.contains('on')||!LD||!LD.ex||matchMedia('(prefers-reduced-motion:reduce)').matches){pxT=setTimeout(pxGlitch,400);return}
  const free=LD.orbs.filter(o=>!o.lock&&!o.b.classList.contains('hot'));if(free.length&&Math.random()<.55){const n=Math.random()<.25?2:1;
-  for(let q=0;q<n;q++){const o=free[Math.floor(Math.random()*free.length)],c=Math.random()<.7?'px1':'px2';o.b.classList.add(c);setTimeout(()=>o.b.classList.remove(c),70+Math.random()*170)}}
+  for(let q=0;q<n;q++)glitchOrb(free[Math.floor(Math.random()*free.length)])}
  pxT=setTimeout(pxGlitch,260+Math.random()*700)}
 function orbSet(os){const P=$('#pick');P.querySelectorAll('.orb').forEach(o=>o.remove());
  return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<b class="gw"></b><i></i><s></s><u class="px"></u><em class="bk"></em>';{const c=OPAL[th.id];if(c){b.style.setProperty('--c1',c[0]);b.style.setProperty('--c2',c[1]);b.style.setProperty('--c3',c[2])}b.style.setProperty('--pxi',pxImg(th.id))}P.appendChild(b);return{b,bk:b.querySelector('.bk'),gl:b.querySelector('i'),th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
@@ -965,7 +967,11 @@ function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('sc
   const pe=LD.ex?Math.min(1,(now-LD.ex)/1300):0;LD.ang+=LD.spd*(1-pe)+.0026*pe;
   LD.orbs.forEach(o=>{if(o.lock)return;let e=0;if(LD.ex){const p=Math.max(0,Math.min(1,(now-LD.ex-o.k*55)/900));e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
    const N=LD.orbs.length,dd=((Math.floor(el*10)-o.k)%N+N)%N,fL=1-.7*dd/(N-1),rIn=26,r=rIn+(rad-rIn)*e,sc=.22*fL+(1-.22*fL)*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
-   o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);o.gw=o.gw||o.b.querySelector('.gw');o.gw.style.opacity=e.toFixed(3);const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3)});
+   o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);o.gw=o.gw||o.b.querySelector('.gw');o.gw.style.opacity=e.toFixed(3);o.sEl=o.sEl||o.b.querySelector('s');const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3);
+   // 慣性：速く動くと進む向きに伸び、止まるとちょっと揺れ戻って丸に戻る
+   const vx=o.x-(o.lx??o.x),vy=o.y-(o.ly??o.y),sp=Math.hypot(vx,vy);o.lx=o.x;o.ly=o.y;if(sp>.4)o.ang=Math.atan2(vy,vx);
+   o.dv=((o.dv||0)+(Math.min(.42,sp*.03)-(o.dd||0))*.2)*.74;o.dd=(o.dd||0)+o.dv;const dg=((o.ang||0)*57.2958).toFixed(1);
+   o.sEl.style.transform=Math.abs(o.dd)<.002&&!o.gx?'':`translateX(${(o.gx||0).toFixed(1)}px) rotate(${dg}deg) scale(${(1+o.dd).toFixed(3)},${(1-o.dd*.6).toFixed(3)}) rotate(${-dg}deg)`});
   requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 // 2回目以降：くるくるを小さく消して終わる
 function finishLoader(){return new Promise(r=>{if(!LD){r();return}LD.out=performance.now();setTimeout(()=>{LD.live=false;LD=null;$('#pick').classList.remove('on');$('#pick').querySelectorAll('.orb').forEach(o=>o.remove());r()},340)})}
