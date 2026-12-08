@@ -763,10 +763,10 @@ const conBackTex=canvasTex(720,1180,(x,w,h)=>{x.clearRect(0,0,w,h);
  const groove=(path,lw=4)=>{x.save();x.translate(-1.5,-1.5);x.strokeStyle='rgba(10,10,14,.5)';x.lineWidth=lw;path();x.stroke();x.restore();x.save();x.translate(1.5,1.5);x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=lw*.6;path();x.stroke();x.restore()};
  const screw=(a,b)=>{x.fillStyle='rgba(10,10,14,.35)';x.beginPath();x.arc(a,b,26,0,7);x.fill();const g=x.createRadialGradient(a-5,b-5,2,a,b,18);g.addColorStop(0,'#f1f3f6');g.addColorStop(1,'#7d828a');x.fillStyle=g;x.beginPath();x.arc(a,b,17,0,7);x.fill();x.fillStyle='#3b3f46';x.save();x.translate(a,b);x.rotate(.5);x.fillRect(-2.5,-11,5,22);x.fillRect(-11,-2.5,22,5);x.restore()};
  // 上：カセットの入る窓（一段くぼむ）
- groove(()=>{rr(x,110,26,500,330,18)},5);
- x.fillStyle='rgba(255,255,255,.06)';rr(x,112,28,496,326,16);x.fill();
+ groove(()=>{rr(x,124,66,472,300,18)},5);
+ x.fillStyle='rgba(255,255,255,.06)';rr(x,126,68,468,296,16);x.fill();
  groove(()=>{x.beginPath();x.moveTo(250,150);x.lineTo(470,150)},3);
- screw(70,64);screw(650,64);screw(70,470);screw(650,470);
+ screw(88,90);screw(632,90);screw(90,470);screw(630,470);
  // 型番ラベル（ホロ箔ふうの黒いシール）
  {const lx=170,ly=390,lw=380,lh=170;x.fillStyle='#16171b';rr(x,lx,ly,lw,lh,10);x.fill();
   const hg=x.createLinearGradient(lx,ly,lx+lw,ly+lh);['#ff7ad9','#ffd36a','#7dffb0','#6fd4ff','#a58bff'].forEach((c,k)=>hg.addColorStop(k/4,c));
@@ -776,17 +776,18 @@ const conBackTex=canvasTex(720,1180,(x,w,h)=>{x.clearRect(0,0,w,h);
   x.fillStyle=hg;x.font='bold 13px monospace';x.fillText('MADE IN HEISEI',lx+20,ly+162);
   x.fillStyle='#fff';x.fillRect(lx+lw-92,ly+62,76,76)}
  // 下：電池ぶた（横の滑り止めの溝・まん中に刻印・上にツメ）
- groove(()=>{rr(x,90,610,540,520,30)},5);
- for(let k=0;k<11;k++)groove(()=>{x.beginPath();x.moveTo(110,700+k*36);x.lineTo(610,700+k*36)},3);
+ groove(()=>{rr(x,92,610,536,500,30)},5);
+ for(let k=0;k<10;k++)groove(()=>{x.beginPath();x.moveTo(112,700+k*36);x.lineTo(608,700+k*36)},3);
  x.fillStyle='rgba(255,255,255,.08)';rr(x,250,850,220,90,18);x.fill();groove(()=>{rr(x,250,850,220,90,18)},3);
  x.font='900 46px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.fillStyle='rgba(10,10,14,.28)';x.fillText('HM-31',358,912);x.fillStyle='rgba(255,255,255,.5)';x.fillText('HM-31',361,915);
  groove(()=>{rr(x,320,596,80,36,8)},3);x.fillStyle='rgba(10,10,14,.25)';x.fillRect(340,612,40,6);
- groove(()=>{rr(x,330,1100,60,14,7)},3);
+ groove(()=>{rr(x,330,1082,60,14,7)},3);
  // 両わきの溝
- for(let k=0;k<12;k++){groove(()=>{x.beginPath();x.moveTo(20,620+k*40);x.lineTo(56,620+k*40)},3);groove(()=>{x.beginPath();x.moveTo(w-56,620+k*40);x.lineTo(w-20,620+k*40)},3)}
+ for(let k=0;k<12;k++){groove(()=>{x.beginPath();x.moveTo(66,620+k*40);x.lineTo(84,620+k*40)},3);groove(()=>{x.beginPath();x.moveTo(w-84,620+k*40);x.lineTo(w-66,620+k*40)},3)}
 });
 loadImg('img/qr.png').then(im=>{if(!im)return;const c=conBackTex.image,x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,170+380-88,390+66,68,68);conBackTex.needsUpdate=true;dirty=true});
-const backPanel=new THREE.Mesh(new THREE.PlaneGeometry(CW-.3,CH-.3),new THREE.MeshStandardMaterial({map:conBackTex,transparent:true,roughness:.5,depthWrite:false}));backPanel.rotation.y=Math.PI;backPanel.position.z=-CD/2-.002;backPanel.renderOrder=3;con.add(backPanel);
+const backGeo=new THREE.PlaneGeometry(CW-.86,CH-.86);{const fx=(CW-.86)/(CW-.3),fy=(CH-.86)/(CH-.3),uv=backGeo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)-.5)*fx,.5+(uv.getY(i)-.5)*fy)}
+const backPanel=new THREE.Mesh(backGeo,new THREE.MeshStandardMaterial({map:conBackTex,transparent:true,roughness:.5,depthWrite:false}));backPanel.rotation.y=Math.PI;backPanel.position.z=-CD/2-.002;backPanel.renderOrder=3;con.add(backPanel);
 // 画面のまわり（ベゼル）
 const bez=new THREE.Shape();{const w=2.96,h=2.8,r=.16,x0=-w/2,y0=-h/2;bez.moveTo(x0+r,y0);bez.lineTo(x0+w-r,y0);bez.quadraticCurveTo(x0+w,y0,x0+w,y0+r);bez.lineTo(x0+w,y0+h-r);bez.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);bez.lineTo(x0+r,y0+h);bez.quadraticCurveTo(x0,y0+h,x0,y0+h-r);bez.lineTo(x0,y0+r);bez.quadraticCurveTo(x0,y0,x0+r,y0)}
 const bezel=new THREE.Mesh(new THREE.ShapeGeometry(bez),new THREE.MeshStandardMaterial({color:0x1e1f23,roughness:.4,envMapIntensity:.5,side:THREE.DoubleSide}));bezel.position.set(0,1.3,CD/2+.004);con.add(bezel);
