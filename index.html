@@ -432,7 +432,7 @@ T:{shelf:['ソフト棚','Game shelf'],hint:['長押しで持って本体へ・�
  snd:['音','SND'],libT:['ソフト一覧','All Software'],libIns:['詳しく見る','Details'],wback:['一覧にもどる','Back to list'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
 };
 </script><script>
-/* 平成末期 作品シール（Claude描きおろし・SVG） 100×100 の中に描く */
+/* 平成末期 作品シール（SVG） 100×100 の中に描く */
 const K='#1d1b2e';
 const P=(d,f,sw=3.6)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const Pn=(d,f)=>`<path d="${d}" fill="${f}"/>`;
@@ -994,7 +994,7 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
  if(sk.fx==='px')pixelize(art,46).then(u=>{const g=el.querySelector('#ska'+n);if(g)g.innerHTML=`<image href="${u}" x="0" y="0" width="100" height="100" style="image-rendering:pixelated"/>`});
  return{el,gi,slot,W,rb:el.querySelector('.rb'),gl:el.querySelector('.gl'),seed:Math.random()*6.28,shown:false}}
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
-/* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
+/* 作品のかけらシール（採用素材 img/stk/。白フチは足してある） */
 const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471,"ghost":0.8479};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5);
 const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter','ghost'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};

@@ -5,7 +5,7 @@ const ONESHOT = ['count', 'go', 'bike_rev', 'pass_car', 'pass_truck', 'pass_poli
   'jump', 'trick', 'land', 'cone', 'crash_impact', 'crash_metal', 'glass', 'crash_tumble', 'crash_far', 'result', 'ui_tap', 'new_best',
   'brake', 'horn_long', 'horn_double', 'horn_short', 'horn_angry', 'land_heavy', 'roof_hit'];
 const LOOPS = ['bike_idle', 'bike_cruise', 'bike_mid', 'bike_high', 'bike_road', 'wind', 'wind_air', 'scrape', 'heartbeat', 'heli'];
-// エンジン（GPT版V3のミキサーを移植）：同じ実録の3つの回転域を、速度とアクセルで重ねて切り替える
+// エンジン（V3のミキサーを移植）：同じ実録の3つの回転域を、速度とアクセルで重ねて切り替える
 const ENGINE = [['bike_cruise', 20.75], ['bike_mid', 29.75], ['bike_high', 35.8]];
 const sat = x => Math.max(0, Math.min(1, x));
 const ease = x => { x = sat(x); return x * x * (3 - 2 * x) };
