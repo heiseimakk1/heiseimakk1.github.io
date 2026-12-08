@@ -312,7 +312,7 @@ body.mainui .tagline{opacity:.9}@media(min-width:900px){.tagline{font-size:13px;
 .wn svg{width:14px;height:14px}.wn.l{left:12px}.wn.r{right:12px}
 .wn{display:none!important}
 .wt{cursor:pointer}
-.wb{flex:1;display:flex;flex-direction:column;overflow:auto;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+.wb{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;padding:16px 20px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .wh{display:flex;align-items:baseline;gap:12px;font:12px/1.4 var(--dot);color:var(--sub);letter-spacing:.06em}
 .wh b{font-weight:400;margin-left:auto;font-variant-numeric:tabular-nums}
 .wb h2{margin:8px 0 0;font:900 26px/1.2 var(--body);letter-spacing:-.01em;word-break:auto-phrase;text-wrap:balance}
@@ -340,7 +340,7 @@ body.mainui .tagline{opacity:.9}@media(min-width:900px){.tagline{font-size:13px;
 @media(prefers-reduced-motion:reduce){.ok::after,.ok.kH u{animation:none}}
 @media(prefers-reduced-motion:reduce){.ok.kI{animation:none}}
 .wmis span{font:700 14px/1.4 var(--ui);color:var(--ink)}.wmis small{font:12px/1.4 var(--ui);color:var(--sub)}
-.wf{display:flex;gap:8px;margin-top:auto}
+.wf{flex:0 0 auto;display:flex;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -1px 0 color-mix(in srgb,var(--ink) 10%,transparent),0 -10px 18px -12px rgba(0,0,0,.18);position:relative;z-index:2}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%),var(--acc);color:var(--ai,#fff);font:700 17px/1 var(--ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;}
 .btn.sub{flex:0 0 auto;padding:0 20px;background:rgba(120,120,128,.16);-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);color:var(--ink);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),inset 0 -1px 0 rgba(0,0,0,0),0 12px 26px -14px rgba(0,0,0,0),0 0 0 0 rgba(255,255,255,0);font-size:15px;font-weight:600}
 .btn.pdn,.tb.pdn,.wx.pdn,.arr.pdn{transform:scale(.95);filter:brightness(.94)}
@@ -366,7 +366,7 @@ body.mainui .tagline{opacity:.9}@media(min-width:900px){.tagline{font-size:13px;
 
 .btn svg{width:12px;height:12px}
 @media (min-width:900px){
- .wb{padding:20px 28px 24px}
+ .wb{padding:20px 28px 20px}.wf{padding:14px 28px 18px}
  .wb h2{font-size:28px}
 }
 </style>
@@ -381,8 +381,10 @@ body.mainui .tagline{opacity:.9}@media(min-width:900px){.tagline{font-size:13px;
  </div>
  <div class="wb">
   <h2 id="wtitle"></h2><p id="wdesc"></p><div class="tags" id="wtags"></div><div class="wmis" id="wmis"></div>
-  <div class="wf"><button class="btn sub" id="ej" data-t="eject">取り出す</button><a class="btn" id="play" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play">あそぶ</span></a></div>
+
  </div>
+ <!-- あそぶ・取り出す：説明が長くても、いつも下に見えるように固定 -->
+ <div class="wf"><button class="btn sub" id="ej" data-t="eject">取り出す</button><a class="btn" id="play" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play">あそぶ</span></a></div>
 </section>
 <div class="toast" id="toast"></div>
 <style>
