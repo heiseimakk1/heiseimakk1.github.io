@@ -345,6 +345,19 @@ body.viewing .vback{display:flex}
 .dk-done{flex:0 0 auto;min-height:44px;padding:0 22px;font-size:15px}
 .dk-tray{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;touch-action:pan-x;scrollbar-width:none;padding:8px;margin:0 -16px;border-radius:0;border-radius:18px;background:color-mix(in srgb,var(--bg) 70%,transparent);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .dk-tray::-webkit-scrollbar{display:none}
+.dk-row{display:flex;align-items:stretch;gap:8px}.dk-row .dk-tray{flex:1;min-width:0;margin-right:0}
+.dk-allb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:58px;border:0;border-radius:16px;background:var(--ink);color:#fff;font:600 11px/1 var(--ui);cursor:pointer;position:relative}
+.dk-allb svg{width:18px;height:18px}.dk-allb.nw::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:#ff3b4e}
+#dkAll{position:fixed;inset:0;z-index:25;background:#0003;opacity:0;pointer-events:none;transition:opacity .22s}
+#dkAll.on{opacity:1;pointer-events:auto}
+.dka-sheet{position:absolute;left:0;right:0;bottom:0;max-height:74vh;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,#fff);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px #0002;transform:translateY(30px);transition:transform .3s cubic-bezier(.2,.9,.25,1);padding-bottom:env(safe-area-inset-bottom)}
+#dkAll.on .dka-sheet{transform:none}
+@media(min-width:700px){.dka-sheet{left:50%;right:auto;width:min(760px,92vw);transform:translate(-50%,30px)}#dkAll.on .dka-sheet{transform:translate(-50%,0)}}
+.dka-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}.dka-hd h3{margin:0;font:700 16px/1.3 var(--ui);color:var(--ink)}.dka-hd .tb{width:40px;padding:0}.dka-hd .tb svg{display:block;margin:auto}
+.dka-list{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.dka-list section{margin-top:10px}.dka-list h3{margin:0 4px 6px;font:600 12px/1.3 var(--ui);color:var(--sub)}
+.dka-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.dka-g .dk-it{flex:none;height:74px;background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
 .dk-it{position:relative;flex:0 0 108px;height:72px;scroll-snap-align:start;display:grid;place-items:center;border-radius:12px;cursor:grab;touch-action:none}
 .dk-it img{max-width:92%;max-height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0003);transition:transform .12s}
 .dk-it.pdn img{transform:scale(.94)}
@@ -367,11 +380,12 @@ body.viewing .vback{display:flex}
  <div class="lib-body"><div class="lib-grid" id="libG"></div>
  <aside class="lib-info" id="libI"><div class="li-t" id="liT"></div><p class="li-d" id="liD"></p><div class="li-k" id="liK"></div>
   <div class="li-b"><button class="btn sub" id="liIns" data-t="libIns"></button><a class="btn" id="liPlay" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play"></span></a></div></aside></div></div></div>
+<div id="dkAll" aria-label="すべてのシール"><div class="dka-sheet"><div class="dka-hd"><h3 data-k="dkAllT"></h3><button class="tb" id="dkAllX" aria-label="close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="18" height="18"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><div class="dka-list" id="dkAllL"></div></div></div>
 <div id="dk" aria-label="シール">
  <div id="dkHit"></div>
  <div class="dk-panel">
   <div class="dk-head"><h2><span data-k="dkT"></span><small data-k="dkS"></small></h2><button class="btn dk-done" id="dkDone" data-k="dkDone"></button></div>
-  <div class="dk-tray" id="dkTray"></div>
+  <div class="dk-row"><div class="dk-tray" id="dkTray"></div><button class="dk-allb" id="dkAllB" type="button"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></svg><span data-k="dkAll"></span></button></div>
   <p class="dk-hint" id="dkHint" aria-live="polite"></p>
   <button class="dk-test" id="dkTest" data-k="dkTest"></button>
  </div>
@@ -871,14 +885,14 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
  return{el,gi,slot,W,rb:el.querySelector('.rb'),gl:el.querySelector('.gl'),seed:Math.random()*6.28,shown:false}}
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
-const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039};
+const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
-const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','n04b','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
+const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
-const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
+const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','play':'a','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
 /* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
-const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
-const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
+const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','play','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
+const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'play':.5,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
 function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5,oy:-.3};const W=(SKAR[name]||1)*100,el=document.createElement('div');el.className='sk2';el.style.display='none';
  const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--m',`url(${u})`);el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
  if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
@@ -1272,7 +1286,7 @@ async function enterMain(){phase='main';$('#intro').classList.add('gone');logoId
 /* ===== クリアのごほうび：タイトルロゴのシールを本体に貼る ===== */
 const LOGO_AR={"heisei":3.1609,"sea": 6.7045, "manekoto": 1.8019, "shasou": 4.069, "ari": 2.6854, "kiai": 1.3435, "shiji": 1.4152, "yutuber": 2.2748, "nebo": 3.2198, "niku": 2.5419, "gyakusou": 4.0552, "tairyou": 1.2333};
 const DK={dkT:['シール帳','Sticker Book'],dkS:['ミッションを達成すると、そのゲームのロゴシールが貰えます。','Complete a game’s mission to earn its logo sticker.'],dkDone:['できた','Done'],dkTest:['テスト用：全部達成したことにする / もどす','Test: mark all missions done / undo'],vback:['カセットにもどる','Back to cartridges'],
- drag:['ドラッグで本体に貼る ・ 長押しで はがす','Drag to stick · Long-press to peel'],lock:['ミッション：##','Mission: ##'],done:['達成済み：##','Done: ##'],got:['ミッション達成！ ロゴシールを手に入れた','Mission complete! You got a logo sticker'],peel:['はがした。別の場所に貼れます','Peeled. Stick it somewhere else'],miss:['本体の上で はなしてね','Release it over the console']};
+ drag:['タップかドラッグで本体に貼る ・ 長押しで はがす','Tap or drag to stick · Long-press to peel'],peel2:['貼った！ 長押しで はがして動かせます','Stuck! Long-press it to peel and move'],dkAll:['すべて','All'],dkAllT:['すべてのシール','All stickers'],lock:['ミッション：##','Mission: ##'],done:['達成済み：##','Done: ##'],got:['ミッション達成！ ロゴシールを手に入れた','Mission complete! You got a logo sticker'],peel:['はがした。別の場所に貼れます','Peeled. Stick it somewhere else'],miss:['本体の上で はなしてね','Release it over the console']};
 const dkt=k=>DK[k][L];
 /* 各ゲームのミッション（2026-12-08 ユーザー決定） */
 const MIS={shasou:['終点まで走りきる','Ride all the way to the last station'],manekoto:['小鳥に言葉を1つ覚えさせる','Teach the bird one word'],ari:['ゾウを倒す','Defeat the elephant'],
@@ -1289,16 +1303,24 @@ const cSeen=st.get('hm_cseen',{});let deco=st.get('hm_deco',[]);
 const hasNew=()=>G.some(g=>clears[g.id]&&!cSeen[g.id]);
 function dkBadge(){$('#dkb').classList.toggle('new',hasNew()||!cSeen.heisei)}
 const texL=new THREE.TextureLoader(),logoTex={};
-const getLogoTex=id=>logoTex[id]||(logoTex[id]=new Promise(r=>texL.load(`img/logo/${id}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null))));
+/* シール帳のシール：ロゴシール（ミッションでもらう）と、作品のシール（最初から使える。id は s:名前） */
+const isArt=id=>id.startsWith('s:'),imgOf=id=>isArt(id)?`img/stk/${id.slice(2)}.webp`:`img/logo/${id}.webp`,arOf=id=>isArt(id)?(SKAR[id.slice(2)]||1):(LOGO_AR[id]||2);
+const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run','n04b'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
+ sea:['n08a','n08c','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-coelacanth-k','sea-giant-squid-k'],shiji:['play','rabbit','duck-princess'],kiai:['n10c','good-luck','n10b'],tairyou:['n11a','n11b','n11c','factory']};
+const owns=id=>isArt(id)||id==='heisei'||!!clears[id];
+const nameOf=id=>{if(isArt(id)){const g=G.find(q=>(ART[q.id]||[]).includes(id.slice(2)));return g?g.t[L]:''}const g=TRAY.find(q=>q.id===id);return g?g.t[L]:''};
+let recent=st.get('hm_recent',null)||['heisei','s:n01a','s:niku','s:copy-me-little-bird','s:n05b','s:play','s:n11a','s:n10c'];
+const pushRecent=id=>{recent=[id,...recent.filter(x=>x!==id)].slice(0,10);st.set('hm_recent',recent)};
+const getLogoTex=id=>logoTex[id]||(logoTex[id]=new Promise(r=>texL.load(imgOf(id),t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null))));
 
 const decalSrc=new THREE.Mesh(shell.geometry);decalSrc.updateMatrixWorld(true);
 const decals={};
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
- const ar=LOGO_AR[o.id]||2,w=o.s,h=w/ar,n=new THREE.Vector3(...o.n).normalize(),p=new THREE.Vector3(...o.p);
+ const ar=arOf(o.id),w=o.s,h=w/ar,n=new THREE.Vector3(...o.n).normalize(),p=new THREE.Vector3(...o.p);
  const ori=new THREE.Object3D();ori.position.copy(p);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
  const g=new DecalGeometry(decalSrc,p,ori.rotation,new THREE.Vector3(w,h,1.2));
  const pa=g.attributes.position,na=g.attributes.normal;for(let i=0;i<pa.count;i++)pa.setXYZ(i,pa.getX(i)+na.getX(i)*.03,pa.getY(i)+na.getY(i)*.03,pa.getZ(i)+na.getZ(i)*.03);
- const au=o.id==='heisei',mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,roughness:au?.26:.32,metalness:0,clearcoat:.8,clearcoatRoughness:.2,iridescence:au?.85:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
+ const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?.18:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
  const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);decoOrder();dirty=true;return m}
 function decoOrder(){deco.forEach((q,i)=>{const m=decals[q.id];if(m){m.renderOrder=10+i;m.material.polygonOffsetFactor=-4-i;m.material.polygonOffsetUnits=-4-i}});dirty=true}
@@ -1307,16 +1329,24 @@ deco.forEach(makeDecal);
 let decoPos=new THREE.Vector3(),Sd=1;
 function decoLayout(){const k=wpp(),tr=$('.dk-panel').getBoundingClientRect(),top=tr.bottom+8,bot=vh-16;
  Sd=Math.min(vw*.9*k/CW,(bot-top)*k/CH);const c=toWorld(vw/2,(top+bot)/2,0);decoPos.set(0,c.y,0)}
-function renderTray(){const tr=$('#dkTray');tr.innerHTML=TRAY.map((g,i)=>{const own=g.id==='heisei'||!!clears[g.id],used=deco.some(o=>o.id===g.id);
+function trayItem(id){const own=owns(id),used=deco.some(o=>o.id===id),nm=nameOf(id);
+ return `<div class="dk-it${own?'':' lock'}${used?' used':''}${!isArt(id)&&own&&!cSeen[id]?' nw':''}" data-id="${id}" role="button" aria-label="${esc(nm)}">${id==='heisei'?`<span class="sk2 f-a dk-au" style="--m:url(img/logo/heisei.webp);--o:0;--mx:.35;--my:.45"><img src="img/logo/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="${imgOf(id)}" alt="" draggable="false">`}</div>`}
+function renderTray(){const tr=$('#dkTray');const fresh=G.filter(g=>clears[g.id]&&!cSeen[g.id]).map(g=>g.id);const ids=[...new Set([...fresh,...recent])].filter(owns).slice(0,10);
+ tr.innerHTML=ids.map(trayItem).join('');$('#dkAllB').classList.toggle('nw',hasNew());if($('#dkAll').classList.contains('on'))renderAll()}
+function renderAll(){const sec=(t,ids)=>`<section><h3>${esc(t)}</h3><div class="dka-g">${ids.map(trayItem).join('')}</div></section>`;
+ $('#dkAllL').innerHTML=sec(L?'Logo stickers (missions)':'ロゴシール（ミッションでもらえる）',TRAY.map(g=>g.id))+G.filter(g=>ART[g.id]).map(g=>sec(g.t[L],ART[g.id].map(n=>'s:'+n))).join('')}
+function openAll(){renderAll();$('#dkAll').classList.add('on');try{SFX.slide()}catch(e){}}
+function closeAll(){$('#dkAll').classList.remove('on')}
+function _oldTray(){const tr=$('#dkTray');tr.innerHTML=TRAY.map((g,i)=>{const own=g.id==='heisei'||!!clears[g.id],used=deco.some(o=>o.id===g.id);
  return `<div class="dk-it${own?'':' lock'}${used?' used':''}${own&&!cSeen[g.id]?' nw':''}" data-id="${g.id}" role="button" aria-label="${esc(g.t[L])}">${g.id==='heisei'?`<span class="sk2 f-a dk-au" style="--m:url(img/logo/heisei.webp);--o:0;--mx:.35;--my:.45"><img src="img/logo/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="img/logo/${g.id}.webp" alt="" draggable="false">`}</div>`}).join('')}
-function dkTexts(){$$('#dk [data-k],#vback [data-k]').forEach(e=>e.textContent=dkt(e.dataset.k));$('#dkb').setAttribute('aria-label',L?'Sticker Book':'シール帳');if(phase==='deco'){renderTray()}}
+function dkTexts(){$$('#dk [data-k],#vback [data-k],#dkAll [data-k]').forEach(e=>e.textContent=dkt(e.dataset.k));$('#dkb').setAttribute('aria-label',L?'Sticker Book':'シール帳');if(phase==='deco'){renderTray()}}
 let dkHintT=0;function dkHint(s){const h=$('#dkHint');h.textContent=s;clearTimeout(dkHintT);dkHintT=setTimeout(()=>{if(phase==='deco')h.textContent=dkt('drag')},4200)}
 async function openDeco(){if(phase==='view'&&!busy){$('#cf').classList.remove('up')}if(busy||(phase!=='main'&&phase!=='view')||zoomed||inserted||held)return;busy=true;SFX.open?SFX.open():SFX.whoosh();
  phase='deco';phaseUI();$('#cf').classList.add('away');floor.visible=false;dkTexts();renderTray();$('#dk').classList.add('on');$('#dkHint').textContent=dkt('drag');
  await wait(20);$('#dk').classList.add('show');decoLayout();
  G.forEach(g=>{if(clears[g.id])cSeen[g.id]=1});st.set('hm_cseen',cSeen);dkBadge();setTimeout(()=>{cSeen.heisei=1;st.set('hm_cseen',cSeen);dkBadge()},50);
  const p0=con.position.clone(),s0=con.scale.x;await tween(620,t=>{con.position.lerpVectors(p0,decoPos,t);con.scale.setScalar(s0+(Sd-s0)*t)},E.back);busy=false}
-async function closeDeco(){if(busy||phase!=='deco')return;busy=true;SFX.whoosh();$('#dk').classList.remove('show');
+async function closeDeco(){if(busy||phase!=='deco')return;busy=true;closeAll();SFX.whoosh();$('#dk').classList.remove('show');
  const p0=con.position.clone(),s0=con.scale.x,sx=spin.x,sy=spin.y;spin.vx=spin.vy=0;
  await tween(560,t=>{con.position.lerpVectors(p0,base,t);con.scale.setScalar(s0+(S-s0)*t);spin.x=sx*(1-t);spin.y=sy*(1-t)},E.io);spin.x=spin.y=0;
  $('#dk').classList.remove('on');phase='main';phaseUI();floor.visible=true;dirty=true;$('#cf').classList.remove('away');placeItems();busy=false}
@@ -1335,22 +1365,23 @@ if(/github\.io$/.test(location.hostname)&&!/[?&]dev\b/.test(location.search))$('
 $('#dkTest').onclick=()=>{const all=G.every(g=>clears[g.id]);if(all){clears={};deco.slice().forEach(o=>dropDecal(o.id))}else G.forEach(g=>clears[g.id]=clears[g.id]||Date.now());saveClears();renderTray();SFX.tick()};
 // 指で運ぶシール
 let gh=null;
-function ghostStart(id,x,y,fromEl){const img=new Image();img.src=`img/logo/${id}.webp`;img.className='dk-ghost';const w=Math.max(90,Math.min(vw*.6,1.7*con.scale.x/wpp(con.position.z)*1.06));img.style.width=w+'px';document.body.appendChild(img);
+function ghostStart(id,x,y,fromEl){const img=new Image();img.src=imgOf(id);img.className='dk-ghost';const w=Math.max(70,Math.min(vw*.6,decW(id)*con.scale.x/wpp(con.position.z)*1.06));img.style.width=w+'px';document.body.appendChild(img);
  const r=fromEl?fromEl.getBoundingClientRect():null;gh={id,el:img,w,x,y,home:r?{x:r.left+r.width/2,y:r.top+r.height/2}:null,s:0,tw:null};ghostMove(x,y,true);SFX.lift();
  const g0=gh;tween(160,t=>{if(gh===g0){g0.s=.6+.45*t;ghostDraw(g0)}},E.out)}
-function ghostDraw(g=gh){if(!g)return;const h=g.w/(LOGO_AR[g.id]||2);g.el.style.transform=`translate(${(g.x-g.w/2).toFixed(1)}px,${(g.y-h/2-56).toFixed(1)}px) rotate(${(g.rot||0).toFixed(1)}deg) scale(${g.s.toFixed(3)})`}
+const decW=id=>isArt(id)?(arOf(id)>2.2?1.5:Math.min(1.15,.95*Math.sqrt(arOf(id)))):1.7;
+function ghostDraw(g=gh){if(!g)return;const h=g.w/arOf(g.id);g.el.style.transform=`translate(${(g.x-g.w/2).toFixed(1)}px,${(g.y-h/2-56).toFixed(1)}px) rotate(${(g.rot||0).toFixed(1)}deg) scale(${g.s.toFixed(3)})`}
 function ghostMove(x,y,first){if(!gh)return;const vx=first?0:x-gh.x;gh.x=x;gh.y=y;gh.rot=clamp((gh.rot||0)*.7+vx*.6,-18,18);ghostDraw()}
 function hitShell(x,y){ndc.set(x/vw*2-1,-(y/vh)*2+1);ray.setFromCamera(ndc,cam);con.updateMatrixWorld(true);const h=ray.intersectObject(shell,false)[0];return h||null}
 async function ghostDrop(){if(!gh)return;const g=gh;gh=null;const h=hitShell(g.x,g.y-56);
  if(h&&h.face){const p=con.worldToLocal(h.point.clone()),n=h.face.normal.clone();
-  const o={id:g.id,p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],n:[+n.x.toFixed(3),+n.y.toFixed(3),+n.z.toFixed(3)],r:+(-(g.rot||0)*Math.PI/180*.5+(Math.random()-.5)*.25).toFixed(3),s:1.7};
+  const o={id:g.id,p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],n:[+n.x.toFixed(3),+n.y.toFixed(3),+n.z.toFixed(3)],r:+(-(g.rot||0)*Math.PI/180*.5+(Math.random()-.5)*.25).toFixed(3),s:decW(g.id)};pushRecent(g.id);
   deco=deco.filter(q=>q.id!==g.id);deco.push(o);st.set('hm_deco',deco);decoOrder();
   await tween(110,t=>{g.s=1.05-.2*t;g.el.style.opacity=String(1-t);ghostDraw(g)},E.in);g.el.remove();
   await makeDecal(o);SFX.stamp();buzz(14);renderTray();return}
  dkHint(dkt('miss'));const x0=g.x,y0=g.y,hm=g.home||{x:vw/2,y:80};await tween(260,t=>{g.x=x0+(hm.x-x0)*t;g.y=y0+(hm.y+56-y0)*t;g.s=1.05-.6*t;g.el.style.opacity=String(1-t*.8);ghostDraw(g)},E.io);g.el.remove();SFX.tick()}
 // トレイから取り出す
 $('#dkTray').addEventListener('pointerdown',e=>{const it=e.target.closest('.dk-it');if(!it||busy||gh)return;e.preventDefault();const id=it.dataset.id;
- if(id!=='heisei'&&!clears[id]){it.classList.remove('shake');void it.offsetWidth;it.classList.add('shake');SFX.no?SFX.no():SFX.tick();const g=G.find(q=>q.id===id);dkHint(dkt('lock').replace('##',misOf(g)));return}
+ if(!owns(id)){it.classList.remove('shake');void it.offsetWidth;it.classList.add('shake');SFX.no?SFX.no():SFX.tick();const g=G.find(q=>q.id===id);dkHint(dkt('lock').replace('##',misOf(g)));return}
  it.classList.add('pdn');dkPtr={mode:'pend',id:e.pointerId,el:it,x:e.clientX,y:e.clientY,tid:id,mouse:e.pointerType==='mouse'};
  dkPtr.lp=setTimeout(()=>{if(dkPtr&&dkPtr.mode==='pend')startTrayDrag(dkPtr.lx||dkPtr.x,dkPtr.ly||dkPtr.y)},260)});
 function startTrayDrag(x,y){const q=dkPtr;q.mode='ghost';clearTimeout(q.lp);ghostStart(q.tid,x,y,q.el);try{$('#dk').setPointerCapture(q.id)}catch(_){}}
@@ -1366,8 +1397,18 @@ $('#dk').addEventListener('pointermove',e=>{if(!dkPtr||e.pointerId!==dkPtr.id)re
  if(dkPtr.mode==='ghost'){ghostMove(e.clientX,e.clientY);return}
  const dx=e.clientX-dkPtr.x,dy=e.clientY-dkPtr.y;if(!dkPtr.moved&&Math.hypot(dx,dy)>7){dkPtr.moved=true;clearTimeout(dkPtr.lp);spin.drag=true}
  if(dkPtr.moved){spin.y=dkPtr.sy+dx*.008;spin.x=clamp(dkPtr.sx+dy*.004,-.5,.5);spin.vx=spin.vy=0;dirty=true}});
-const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=null;clearTimeout(q.lp);if(q.mode==='pend'){q.el.classList.remove('pdn');const g=TRAY.find(x=>x.id===q.tid);if(g)dkHint(dkt('done').replace('##',misOf(g)));return}spin.drag=false;if(q.el)q.el.classList.remove('pdn');if(q.mode==='ghost')ghostDrop()};
-$('#dk').addEventListener('pointerup',dkEnd);$('#dk').addEventListener('pointercancel',dkEnd);
+const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=null;clearTimeout(q.lp);if(q.mode==='pend'){q.el.classList.remove('pdn');placeCenter(q.tid);return}spin.drag=false;if(q.el)q.el.classList.remove('pdn');if(q.mode==='ghost')ghostDrop()};
+$('#dk').addEventListener('pointerup',dkEnd);
+/* タップしたシールは本体の真ん中あたりに貼る（あとから長押しで はがして動かせる） */
+async function placeCenter(id){if(!owns(id)||busy)return;closeAll();con.updateMatrixWorld(true);
+ for(let k=0;k<8;k++){const v=con.localToWorld(new THREE.Vector3((Math.random()-.5)*CW*.5,(Math.random()-.2)*CH*.35,CD/2)).project(cam);const x=(v.x+1)/2*vw,y=(1-v.y)/2*vh,h=hitShell(x,y);
+  if(h&&h.face){const p=con.worldToLocal(h.point.clone()),n=h.face.normal.clone();const o={id,p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],n:[+n.x.toFixed(3),+n.y.toFixed(3),+n.z.toFixed(3)],r:+((Math.random()-.5)*.5).toFixed(3),s:decW(id)};
+   deco=deco.filter(q=>q.id!==id);deco.push(o);st.set('hm_deco',deco);pushRecent(id);await makeDecal(o);SFX.stamp();buzz(14);renderTray();dkHint(dkt('peel2'));return}}}
+// 一覧（すべてのシール）
+$('#dkAllB').onclick=()=>{$('#dkAll').classList.contains('on')?closeAll():openAll()};$('#dkAllX').onclick=()=>{SFX.tick();closeAll()};
+$('#dkAll').addEventListener('click',e=>{if(e.target.id==='dkAll'){closeAll();return}const it=e.target.closest('.dk-it');if(!it)return;const id=it.dataset.id;
+ if(!owns(id)){it.classList.remove('shake');void it.offsetWidth;it.classList.add('shake');try{SFX.tick()}catch(_){}const g=G.find(q=>q.id===id);if(g)dkHint(dkt('lock').replace('##',misOf(g)));return}
+ try{SFX.btn()}catch(_){}placeCenter(id)});$('#dk').addEventListener('pointercancel',dkEnd);
 dkBadge();window.__dkReady=true;dkTexts();
 layout();requestAnimationFrame(loop);
 const firstVisit=!st.get('hm_theme',null)||/[?&]intro\b/.test(location.search);
