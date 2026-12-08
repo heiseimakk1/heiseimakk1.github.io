@@ -953,10 +953,10 @@ const LOGO_AR={"sea": 6.7045, "manekoto": 1.8019, "shasou": 4.069, "ari": 2.6854
 const DK={dkT:['シール','Stickers'],dkS:['ミッションを達成すると、そのゲームのロゴシールがもらえます','Complete a game’s mission to earn its logo sticker'],dkDone:['できた','Done'],dkTest:['テスト用：全部達成したことにする / もどす','Test: mark all missions done / undo'],vback:['カセットにもどる','Back to cartridges'],
  drag:['ドラッグで本体に貼る ・ 長押しで はがす','Drag to stick · Long-press to peel'],lock:['ミッション：##','Mission: ##'],done:['達成済み：##','Done: ##'],got:['ミッション達成！ ロゴシールを手に入れた','Mission complete! You got a logo sticker'],peel:['はがした。別の場所に貼れます','Peeled. Stick it somewhere else'],miss:['本体の上で はなしてね','Release it over the console']};
 const dkt=k=>DK[k][L];
-/* 各ゲームのミッション（2026-12-08 ユーザー決定。SEA YOU AGAIN は相談中） */
+/* 各ゲームのミッション（2026-12-08 ユーザー決定） */
 const MIS={shasou:['終点まで走りきる','Ride all the way to the last station'],manekoto:['小鳥に言葉を1つ覚えさせる','Teach the bird one word'],ari:['ゾウを倒す','Defeat the elephant'],
  niku:['60秒 生き残る','Survive for 60 seconds'],gyakusou:['2分間 逆走しつづける','Keep going the wrong way for 2 minutes'],yutuber:['Sランクの撮れ高を撮る','Capture an S-rank shot'],
- nebo:['最後のステージまでクリアする','Clear every stage, up to the last one'],sea:['準備中','Coming soon'],shiji:['最後までクリアする','Beat the game to the very end'],
+ nebo:['最後のステージまでクリアする','Clear every stage, up to the last one'],sea:['深海の底までたどり着く','Reach the bottom of the deep sea'],shiji:['最後までクリアする','Beat the game to the very end'],
  kiai:['1等を当てる','Win the 1st prize'],tairyou:['写真を1回、商品にする','Turn a photo into a product']};
 const misOf=g=>`『${g.t[L]}』 ${(MIS[g.id]||MIS.sea)[L]}`;
 let clears={};try{clears=JSON.parse(localStorage.getItem('heisei_clear')||'{}')||{}}catch(e){}
