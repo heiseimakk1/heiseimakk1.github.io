@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>平成末期 ゲーム作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho+B1:wght@800&family=Unbounded:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 小さなゲームスタジオの店先。明るく、すぐ遊べる
+   IDEA: 作品が並ぶ棚。手に取る（タップ）と画面いっぱいに広がり、横にめくって次の作品へ
+   PICTURE: 各作品のキービジュアル（PCは横長、スマホは縦長）
+   COLOUR/TYPE: 夜の藍 #14131c、紙の白、差し色は夕焼けの橙 #ff7a3d。朱のハンコ #d8262c。Zen Kaku Gothic New
+   LAYOUT: 上にロゴと言語切替 → 作品の棚（スマホ1列／PC 2〜3列）→ タップで全画面ビューア */
+:root{color-scheme:dark;--bg:#14131c;--card:#1e1c29;--ink:#f4efe6;--sub:#a7a1b8;--acc:#ff7a3d;--line:#2e2b3d;--shu:#d8262c;--ease:cubic-bezier(.22,.8,.2,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img{-webkit-user-drag:none;-webkit-touch-callout:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+body.lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1180px;margin:0 auto;padding:30px max(4vw,16px) 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand img{display:block;width:clamp(200px,44vw,340px);height:auto}
+.brand p{margin:10px 0 0;color:var(--sub);font-size:14px}
+.lang{display:flex;background:#24212f;border:1px solid var(--line);border-radius:12px;padding:3px}
+.lang button{min-width:64px;min-height:40px;border:0;border-radius:9px;background:none;color:var(--sub);font:700 13px 'Zen Kaku Gothic New',system-ui}
+.lang button.on{background:var(--ink);color:var(--bg)}
+button,.card{transition:scale .14s var(--ease),translate .14s var(--ease),filter .14s}
+button.pdn,.card.pdn{scale:.97;translate:0 1px;filter:brightness(.9)}
+</style>
+<header class="top">
+ <div class="brand"><img src="img/heisei.webp" alt="平成末期" width="1050" height="290"><p data-t="lead">さわると広がる、遊べる作品の棚。</p></div>
+ <div class="lang" role="group" aria-label="Language"><button data-l="ja">日本語</button><button data-l="en">English</button></div>
+</header>
+
+<style>
+.shelf{max-width:1180px;margin:0 auto;padding:18px max(4vw,16px) 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px}
+.card{display:block;width:100%;padding:0;text-align:left;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 10px 24px #0006;cursor:pointer;font:inherit}
+.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.th{position:relative;aspect-ratio:16/10;background:#0b0a10;overflow:hidden}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+@media (hover:hover){.card:hover .th img{transform:scale(1.035)}.card:hover{border-color:#4a4560}}
+@media (max-width:640px){.th{aspect-ratio:4/5}.shelf{gap:22px}}
+.bd{padding:14px 16px 16px}
+.bd h2{margin:0;font-size:19px;line-height:1.3;font-weight:900}
+.bd p{margin:6px 0 10px;color:var(--sub);font-size:13.5px;line-height:1.65}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:#d8d2e6}
+.tags span.k{border-color:#5b3a2c;color:#ffc7a8;background:#2a1b17}
+.foot{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 40px;color:#6f6a82;font-size:12px}
+
+/* 遊んだ印のハンコ */
+.stamp{position:absolute;right:10px;top:10px;width:64px;height:64px;pointer-events:none;rotate:-12deg;filter:drop-shadow(0 2px 3px #0007);opacity:.93}
+.stamp svg{width:100%;height:100%;display:block}
+.stamp.press{animation:stampIn .62s var(--ease) both}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.6) translateY(-14px);filter:blur(2px) drop-shadow(0 18px 18px #0008)}
+ 55%{opacity:1;transform:scale(.88);filter:blur(0) drop-shadow(0 1px 1px #0009)}
+ 72%{transform:scale(1.06)}100%{opacity:.93;transform:scale(1)}}
+.th.shake{animation:thShake .32s linear}
+@keyframes thShake{25%{translate:1.5px 1px}50%{translate:-1px -1px}75%{translate:.5px 1px}}
+.ink{position:absolute;right:42px;top:42px;width:4px;height:4px;border-radius:50%;background:var(--shu);pointer-events:none;opacity:0}
+.ink.go{animation:inkOut .5s ease-out both}
+@keyframes inkOut{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.4)}}
+</style>
+<main class="shelf" id="shelf" aria-label="ゲーム一覧"></main>
+<p class="foot" data-t="foot">遊んだ作品には「遊」のハンコが押されます（この端末だけの記録です）。</p>
+
+<style>
+/* ===== 全画面ビューア：その作品の絵とプレイ画面を横にめくる ===== */
+.vw{position:fixed;inset:0;z-index:50;visibility:hidden;display:flex;flex-direction:column}
+.vw.open{visibility:visible}
+.vw .scrim{position:absolute;inset:0;background:#0b0a10;opacity:0;transition:opacity .45s var(--ease)}
+.vw.open .scrim{opacity:1}
+.stage{position:relative;flex:none;width:100%;height:min(125vw,calc(100dvh - 300px));touch-action:pan-x}
+.track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;opacity:0;transition:opacity .2s}
+.track::-webkit-scrollbar{display:none}
+.vw.ready .track{opacity:1}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;position:relative;overflow:hidden;background:#0b0a10}
+.slide img{position:absolute;inset:0;width:100%;height:100%}
+.slide .bg{object-fit:cover;filter:blur(22px) brightness(.42) saturate(1.2);transform:scale(1.15)}
+.slide .fg{object-fit:contain}
+.slide.kv .fg{object-fit:cover}
+.slide .fg{transform:scale(1.03);transition:transform 1s var(--ease)}
+.slide.on .fg{transform:scale(1)}
+.cap{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:#000b;color:#fff;font:700 11.5px 'Zen Kaku Gothic New',system-ui;letter-spacing:.04em;backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.vw.ready .cap{opacity:1}
+.stage .fade{position:absolute;inset:auto 0 0 0;height:48px;background:linear-gradient(transparent,#0b0a10);pointer-events:none}
+.info{position:relative;flex:1 1 auto;display:flex;flex-direction:column;padding:10px 22px calc(22px + env(safe-area-inset-bottom));overflow:auto;opacity:0;translate:0 16px;transition:opacity .45s var(--ease) .05s,translate .55s var(--ease) .05s}
+.vw.ready .info{opacity:1;translate:0 0}
+.info h3{margin:0;font-size:clamp(22px,5.6vw,34px);line-height:1.25;font-weight:900}
+.info p{margin:8px 0 12px;color:#cfc9dc;font-size:14.5px;line-height:1.7;max-width:46em}
+.info .tags{margin-bottom:16px}
+.play{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:auto;min-height:56px;width:100%;box-sizing:border-box;border-radius:16px;background:#0b0a10;color:#fff;text-decoration:none;isolation:isolate;
+ box-shadow:0 0 22px #ff5a7a55,0 0 44px #ff7a3d2e;transition:scale .14s var(--ease),filter .14s,box-shadow .3s}
+.play::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(90deg,#ff7a3d,#ff3d8b,#8b5cff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.play .pe{font:800 22px/1 'Unbounded',system-ui;letter-spacing:.06em;background:linear-gradient(90deg,#ffb07a,#ff6fa8,#b89bff);-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:2px}
+.play .pj{font:700 12px/1 'Zen Kaku Gothic New',system-ui;letter-spacing:.3em;color:#ffffffaa}
+@media (hover:hover){.play:hover{box-shadow:0 0 30px #ff5a7a88,0 0 60px #ff7a3d44}}
+.play.pdn{scale:.97;filter:brightness(1.15)}
+.vstamp{position:absolute;right:14px;top:calc(62px + env(safe-area-inset-top));width:70px;height:70px;rotate:-12deg;opacity:.93;filter:drop-shadow(0 2px 4px #0008);z-index:2;pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;justify-content:space-between;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s}
+.vw.ready .bar{opacity:1}
+.bar>*{pointer-events:auto}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#000a;color:#fff;display:grid;place-items:center;backdrop-filter:blur(6px)}
+.x svg{width:18px;height:18px}
+.count{padding:6px 12px;border-radius:999px;background:#000a;color:#fff;font:700 13px 'Zen Kaku Gothic New',system-ui;backdrop-filter:blur(6px);letter-spacing:.06em}
+.dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s}
+.vw.ready .dots{opacity:1}
+.dots i{width:6px;height:6px;border-radius:3px;background:#fff5;transition:width .35s var(--ease),background .35s}
+.dots i.on{width:18px;background:#fff}
+.nav{position:absolute;top:50%;z-index:3;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:0;background:#000a;color:#fff;display:none;place-items:center;backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.nav svg{width:20px;height:20px}
+.nav.l{left:14px}.nav.r{right:14px}
+.vw.ready .nav{opacity:1}
+.nav[disabled]{opacity:.2!important}
+@media (hover:hover) and (pointer:fine){.nav{display:grid}}
+@media (min-width:900px){
+ .vw{align-items:center;justify-content:center;padding:70px 40px 30px}
+ .stage{width:min(1100px,100%,calc((100vh - 280px)*1.6));height:auto;aspect-ratio:16/10;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px #000a}
+ .stage .fade{display:none}
+ .info{flex:none;overflow:visible;margin-top:22px;width:min(1100px,100%,calc((100vh - 280px)*1.6));padding:0;display:grid;grid-template-columns:1fr auto;column-gap:30px;align-items:end}
+ .info h3,.info p,.info .tags{grid-column:1}
+ .info .tags{margin-bottom:0}
+ .info .play{grid-column:2;grid-row:1/4;width:auto;padding:0 40px;margin:0}
+ .vstamp{right:12px;top:12px}
+}
+.ghost{position:fixed;z-index:60;object-fit:cover;pointer-events:none;will-change:left,top,width,height;box-shadow:0 30px 80px #0009}
+</style>
+<div class="vw" id="vw" role="dialog" aria-modal="true" aria-label="作品">
+ <div class="scrim"></div>
+ <div class="bar"><span class="count" id="count">1 / 4</span><button class="x" id="close" aria-label="閉じる"><svg viewBox="0 0 10 10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div>
+ <div class="stage" id="stage">
+  <div class="track" id="track"></div>
+  <div class="fade"></div>
+  <button class="nav l" id="prev" aria-label="前へ"><svg viewBox="0 0 10 10"><path d="M6.5 1.5L3 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="nav r" id="next" aria-label="次へ"><svg viewBox="0 0 10 10"><path d="M3.5 1.5L7 5 3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="vstamp" id="vstamp" hidden></span>
+ </div>
+ <div class="info" id="info"></div>
+</div>
+
+
+<style>
+/* ===== 演出テスト ===== */
+.th{perspective:900px}
+.tilt{position:absolute;inset:0;overflow:hidden;transition:transform .5s cubic-bezier(.2,.9,.25,1.25)}
+.tilt img{backface-visibility:hidden;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.9,.25,1.25),filter .4s}
+.th>img{display:none}
+.card:hover .th img{transform:none}
+.sheen{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#fff9 0,#fff3 18%,transparent 45%)}
+.sheen::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay;background:linear-gradient(115deg,transparent 30%,#ffffff55 calc(var(--mx,50%) - 10%),transparent calc(var(--mx,50%) + 12%))}
+.scan,.mos,.pstart{position:absolute;inset:0;pointer-events:none;opacity:0}
+.mos{width:100%;height:100%;image-rendering:pixelated}
+.pstart{inset:auto 0 12% 0;text-align:center;font:900 clamp(14px,2.2vw,20px)/1 'Courier New',monospace;letter-spacing:.18em;color:#fff;text-shadow:0 0 6px #ff7a3d,2px 2px 0 #000}
+body.m-tilt .card.live .tilt{transition:transform .08s linear}
+body.m-tilt .card.live .tilt img{transition:transform .08s linear,filter .4s}
+
+
+ linear-gradient(115deg,transparent calc(var(--mx,50%) - 30%),#ffffff40 calc(var(--mx,50%) - 4%),#ffffff70 var(--mx,50%),#ffffff40 calc(var(--mx,50%) + 4%),transparent calc(var(--mx,50%) + 30%))}
+
+/* 光：やわらかいにじみ（soft-light）＋うすい虹色の帯。暗い絵ほど控えめ（--sk） */
+.shine{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;border-radius:inherit;
+ mix-blend-mode:soft-light;background:radial-gradient(ellipse 70% 60% at var(--mx,50%) var(--my,50%),#ffffffb0 0,#ffffff40 35%,transparent 70%)}
+.shine::after{content:"";position:absolute;inset:-20%;mix-blend-mode:screen;opacity:.55;filter:blur(6px);
+ background:linear-gradient(118deg,transparent calc(var(--mx,50%) - 28%),#ffd9a81a calc(var(--mx,50%) - 12%),#ffffff26 calc(var(--mx,50%) - 4%),#c9f2ff22 calc(var(--mx,50%) + 4%),#e3c9ff1a calc(var(--mx,50%) + 12%),transparent calc(var(--mx,50%) + 28%))}
+body.m-tilt .card.live .shine{opacity:var(--sk,.8)}
+
+/* 外枠：プリズムのように色がなめらかに流れる細い縁 */
+@property --pa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.card{position:relative}
+.card::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:inherit;padding:.75px;
+ background:conic-gradient(from var(--pa),#ffffffe6,#fff1f4cc 14%,#ffffff66 26%,#eef6ffcc 40%,#ffffffee 52%,#f3fff8bb 64%,#ffffff55 76%,#f6efffcc 88%,#ffffffe6);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ opacity:0;transition:opacity .45s;animation:prism 4s linear infinite}
+@keyframes prism{to{--pa:360deg}}
+.card.live::after{opacity:.85}
+.card.live{border-color:transparent;box-shadow:0 14px 34px #0008,0 0 0 .5px #ffffff26,inset 0 1px 0 #ffffff33,0 0 26px -10px #e8f0ff55}
+@media (prefers-reduced-motion:reduce){.card::after{animation:none}}
+
+/* スマホ：スクロールは端末そのままの慣性で、止まる場所は固定しない（途中で引っかからない） */
+
+.tilt img{opacity:0;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.25,1.25),filter .4s}
+.tilt.ready img{opacity:1}
+@media (hover:none){.tilt img{transition:opacity .45s ease,filter .4s;will-change:transform}.shine{transition:none}}
+
+#info p{transition:opacity .16s ease,transform .16s ease}
+#info p.swap{opacity:0;transform:translateY(4px)}
+
+@media (max-width:640px){
+ .top{position:relative;align-items:flex-start;padding-top:22px}
+ .lang{position:absolute;top:22px;right:max(4vw,16px);padding:2px;border-radius:9px}
+ .lang button{min-width:0;min-height:30px;padding:0 9px;font-size:11px;border-radius:7px}
+}
+
+/* 大量生産メーカー：正式ロゴをパーツのまま置き、スクロール／マウスでパーツごとに動かす */
+/* iPhoneは影（filter）の範囲で切り取られるので、まわりに大きめの余白をとって、動いたパーツが見切れないようにする */
+.svgl{position:absolute;left:calc(2.5% - 90px);top:calc(3% - 90px);width:calc(44% + 180px);padding:90px;box-sizing:border-box;pointer-events:none;filter:drop-shadow(3px 9px 9px #0006);will-change:transform}
+.svgl svg{display:block;width:100%;height:auto;aspect-ratio:1319/1051;overflow:visible}
+@media (max-width:640px){.svgl{left:calc(3% - 90px);top:calc(2.5% - 90px);width:calc(74% + 180px)}}
+@media (hover:hover) and (pointer:fine){.svgl,.tlogo g{transition:transform .5s cubic-bezier(.2,.9,.25,1.25)}}
+.tilt img.vanish{transition:opacity 1.1s ease,transform .5s cubic-bezier(.2,.9,.25,1.25)!important}
+.card.live .tilt img.vanish{opacity:0!important}
+body.m-tilt .card.live .fgi{filter:drop-shadow(0 14px 14px #000a)}
+/* ブラウン管 */
+body.m-crt .scan{opacity:.55;background:repeating-linear-gradient(0deg,#0006 0 1px,transparent 1px 3px)}
+body.m-crt .tilt img{filter:brightness(.62) saturate(.8)}
+body.m-crt .card.live .tilt img{filter:none}
+body.m-crt .card.on .tilt{animation:crtOn .62s cubic-bezier(.2,.8,.2,1) both}
+@keyframes crtOn{0%{transform:scale(1,.012);filter:brightness(3)}18%{transform:scale(1.02,.012);filter:brightness(4)}40%{transform:scale(1,1.04);filter:brightness(1.8) contrast(1.3)}62%{transform:scale(1,.98)}100%{transform:none;filter:none}}
+body.m-crt .card.off .tilt{animation:crtOff .36s ease-in both}
+@keyframes crtOff{0%{transform:none}55%{transform:scale(1,.01);filter:brightness(3)}100%{transform:scale(.01,.01);filter:brightness(4);opacity:.2}}
+body.m-crt .card.live .scan{opacity:.25}
+body.m-crt .card.live .bgi{animation:rgb 1.2s steps(2) .5s}
+@keyframes rgb{0%{filter:drop-shadow(2px 0 0 #f004) drop-shadow(-2px 0 0 #0ff4)}100%{filter:none}}
+/* モザイク */
+body.m-mos .mos{opacity:1}
+body.m-mos .card.clear .mos{opacity:0}
+/* PRESS START */
+body.m-ps .card.live .pstart{opacity:1;animation:blink .8s steps(1) infinite}
+body.m-ps .card.live .tilt{transform:scale(1.04)}
+@keyframes blink{50%{opacity:0}}
+/* スマホのスクロール：ぷるん */
+.shelf{will-change:transform}
+.card{transform-origin:50% 50%;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+/* 演出の切りかえ */
+.fxsw{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));translate:-50% 0;z-index:40;display:flex;gap:4px;padding:4px;border-radius:14px;background:#0b0a10e6;border:1px solid #3a3650;backdrop-filter:blur(8px);box-shadow:0 10px 30px #0008}
+.fxsw button{border:0;border-radius:10px;min-height:40px;padding:0 12px;background:none;color:#a7a1b8;font:700 12.5px 'Zen Kaku Gothic New',system-ui;white-space:nowrap}
+.fxsw button.on{background:var(--acc);color:#1b0d05}
+.fxlab{white-space:nowrap;position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));translate:-50% 0;z-index:40;color:#a7a1b8;font:700 11px 'Zen Kaku Gothic New';background:#0b0a10cc;padding:3px 10px;border-radius:999px}
+.vw.open~.fxsw,.vw.open~.fxlab{display:none}
+@media (prefers-reduced-motion:reduce){.card{transform:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.15" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+ <symbol id="hanko" viewBox="0 0 100 100"><g filter="url(#rough)"><g filter="url(#grain)">
+  <circle cx="50" cy="50" r="44" fill="none" stroke="#d8262c" stroke-width="6.5"/>
+  <circle cx="50" cy="50" r="36.5" fill="none" stroke="#d8262c" stroke-width="2"/>
+  <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="'Shippori Mincho B1',serif" font-weight="800" font-size="46" fill="#d8262c">遊</text>
+ </g></g></symbol>
+</svg>
+
+<script>
+{
+const G=[
+ {id:'sea',url:'https://heiseimakk1.github.io/sea-you-again/',t:['SEA YOU AGAIN','SEA YOU AGAIN'],d:['魂になって魚に乗り移りながら、光の届かない未知の海底へ潜っていく。光と影の織りなす美麗な探索ゲーム。','As a soul, possess fish after fish and dive toward an unknown, lightless seabed. A beautiful exploration game woven from light and shadow.'],k:[['2D探索','2D exploration'],['2Dアクション','2D action'],['ストーリー','Story'],['ドット絵','Pixel art'],['雰囲気ゲー','Atmospheric']]},
+ {id:'manekoto',url:'https://heiseimakk1.github.io/mane-koto/',t:['まねして！小鳥ちゃん','Copy Me Little Bird'],d:['小鳥たちにマイクで何度も話しかけると、言葉をまねして覚える。お迎えガチャで出会った子を育てる育成ゲーム。（マイクを使います）','Talk to your birds through the mic again and again, and they learn to copy your words. Meet your bird through a gacha and raise it. (Uses your microphone)'],k:[['育成ゲーム','Raising sim'],['マイク対応','Mic support'],['ガチャ','Gacha'],['3D','3D']]},
+ {id:'gyakusou',url:'https://heiseimakk1.github.io/gyakusou-highway/',t:['逆走ハイウェイ','Wrong Way Highway'],d:['おじいちゃんの原付で高速道路を逆走。対向車をギリギリでかわして、どこまで走れるか。','Grandpa rides his scooter the wrong way down the highway. Dodge traffic by a hair and see how far he gets.'],k:[['3Dアクション','3D action'],['よけゲー','Dodge'],['エンドレス','Endless'],['バカゲー','Absurd']]},
+ {id:'ari',url:'https://heiseimakk1.github.io/ari-vs-zou/',t:['アリvsゾウ','Ant vs Elephant'],d:['体力1の「最強のアリ」が、体力60億のゾウにまじめに挑む。レベルアップで強くなる格闘アクションゲーム。','The "strongest ant" with 1 HP seriously takes on a 6-billion-HP elephant. A fighting action game where you level up as you go.'],k:[['格闘アクション','Fighting action'],['3D','3D'],['レベルアップ','Level up'],['バカゲー','Absurd']]},
+ {id:'shasou',url:'https://heiseimakk1.github.io/shasou/',t:['車窓でGO!','Train Window GO!'],d:['電車の窓の外を、妄想のだれかがジャンプで並走する。路線図で行き先を選ぶドット絵のローグライト。','Someone you imagine runs and jumps alongside your train. A pixel-art roguelite where you pick your route on a subway map.'],k:[['2Dアクション','Platformer'],['高難度','Hard'],['ローグライト','Roguelite'],['ドット絵','Pixel art'],['1ボタン','One button']]},
+ {id:'yutuber',url:'https://heiseimakk1.github.io/yutuber/',t:['幽tuber','YU-tuber'],d:['夜の旧校舎で心霊配信。撮れ高を狙うほど、こわいことが起きる。','Livestream a haunted school at night. The better the footage, the scarier it gets.'],k:[['3Dホラー','3D horror'],['探索','Exploration'],['撮影','Camera'],['ストーリー','Story'],['マイク対応','Mic support']]},
+ {id:'hum',url:'https://heiseimakk1.github.io/hanauta-bgm/',t:['鼻ウタはゲームを彩る','Hum to Game BGM'],d:['あなたの入れた鼻歌が、ピコピコなゲーム音楽になる。','Your humming turns into beepy retro game music.'],k:[['音楽ツール','Music tool'],['マイク対応','Mic support'],['ゲーム音楽','Game music'],['ドット絵','Pixel art']]},
+ {id:'niku',url:'https://heiseimakk1.github.io/nigeniku/',t:['逃げ肉','Run, Meat, Run'],d:['網の上の肉になって、四方から伸びるトングから逃げ続ける。焼けるほど危なくなる。','You are the meat on the grill. Dodge tongs from every side — the more done you are, the more danger.'],k:[['2Dアクション','2D action'],['よけゲー','Dodge'],['スコアアタック','Score attack'],['バカゲー','Absurd']]},
+ {id:'nebo',url:'https://heiseimakk1.github.io/nebo/',t:['ネボケモンスター 学校が来い／会社が来い','Sleepyhead Monster: School, Come to Me'],d:['学校に行くのがだるいなら、学校から来い。学校を打ち飛ばして、自宅まで何打で届くかの破壊ゴルフ。','Too tired for school? Make the school come to you. Demolition golf from campus to your bed.'],k:[['3D','3D'],['物理演算','Physics'],['破壊ゴルフ','Demolition golf'],['バカゲー','Absurd']]},
+ {id:'shiji',url:'https://heiseimakk1.github.io/shiji-kome/',t:['指示コメと戦うゲーム','Spoiler Comments'],d:['配信のコメントに、この先の展開をネタバレされながら進む。時間を止めて戦う2Dアクション。','Stream comments keep spoiling what comes next. A 2D action game where you stop time and fight back.'],k:[['2Dアクション','Platformer'],['高難度','Hard'],['ストーリー','Story'],['時間操作','Time control'],['ドット絵','Pixel art'],['メタ','Meta']]},
+ {id:'kiai',url:'https://heiseimakk1.github.io/kiai-jumbo/',t:['気合いジャンボ','Guts Jumbo'],d:['ボタン連打で宝くじを買い続け、1等を気合いで当てるゲーム。','Mash the button to keep buying lottery tickets and hit the jackpot through sheer guts.'],k:[['連打','Button mash'],['確率','Odds'],['バカゲー','Absurd']]},
+ {id:'tairyou',url:'https://heiseimakk1.github.io/tairyou-seisan/',t:['大量生産メーカー','Mass Production Maker'],d:['写真1枚が工場で量産されて、商品になってジャラジャラあふれ出す。','One photo goes into the factory and pours out as a flood of merchandise.'],k:[['写真で遊ぶ','Your photo'],['3D','3D'],['眺めて楽しむ','Watch & enjoy'],['バカゲー','Absurd']]}];
+const SS={hum:3,manekoto:4,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3};
+const T={lead:['さわると広がる、遊べる作品の棚。','A shelf of games. Tap one to open it up.'],foot:['遊んだ作品には「遊」のハンコが押されます（この端末だけの記録です）。','Games you have played get a red "played" stamp (saved on this device only).'],play:['あそぶ','Play'],list:['ゲーム一覧','Games'],close:['閉じる','Close'],prev:['前へ','Previous'],next:['次へ','Next']};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let L=store.get('hm_lang2',null);if(L==null)L=/^ja/i.test(navigator.language||'ja')?0:1;
+const played=store.get('hm_played',{}); // id -> 'new'（次に来た時に押す） | 'done'
+const SP=matchMedia('(max-width:640px)');const src=id=>`img/${SP.matches?'sp':'pc'}/${id}.webp`;
+const L3=new Set(['sea','hum','niku','yutuber']);const FG=new Set(['hum','sea','shasou','manekoto','ari','niku','gyakusou','yutuber','nebo','shiji','kiai']);const lay=(id,k)=>`img/${SP.matches?'sp':'pc'}-${k}/${id}.webp`;
+const stampSVG='<svg viewBox="0 0 100 100"><use href="#hanko"/></svg>';
+
+/* ---- 画面の操作音（シンプル系・ガラス）。ひらく／めくる／とじる／ことば切替 ---- */
+let AC=null;const ac=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+function tone(f1,f2,dur,vol,type='sine',when=0){const a=ac();if(!a)return;const t=a.currentTime+.005+when,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur*.8);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function air(dur,vol,f1,f2){const a=ac();if(!a)return;const t=a.currentTime+.005,n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*dur|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0004,t+dur);n.connect(f).connect(g).connect(a.destination);n.start(t)}
+const SFX={open(){air(.32,.05,600,2600);tone(784,1175,.16,.035,'sine',.05)},close(){air(.26,.045,2400,500);tone(988,659,.14,.03)},page(){tone(1318,1568,.06,.03,'triangle')},lang(up){tone(up?1046:880,up?1318:784,.09,.05)},go(){tone(659,988,.12,.05,'triangle');tone(988,1318,.16,.04,'triangle',.07)}};
+
+/* ---- 棚 ---- */
+function render(){document.documentElement.lang=L?'en':'ja';document.title=L?'Heisei Makki — Games':'平成末期 ゲーム作品集';
+ $$('[data-t]').forEach(e=>e.textContent=T[e.dataset.t][L]);$('#shelf').setAttribute('aria-label',T.list[L]);
+ $('#close').setAttribute('aria-label',T.close[L]);$('#prev').setAttribute('aria-label',T.prev[L]);$('#next').setAttribute('aria-label',T.next[L]);
+ $$('.lang button').forEach(b=>b.classList.toggle('on',(b.dataset.l==='en')===!!L));
+ $('#shelf').innerHTML=G.map((g,i)=>`<button class="card" type="button" data-i="${i}">
+  <div class="th"><div class="tilt"><img class="bgi" src="${lay(g.id,'bg')}" alt="" ${i>2?'loading="lazy"':''} decoding="async">${L3.has(g.id)?`<img class="l1i${g.id==='yutuber'?' vanish':''}" src="${lay(g.id,'l1')}" alt="" decoding="async"><img class="l2i" src="${lay(g.id,'l2')}" alt="" decoding="async">`:''}${FG.has(g.id)?`<img class="fgi" src="${lay(g.id,'fg')}" alt="" decoding="async">`:''}${g.id==='tairyou'?'<div class="svgl"></div>':''}<canvas class="mos"></canvas><span class="scan"></span><span class="pstart">PRESS START</span></div><span class="shine"></span>${played[g.id]==='done'?`<span class="stamp">${stampSVG}</span>`:''}</div>
+  <div class="bd"><h2>${esc(g.t[L])}</h2><p>${esc(g.d[L])}</p><div class="tags">${g.k.map((x,j)=>`<span${j?'':' class="k"'}>${esc(x[L])}</span>`).join('')}</div></div></button>`).join('');
+ injectSvgl();if(isOpen)fillInfo(gi);}
+
+/* ---- 全画面ビューア：カードから広がる → 横スワイプでその作品のプレイ画面をめくる → 元のカードへ戻る ---- */
+const vw=$('#vw'),track=$('#track'),stage=$('#stage');let gi=0,cur=0,n=1,isOpen=false,busy=false;
+const shots=i=>{const g=G[i];return[src(g.id)].concat(Array.from({length:SS[g.id]||0},(_,k)=>`img/ss/${g.id}-${k+1}.webp`))};
+const CAP=['プレイ画面','Gameplay'];
+
+/* スライドごとの説明（1枚目＝いつもの紹介文、2枚目以降＝その画面の説明） */
+const SD={
+hum:[['マイクに鼻歌を入れるだけ。自分の声が、ピコピコなゲーム音楽に変わる。','Just hum into the mic and your voice becomes beepy game music.'],
+ ['同じ鼻歌が、オープニング、町、戦闘曲、ラスボスなど6つの曲に変身する。','One hum becomes six tracks: opening, town, battle, final boss and more.'],
+ ['録音だけでなく、音声ファイルを読み込んで変換することもできる。','You can also load an audio file instead of recording.']],
+shasou:[['夕焼けの街を、窓の外のだれかがジャンプで駆け抜ける。タップでジャンプ、長押しで高く。','Someone races past the sunset city outside your window. Tap to jump, hold to jump higher.'],
+ ['路線図で次の駅を選ぶ。快速、各停、新幹線…ルートで出会うものが変わる。','Choose your next stop on the route map. Express, local or bullet train: each line brings different encounters.'],
+ ['出発前にスキルカードを1枚。ワイヤーや二段ジャンプで走りが変わる。','Pick a skill card before you depart. A wire or a double jump changes how you run.']],
+manekoto:[['鳥かごの小鳥にマイクで話しかける。何度も聞かせると、言葉をまねし始める。','Talk to your bird through the mic. Say it enough times and it starts to copy you.'],
+ ['かごから出して放鳥も。模様替えした自分好みの部屋を、自由に飛び回る。','Let your bird out of the cage to fly freely around a room you decorated your way.'],
+ ['お迎えガチャで新しい子を選ぶ。どの子に出会えるかはお楽しみ。','Pick a new bird from the welcome gacha. Who shows up is a surprise.'],
+ ['覚えた言葉はリストにたまっていく。あなたの声のまま、いつでも聞き返せる。','Learned words pile up in a list, ready to replay in your own voice.']],
+ari:[['体力1のアリが、羽で飛びながらゾウにチクチク攻撃。ゾウも足を振り上げて踏みつぶしにくる。','A 1-HP ant flies in and pecks away, while the elephant raises a foot to stomp it flat.'],
+ ['レベルアップすると、3枚のカードから強化を1つ選ぶ。選び方で戦い方が変わる。','Level up and pick one of three cards. Your picks change how you fight.'],
+ ['必殺技でゾウの鼻をつかんで振り回す。体力60億が、少しずつ削れていく。','Grab the trunk and swing the elephant around. Six billion HP, chipping away.']],
+niku:[['網の上の肉になって、迫ってくる箸から逃げ回る。焼けすぎにも注意。','You are the meat on the grill, running from the chopsticks. Do not overcook.'],
+ ['カルビ、タン、ハラミ…肉ごとにスピードやクセがちがう。','Each cut has its own speed and quirks.'],
+ ['何秒生き延びたかが記録になる。結果はシェアして友達と競える。','Your record is how long you survived. Share it and compete with friends.']],
+gyakusou:[['正面から車が次々と迫ってくる。走っている最中も、家族から「今どこ？」のメッセージ。','Cars keep coming head-on, while the family keeps texting: "Where are you?"'],
+ ['低い車に乗り上げると大ジャンプ。眼下を対向車が走り抜けていく。','Ride up a low car for a huge jump, with oncoming traffic racing below.'],
+ ['ぶつかったら派手に吹っ飛ぶ。逆走した距離が記録になる。','Crash and you go flying. Your wrong-way distance is your score.']],
+yutuber:[['廊下の角から、そっとカメラを向ける。','Peek around the hallway corner with the camera rolling.'],
+ ['撮った動画にチャットが流れ、いいねが集まる。','Chat scrolls alongside your footage as the likes roll in.'],
+ ['見せ場には、コメントが一斉に反応する。','When something happens, the comments react all at once.']],
+nebo:[['寝坊した朝。「学校が来ればいいのに…」その願いが、かなってしまう。','You overslept. "I wish school would come to me..." and it does.'],
+ ['学校編と会社編。学校（会社）を打ち飛ばして、何打で家まで届くかを競う破壊ゴルフ。','School or office: smash the building toward home and count your strokes.'],
+ ['ステージは住宅街から大都会まで10コース。通ったあとの街は、がれきの山。','Ten courses from quiet suburbs to the big city, leaving rubble in your wake.']],
+sea:[['体から魂が抜け出し、海の中へ。','A soul slips out of the body and into the sea.'],
+ ['波動を放ちながら、イワシの群れへ飛び込む。','Sending out pulses, the soul dives into a school of sardines.'],
+ ['アンコウに乗り移り、その光で暗い海を照らす。','Possess an anglerfish and light up the dark sea.']],
+shiji:[['流れてくるコメントが、この先の展開をネタバレしてくる2Dアクション。','A 2D action game where the scrolling comments spoil what is coming.'],
+ ['ネタバレを逆手にとって、ステージの罠を切り抜ける。','Turn the spoilers to your advantage and get past the traps.']],
+kiai:[['連打でひたすら宝くじを買う。当たらなさを味わうゲーム。','Mash to keep buying lottery tickets and savor how rarely you win.'],
+ ['ボーナスタイムは口数が2倍。それでも1等は、はるか遠い。','Bonus time doubles your tickets. The jackpot is still far away.'],
+ ['記録には本物に近い確率と、1等までの道のり。','The record shows realistic odds and how far you are from the jackpot.']],
+tairyou:[['写真をなぞって切り抜くと、それが商品になる。','Trace around a photo to cut it out, and it becomes a product.'],
+ ['工場のラインで、白いパーツに次々と色を吹きつけていく。','On the factory line, blank parts get spray-painted one after another.'],
+ ['パッケージに入って、ついに発売。','Boxed up and finally on sale.']]
+};
+let GI=0;function capText(){const g=G[GI];if(!g)return;const p=$('#info p');if(!p)return;const t=cur>0&&SD[g.id]&&SD[g.id][cur-1]?SD[g.id][cur-1][L]:g.d[L];if(p.textContent===t)return;
+ p.classList.add('swap');clearTimeout(p._t);p._t=setTimeout(()=>{p.textContent=t;p.classList.remove('swap')},160)}
+function fillInfo(i){const g=G[i];GI=i;
+ $('#info').innerHTML=`<h3>${esc(g.t[L])}</h3><p>${esc(g.d[L])}</p><div class="tags">${g.k.map((x,j)=>`<span${j?'':' class="k"'}>${esc(x[L])}</span>`).join('')}</div>
+  <a class="play" href="${esc(g.url)}" target="_blank" rel="noopener" data-id="${g.id}"><span class="pe">PLAY</span>${L?'':'<span class="pj">あそぶ</span>'}</a>`;
+ $$('#track .cap').forEach((c,k)=>c.textContent=`${CAP[L]} ${k+1}`);vw.setAttribute('aria-label',g.t[L])}
+function fill(i){const im=shots(i);n=im.length;
+ track.innerHTML=im.map((u,k)=>`<div class="slide${k?'':' kv'}">${k?`<img class="bg" src="${u}" alt="" decoding="async">`:''}<img class="fg" src="${u}" alt="" decoding="async">${k?'<span class="cap"></span>':''}</div>`).join('');
+ $('#dots').innerHTML=im.map(()=>'<i></i>').join('');
+ const vs=$('#vstamp');vs.hidden=!played[G[i].id];vs.innerHTML=stampSVG;fillInfo(i)}
+function setCur(k,quiet){k=Math.max(0,Math.min(n-1,k));if(k!==cur&&!quiet&&isOpen)SFX.page();cur=k;
+ [...track.children].forEach((s,j)=>s.classList.toggle('on',j===k));$$('#dots i').forEach((d,j)=>d.classList.toggle('on',j===k));
+ $('#count').textContent=`${k+1} / ${n}`;capText();$('#prev').disabled=k===0;$('#next').disabled=k===n-1}
+function rectOf(el){const r=el.getBoundingClientRect();return{x:r.left,y:r.top,w:r.width,h:r.height}}
+function flyGhost(img,from,to,dur,cb){const g=new Image();g.className='ghost';g.src=img;Object.assign(g.style,{left:from.x+'px',top:from.y+'px',width:from.w+'px',height:from.h+'px',borderRadius:from.r+'px'});document.body.appendChild(g);
+ const an=g.animate([{left:from.x+'px',top:from.y+'px',width:from.w+'px',height:from.h+'px',borderRadius:from.r+'px'},{left:to.x+'px',top:to.y+'px',width:to.w+'px',height:to.h+'px',borderRadius:to.r+'px'}],{duration:dur,easing:'cubic-bezier(.22,.8,.2,1)',fill:'forwards'});
+ an.onfinish=()=>cb(g);return g}
+const bigR=()=>innerWidth>=900?18:0;
+function open(i){if(busy||isOpen)return;busy=true;isOpen=true;gi=i;ac();SFX.open();
+ const th=$(`.card[data-i="${i}"] .th`),from=rectOf(th);from.r=18;
+ fill(i);document.body.classList.add('lock');vw.classList.add('open');track.style.scrollBehavior='auto';track.scrollLeft=0;cur=-1;setCur(0,true);
+ const to=rectOf(stage);to.r=bigR();th.style.visibility='hidden';
+ try{history.pushState({vw:1},'')}catch(e){}
+ flyGhost(src(G[i].id),from,to,540,g=>{vw.classList.add('ready');requestAnimationFrame(()=>{g.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'}).onfinish=()=>g.remove()});th.style.visibility='';busy=false;$('#close').focus({preventScroll:true})})}
+function close(fromPop){if(busy||!isOpen)return;busy=true;SFX.close();
+ const cardEl=$(`.card[data-i="${gi}"]`);
+ const r0=cardEl.getBoundingClientRect();if(r0.top<0||r0.bottom>innerHeight)cardEl.scrollIntoView({block:'center',behavior:'instant'});
+ const th=cardEl.querySelector('.th'),to=rectOf(th);to.r=18;const from=rectOf(stage);from.r=bigR();
+ const curSrc=shots(gi)[Math.max(0,cur)];
+ vw.classList.remove('ready');th.style.visibility='hidden';
+ flyGhost(curSrc,from,to,480,g=>{th.style.visibility='';g.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>g.remove();busy=false;stampPending()});
+ setTimeout(()=>{vw.classList.remove('open');document.body.classList.remove('lock');isOpen=false;stage.style.transform='';vw.querySelector('.scrim').style.opacity=''},460);
+ if(!fromPop){try{history.back()}catch(e){}}
+ cardEl.focus({preventScroll:true})}
+addEventListener('popstate',()=>{if(isOpen)close(true)});
+track.addEventListener('scroll',()=>{if(!isOpen)return;const k=Math.round(track.scrollLeft/track.clientWidth);if(k!==cur)setCur(k)},{passive:true});
+const go=d=>{track.style.scrollBehavior='smooth';track.scrollTo({left:(cur+d)*track.clientWidth,behavior:'smooth'})};
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);$('#close').onclick=()=>close();
+addEventListener('keydown',e=>{if(!isOpen)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+addEventListener('resize',()=>{if(isOpen){track.style.scrollBehavior='auto';track.scrollLeft=cur*track.clientWidth}});
+SP.addEventListener&&SP.addEventListener('change',()=>{render();if(isOpen){fill(gi);setCur(cur,true)}});
+
+
+/* ===== 拡大画面：自動で次へ・画面タップで次へ・外側タップで閉じる・ホイールや上スワイプで次の作品 ===== */
+const goTo=k=>{track.style.scrollBehavior='smooth';track.scrollTo({left:k*track.clientWidth,behavior:'smooth'})};
+let autoT=0;function autoKick(){clearTimeout(autoT);if(!isOpen||RM)return;autoT=setTimeout(()=>{if(isOpen&&!busy&&!document.hidden&&n>1)goTo((cur+1)%n);autoKick()},5000)}
+{const _sc=setCur;setCur=function(k,q){_sc(k,q);capText&&0;autoKick()}}
+let tx0=0,ty0=0;track.addEventListener('pointerdown',e=>{tx0=e.clientX;ty0=e.clientY},true);
+track.addEventListener('click',e=>{if(!isOpen||busy||e.target.closest('a,button'))return;if(Math.hypot(e.clientX-tx0,e.clientY-ty0)>8)return;goTo((cur+1)%n)});
+vw.addEventListener('click',e=>{if(!isOpen||busy)return;if(!e.target.closest('.stage,#info h3,#info p,#info .tags,#info .play,button,a'))close()});
+let swT=0;function switchGame(d){if(busy||!isOpen)return;const now=Date.now();if(now-swT<650)return;swT=now;busy=true;SFX.page();
+ const els=[stage,$('#info')];els.forEach(el=>el.animate([{transform:'none',opacity:1},{transform:`translateY(${-d*40}px)`,opacity:0}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
+ setTimeout(()=>{gi=(gi+d+G.length)%G.length;fill(gi);track.style.scrollBehavior='auto';track.scrollLeft=0;cur=-1;setCur(0,true);
+  els.forEach(el=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:`translateY(${d*60}px)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.25,1.15)'})});
+  busy=false},210)}
+vw.addEventListener('wheel',e=>{if(!isOpen)return;e.preventDefault();if(Math.abs(e.deltaY)<Math.abs(e.deltaX)||Math.abs(e.deltaY)<12)return;switchGame(e.deltaY>0?1:-1)},{passive:false});
+{let sy=null,sx=0;stage.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;sy=e.clientY;sx=e.clientX});
+ stage.addEventListener('pointerup',e=>{if(sy==null)return;const dy=e.clientY-sy,dx=e.clientX-sx;sy=null;if(dy<-90&&Math.abs(dy)>Math.abs(dx)*1.4)switchGame(1)})}
+document.addEventListener('visibilitychange',autoKick);
+
+/* 下へスワイプして閉じる（スマホ） */
+{let sy=null,sx=0,dy=0,vert=null;
+ stage.addEventListener('pointerdown',e=>{if(!isOpen||busy||e.pointerType==='mouse'||e.target.closest('a,button'))return;sy=e.clientY;sx=e.clientX;dy=0;vert=null});
+ stage.addEventListener('pointermove',e=>{if(sy==null)return;const ddx=e.clientX-sx,ddy=e.clientY-sy;if(vert==null&&Math.hypot(ddx,ddy)>8)vert=Math.abs(ddy)>Math.abs(ddx)*1.2&&ddy>0;if(!vert)return;dy=Math.max(0,ddy);stage.style.transition='none';stage.style.transform=`translateY(${dy*.6}px) scale(${1-dy/2400})`;vw.querySelector('.scrim').style.opacity=1-dy/600});
+ const end=()=>{if(sy==null)return;sy=null;if(!vert)return;stage.style.transition='transform .35s cubic-bezier(.22,.8,.2,1)';
+  if(dy>110){close()}else{stage.style.transform='';vw.querySelector('.scrim').style.opacity=''}};
+ stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end)}
+
+/* あそぶ：遊んだ印を記録。次にこのページへ来た時にハンコを押す */
+$('#info').addEventListener('click',e=>{const a=e.target.closest('.play');if(!a)return;SFX.go();const id=a.dataset.id;if(played[id]!=='done'){played[id]='new';store.set('hm_played',played)}});
+function stampPending(){const ids=G.map(g=>g.id).filter(id=>played[id]==='new');if(!ids.length||isOpen)return;
+ ids.forEach((id,n)=>{const i=G.findIndex(g=>g.id===id),card=$(`.card[data-i="${i}"]`),th=card.querySelector('.th');if(th.querySelector('.stamp'))return;
+  const go=()=>{const s=document.createElement('span');s.className='stamp press';s.innerHTML=stampSVG;th.appendChild(s);
+   setTimeout(()=>{th.classList.add('shake');try{SFX&&AC&&tone(180,90,.12,.08,'sine')}catch(e){}for(let k=0;k<7;k++){const d=document.createElement('i');d.className='ink go';const a=Math.random()*6.28,r=18+Math.random()*26;d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',Math.sin(a)*r+'px');th.appendChild(d);setTimeout(()=>d.remove(),600)}setTimeout(()=>th.classList.remove('shake'),340)},330);
+   played[id]='done';store.set('hm_played',played)};
+  const io=new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();setTimeout(go,500+n*380)}},{threshold:.6});io.observe(card)})}
+addEventListener('pageshow',()=>{const p=store.get('hm_played',{});Object.assign(played,p);setTimeout(stampPending,200)});
+
+
+/* ===== 演出テスト ===== */
+let MODE='tilt';
+const HOVER=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/touch/.test(location.search),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function setMode(m){MODE=m;document.body.className=document.body.className.replace(/\bm-\w+/g,'').trim();document.body.classList.add('m-'+m);try{localStorage.setItem('hm_fx',m)}catch(e){}
+ $$('#fxsw button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$$('.card').forEach(c=>{c.classList.remove('live','on','off','clear');resetTilt(c)});if(m==='mos')$$('.card').forEach(c=>drawMos(c));refreshCenter()}
+$$('#fxsw button').forEach(b=>b.onclick=()=>{tone(1046,1318,.07,.04);setMode(b.dataset.m)});
+function resetTilt(c){svgReset(c);const t=c.querySelector('.tilt');if(!t)return;t.style.transform='';t.querySelectorAll('img').forEach(i=>i.style.transform='')}
+/* 傾く（PC）：マウスの位置で、背景は奥・ロゴは手前に動く */
+function tiltAt(c,px,py){const t=c.querySelector('.tilt');if(!t)return;const rx=(py-.5)*-12,ry=(px-.5)*16;
+ 
+ t.style.transform=`rotateX(${rx*.6}deg) rotateY(${ry*.6}deg) scale(1.05)`;const b=t.querySelector('.bgi'),f=t.querySelector('.fgi');if(b)b.style.transform=`translate(${(px-.5)*-14}px,${(py-.5)*-10}px) scale(1.08)`;const l1=t.querySelector('.l1i'),l2=t.querySelector('.l2i');if(l1)l1.style.transform=l1.classList.contains('vanish')&&b?b.style.transform:`translate(${(px-.5)*18}px,${(py-.5)*12}px) scale(1.08)`;if(l2)l2.style.transform=`translate(${(px-.5)*8}px,${(py-.5)*6}px) scale(1.08)`;if(f)f.style.transform=`translate(${(px-.5)*10}px,${(py-.5)*8}px) scale(.97)`;
+ svgTilt(c,px,py);const sh=c.querySelector('.shine');if(sh){sh.style.setProperty('--mx',px*100+'%');sh.style.setProperty('--my',py*100+'%')}}
+/* モザイク：粗いドットから段階的にくっきり */
+const mosT=new WeakMap();
+function drawMos(c,level=12){const cv=c.querySelector('.mos'),im=c.querySelector('.bgi');if(!cv||!im)return;const go=()=>{const W=Math.max(1,Math.round(im.clientWidth/level)),H=Math.max(1,Math.round(im.clientHeight/level));cv.width=W;cv.height=H;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;
+ const iw=im.naturalWidth,ih=im.naturalHeight,s=Math.max(W/iw,H/ih);x.drawImage(im,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);const f=c.querySelector('.fgi');if(f&&f.complete)x.drawImage(f,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s)};if(im.complete&&im.naturalWidth)go();else im.addEventListener('load',go,{once:true})}
+function mosIn(c){clearTimeout(mosT.get(c));const st=[12,8,5,3];let k=0;const step=()=>{if(k<st.length){drawMos(c,st[k++]);mosT.set(c,setTimeout(step,70))}else c.classList.add('clear')};step()}
+function mosOut(c){clearTimeout(mosT.get(c));c.classList.remove('clear');const st=[3,5,8,12];let k=0;const step=()=>{if(k<st.length){drawMos(c,st[k++]);mosT.set(c,setTimeout(step,55))}};step()}
+/* 入った／出た */
+function enter(c){if(c.classList.contains('live'))return;c.classList.add('live');
+ if(MODE==='crt'){c.classList.remove('off');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');tone(80,60,.06,.05,'square');}
+ if(MODE==='mos'){mosIn(c);tone(660,990,.05,.03,'square')}
+ if(MODE==='ps'){tone(988,1318,.06,.035,'square')}}
+function leave(c){if(!c.classList.contains('live'))return;c.classList.remove('live');resetTilt(c);
+ if(MODE==='crt'){c.classList.remove('on');void c.offsetWidth;c.classList.add('off');setTimeout(()=>c.classList.remove('off'),380)}
+ if(MODE==='mos')mosOut(c)}
+
+
+function lumOf(t){const b=t.querySelector('.bgi');if(!b||!b.naturalWidth)return;try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(b,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let L=0;for(let i=0;i<d.length;i+=4)L+=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);L/=256*255;
+ const k=Math.max(.35,Math.min(.9,.25+L*1.2));const sh=t.parentNode.querySelector('.shine');if(sh)sh.style.setProperty('--sk',k.toFixed(2))}catch(e){}}
+function readyUp(){$$('.tilt').forEach(t=>{const b=t.querySelector('.bgi'),f=t.querySelector('.fgi');const ok=i=>!i||(i.complete&&i.naturalWidth);
+ const go=()=>{if(ok(b)&&ok(f)){t.classList.add('ready');lumOf(t)}};go();[b,f].forEach(i=>i&&i.addEventListener('load',go))})}
+function bindFx(){readyUp();$$('.card').forEach(c=>{
+  if(HOVER){c.addEventListener('pointerenter',()=>enter(c));c.addEventListener('pointerleave',()=>leave(c));
+   c.addEventListener('pointermove',e=>{if(MODE!=='tilt'||RM)return;const r=c.querySelector('.th').getBoundingClientRect();tiltAt(c,Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))})}});
+ if(MODE==='mos')$$('.card').forEach(c=>drawMos(c))}
+/* スマホ：画面の真ん中のカードが「入る」 */
+const REST=16;
+function refreshCenter(){if(HOVER||!isFinite(innerHeight))return;const mid=innerHeight/2;let best=null,bd=1e9;$$('.card').forEach(c=>{const r=c.getBoundingClientRect(),d=Math.abs(r.top-REST);if(d<bd){bd=d;best=c}});$$('.card').forEach(c=>c===best?enter(c):leave(c))}
+/* スマホ：スクロールの勢いでカードがしなって、止まるとぷるんと戻る（＋ロゴが少し浮く） */
+let lastY=scrollY,vel=0,sk=0,skv=0,raf=0;
+addEventListener('scroll',()=>{const y=scrollY;vel=vel*.6+(y-lastY)*.4;lastY=y;if(!raf)raf=requestAnimationFrame(loop);if(!HOVER)refreshCenterThrottled()},{passive:true});
+let rc=0;function refreshCenterThrottled(){clearTimeout(rc);rc=setTimeout(()=>{rc=0;refreshCenter()},220)}
+function loop(){raf=0;if(MODE!=='tilt'||RM){$$('.card').forEach(c=>c.style.transform='');return}
+ const target=Math.max(-7,Math.min(7,vel*-.35));skv+= (target-sk)*.22;skv*=.72;sk+=skv;vel*=.85;
+ const cs=$$('.card'),mid=innerHeight/2;
+ cs.forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>innerHeight+50)return;const d=(r.top-REST)/innerHeight;
+  
+  if(!HOVER){const f=c.querySelector('.fgi'),b=c.querySelector('.bgi'),sh=c.querySelector('.shine'),e=Math.max(-1,Math.min(1,d*1.25));
+   /* スマホ：スクロールに合わせて、背景は上へ・ロゴと手前の絵は下へずれ、奥行きが分かるように（定位置でぴったり重なる） */
+   if(b)b.style.transform=`translate3d(0,${(e*-26).toFixed(1)}px,0) scale(1.2)`;{const l1=c.querySelector('.l1i'),l2=c.querySelector('.l2i');if(l1)l1.style.transform=l1.classList.contains('vanish')&&b?b.style.transform:`translate3d(0,${(e*22).toFixed(1)}px,0) scale(1.2)`;if(l2)l2.style.transform=`translate3d(0,${(e*8).toFixed(1)}px,0) scale(1.2)`}
+   if(f)f.style.transform=`translate3d(0,${(e*36).toFixed(1)}px,0)`
+   svgScroll(c,e);
+   /* 光の筋：カードが下→上へ動くにつれ、左上→右下へ流れる */
+   if(sh){const k=(.5-e*1.6)*100;sh.style.setProperty('--mx',k+'%');sh.style.setProperty('--my',(k*.8+10)+'%');sh.style.opacity=(Math.min(1,Math.max(.25,1.15-Math.abs(e)*.9))*Math.min(1,(parseFloat(sh.style.getPropertyValue('--sk'))||.7)*1.35)).toFixed(2)}}});
+ if(Math.abs(sk)>.02||Math.abs(skv)>.02||Math.abs(vel)>.2)raf=requestAnimationFrame(loop);else cs.forEach(c=>c.style.transform='')}
+function layoutOnce(){if(!HOVER){vel=0;loop()}}
+
+
+/* 大量生産メーカーのロゴ：パーツごとの奥行き（k）・揺れ（r）・広がり（sp） */
+let TSVG=null;fetch('img/tairyou-logo.svg').then(r=>r.ok?r.text():null).then(t=>{if(t){TSVG=t;injectSvgl()}}).catch(()=>{});
+const PART={'lg-burst':[-.5,0,0],'lg-plate':[-.25,0,0],'lg-rib':[1.4,10,1],'lg-rib2':[1.5,-10,1],'lg-cf':[1.9,24,1.3],'lg-sp':[1.6,0,1.2],'lg-tag':[1.3,14,1],'lg-gift':[1.2,-9,1],'lg-box':[1,5,.8],'lg-tis':[1.15,5,.8],'lg-lid':[1.45,12,.9]};
+function injectSvgl(){if(!TSVG)return;$$('.svgl').forEach(w=>{if(w.firstChild)return;w.innerHTML=TSVG;const c=w.closest('.card');
+ c._parts=[...w.querySelectorAll('svg > g')].map(el=>{const cl=[...el.classList].find(x=>x.startsWith('lg-'))||'';const o=(el.style.transformOrigin||'722px 580px').split(' ').map(parseFloat);let k,r,sp;
+  if(cl==='lg-e'){const i=+getComputedStyle(el).getPropertyValue('--i')||0;k=.3+(i%4)*.13+(i>3?.2:0);r=(i%2?1:-1)*(3+i%3);sp=.35}else[k,r,sp]=PART[cl]||[1,0,1];
+  return{el,k,r,sp,ox:o[0],oy:o[1]}});c._svg=w.querySelector('svg')});if(!HOVER){vel=0;loop()}}
+function svgUnit(c){const w=c._svg&&c._svg.clientWidth;return w?1319/w:4}
+function svgScroll(c,e){if(!c._parts)return;e=Math.sign(e)*Math.max(0,Math.abs(e)-.18)/.82;const u=svgUnit(c),w=c.querySelector('.svgl');w.style.transform=`translate3d(0,${(e*22).toFixed(1)}px,0)`;
+ for(const p of c._parts){const tx=(p.ox-722)/660*Math.abs(e)*p.sp*26*u,ty=e*p.k*28*u;p.el.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(e*p.r).toFixed(2)}deg)`}}
+function svgTilt(c,px,py){if(!c._parts)return;const u=svgUnit(c),w=c.querySelector('.svgl');w.style.transform=`translate(${(px-.5)*10}px,${(py-.5)*8}px)`;
+ for(const p of c._parts)p.el.style.transform=`translate(${((px-.5)*p.k*16*u).toFixed(1)}px,${((py-.5)*p.k*12*u).toFixed(1)}px) rotate(${((px-.5)*p.r*.6).toFixed(2)}deg)`}
+function svgReset(c){if(!c._parts)return;c.querySelector('.svgl').style.transform='';for(const p of c._parts)p.el.style.transform=''}
+/* 押した反応（共通） */
+let pdT=0,pdX=0,pdY=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest('button,.card,.play');if(!b)return;clearTimeout(pdT);
+ if(e.pointerType==='touch'&&b.classList.contains('card')){pdX=e.clientX;pdY=e.clientY;pdT=setTimeout(()=>b.classList.add('pdn'),110)}else b.classList.add('pdn')},true);
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;if(Math.hypot(e.clientX-pdX,e.clientY-pdY)>6){clearTimeout(pdT);$$('.card.pdn').forEach(b=>b.classList.remove('pdn'))}},true);
+addEventListener('touchmove',()=>{clearTimeout(pdT);$$('.card.pdn').forEach(b=>b.classList.remove('pdn'))},{passive:true});
+['pointerup','pointercancel','pointerleave'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(pdT);$$('.pdn').forEach(b=>b.classList.remove('pdn'))},true));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+$('#shelf').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)open(+c.dataset.i)});
+$$('.lang button').forEach(b=>b.onclick=()=>{const nl=b.dataset.l==='en'?1:0;if(nl===L)return;L=nl;store.set('hm_lang2',L);SFX.lang(!L);render();bindFx();setMode(MODE)});
+render();bindFx();setMode(MODE);setTimeout(refreshCenter,400);setTimeout(layoutOnce,50);addEventListener('resize',layoutOnce);
+}
+</script>
+</body>
+</html>
