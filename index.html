@@ -701,15 +701,32 @@ const crossTex=canvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(24,22,2,
 const bossMat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.2,transparent:true,opacity:.35,depthWrite:false});
 [[-1.45,2.55],[1.45,2.55],[-1.45,-2.55],[1.45,-2.55],[0,-.25]].forEach(([x,y],k)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.06,20),[screwMat,new THREE.MeshStandardMaterial({map:crossTex,roughness:.3,metalness:.8}),screwMat]);m.rotation.x=Math.PI/2;m.rotation.y=k*.7;m.position.set(x,y,-.28);con.add(m);
  const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.5,20,1,true),bossMat);b.rotation.x=Math.PI/2;b.position.set(x,y,-.05);b.renderOrder=1;con.add(b)});
-// カセットの差し込み口（上の奥）
-const slotMat=new THREE.MeshStandardMaterial({color:0x2b2d31,roughness:.5});
-[-1,1].forEach(sg=>{const r=new THREE.Mesh(new THREE.BoxGeometry(.1,2.2,.34),slotMat);r.position.set(sg*1.2,CH/2-1.2,-.27);con.add(r)});
-const slotGap=new THREE.Mesh(new THREE.BoxGeometry(2.36,.03,.36),new THREE.MeshBasicMaterial({color:0x0b0b0c}));slotGap.position.set(0,CH/2-.01,-.27);con.add(slotGap);
-// 差し込み口の縁（面取りの光）と、奥の金の端子
-const mouthTex=canvasTex(512,64,(x,w,h)=>{x.fillStyle='#09090a';rr(x,0,8,w,h-16,10);x.fill();const g=x.createLinearGradient(0,8,0,22);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;rr(x,2,8,w-4,14,8);x.fill();
- x.fillStyle='#d8b25a';for(let i=0;i<30;i++){x.fillRect(40+i*14.5,34,7,14)}});
-const mouth=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.3),new THREE.MeshBasicMaterial({map:mouthTex,toneMapped:false}));mouth.rotation.x=-Math.PI/2;mouth.position.set(0,CH/2+.002,-.27);con.add(mouth);
-[-1,1].forEach(sg=>{for(let k=0;k<5;k++){const gv=new THREE.Mesh(new THREE.BoxGeometry(.02,.06,.3),new THREE.MeshBasicMaterial({color:0x121316}));gv.position.set(sg*1.15,CH/2-.3-k*.4,-.27);con.add(gv)}});
+// カセットの差し込み口（上の奥）：本体の上の角に開いた口と、中の部屋（左右の壁・レール・奥の壁・底のコネクタ）
+const SLX=1.19,SZ0=-.455,SZ1=-.085,SLT=CH/2-2.2;
+const roomMat=innerMat;
+[-1,1].forEach(sg=>{const wall=new THREE.Mesh(new THREE.BoxGeometry(.04,CH/2-SLT-.06,SZ1-SZ0),roomMat);wall.position.set(sg*SLX,(CH/2-.06+SLT)/2,(SZ0+SZ1)/2);con.add(wall);
+ const rail=new THREE.Mesh(new THREE.BoxGeometry(.05,CH/2-SLT-.25,.05),new THREE.MeshStandardMaterial({color:0x5a5d65,roughness:.35,metalness:.4}));rail.position.set(sg*(SLX-.045),(CH/2-.25+SLT)/2,(SZ0+SZ1)/2-.06);con.add(rail)});
+const roomBack=new THREE.Mesh(new THREE.PlaneGeometry(2*SLX,CH/2-SLT-.1),roomMat);roomBack.position.set(0,(CH/2-.1+SLT)/2,SZ0+.012);con.add(roomBack);
+// 底のコネクタ：黒い台に金の端子が並ぶ
+const conn=new THREE.Mesh(new THREE.BoxGeometry(2.3,.16,SZ1-SZ0-.04),new THREE.MeshStandardMaterial({color:0x17181b,roughness:.5}));conn.position.set(0,SLT-.02,(SZ0+SZ1)/2);con.add(conn);
+{const pinM=new THREE.MeshStandardMaterial({color:0xe2b85a,roughness:.25,metalness:1});for(let k=0;k<32;k++){const pn=new THREE.Mesh(new THREE.BoxGeometry(.035,.02,.12),pinM);pn.position.set(-1.05+k*(2.1/31),SLT+.065,(SZ0+SZ1)/2);con.add(pn)}}
+const connGap=new THREE.Mesh(new THREE.BoxGeometry(2.24,.03,.06),new THREE.MeshBasicMaterial({color:0x050506}));connGap.position.set(0,SLT+.062,(SZ0+SZ1)/2);con.add(connGap);
+// 本体の上の角に沿った口（角の丸みにぴったり沿わせた面：黒い口＋縁の段差）
+{const R=.42,flat=CD/2-R,yS=z=>{const a=Math.abs(z);return a<=flat?CH/2:CH/2-R+Math.sqrt(Math.max(0,R*R-(a-flat)*(a-flat)))},zS=z=>z;
+ const nx=24,nz=18,X0=-1.32,X1=1.32,Z0=-CD/2+.012,Z1=-.02,pos=[],uv=[],idx=[];
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const u=i/nx,v=j/nz,x=X0+(X1-X0)*u,z=Z0+(Z1-Z0)*v,y=yS(z);const off=.004;
+  const a=Math.abs(z),nZ=a<=flat?0:Math.sign(z)*(a-flat)/R,nY=a<=flat?1:(y-(CH/2-R))/R;pos.push(x,y+nY*off,z+nZ*off);uv.push(u,1-v)}
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,c=a+nx+1,d=c+1;idx.push(a,c,b,b,c,d)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const W=1024,H=Math.round(1024*(Z1-Z0)/(X1-X0)*3.2);const mT=canvasTex(W,H,(x,w,h)=>{x.clearRect(0,0,w,h);
+  const ox=(SLX+.01-X0)/(X1-X0)*w,hx=w-2*((-SLX-.01-X0)/(X1-X0)*w);const ax=(-SLX-.01-X0)/(X1-X0)*w,az=(SZ0+.01-Z0)/(Z1-Z0)*h,bz=(SZ1-.005-Z0)/(Z1-Z0)*h;
+  // 縁：一段くぼんだ枠（左上が明るく、右下が暗い）
+  x.fillStyle='rgba(30,31,35,.55)';rr(x,ax-16,az-10,(w-2*ax)+32,(bz-az)+20,22);x.fill();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=4;rr(x,ax-14,az-8,(w-2*ax)+28,(bz-az)+16,20);x.stroke();
+  // 口：奥へ向かって暗くなる
+  const g=x.createLinearGradient(0,az,0,bz);g.addColorStop(0,'#0a0a0c');g.addColorStop(.5,'#111215');g.addColorStop(1,'#060607');x.fillStyle=g;rr(x,ax,az,w-2*ax,bz-az,10);x.fill();
+  x.fillStyle='rgba(255,255,255,.08)';x.fillRect(ax+6,az+2,w-2*ax-12,3)});
+ const mouth=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:mT,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));mouth.renderOrder=3;con.add(mouth)}
 // 裏面：電池ぶた・ネジ・型番ラベル（透明本体なら透けて見える）
 const conBackTex=canvasTex(720,1180,(x,w,h)=>{x.clearRect(0,0,w,h);
  // 溝や段差：暗い線＋すぐ下の明るい線で、左上からの光の凹凸に見せる
@@ -727,7 +744,7 @@ const conBackTex=canvasTex(720,1180,(x,w,h)=>{x.clearRect(0,0,w,h);
   x.fillStyle='#e6e8ec';x.font='bold 18px monospace';x.fillText('MODEL NO. HM-31',lx+20,ly+76);x.font='14px monospace';
   x.fillText('RATING  DC 3V  0.6W',lx+20,ly+102);x.fillText('BATTERY  AA x2',lx+20,ly+122);x.fillText('SERIAL  H31-0430-2019',lx+20,ly+142);
   x.fillStyle=hg;x.font='bold 13px monospace';x.fillText('MADE IN HEISEI',lx+20,ly+162);
-  x.strokeStyle='#e6e8ec';x.lineWidth=1.5;x.strokeRect(lx+lw-82,ly+72,62,62);x.fillStyle='#e6e8ec';for(let a=0;a<6;a++)for(let b=0;b<6;b++)if((a*5+b*3)%7<3)x.fillRect(lx+lw-78+a*9.5,ly+76+b*9.5,8,8)}
+  x.fillStyle='#fff';x.fillRect(lx+lw-92,ly+62,76,76)}
  // 下：電池ぶた（横の滑り止めの溝・まん中に刻印・上にツメ）
  groove(()=>{rr(x,90,610,540,520,30)},5);
  for(let k=0;k<11;k++)groove(()=>{x.beginPath();x.moveTo(110,700+k*36);x.lineTo(610,700+k*36)},3);
@@ -738,6 +755,7 @@ const conBackTex=canvasTex(720,1180,(x,w,h)=>{x.clearRect(0,0,w,h);
  // 両わきの溝
  for(let k=0;k<12;k++){groove(()=>{x.beginPath();x.moveTo(20,620+k*40);x.lineTo(56,620+k*40)},3);groove(()=>{x.beginPath();x.moveTo(w-56,620+k*40);x.lineTo(w-20,620+k*40)},3)}
 });
+loadImg('img/qr.png').then(im=>{if(!im)return;const c=conBackTex.image,x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,170+380-88,390+66,68,68);conBackTex.needsUpdate=true;dirty=true});
 const backPanel=new THREE.Mesh(new THREE.PlaneGeometry(CW-.3,CH-.3),new THREE.MeshStandardMaterial({map:conBackTex,transparent:true,roughness:.5,depthWrite:false}));backPanel.rotation.y=Math.PI;backPanel.position.z=-CD/2-.002;backPanel.renderOrder=3;con.add(backPanel);
 // 画面のまわり（ベゼル）
 const bez=new THREE.Shape();{const w=2.96,h=2.8,r=.16,x0=-w/2,y0=-h/2;bez.moveTo(x0+r,y0);bez.lineTo(x0+w-r,y0);bez.quadraticCurveTo(x0+w,y0,x0+w,y0+r);bez.lineTo(x0+w,y0+h-r);bez.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);bez.lineTo(x0+r,y0+h);bez.quadraticCurveTo(x0,y0+h,x0,y0+h-r);bez.lineTo(x0,y0+r);bez.quadraticCurveTo(x0,y0,x0+r,y0)}
@@ -772,9 +790,8 @@ const btnMat=new THREE.MeshPhysicalMaterial({color:0x121214,roughness:.35,clearc
 const dpad=new THREE.Group();dpad.add(new THREE.Mesh(new RoundedBoxGeometry(1.02,.34,.22,3,.06),btnMat),new THREE.Mesh(new RoundedBoxGeometry(.34,1.02,.22,3,.06),btnMat));
 dpad.position.set(-.92,-1.35,CD/2+.02);dpad.children.forEach(m=>m.castShadow=true);con.add(dpad);
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.66,.035,10,48),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.3,transmission:.6,thickness:.2}));ring.position.set(-.92,-1.35,CD/2-.01);con.add(ring);
-const lettTex=(l,col='#ff6a2a')=>canvasTex(256,256,(x,w,h)=>{x.font='700 150px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.textBaseline='alphabetic';
- const m=x.measureText(l),bx=w/2-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2+m.actualBoundingBoxLeft,by=h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
- x.textAlign='left';const gx=bx-m.actualBoundingBoxLeft;
+const lettTex=(l,col='#ff6a2a')=>canvasTex(256,256,(x,w,h)=>{x.font='700 150px "Zen Kaku Gothic New",sans-serif';x.textAlign='left';x.textBaseline='alphabetic';
+ const m=x.measureText(l),gx=w/2-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,by=h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
  // 彫り込み：左上の縁に影、右下の縁に光
  x.fillStyle='rgba(255,255,255,.45)';x.fillText(l,gx+3,by+3);x.fillStyle='rgba(0,0,0,.55)';x.fillText(l,gx-3,by-3);
  x.fillStyle=col;x.fillText(l,gx,by);
@@ -870,7 +887,7 @@ function drawScreen(){const w=SC.width,h=SC.height,x=sx,off='#1b1f1c',lit='#e9ed
   const r=x.createLinearGradient(w*.1,0,w*.75,h);r.addColorStop(0,'rgba(255,255,255,0)');r.addColorStop(.42,'rgba(255,255,255,0)');r.addColorStop(.5,'rgba(255,255,255,.07)');r.addColorStop(.62,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,w,h)}
  else if(scr.mode==='boot'){const c1=new THREE.Color(off);c1.lerp(new THREE.Color(lit),scr.light);x.fillStyle='#'+c1.getHexString();x.fillRect(0,0,w,h);
   if(scr.logo&&scr.light>=1){const lw=270,lh=lw*290/1050;x.drawImage(darkLogo(),(w-lw)/2,scr.ly,lw,lh);
-   if(scr.sub){x.fillStyle='#55594f';x.font='16px DotGothic16,monospace';x.textAlign='center';x.fillText('HM-31',w/2,h/2+70)}}}
+   if(scr.sub){x.fillStyle='#55594f';x.font='16px DotGothic16,monospace';x.textAlign='center';x.fillText('START',w/2,h/2+70)}}}
  else if(scr.mode==='kv'){x.fillStyle='#0c0d0c';x.fillRect(0,0,w,h);const im=scr.kv;if(im){const k=Math.max(w/im.width,h/im.height);x.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k)}}
  if(scr.flash>0){x.fillStyle=`rgba(255,255,255,${scr.flash*.9})`;x.fillRect(0,0,w,h)}
  scrTex.needsUpdate=true;dirty=true}
@@ -1428,9 +1445,16 @@ void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
   else if(uKind==5){vec3 gold=mix(vec3(.66,.44,.12),vec3(1.,.93,.6),.5+.5*sin(ph*8.));c=mix(c,c*gold*1.4,.45);c+=band*.3*vec3(1.,.9,.6);}
   diffuseColor.rgb=c;}`)};
  mat.needsUpdate=true}
+/* 側面・上下に貼る時：角の丸みで伸びないよう、面のまん中にまっすぐ貼り、丸みにかからない大きさにする */
+function sideFix(o){const n=new THREE.Vector3(...o.n);if(Math.abs(n.z)>.6)return{w:o.s,r:o.r,n,p:new THREE.Vector3(...o.p)};
+ const ar=arOf(o.id),MAX=.6;let w=o.s,h=w/ar,r=o.r;const p=new THREE.Vector3(...o.p);
+ if(Math.abs(n.x)>=Math.abs(n.y)){const sg=Math.sign(n.x)||1;n.set(sg,0,0);p.set(sg*CW/2,clamp(p.y,-CH/2+.7,CH/2-.7),0);
+  if(ar>1)r=Math.PI/2+(r%.3);const across=Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r));if(across>MAX){const k=MAX/across;w*=k}}
+ else{const sg=Math.sign(n.y)||1;n.set(0,sg,0);p.set(clamp(p.x,-CW/2+.7,CW/2-.7),sg*CH/2,0);const across=Math.max(w,h);if(across>MAX)w*=MAX/across}
+ return{w,r,n,p}}
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
- const ar=arOf(o.id),w=o.s,h=w/ar,n=new THREE.Vector3(...o.n).normalize(),p=new THREE.Vector3(...o.p);
- const ori=new THREE.Object3D();ori.position.copy(p);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
+ const ar=arOf(o.id),sf=sideFix(o),w=sf.w,h=w/ar,n=sf.n,p=sf.p;o={...o,r:sf.r};
+ const ori=new THREE.Object3D();ori.position.copy(p);if(Math.abs(n.y)>.9)ori.up.set(0,0,1);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
  const g=new DecalGeometry(decalSrc,p,ori.rotation,new THREE.Vector3(w,h,1.2));
  const pa=g.attributes.position,na=g.attributes.normal;for(let i=0;i<pa.count;i++)pa.setXYZ(i,pa.getX(i)+na.getX(i)*.03,pa.getY(i)+na.getY(i)*.03,pa.getZ(i)+na.getZ(i)*.03);
  const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?0:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
