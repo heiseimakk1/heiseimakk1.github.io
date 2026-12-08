@@ -201,6 +201,7 @@ body.viewing .vback{display:flex}
 .ring{position:fixed;z-index:13;pointer-events:none;border-radius:50%}
 .pq.top{top:calc(env(safe-area-inset-top) + 72px)}
 #pick.scr .pl,#pick.scr .pq{display:none}
+#pick.scr.ask .pq{display:block;top:auto;bottom:calc(34px + env(safe-area-inset-bottom))}
 #fxc{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:11;pointer-events:none;display:none;opacity:0;transition:opacity .35s ease}
 #fxc.on{display:block}#fxc.vis{opacity:1}
 #pick.gx .orb>*{opacity:0!important;transition:opacity .3s}
@@ -549,7 +550,7 @@ const cam=new THREE.PerspectiveCamera(24,1,.1,100);cam.position.set(0,0,20);
 const key=new THREE.DirectionalLight(0xffffff,1.6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.radius=8;key.shadow.bias=-.0005;
 Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:40});scene.add(key);scene.add(new THREE.AmbientLight(0xffffff,.25));
 const back=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:new THREE.Color('#dcdcd7'),toneMapped:false}));scene.add(back);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.16}));floor.receiveShadow=true;scene.add(floor);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.ShadowMaterial({opacity:.07}));floor.receiveShadow=true;scene.add(floor);
 const loadImg=s=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=s});
 function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
 const rr=(x,X,Y,W,H,R)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H)};
@@ -715,7 +716,7 @@ function layout(){vw=innerWidth;vh=innerHeight;renderer.setSize(vw,vh,false);cam
  Si=desk?Math.min(vh*.8*k/CH,vw*.4*k/CW):Math.min(vw*.9*k/CW,vh*.8*k/CH);{const c=toWorld(vw/2,vh*.54,0);introPos.set(0,c.y,0)}
  if(phase==='intro'){con.position.copy(introPos);con.scale.setScalar(Si)}else if(phase==='deco'&&window.__dkReady){decoLayout();con.position.copy(decoPos);con.scale.setScalar(Sd)}else if(phase==='view'&&window.__dkReady){viewLayout();con.position.copy(decoPos);con.scale.setScalar(Sd);document.documentElement.style.setProperty('--hitTop','0px')}else if(!zoomed){con.position.copy(base);con.scale.setScalar(S)}
  // 背景の板と影：本体を傾けても埋まらないよう十分奥に置く
- const bz=-(CW*S*.6+CD*S*.5+.6);const a=toWorld(0,conTopPx+40,bz),b=toWorld(vw,vh,bz);
+ const bz=-(CW*S*1.5+CD*S+1.6);const a=toWorld(0,conTopPx+40,bz),b=toWorld(vw,vh,bz);
  back.scale.set(Math.abs(b.x-a.x)+.05,Math.abs(a.y-b.y)+.05,1);back.position.set((a.x+b.x)/2,(a.y+b.y)/2,bz);floor.position.z=bz+.01;
  key.position.set(base.x-4,base.y+7,10);key.target=con;
  const cfTop=hdr+4,cfH=conTopPx-cfTop-(desk?24:12);document.documentElement.style.setProperty('--cfTop',cfTop+'px');document.documentElement.style.setProperty('--cfH',cfH+'px');
@@ -1095,6 +1096,10 @@ function fxShape(withCon,ctr){if(withCon){con.updateMatrixWorld(true);const Pj=(
   const t=Pj(0,CH/2),b=Pj(0,-CH/2),l=Pj(-CW/2,0),r=Pj(CW/2,0),cx=(l.x+r.x)/2,cy=(t.y+b.y)/2,hw=(r.x-l.x)/2,hh=(b.y-t.y)/2;
   const k=(px,py)=>Math.pow(Math.pow(Math.abs(px-cx)/hw,6)+Math.pow(Math.abs(py-cy)/hh,6),1/6);return{ne:6,cx,cy,hw,hh,km:Math.max(k(0,0),k(vw,0),k(0,vh),k(vw,vh)),hit:{x:cx,y:cy-hh*.27}}}
  const hw=Math.min(vw,vh)*.18;return{ne:2,cx:ctr.x,cy:ctr.y,hw,hh:hw,km:Math.hypot(Math.max(ctr.x,vw-ctr.x),Math.max(ctr.y,vh-ctr.y))/hw,hit:ctr}}
+function fxLive(withCon){if(!FXS.on)return;const W=FXS.W,H=FXS.H,sn=withCon?fxSnap():null;
+ if(FXS.bgId!==theme.id||!FXS.bg||FXS.bg.width!==W){FXS.bg=BGF.shot(theme,W,H);FXS.bgId=theme.id}
+ if(!FXS.L||FXS.L.width!==W){FXS.L=document.createElement('canvas');FXS.L.width=W;FXS.L.height=H;FXS.bk=document.createElement('canvas');FXS.bk.width=FXS.bk.height=2}
+ const x=FXS.L.getContext('2d');x.drawImage(FXS.bg,0,0);if(sn)x.drawImage(sn,0,0,W,H);fxUp(0,FXS.L);fxUp(1,FXS.L);fxUp(2,sn||FXS.bk)}
 function fxEnd(){return new Promise(r=>{const cv=$('#fxc');cv.classList.remove('vis');setTimeout(()=>{FXS.on=false;cv.classList.remove('on');$('#pick').classList.remove('gx');r()},360)})}
 const SFXP={hit(){tone(220,.55,.12,'sine',0,90);tone(2637,.9,.04,'sine',.02);tone(3951,.7,.025,'sine',.05);[1047,1319,1568,2093,2637,3136].forEach((f,i)=>tone(f,1.1,.03,'sine',.16+i*.07));noise(1.2,.03,5000,9000,.1,'bandpass',3)}};
 function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if(!LD)startLoader();P.classList.add('on');$('#pname').textContent='';
@@ -1263,8 +1268,18 @@ dkBadge();window.__dkReady=true;dkTexts();
 layout();requestAnimationFrame(loop);
 const firstVisit=!st.get('hm_theme',null);
 (async()=>{busy=true;$('#gl').style.opacity='0';startLoader();const bk=bakeThumbs().then(()=>{renderYu();dirty=true});
- await Promise.all([wait(firstVisit?700:500),document.fonts?document.fonts.ready:0]);
- if(firstVisit){await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
+ let fxOK=false,L1=null;
+ if(firstVisit){L1=conLayout();con.position.copy(L1.pos);con.scale.setScalar(L1.Sp);con.rotation.set(baseRx,0,0);LD.ell=conEll();
+  const ctr={x:LD.ell.cx,y:LD.ell.cy};fxOK=fxStart(false,ctr,fxShape(false,ctr));con.position.y-=50}
+ await Promise.all([wait(firstVisit?900:500),document.fonts?document.fonts.ready:0]);
+ if(firstVisit&&fxOK){
+  const p1=L1.pos.clone(),p0=p1.clone().add(new THREE.Vector3(0,-CH*L1.Sp*.85,0));con.position.copy(p0);con.scale.setScalar(L1.Sp*.92);con.rotation.set(baseRx+.35,0,0);$('#gl').style.opacity='';SFX.whoosh();
+  await tween(1200,t=>{con.position.lerpVectors(p0,p1,t);con.scale.setScalar(L1.Sp*(.92+.08*t));con.rotation.x=baseRx+.35*(1-t);dirty=true;fxLive(true)},E.out);
+  $('#pick').classList.add('ask');await pick('con');$('#pick').classList.remove('scr','ask');
+  const p2=con.position.clone(),s2=con.scale.x;$('#intro').classList.remove('gone');$('#intro').classList.add('on');SFX.whoosh();
+  await tween(700,t=>{con.position.lerpVectors(p2,introPos,t);con.scale.setScalar(s2+(Si-s2)*t);dirty=true},E.io);
+  con.position.copy(introPos);con.scale.setScalar(Si);$('#intro').classList.remove('on');busy=false}
+ else if(firstVisit){con.position.copy(introPos);await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
  bk.then(()=>slapFresh(Math.round(pos)))})();
 window.__hm={go:i=>{target=i},insert,closeWin,get state(){return{inserted:!!inserted,zoomed,busy}}};
 }
