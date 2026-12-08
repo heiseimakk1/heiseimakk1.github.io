@@ -104,8 +104,47 @@ button{font:inherit;color:inherit}
 </style>
 <header class="top">
  <a class="logo" aria-label="平成末期"></a>
- <div class="tools"><button class="tb dkb" id="dkb" aria-label="シール"><svg viewBox="0 0 20 20"><path d="M4 3.5h9l3.5 3.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3.5V7h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="2" fill="currentColor"/></svg><b></b></button><button class="tb cbtn" id="cbtn" aria-label="色"><i></i></button><button class="tb snd" id="snd"></button><div class="lang"><button class="tb" data-l="ja">JA</button><button class="tb" data-l="en">EN</button></div></div>
+ <div class="tools"><button class="tb libb" id="libb" aria-label="ソフト一覧"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2.5" y="3" width="4" height="5.6" rx="1"/><rect x="8" y="3" width="4" height="5.6" rx="1"/><rect x="13.5" y="3" width="4" height="5.6" rx="1"/><rect x="2.5" y="11.4" width="4" height="5.6" rx="1"/><rect x="8" y="11.4" width="4" height="5.6" rx="1"/><rect x="13.5" y="11.4" width="4" height="5.6" rx="1"/></svg></button><button class="tb dkb" id="dkb" aria-label="シール"><svg viewBox="0 0 20 20"><path d="M4 3.5h9l3.5 3.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3.5V7h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="2" fill="currentColor"/></svg><b></b></button><button class="tb cbtn" id="cbtn" aria-label="色"><i></i></button><button class="tb snd" id="snd"></button><div class="lang"><button class="tb" data-l="ja">JA</button><button class="tb" data-l="en">EN</button></div></div>
 </header>
+<style>
+.tb.nope{animation:nope .32s}@keyframes nope{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+.libb svg{width:18px;height:18px;display:block;margin:auto}
+#lib{position:fixed;inset:0;z-index:40;visibility:hidden;pointer-events:none}
+#lib::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--sh,#fff) 10%,rgba(250,250,247,.72));-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);opacity:0;transition:opacity .28s}
+#lib.on{visibility:visible;pointer-events:auto}#lib.on::before{opacity:1}
+.lib-in{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 0 0}
+.lib-hd{display:flex;align-items:center;justify-content:space-between;padding:0 16px 10px;opacity:0;transform:translateY(-6px);transition:.28s}
+#lib.on .lib-hd{opacity:1;transform:none}
+.lib-hd h2{margin:0;font:700 17px/1.2 var(--ui);color:var(--ink,#1d1d1b);letter-spacing:.04em}
+.lib-hd small{margin-left:8px;font:500 12px/1 DotGothic16,monospace;color:var(--sub,#66665f)}
+.lib-x{width:40px;padding:0}.lib-x svg{width:18px;height:18px;display:block;margin:auto}
+.lib-grid{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px;align-content:start;padding:6px 16px calc(28px + env(safe-area-inset-bottom));
+ -webkit-mask-image:linear-gradient(#000 calc(100% - 26px),transparent);mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
+@media(min-width:700px){.lib-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:26px 20px;padding:10px 28px 40px max(28px,calc(50% - 600px))}.lib-hd{padding:0 max(28px,calc(50% - 600px)) 12px}}
+.lc{position:relative;border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:translateY(14px) scale(.96);transition:transform .14s,filter .14s}
+#lib.on .lc{animation:lcIn .42s cubic-bezier(.2,.9,.25,1) forwards;animation-delay:calc(var(--n) * 28ms)}
+@keyframes lcIn{to{opacity:1;transform:none}}
+.lib-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.lib-info{flex:0 0 auto;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:16px 18px 14px;border-radius:22px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.06),0 10px 30px -14px rgba(0,0,0,.25);transform:translateY(30px);opacity:0;transition:transform .4s cubic-bezier(.2,.9,.25,1) .08s,opacity .3s .08s}
+#lib.on .lib-info{transform:none;opacity:1}
+.li-t{font:800 18px/1.25 var(--ui);color:var(--ink,#1d1d1b);letter-spacing:.01em}
+.li-d{margin:6px 0 0;font:500 13px/1.65 var(--ui);color:var(--ink,#1d1d1b);opacity:.86;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:4.95em}
+.li-k{margin-top:6px;font:400 11px/1.4 DotGothic16,monospace;color:var(--sub,#66665f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-b{display:flex;gap:10px;margin-top:12px}.li-b .btn{min-height:46px;font-size:15px}.li-b svg{width:11px;height:11px}
+.lib-info.sw .li-t,.lib-info.sw .li-d,.lib-info.sw .li-k{animation:liSw .26s ease-out}@keyframes liSw{from{opacity:0;transform:translateY(4px)}}
+.lc.sel .im{transform:translateY(-6px) scale(1.04)}.lc .im{transition:transform .22s cubic-bezier(.2,.9,.25,1)}
+.lc.sel .im::before{content:"";position:absolute;inset:8% 6% 2%;border-radius:14px;background:var(--sh,#1d1d1b);opacity:.18;filter:blur(14px);transform:translateY(10px)}
+@media(min-width:700px){.lib-body{flex-direction:row}.lib-grid{-webkit-mask-image:none;mask-image:none}
+ .lib-info{flex:0 0 330px;align-self:flex-start;margin:6px max(28px,calc(50% - 600px)) 0 0;padding:22px 24px 20px;position:sticky;top:0}
+ .li-t{font-size:22px}.li-d{-webkit-line-clamp:6;min-height:0;font-size:14px}.li-b{flex-direction:column}}
+.lc .im{position:relative;width:100%;aspect-ratio:52/60;margin-bottom:-9%}
+.lc img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}
+.lc .im i{position:absolute;inset:10% 14% 12%;border-radius:8px;background:#d0d0ca}
+.lc b{font:600 11.5px/1.35 var(--ui);color:var(--ink,#1d1d1b);text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.7em}
+.lc.cur .im::after{content:"";position:absolute;left:50%;bottom:4%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--sh,#1d1d1b)}
+.lc.pdn{transform:scale(.95);filter:brightness(.95)}
+@media(prefers-reduced-motion:reduce){#lib.on .lc{animation:none;opacity:1;transform:none}}
+</style>
 
 <style>
 /* カセットの並び（CDジャケットのように切り替わる） */
@@ -316,6 +355,11 @@ body.viewing .vback{display:flex}
 .dk-ghost{position:fixed;left:0;top:0;z-index:30;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 10px 10px #0004);will-change:transform}
 @media (prefers-reduced-motion:reduce){.dk-panel{transition:none}}
 </style>
+<div id="lib" aria-hidden="true"><div class="lib-in">
+ <div class="lib-hd"><h2><span data-t="libT"></span><small id="libN"></small></h2><button class="tb lib-x" id="libX" aria-label="close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+ <div class="lib-body"><div class="lib-grid" id="libG"></div>
+ <aside class="lib-info" id="libI"><div class="li-t" id="liT"></div><p class="li-d" id="liD"></p><div class="li-k" id="liK"></div>
+  <div class="li-b"><button class="btn sub" id="liIns" data-t="libIns"></button><a class="btn" id="liPlay" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play"></span></a></div></aside></div></div></div>
 <div id="dk" aria-label="シール">
  <div id="dkHit"></div>
  <div class="dk-panel">
@@ -364,7 +408,7 @@ tairyou:[{s:'rect',v:'holo',t:'大量',vert:1},{s:'pill',v:'blue',t:'ジャラ�
 SS:{manekoto:3,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3},
 T:{shelf:['ソフト棚','Game shelf'],hint:['長押しで持って本体へ・タップでも差せます','Long-press to pick up, or just tap'],manual:['とりあつかい説明書','Instruction manual'],
  keys:['画面タップか十字キーで、プレイ画面をめくれます','Tap the screen or D-pad to flip screenshots'],eject:['取り出す','Eject'],play:['あそぶ','Play'],
- snd:['音','SND'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
+ snd:['音','SND'],libT:['ソフト一覧','All Software'],libIns:['本体に入れる','Insert'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
 };
 </script><script>
 /* 平成末期 作品シール（Claude描きおろし・SVG） 100×100 の中に描く */
@@ -1320,6 +1364,23 @@ const firstVisit=!st.get('hm_theme',null)||/[?&]intro\b/.test(location.search);
   con.position.copy(introPos);con.scale.setScalar(Si);$('#intro').classList.remove('on');busy=false}
  else if(firstVisit){con.position.copy(introPos);await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
  bk.then(()=>slapFresh(Math.round(pos)))})();
+/* ソフト一覧：全部のカセットを並べて見る */
+function libBuild(){const cur=clamp(Math.round(pos),0,G.length-1);
+ $('#libG').innerHTML=G.map((g,i)=>{const im=$(`.ci[data-i="${i}"] img`);return `<button class="lc${i===cur?' cur':''}" type="button" data-i="${i}" style="--n:${i}"><span class="im">${im?`<img src="${im.src}" alt="">`:'<i></i>'}</span><b>${g.t[L]}</b></button>`}).join('');
+ $('#libN').textContent=G.length;libSel(cur,true)}
+let libI=0;function libSel(i,quiet){libI=i;$$('#libG .lc').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));const g=G[i];$('#liT').textContent=g.t[L];$('#liD').textContent=g.d[L];$('#liK').textContent=g.k.map(x=>x[L]).join(' / ');$('#liPlay').href=g.url;if(!quiet){const p=$('#libI');p.classList.remove('sw');void p.offsetWidth;p.classList.add('sw')}}
+function libOpen(){if(phase!=='main'||inserted||held){try{SFX.tick()}catch(e){};const b=$('#libb');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
+ libBuild();const L0=$('#lib');L0.classList.add('on');L0.setAttribute('aria-hidden','false');$('#libb').classList.add('on');try{SFX.slide()}catch(e){}
+ const c=$('#libG .lc.cur');if(c)c.scrollIntoView({block:'center'})}
+function libClose(){const L0=$('#lib');if(!L0.classList.contains('on'))return;L0.classList.remove('on');L0.setAttribute('aria-hidden','true');$('#libb').classList.remove('on');try{SFX.tick()}catch(e){}}
+$('#libb').onclick=()=>{$('#lib').classList.contains('on')?libClose():libOpen()};
+$('#libX').onclick=libClose;
+$('#libG').addEventListener('click',e=>{const b=e.target.closest('.lc');if(!b)return;const i=+b.dataset.i;try{SFX.tick()}catch(_){};if(i!==libI)libSel(i);else libInsert()});
+async function libInsert(){const i=libI;try{SFX.btn()}catch(_){};libClose();go(i);await wait(Math.min(900,250+Math.abs(i-pos)*90));if(phase==='main'&&!inserted&&!busy)insert(i)}
+$('#liIns').onclick=libInsert;
+$('#liPlay').addEventListener('click',()=>{try{SFX.btn()}catch(_){};const id=G[libI].id;if(!played[id]){played[id]='new';st.set('hm_played',played)}});
+$('#lib').addEventListener('click',e=>{if(e.target===$('#lib')||e.target.classList.contains('lib-in'))libClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lib').classList.contains('on')){libClose();e.stopImmediatePropagation()}},true);
 window.__hm={go:i=>{target=i},insert,closeWin,get state(){return{inserted:!!inserted,zoomed,busy}}};
 }
 </script>
