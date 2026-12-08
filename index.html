@@ -587,7 +587,9 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP[k]={raw:b}}).catch(()=>{});smpLoad('in','snd/cart-in.mp3');smpLoad('out','snd/cart-out.mp3');smpLoad('stk','snd/sticker.mp3');
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.btn');if(!b||e.pointerType!=='mouse')return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')},{passive:true});
 function smpPrep(){const c=ac();if(!c)return;for(const k in SMP){const s=SMP[k];if(!s.dec)s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}}
-function smp(k,vol=1){const c=ac(),s=SMP[k];if(!c||!s)return false;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
+/* 録音の音の大きさをそろえる（録音ごとの大きさの差を補正）。PCのスピーカーやイヤホンでは録音が大きく聞こえやすいので、PCは少し下げる */
+const SMPGAIN={in:.42,out:.78,stk:.9},SMPDESK=matchMedia('(hover:hover) and (pointer:fine)').matches?.8:1;
+function smp(k,vol=1){const c=ac(),s=SMP[k];if(!c||!s)return false;vol*=(SMPGAIN[k]||1)*SMPDESK;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
  if(s.buf){go();return true}if(!s.dec){s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}s.dec.then(go);return true}
 let AC=null,unlocked=false;
 const ac=()=>{if(!unlocked||!SOUND)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
