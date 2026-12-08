@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta property="og:title" content="SEA YOU AGAIN"><meta property="og:description" content="魂が魚に入り込みながら深海へ潜る、ドット絵の探検ゲーム"><meta property="og:type" content="website"><meta property="og:image" content="img/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="img/og.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SEA YOU AGAIN</title><meta name="description" content="魂が魚に入り込みながら深海へ潜る、ドット絵の探検ゲーム">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで神秘的。言葉は少なく、間を大事に。
+   IDEA: 海の底をのぞく小さな窓。光は生き物だけが持っている。
+   PICTURE: 画面いっぱいのドット絵の海。低解像度で描いて、光は段階的に（ディザ）重ねる。
+   COLOUR and TYPE: 黒に近い藍。発光はシアン・紫・桃。文字は DotGothic16。
+   LAYOUT: 全画面キャンバス。左上に深度、中央に字幕、操作は画面のどこでもなぞる。 */
+html,body{margin:0;height:100%;background:#010208;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{font-family:'DotGothic16',sans-serif;color:#d6ecff}
+#c{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
+#hud{display:none;position:absolute;left:max(14px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top,0px) + 14px);padding:6px 13px;border-radius:16px;border:.5px solid var(--glass-line);background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);font:600 15px var(--ui-font);font-variant-numeric:tabular-nums;letter-spacing:.02em;opacity:0;transition:opacity 2s;pointer-events:none}
+#hud small{display:block;font-size:11.5px;font-weight:500;opacity:.6;margin-top:1px}
+#story{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:19px;line-height:2;padding:0 28px;pointer-events:none;text-shadow:0 0 12px #000,0 0 22px #036;transition:opacity 1.1s;opacity:0;white-space:pre-line}
+#zone{position:absolute;left:0;right:0;top:12%;text-align:center;pointer-events:none;opacity:0;transition:opacity 2.2s}
+#zone b{display:block;font-weight:400;font-size:28px;letter-spacing:.35em;text-shadow:0 0 14px #4cf9}
+#zone span{display:block;font-size:13px;letter-spacing:.3em;opacity:.7;margin-top:6px}
+#hint{position:absolute;left:0;right:0;bottom:9%;text-align:center;font-size:14px;letter-spacing:.2em;opacity:0;transition:opacity 1.5s;pointer-events:none;text-shadow:0 0 8px #000}
+#end{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:max(44px,11vmin);letter-spacing:.6em;padding-left:.6em;opacity:0;transition:opacity 5s;pointer-events:none;text-shadow:0 0 18px #fff8,0 0 40px #fc8}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#0008,#0000 45%,#0006);transition:opacity 1s;cursor:pointer}
+#title h1{margin:0;font-weight:400;font-size:clamp(40px,11vw,64px);padding:0;text-align:center;line-height:0}
+#title h1 img{display:block;width:min(88vw,520px);height:auto;image-rendering:pixelated;filter:brightness(0) invert(1) drop-shadow(0 0 3px #8ef) drop-shadow(0 0 10px #48f);animation:logoGlow 14s linear infinite;-webkit-user-drag:none;user-select:none;pointer-events:none}
+@keyframes logoGlow{0%,100%{filter:brightness(0) invert(1) drop-shadow(0 0 2px #7df) drop-shadow(0 0 8px #38f)}50%{filter:brightness(0) invert(1) drop-shadow(0 0 4px #8ef) drop-shadow(0 0 14px #5af) drop-shadow(0 0 28px #26f)}}
+#title .tap img{display:block;width:70px;height:auto;image-rendering:pixelated;margin:0 auto}
+#title .tap::before{content:'';position:absolute;left:50%;top:50%;width:190%;height:420%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(120,200,255,.35),rgba(60,120,255,.12) 55%,transparent);animation:startHalo 2.2s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes startHalo{0%,100%{opacity:.1}50%{opacity:1}}
+@keyframes startBlink{0%,100%{opacity:.25;filter:drop-shadow(0 0 2px #6df)}50%{opacity:1;filter:drop-shadow(0 0 4px #aef) drop-shadow(0 0 12px #5bf) drop-shadow(0 0 24px #28f)}}
+#title p{margin:10px 0 0;font-size:13px;letter-spacing:.3em;opacity:.75}
+#title .tap{position:relative;margin-top:9vh;animation:startBlink 2.2s ease-in-out infinite}
+#gest{position:absolute;left:25%;top:52%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:2px dotted rgba(160,225,255,.7);box-shadow:0 0 22px rgba(70,160,255,.5),inset 0 0 18px rgba(70,160,255,.28);background:radial-gradient(circle,rgba(90,170,255,.16),rgba(60,120,255,.05) 60%,transparent 72%);opacity:0;pointer-events:none}
+#gest::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(150,225,255,.9) 35%,rgba(80,160,255,.35) 65%,transparent 75%);box-shadow:0 0 16px 4px rgba(110,190,255,.7);animation:gestStick 2.4s linear infinite;animation-play-state:paused}
+#gest.on::after{animation-play-state:running}
+#gest.on{animation:gestShow 7.2s ease-in-out 1 forwards}
+#abil{position:absolute;right:9%;bottom:16%;width:56px;height:56px;border-radius:50%;border:1px solid #cdf6;box-shadow:0 0 14px #6cf6,inset 0 0 12px #6cf4;opacity:0;transition:opacity .8s,transform .15s;pointer-events:none}
+.hg{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none;opacity:0;transition:opacity .15s}
+.hg circle{fill:none;stroke:#effcff;stroke-width:var(--hw,2);stroke-linecap:round;filter:drop-shadow(0 0 2px #8ef) drop-shadow(0 0 7px #5bf)}
+.hgh{position:absolute;inset:-1px;pointer-events:none;opacity:0}
+.hgh::after{content:'';position:absolute;left:50%;top:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:radial-gradient(circle,#fff,#bff 40%,transparent 72%);box-shadow:0 0 10px 3px #6cf}
+#abil.full{opacity:1;animation:none;border-color:#ff8080cc;box-shadow:0 0 22px #f55b,inset 0 0 14px #f55a}
+#abil.full .hg circle{stroke:#ff6a6a;filter:drop-shadow(0 0 2px #f66) drop-shadow(0 0 8px #f33)}
+#abil.hold{opacity:1!important;animation:none!important;box-shadow:0 0 24px #9ef9,inset 0 0 16px #6cf6}
+#abil.on{opacity:.55}#abil.on.rdy{opacity:.95;animation:blink 2.4s ease-in-out infinite}#abil.hit{transform:scale(1.3)}
+@keyframes gestShow{0%{opacity:0}12%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes gestStick{0%{transform:translate(0,-26px)}25%{transform:translate(26px,0)}50%{transform:translate(0,26px)}75%{transform:translate(-26px,0)}100%{transform:translate(0,-26px)}}
+@keyframes blink{50%{opacity:.25}}
+:root{--ui-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;--glass:rgba(30,34,46,.46);--glass-line:rgba(255,255,255,.2)}
+.btn{position:absolute;min-width:44px;height:44px;border:.5px solid var(--glass-line);background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.22);color:#fff;font:600 14px var(--ui-font);letter-spacing:.01em;border-radius:22px;padding:0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.92);background:rgba(60,66,84,.55)}
+.btn:focus-visible{outline:2px solid #8df}
+#mute{right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;padding:0}#gear{right:max(12px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 10px);width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:0}#gear svg{display:block;width:22px;height:22px;margin:0;opacity:.92}
+#skip{right:max(12px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:none;height:38px;font-size:14px}
+#joy{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border:.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);box-shadow:inset 0 0 18px rgba(255,255,255,.06);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .2s}
+#knob{position:absolute;left:30px;top:30px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+body #wpBtn,body #wpBoss,body #wpEnd,body #wpDef{top:calc(env(safe-area-inset-top,0px) + 10px)!important;height:44px;padding:0 16px!important;border-radius:22px!important;border:.5px solid var(--glass-line)!important;background:var(--glass)!important;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);box-shadow:0 4px 18px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.22);color:#fff!important;font:600 14px var(--ui-font)!important}
+body #wpBoss{left:84px!important;color:#ffb4ae!important}
+body #wpEnd{left:158px!important;color:#ffe08a!important}
+body #wpDef{left:262px!important;color:#f3b8ff!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="dep">0</span> m</div>
+<div id="gest"></div>
+<div id="abil"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="end">END</div><button class="btn" id="toTitle" style="display:none;position:absolute;left:50%;top:calc(40% + max(80px,20vmin));transform:translateX(-50%);padding:10px 26px;font-size:max(15px,2.4vmin);opacity:0;transition:opacity 2s;z-index:60">タイトルへ</button>
+<div id="fade"></div><div id="boot" style="position:fixed;inset:0;background:#000;z-index:300;opacity:1;transition:opacity 1.4s;pointer-events:none"></div>
+<div id="title"><h1><img src="img/logo.png" alt="SEA YOU AGAIN"></h1><div class="tap"><img src="img/start.png" alt="START"></div></div>
+<button class="btn" id="mute" aria-label="音のオンオフ" style="display:none">♪</button>
+<button class="btn" id="gear" aria-label="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" style="display:block"><path fill-rule="evenodd" d="M10.3 2h3.4l.5 2.7a8 8 0 0 1 1.9 1.1l2.6-.9 1.7 2.9-2 1.8a8 8 0 0 1 0 2.2l2 1.8-1.7 2.9-2.6-.9a8 8 0 0 1-1.9 1.1l-.5 2.7h-3.4l-.5-2.7a8 8 0 0 1-1.9-1.1l-2.6.9-1.7-2.9 2-1.8a8 8 0 0 1 0-2.2l-2-1.8 1.7-2.9 2.6.9a8 8 0 0 1 1.9-1.1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></button>
+<button class="btn" id="skip" aria-label="スキップ">»</button>
+<script src="js/01_core.js"></script>
+<script src="js/02_world.js"></script>
+<script src="js/03_life.js"></script>
+<script src="js/04_state.js"></script>
+<script src="js/05_update.js"></script>
+<script src="js/06_draw.js"></script>
+<script src="js/10_realm.js"></script>
+<script src="js/11_hosts.js"></script>
+<script src="js/12_gimmicks.js"></script>
+<script src="js/13_decor.js"></script>
+<script src="js/14_boss.js"></script>
+<script src="js/15_ending.js"></script>
+<script src="js/16_forest.js"></script>
+<script src="js/17_bgm.js"></script>
+<script src="js/18_fauna.js"></script>
+<script src="js/19_reef.js"></script>
+<script src="js/20_garden.js"></script>
+<script src="js/21_volcano.js"></script>
+<script src="js/22_extra.js"></script>
+<script src="js/23_sfx.js"></script>
+<script src="js/24_detail.js"></script>
+<script src="js/25_score.js"></script>
+<script src="js/26_garden.js"></script>
+<script src="js/27_cave.js"></script>
+<script src="js/28_sfx2.js"></script>
+<script src="js/29_serpent.js"></script>
+<script src="js/30_mendako.js"></script>
+<script src="js/32_startfish.js"></script>
+<script src="js/33_ancient.js"></script>
+<script src="js/34_bgjelly.js"></script>
+<script src="js/35_bonefish.js"></script>
+<script src="js/36_crabpet.js"></script>
+<script src="js/37_motes.js"></script>
+<script src="js/38_sardines.js"></script>
+<script src="js/39_settings.js"></script>
+<script src="js/40_bossroom.js"></script>
+<script src="js/41_labuka.js"></script>
+<script src="js/42_rockglow.js"></script>
+<script src="js/43_souleater.js"></script>
+<script src="js/44_comp.js"></script>
+<script src="js/45_cleanup.js"></script>
+<script src="js/46_finale.js"></script>
+<script src="js/47_ending2.js"></script>
+<script src="js/48_deepflora.js"></script>
+<script src="js/49_title.js"></script>
+<script src="js/50_temple.js"></script>
+<script src="js/51_jellytilt.js"></script>
+<script src="js/52_bigjelly.js"></script>
+<script src="js/53_doormark.js"></script>
+<script src="js/54_glowflora.js"></script>
+<script src="js/55_fishfind.js"></script>
+<script src="js/56_tweaks.js"></script>
+<script src="js/57_hint.js"></script>
+<script src="js/58_altar.js"></script>
+<script src="js/59_tutorial.js"></script>
+<script src="js/60_murals.js"></script>
+<script src="js/61_swarm.js"></script>
+<script src="js/62_squidbrush.js"></script>
+<script src="js/63_spinsound.js"></script>
+<script src="js/64_holdgauge.js"></script>
+<script src="js/65_bgwhale.js"></script>
+<script src="js/66_crackdemo.js"></script>
+<script src="js/67_bossbgm.js"></script>
+<script src="js/68_endmusic.js"></script>
+<script src="js/69_collapsesnd.js"></script>
+<script src="js/70_rescue.js"></script>
+<script src="js/71_mouse.js"></script>
+<script src="js/72_changes.js"></script>
+<script src="js/73_lanterns.js"></script>
+<script src="js/74_boss2.js"></script>
+<script src="js/75_atmos.js"></script>
+<script src="js/76_ocean.js"></script>
+<script src="js/77_ocean2.js"></script>
+<script src="js/78_viper.js"></script>
+<script src="js/79_ocean3.js"></script>
+<script src="js/80_bossdoor.js"></script>
+<script src="js/31_warp.js"></script>
+<script src="js/82_fixes.js"></script>
+<script src="js/83_batch.js"></script>
+<script src="js/85_movies.js"></script>
+<script src="js/86_anomalo.js"></script>
+<script src="js/87_tweaks.js"></script>
+<script src="js/81_devhide.js"></script>
+<script src="js/99_main.js"></script>
+</body>
+</html>

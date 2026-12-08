@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#121216">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+<title>ネボケモンスター 学校が来い／会社が来い</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="overlay"></canvas>
+<div id="speedlines"></div>
+<div id="flash"></div>
+<div id="bars"><i></i><i></i></div>
+
+<header id="hud">
+  <div class="htop">
+    <div class="hbar">
+      <div class="cn"><small id="courseno">1</small><b id="coursename">はじまりの住宅街</b></div>
+      <div class="stat"><small>玄関まで</small><b id="dist">—</b></div>
+      <div class="stat dmg"><small>被害</small><b id="damage">0万円</b></div>
+    </div>
+    <button id="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+  <div class="hrow">
+    <div class="st"><small>打数<em>最短 <span id="best">—</span></em></small><b id="strokes">0</b></div>
+  </div>
+</header>
+<div id="homearrow" hidden><i>➤</i><span>自宅</span></div>
+<div id="callouts"></div><div id="remain" hidden></div>
+<div id="caption"></div>
+<div id="rplabel"></div>
+<div id="aimhint" hidden><b>学校をつかんで、引っぱって離す</b></div>
+
+<div id="aimbar" aria-hidden="true">
+  <b id="ptext"><span id="pnum">0</span><i>%</i></b><em id="pcancel">やめる</em>
+  <div class="track"><span class="tick" style="bottom:25%"></span><span class="tick" style="bottom:50%"></span><span class="tick" style="bottom:75%"></span><div id="pfill"></div><div id="pzone"></div><div id="pknob"></div></div>
+</div>
+<div id="tools">
+  <button id="recenter" hidden>視点を戻す</button>
+</div>
+<button id="skip" hidden>スキップ ▶▶</button>
+
+<div id="loading"><div class="lb"><i id="loadbar"></i></div><small id="loadtext">街を建てています…</small></div>
+
+<div id="title" hidden>
+  <div class="tcard">
+    <h1 class="logo3d wait" id="logo3d" aria-label="ネボケモンスター 学校が来い／会社が来い">
+      <span class="lshake"><span class="lstage">
+        <span class="lp lp-t"><span class="lpi"><img src="logo/title.webp" alt=""></span></span>
+        <span class="lp lp-s" role="button" tabindex="0" aria-label="学校が来い（学校を選ぶ）"><span class="lpi"><img src="logo/school.webp" alt=""></span></span>
+        <span class="lp lp-c" role="button" tabindex="0" aria-label="会社が来い（会社を選ぶ）"><span class="lpi"><img src="logo/company.webp" alt=""></span></span>
+      </span></span>
+    </h1>
+    <div class="choose" id="choose" hidden>
+      <h2>どっちに来てもらう？</h2>
+      <div class="pvrow">
+        <button class="pv" id="pv-school" data-c="school" type="button"><span>学校</span></button>
+        <button class="pv" id="pv-company" data-c="company" type="button"><span>会社</span></button>
+      </div>
+    </div>
+    <div class="tui">
+      <p class="lead">行きたくない、だから学校／会社が来い。</p>
+      <div class="tmenu">
+        <button id="startbtn" class="btn-main">はじめる</button>
+        <button id="howbtn" class="btn-glass" type="button" aria-expanded="false">遊び方</button>
+      </div>
+      <dl class="howto" id="howto" hidden>
+      <div><dt>引っぱって離す</dt><dd>地面を滑って、街をなぎ倒しながら進む</dd></div>
+      <div><dt>端をつかむ</dt><dd>回転がかかり、壊す力が上がる</dd></div>
+      <div><dt>ジャンプ・爆発</dt><dd>一気に距離が伸びる。着地の衝撃でも壊せる</dd></div>
+      <div><dt>家に届けば逆登校</dt><dd>打数が少ないほど星が増える</dd></div>
+      <div class="crl"><button id="crbtn">音の素材について</button></div>
+    </dl>
+    </div>
+  </div>
+</div>
+
+<div id="credits" hidden>
+  <div class="crbox sheet">
+    <h2>音の素材について</h2>
+    <p>効果音は次の素材を使い、長さや音量を加工しています。</p>
+    <ul>
+      <li>「モーション 掴む02-1(低) (Motion-Grab02-1(Low))」 by OtoLogic (https://otologic.jp/free/se/motion-grab01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「オノマトペ 光る15-2(高) (Onoma-Flash15-2(High))」 by OtoLogic (https://otologic.jp/free/se/flash01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「モーション 俊敏07-1 (Motion-Agility07-1)」 by OtoLogic (https://otologic.jp/free/se/motion-agility01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「Pushing Large Stones Down Shoreline on Stony Beach 1.wav」 by F.M.Audio (https://freesound.org/people/F.M.Audio/sounds/574450/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「モーション 俊敏15-1(長) (Motion-Agility15-1(Long))」 by OtoLogic (https://otologic.jp/free/se/motion-agility01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「爆発06-2(短) (Explosion06-2(Short))」 by OtoLogic (https://otologic.jp/free/se/explosion01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「モーション 俊敏15-2(短) (Motion-Agility15-2(Short))」 by OtoLogic (https://otologic.jp/free/se/motion-agility01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「Wind steady loop (Weather &amp; Nature SFX Free)」 by heyheytheree (https://freesound.org/people/heyheytheree/sounds/874077/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「モーション 叩く06-2(重) (Motion-Slam06-2(Heavy))」 by OtoLogic (https://otologic.jp/free/se/motion-slam01.html), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「impact metal sheet hit hard hollow thin」 by jerry.berumen (https://freesound.org/people/jerry.berumen/sounds/770786/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited.</li>
+      <li>「Motion-Fall03-1(Stumble)」 by OtoLogic (https://otologic.jp/free/se/motion-fall01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Motion-Slam02-2」 by OtoLogic (https://otologic.jp/free/se/motion-slam01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Motion-Slam01-1(Dry)」 by OtoLogic (https://otologic.jp/free/se/motion-slam01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Sword Shing 15」 by Department64 (https://freesound.org/people/Department64/sounds/718796/) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Japanese_School_Bell02-06(Fast-Short)」 by OtoLogic (https://otologic.jp/free/se/school_bell01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Chime-Announce08-5(4-Tone-Slow-Up)」 by OtoLogic (https://otologic.jp/free/se/announce01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>「Motion-Fall02-3(Gentle)」 by OtoLogic (https://otologic.jp/free/se/motion-fall01.html) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / 抜粋・加工あり</li>
+      <li>Recorded by Robin Dupuy (https://robin-dupuy.com/), via Freesound: AMBIENCE-SWAMP_Frogs_Water_Night_May_RiceField_Fuki_Binaural_RD_001 (https://freesound.org/people/Robin_Dupuy/sounds/853181/) / CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) / edited excerpt.</li>
+    </ul>
+    <p>このほか、CC0（パブリックドメイン）の素材を Freesound・Kenney などから使っています（作者：13FPanska_Marval_Lukas、AGFX、azumarill、Bakstad、biffa、BrainClaim、bsmacbride、C3Sabertooth、CallFlan、cameronpride、clif_creates、craigsmith、deadrobotmusic、djouppi10、dsebeste、el_boss、EpicSoundEffects、EVRetro、ForBrighterWorld24、FOSSarts、Fupicat、hinchinbrook、IDLauncher、ItsJowy、iwanPlays、jackmichaelking、jaythurber、jobel0092、Kenney、Kinoton、kurumik、kyles、loganzsound、magejim、mikkelcayce、modusmogulus、morganveilleux、newagesoup、noisymichael、plasterbrain、PostProdDog、qubodup、Qvantor、Rosa-Orenes256、Saladsounds、SamsterBirdies、ShoddyRanger977、solippsound、SoundEffectsForAll、SpliceSound、squareal、TaranP、Wakerone、warukunai、xkeril）。</p>
+    <button id="crclose">閉じる</button>
+  </div>
+</div>
+
+<div id="stages" hidden>
+  <div class="scard sheet">
+    <button id="sgear" type="button" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button><button id="dbtn" type="button" hidden>破壊</button><div id="startotal" aria-label="集めたスター"></div>
+    <h2>どっちに来てもらう？</h2>
+    <div id="charsel" role="tablist"><button data-c="school">学校</button><button data-c="company">会社</button></div>
+    <p id="charnote"></p>
+        <div id="stagelist"></div>
+    <div id="locktoast" role="status"></div>
+  </div>
+</div>
+
+<div id="sharebox" hidden>
+  <div class="sbox">
+    <img id="shareimg" alt="結果の画像">
+    <p class="shint" id="sharehint">画像を長押しして「写真に保存」</p>
+    <button id="sharego" class="sgo">画像と文をいっしょに共有</button>
+    <div class="sbtns"><button id="sharecopy">文をコピー</button><button id="sharex">Xに投稿</button></div><button id="sharesave" hidden>画像を保存</button>
+    <button id="shareclose" class="sclose">閉じる</button>
+  </div>
+</div>
+
+<div id="result" hidden>
+  <div class="rcard sheet">
+    <small id="rlabel"></small>
+    <div class="rrank"><h1 id="rtitle">逆登校ランク</h1><div id="rstars" aria-label="星の数"><i>★</i><i>★</i><i>★</i></div></div>
+    <p id="rsub"></p>
+    <div id="rgolf"></div>
+    <div id="rnums"></div>
+    <div class="rbtns"><button id="again">もう一度</button><button id="share">結果を共有</button><button id="tostages" class="sub">ステージ選択</button></div>
+  </div>
+</div>
+<div id="settings" hidden>
+  <div class="setbox sheet">
+    <div id="settabs" role="tablist"><button data-t="cfg" class="on" type="button">設定</button><button data-t="how" type="button">遊び方</button><button data-t="tech" type="button">テクニック</button></div>
+    <div id="setbody">
+      <div class="setpane" data-p="cfg">
+        <div class="splay" id="splay"><button id="retry" type="button">やり直す</button><button id="menu" type="button">ステージ選択</button></div>
+        <div class="srow"><span>音</span><div class="seg" data-k="snd"><button data-v="1" type="button">ON</button><button data-v="0" type="button">OFF</button></div></div>
+        <div class="srow"><span>BGM</span><div class="seg" data-k="bgm"><button data-v="0" type="button">なし</button><button data-v="1" type="button">小さめ</button><button data-v="2" type="button">普通</button></div></div>
+        <div class="srow"><span>画面のゆれ</span><div class="seg" data-k="shake"><button data-v="1" type="button">あり</button><button data-v="0" type="button">なし</button></div></div>
+        <div class="srow"><span>画質</span><div class="seg" data-k="q"><button data-v="0" type="button">軽い</button><button data-v="1" type="button">標準</button><button data-v="2" type="button">くっきり</button></div></div>
+        <div class="srow"><span>影</span><div class="seg" data-k="shadow"><button data-v="1" type="button">あり</button><button data-v="0" type="button">なし</button></div></div>
+        <p class="snote">動きがカクカクする時は、画質を「軽い」、影を「なし」にしてください。</p>
+        <button id="tutagain" type="button" hidden>説明をもう一度見る</button>
+      </div>
+      <div class="setpane" data-p="how" hidden>
+        <dl class="slist">
+          <div><dt>目的</dt><dd>行きたくないなら、学校（会社）に来てもらおう。はじき飛ばして、寝ている自分の家まで届ける。少ない打数ほど★が増える。</dd></div>
+          <div><dt>打ち方</dt><dd>学校をつかんで、引っぱって離す。引っぱった反対の方へ飛ぶ。強く引くほど遠くまで滑る。</dd></div>
+          <div><dt>回転</dt><dd>端をつかむと回転がかかって曲がる。回っているほど、ぶつかった物を壊す力も上がる。</dd></div>
+          <div><dt>会社</dt><dd>1打ごとに「立ち」と「横倒し」が入れ替わる。立った会社が倒れると、まわりに衝撃波が出る。</dd></div>
+          <div><dt>失敗しても</dt><dd>水に落ちる・場外・穴に沈むと、打つ前の場所に戻って1打増える。</dd></div>
+          <div><dt>破壊者モード</dt><dd>★を10個集めると、ステージ選択の右上「破壊」で遊べる夜の町。決められた打数以内に家まで届け、壊した金額を競う。届かなければ失敗。沈んだり場外になったりしても、壊した物はそのまま。</dd></div>
+        </dl>
+      </div>
+      <div class="setpane" data-p="tech" hidden>
+        <dl class="slist">
+          <div><dt>爆風に乗る</dt><dd>ガソリンスタンド・ガスタンク・ガスの玉は、ぶつけると大爆発。爆風で一気に飛ぶ。並んでいると誘爆してさらに伸びる。</dd></div>
+          <div><dt>ジャンプ台</dt><dd>乗り上げると大ジャンプ。空にいる時間が長いほど、着地の衝撃波が強く・広くなる。</dd></div>
+          <div><dt>電車</dt><dd>走っている電車にぶつかると、電車の進む向きへ吹っ飛ぶ。家の方へ向かう電車をねらう。</dd></div>
+          <div><dt>マップの端の高圧線</dt><dd>端の電線に当たると弾き返される。強く打ちすぎても場外になりにくい。</dd></div>
+          <div><dt>氷の山</dt><dd>氷の湖の三角の山は、どの向きから乗っても、てっぺんから飛び出す。</dd></div>
+          <div><dt>超パワー（破壊者モード）</dt><dd>引っぱっている間、ゲージの中を青いバーが上へ走る。バーと同じ強さで離すと威力アップ。上で合わせるほど強いが、バーも速くなる。</dd></div>
+          <div><dt>つむじ風（破壊者モード）</dt><dd>超パワーが決まった時に回転がかかっていると、つむじ風が起きて、まわりの物も巻き込んで壊す。</dd></div>
+          <div><dt>タンクローリー（破壊者モード）</dt><dd>ぶつけると大爆発。車が走っていた向きへ吹っ飛ぶ。</dd></div>
+          <div><dt>ピンクの加速板（破壊者モード）</dt><dd>工場地帯の道路にある。乗ると矢印の向きへ超加速する。</dd></div>
+          <div><dt>雷の高圧線（破壊者モード）</dt><dd>外周の電線は2倍の力で弾き返し、まわりに衝撃波を出す。わざと当てて壊すのもあり。</dd></div>
+          <div><dt>高いビルを倒す（破壊者モード）</dt><dd>高層ビルやスカイタワーを壊すと、当たった向きへ倒れて、下や周りの物をまとめて壊す。</dd></div>
+          <div><dt>会社のバッタン</dt><dd>立った会社が倒れる時の衝撃波は、高速道路も一撃で壊す。</dd></div>
+        </dl>
+      </div>
+    </div>
+    <button id="setclose" class="sclose" type="button">閉じる</button>
+  </div>
+</div>
+<div id="tutmark" hidden><i></i></div>
+<div id="tut" hidden><p id="tuttext"></p><div class="tutbtns"><button id="tutskip" type="button" hidden>見ないで始める</button><button id="tutnext" type="button">つぎへ</button></div></div>
+<div id="debug"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>window.USE_GLB = false;</script>
+<script>document.getElementById('howbtn').addEventListener('click',e=>{const h=document.getElementById('howto');h.hidden=!h.hidden;e.currentTarget.setAttribute('aria-expanded',String(!h.hidden));});</script>
+<script src="js/logo.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
