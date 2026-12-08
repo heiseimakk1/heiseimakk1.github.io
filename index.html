@@ -1136,6 +1136,8 @@ async function closeWin(fromPop){if(!zoomed||busy)return;if(quick)return closeQu
  if(!fromPop){try{history.back()}catch(e){}}
  await eject();busy=false;$('#hit').style.pointerEvents=''}
 addEventListener('popstate',()=>{if(zoomed)closeWin(true)});
+// PC：説明ウィンドウの外をクリックしても閉じる（上のバーは除く）
+addEventListener('pointerdown',e=>{if(!zoomed||busy||vw<900)return;if(e.target.closest('#win,.top,#lib,#dk,#dkAll'))return;e.preventDefault();e.stopPropagation();closeWin()},true);
 async function eject(){if(!inserted)return;const {i,mesh:m}=inserted;inserted=null;cur=-1;logoIdle();
  if(smp('out',.85))buzz(8);else SFX.eject();const a=m.position.clone(),b=slotLocal(KH/2+.4);await tween(200,t=>m.position.lerpVectors(a,b,t),E.out);
  scene.attach(m);$('#cf').classList.remove('away');pos=target=i;placeItems();await flyBack(i,m)}
@@ -1291,13 +1293,13 @@ void main(){vec2 p=gl_FragCoord.xy,uv=p/R;float msk=smoothstep(.55,.95,texture2D
  if(FX>.5){
   // 円の波紋：先頭は網点のグラデーションで新しい色へ。後ろに網点の細い輪が3本ついてくる（輪の色は、変わる先の背景の色を濃くしたもの）
   // ピクセル（6px）＋8×8のディザで、波の先頭と輪をグラデーションにする
-  float px=6.*DP;vec2 cell=floor(p/px);vec2 cc=(cell+.5)*px;float dc=(km(cc)-kF)*hw;
+  float px=clamp(min(R.x,R.y)/DP/80.,6.,14.)*DP;vec2 cell=floor(p/px);vec2 cc=(cell+.5)*px;float dc=(km(cc)-kF)*hw;
   vec2 a2=cell;float th=b8(a2);
-  float W=84.*DP;vec2 cuv=cc/R;vec3 a=texture2D(S0,uv).rgb,b=texture2D(S1,uv).rgb;
+  float W=84.*DP*px/(6.*DP);vec2 cuv=cc/R;vec3 a=texture2D(S0,uv).rgb,b=texture2D(S1,uv).rgb;
   float t=clamp(-dc/(W*.9),0.,1.);t=t*t*(3.-2.*t);col=t>th?b:a;
   vec3 bc=texture2D(S1,cuv).rgb;float lu=dot(bc,vec3(.299,.587,.114));float fade=1.-smoothstep(.82,1.,P);
   for(int k=1;k<=3;k++){float rk=float(k)*W*.55;float x=(-dc-rk)/(W*(k==1?.42:.2));float g=max(0.,exp(-x*x*1.6)-.06)/.94;float dens=g*(1.05-float(k)*.22)*fade;
-   vec3 rc=k==1?N3:k==2?N2:N1;vec3 ring=clamp(mix(vec3(lu),bc,2.2)*.86,0.,1.);ring=mix(ring,rc,.45);
+   float q=clamp(P*1.25+float(k-1)*.12,0.,1.);vec3 rc=q<.5?mix(N3,N2,q*2.):mix(N2,N1,(q-.5)*2.);vec3 ring=clamp(mix(vec3(lu),bc,2.2)*.86,0.,1.);ring=mix(ring,rc,.6);
    // 輪は2段のディザ：濃いところは輪の色、うすいところは輪の色と背景の中間色
    if(dc<0.){if(dens>th)col=ring;else if(dens*1.7>th)col=mix(col,ring,.5);}}
  }else{col=texture2D(S0,uv).rgb;}
