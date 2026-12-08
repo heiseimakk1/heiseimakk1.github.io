@@ -260,6 +260,7 @@ body.viewing .vback{display:flex}
 /* 説明ウィンドウ：本体の画面がそのまま大きくなる */
 .win{position:fixed;z-index:35;left:0;top:0;width:var(--ww);height:var(--wh);display:flex;flex-direction:column;background:var(--paper);border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -20px #0006,0 0 0 1px #0000000f;visibility:hidden;transform-origin:0 0}
 .win.on{visibility:visible}
+.crt{position:fixed;z-index:36;pointer-events:none;border-radius:6px;background:radial-gradient(closest-side,#fff,#e8f4ff 60%,#9fc6ff00);box-shadow:0 0 18px 6px #bfe1ff99,0 0 40px 10px #ffffff55}
 .win.qk{transition:opacity .2s,transform .2s cubic-bezier(.2,.9,.25,1)}.win.qk.qh{opacity:0}
 .ws{position:relative;flex:none;height:var(--sh);background:#0d0e0d}
 .wt{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-x}
@@ -584,12 +585,12 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ===== 音 ===== */
 // 録音した効果音（カセットを入れる・出す）。最初の音が鳴る前に読み込んでおく
-const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP[k]={raw:b}}).catch(()=>{});smpLoad('in','snd/cart-in.mp3');smpLoad('out','snd/cart-out.mp3');smpLoad('stk','snd/sticker.mp3');
+const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP[k]={raw:b}}).catch(()=>{});smpLoad('in','snd/cart-in.mp3');smpLoad('out','snd/cart-out.mp3');smpLoad('stk','snd/sticker.mp3');smpLoad('spin','snd/spin.mp3');smpLoad('swish','snd/swish.mp3');
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.btn');if(!b||e.pointerType!=='mouse')return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')},{passive:true});
 function smpPrep(){const c=ac();if(!c)return;for(const k in SMP){const s=SMP[k];if(!s.dec)s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}}
 /* 録音の音の大きさをそろえる（録音ごとの大きさの差を補正）。PCのスピーカーやイヤホンでは録音が大きく聞こえやすいので、PCは少し下げる */
-const SMPGAIN={in:.42,out:.78,stk:.9},SMPDESK=matchMedia('(hover:hover) and (pointer:fine)').matches?.8:1;
-function smp(k,vol=1){const c=ac(),s=SMP[k];if(!c||!s)return false;vol*=(SMPGAIN[k]||1)*SMPDESK;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
+const SMPGAIN={in:.42,out:.78,stk:.9,spin:.55,swish:.32},SMPDESK=matchMedia('(hover:hover) and (pointer:fine)').matches?.8:1;
+function smp(k,vol=1,rate=1){const c=ac(),s=SMP[k];if(!c||!s)return false;vol*=(SMPGAIN[k]||1)*SMPDESK;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
  if(s.buf){go();return true}if(!s.dec){s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}s.dec.then(go);return true}
 let AC=null,unlocked=false;
 const ac=()=>{if(!unlocked||!SOUND)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
@@ -936,7 +937,7 @@ $('#al').onclick=()=>{unlocked=true;go(Math.round(target)-1)};$('#ar').onclick=(
  cf.addEventListener('pointerdown',e=>{if(e.target.closest('.arr'))return;unlocked=true;if(busy||inserted)return;const el=e.target.closest('.ci');
   cfDrag={x:e.clientX,y:e.clientY,p0:pos,t:performance.now(),v:0,lx:e.clientX,lt:performance.now(),moved:false,el,id:e.pointerId};
   try{cf.setPointerCapture(e.pointerId)}catch(_){}
-  if(el){el.classList.add('pdn');{const rc=el.getBoundingClientRect();gust(rc.left+rc.width/2,rc.top+rc.height/2,.7)}cfDrag.pt=setTimeout(()=>{if(cfDrag&&!cfDrag.moved)el.classList.add('peel')},140);cfDrag.lp=setTimeout(()=>{if(!cfDrag||cfDrag.moved)return;const i=+el.dataset.i;cfDrag.grab=true;target=pos=Math.round(pos);if(i!==Math.round(pos)){target=pos=i}placeItems();pickUp(i,e.clientX,e.clientY)},RM?200:360)}});
+  if(el){el.classList.add('pdn');smpPrep();smp('swish',1,1+(Math.random()-.5)*.08);{const rc=el.getBoundingClientRect();gust(rc.left+rc.width/2,rc.top+rc.height/2,.7)}cfDrag.pt=setTimeout(()=>{if(cfDrag&&!cfDrag.moved)el.classList.add('peel')},140);cfDrag.lp=setTimeout(()=>{if(!cfDrag||cfDrag.moved)return;const i=+el.dataset.i;cfDrag.grab=true;target=pos=Math.round(pos);if(i!==Math.round(pos)){target=pos=i}placeItems();pickUp(i,e.clientX,e.clientY)},RM?200:360)}});
  cf.addEventListener('pointermove',e=>{if(!cfDrag||e.pointerId!==cfDrag.id)return;const dx=e.clientX-cfDrag.x,dy=e.clientY-cfDrag.y;
   if(cfDrag.grab){moveHeld(e.clientX,e.clientY);return}
   if(!cfDrag.moved&&Math.hypot(dx,dy)>8&&dy>0&&dy>Math.abs(dx)*1.2&&cfDrag.el&&+cfDrag.el.dataset.i===Math.round(pos)&&!held){const i=+cfDrag.el.dataset.i;clearTimeout(cfDrag.lp);clearTimeout(cfDrag.pt);cfDrag.el.classList.remove('pdn','peel');cfDrag.moved=true;cfDrag.grab=true;cfDrag.sw=true;target=pos=i;placeItems();pickUp(i,e.clientX,e.clientY);return}
@@ -1071,7 +1072,7 @@ async function insert(i){if(busy||inserted||phase!=='main')return;busy=true;smpP
  // 本体をまっすぐに戻してから差す
  if(Math.abs(spin.x)+Math.abs(spin.y)>.002){const sx0=spin.x,sy0=spin.y;await tween(200,t=>{spin.x=sx0*(1-t);spin.y=sy0*(1-t);spin.vx=spin.vy=0})}
  spin.x=spin.y=spin.vx=spin.vy=0;con.rotation.set(baseRx,0,0);con.updateMatrixWorld(true);
- const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;SFX.whoosh();
+ const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;if(!smp('spin',1,1.18))SFX.whoosh();
  await tween(720,t=>{m.position.lerpVectors(p0,above,t);m.position.z+=Math.sin(t*Math.PI)*1.4;m.rotation.set(r0.x+(baseRx-r0.x)*t,r0.y+(ry1-r0.y)*t,r0.z*(1-t));m.scale.setScalar(s0+(S-s0)*t)},E.io);
  con.attach(m);m.rotation.set(0,Math.PI,0);m.scale.setScalar(1);m.position.copy(slotLocal(KH/2+.55));
  const a=m.position.clone(),b=slotLocal(KH/2-.86*KH);SFX.slide();
@@ -1136,9 +1137,18 @@ async function closeQuick(fromPop,noList){busy=true;wAutoStop();const W=$('#win'
  W.classList.add('qh');W.style.transform=`translate(${R.x}px,${R.y+14}px)`;gl.style.transition='opacity .2s';gl.style.opacity='';$('#cf').classList.remove('away');
  await wait(220);W.classList.remove('on','qk','qh');gl.style.transition='';zoomed=false;quick=false;cur=-1;$('#ej').textContent=T.eject[L];tabUI();
  if(!fromPop){try{history.back()}catch(e){}}busy=false;if(!noList)libOpen()}
+function crtOff(r){const d=document.createElement('div');d.className='crt';Object.assign(d.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});document.body.appendChild(d);
+ try{tone(1800,.12,.025,'sine',0,300);noise(.12,.03,3000,800)}catch(e){}
+ const cx=r.x+r.w/2,cy=r.y+r.h/2;tween(260,t=>{const e1=Math.min(1,t/.55),e2=Math.max(0,(t-.55)/.45);const h=Math.max(2,r.h*(1-e1*e1)),w=Math.max(2,r.w*(1-e2*e2));
+  d.style.left=(cx-w/2)+'px';d.style.top=(cy-h/2)+'px';d.style.width=w+'px';d.style.height=h+'px';d.style.opacity=String(1-Math.max(0,(t-.85)/.15))}).then(()=>d.remove())}
 async function closeWin(fromPop){if(!zoomed||busy)return;if(quick)return closeQuick(fromPop);busy=true;wAutoStop();const W=$('#win'),R=winRect(),gl=$('#gl');SFX.zoom();
  const p1=con.position.clone();$('#cf').classList.remove('away');
- await tween(560,t=>{con.position.lerpVectors(p1,base,t);con.rotation.x=baseRx*t;con.updateMatrixWorld(true);setClip(R,screenRect(),1-t);gl.style.opacity=String(Math.min(1,t*2.5))},E.io);
+ let off=false;const ss=screenRect();
+ await tween(560,t=>{con.position.lerpVectors(p1,base,t);con.rotation.x=baseRx*t;con.updateMatrixWorld(true);const sr=screenRect();setClip(R,sr,1-t);gl.style.opacity=String(Math.min(1,t*2.5));
+  // 縮んでいる途中で電源が落ちる：画面がテレビのように横線→点になって消える
+  if(!off&&t>=.42){off=true;const k=1-t,a=wsRect(R),ox=(sr.x+sr.w/2)-(a.x+a.w/2),oy=(sr.y+sr.h/2)-(a.y+a.h/2),dx=ox*(1-k),dy=oy*(1-k),
+    L=sr.x-(R.x+dx),T=sr.y-(R.y+dy),Rr=(R.x+dx+R.w)-(sr.x+sr.w),B=(R.y+dy+R.h)-(sr.y+sr.h),l=R.x+dx+Math.max(0,L*k),tp=R.y+dy+Math.max(0,T*k),r=R.x+dx+R.w-Math.max(0,Rr*k),b=R.y+dy+R.h-Math.max(0,B*k);
+   crtOff({x:l,y:tp,w:r-l,h:b-tp});W.style.visibility='hidden';scr.mode='off';scr.light=0;drawScreen()}},E.io);W.style.visibility='';
  W.classList.remove('on');W.style.clipPath='';gl.style.opacity='';zoomed=false;
  if(!fromPop){try{history.back()}catch(e){}}
  await eject();busy=false;$('#hit').style.pointerEvents=''}
