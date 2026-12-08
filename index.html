@@ -581,7 +581,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 /* ===== 音 ===== */
 // 録音した効果音（カセットを入れる・出す）。最初の音が鳴る前に読み込んでおく
-const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP[k]={raw:b}}).catch(()=>{});smpLoad('in','snd/cart-in.mp3');smpLoad('out','snd/cart-out.mp3');
+const SMP={};const smpLoad=(k,u)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>{SMP[k]={raw:b}}).catch(()=>{});smpLoad('in','snd/cart-in.mp3');smpLoad('out','snd/cart-out.mp3');smpLoad('stk','snd/sticker.mp3');
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.btn');if(!b||e.pointerType!=='mouse')return;const r=b.getBoundingClientRect();b.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%')},{passive:true});
 function smpPrep(){const c=ac();if(!c)return;for(const k in SMP){const s=SMP[k];if(!s.dec)s.dec=c.decodeAudioData(s.raw.slice(0)).then(b=>{s.buf=b})}}
 function smp(k,vol=1){const c=ac(),s=SMP[k];if(!c||!s)return false;const go=()=>{const n=c.createBufferSource(),g=c.createGain();n.buffer=s.buf;g.gain.value=vol;n.connect(g).connect(c.destination);n.start()};
@@ -1492,7 +1492,7 @@ function _oldTray(){const tr=$('#dkTray');tr.innerHTML=TRAY.map((g,i)=>{const ow
 function dkTexts(){$$('#dk [data-k],#vback [data-k],#dkAll [data-k]').forEach(e=>e.textContent=dkt(e.dataset.k));$('#dkb').setAttribute('aria-label',L?'Sticker Book':'シール帳');if(phase==='deco'){renderTray()}}
 let dkHintT=0;function dkHint(s){const h=$('#dkHint');h.textContent=s;clearTimeout(dkHintT);dkHintT=setTimeout(()=>{if(phase==='deco')h.textContent=dkt('drag')},4200)}
 async function openDeco(){if(phase==='view'&&!busy){$('#cf').classList.remove('up')}if(busy||(phase!=='main'&&phase!=='view')||zoomed||inserted||held)return;busy=true;SFX.open?SFX.open():SFX.whoosh();
- phase='deco';phaseUI();$('#cf').classList.add('away');floor.visible=false;dkTexts();renderTray();$('#dk').classList.add('on');$('#dkHint').textContent=dkt('drag');
+ phase='deco';smpPrep();phaseUI();$('#cf').classList.add('away');floor.visible=false;dkTexts();renderTray();$('#dk').classList.add('on');$('#dkHint').textContent=dkt('drag');
  await wait(20);$('#dk').classList.add('show');decoLayout();
  G.forEach(g=>{if(clears[g.id])cSeen[g.id]=1});st.set('hm_cseen',cSeen);dkBadge();setTimeout(()=>{cSeen.heisei=1;st.set('hm_cseen',cSeen);dkBadge()},50);
  const p0=con.position.clone(),s0=con.scale.x;await tween(620,t=>{con.position.lerpVectors(p0,decoPos,t);con.scale.setScalar(s0+(Sd-s0)*t)},E.back);busy=false}
@@ -1527,7 +1527,7 @@ async function ghostDrop(){if(!gh)return;const g=gh;gh=null;const h=hitShell(g.x
   const o={id:g.id,p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],n:[+n.x.toFixed(3),+n.y.toFixed(3),+n.z.toFixed(3)],r:+(-(g.rot||0)*Math.PI/180*.5+(Math.random()-.5)*.25).toFixed(3),s:decW(g.id)};pushRecent(g.id);
   deco=deco.filter(q=>q.id!==g.id);deco.push(o);st.set('hm_deco',deco);decoOrder();
   await tween(110,t=>{g.s=1.05-.2*t;g.el.style.opacity=String(1-t);ghostDraw(g)},E.in);g.el.remove();
-  await makeDecal(o);SFX.stamp();buzz(14);renderTray();return}
+  await makeDecal(o);if(!smp('stk',.9))SFX.stamp();buzz(14);renderTray();return}
  dkHint(dkt('miss'));const x0=g.x,y0=g.y,hm=g.home||{x:vw/2,y:80};await tween(260,t=>{g.x=x0+(hm.x-x0)*t;g.y=y0+(hm.y+56-y0)*t;g.s=1.05-.6*t;g.el.style.opacity=String(1-t*.8);ghostDraw(g)},E.io);g.el.remove();SFX.tick()}
 // トレイから取り出す
 $('#dkTray').addEventListener('pointerdown',e=>{const it=e.target.closest('.dk-it');if(!it||busy||gh)return;e.preventDefault();const id=it.dataset.id;
@@ -1553,7 +1553,7 @@ $('#dk').addEventListener('pointerup',dkEnd);
 async function placeCenter(id){if(!owns(id)||busy)return;closeAll();con.updateMatrixWorld(true);
  for(let k=0;k<8;k++){const v=con.localToWorld(new THREE.Vector3((Math.random()-.5)*CW*.5,(Math.random()-.2)*CH*.35,CD/2)).project(cam);const x=(v.x+1)/2*vw,y=(1-v.y)/2*vh,h=hitShell(x,y);
   if(h&&h.face){const p=con.worldToLocal(h.point.clone()),n=h.face.normal.clone();const o={id,p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)],n:[+n.x.toFixed(3),+n.y.toFixed(3),+n.z.toFixed(3)],r:+((Math.random()-.5)*.5).toFixed(3),s:decW(id)};
-   deco=deco.filter(q=>q.id!==id);deco.push(o);st.set('hm_deco',deco);pushRecent(id);await makeDecal(o);SFX.stamp();buzz(14);renderTray();dkHint(dkt('peel2'));return}}}
+   deco=deco.filter(q=>q.id!==id);deco.push(o);st.set('hm_deco',deco);pushRecent(id);await makeDecal(o);if(!smp('stk',.9))SFX.stamp();buzz(14);renderTray();dkHint(dkt('peel2'));return}}}
 // 一覧（すべてのシール）
 $('#dkAllB').onclick=()=>{$('#dkAll').classList.contains('on')?closeAll():openAll()};$('#dkAllX').onclick=()=>{SFX.tick();closeAll()};
 $('#dkAll').addEventListener('click',e=>{if(e.target.id==='dkAll'){closeAll();return}const it=e.target.closest('.dk-it');if(!it)return;const id=it.dataset.id;
