@@ -1282,22 +1282,24 @@ float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fb3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*nz(p);p=p*2.03+17.1;a*=.5;}return v/.875;}
 vec2 loc(vec4 o,vec3 st,vec2 p){vec2 d=p-o.xy;vec2 dr=st.xy;float s=st.z;float a=dot(d,dr);vec2 pp=d-a*dr;return (dr*a/(1.+s)+pp/(1.-.42*s))/max(o.z,.001);}
 vec3 og(vec3 a,vec3 b,vec3 cc,vec2 q){float d=length(q-vec2(-.34,.38));vec3 c=mix(cc,b,smoothstep(0.,.8,d));return mix(c,a,smoothstep(.75,1.6,d));}
+float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+float b8(vec2 a){return (b2(a*.25)*.25+b2(a*.5))*.25+b2(a);}
 float km(vec2 p){vec2 d=abs(p-CC)/CS;return pow(pow(d.x,NE)+pow(d.y,NE),1./NE);}
 void main(){vec2 p=gl_FragCoord.xy,uv=p/R;float msk=smoothstep(.55,.95,texture2D(S2,uv).a);vec2 dd=(p-CC)/CS;float kq=km(p),hw=CS.x;
  float ee=P<.5?4.*P*P*P:1.-pow(-2.*P+2.,3.)/2.;float kF=-.06+ee*(KM+.45);float dk=(kq-kF)*hw;vec2 nrm=normalize(dd+.0001);
  float sp=6.*DP;vec2 gc=(floor(p/sp)+.5)*sp;float gk=km(gc);vec2 gn=normalize(gc-CC+.001);vec3 col;
  if(FX>.5){
   // 円の波紋：先頭は網点のグラデーションで新しい色へ。後ろに網点の細い輪が3本ついてくる（輪の色は、変わる先の背景の色を濃くしたもの）
-  float px=6.*DP;vec2 cell=floor(p/px);vec2 cc=(cell+.5)*px;float dc=(km(cc)-kF)*hw;
-  vec2 bq=mod(cell,4.);int bi=int(bq.y)*4+int(bq.x);float th=0.;
-  for(int k=0;k<16;k++){if(k==bi){th=k==0?0.:k==1?8.:k==2?2.:k==3?10.:k==4?12.:k==5?4.:k==6?14.:k==7?6.:k==8?3.:k==9?11.:k==10?1.:k==11?9.:k==12?15.:k==13?7.:k==14?13.:5.;}}
-  th=(th+.5)/16.;
-  float W=72.*DP;vec2 cuv=cc/R;vec3 a=texture2D(S0,uv).rgb,b=texture2D(S1,uv).rgb;
-  float t=clamp(-dc/(W*.45),0.,1.);col=t>th?b:a;
-  vec3 bc=texture2D(S1,cuv).rgb;float lu=dot(bc,vec3(.299,.587,.114));
-  for(int k=1;k<=3;k++){float rk=float(k)*W*.55;float g=1.-abs(-dc-rk)/(W*.14);float dens=g*(1.-float(k)*.22)*(1.-smoothstep(.82,1.,P));
+  // 細かいピクセル（2px）＋8×8のディザで、波の先頭と輪をグラデーションにする
+  float px=2.*DP;vec2 cell=floor(p/px);vec2 cc=(cell+.5)*px;float dc=(km(cc)-kF)*hw;
+  vec2 a2=cell;float th=b8(a2);
+  float W=84.*DP;vec2 cuv=cc/R;vec3 a=texture2D(S0,uv).rgb,b=texture2D(S1,uv).rgb;
+  float t=clamp(-dc/(W*.9),0.,1.);t=t*t*(3.-2.*t);col=t>th?b:a;
+  vec3 bc=texture2D(S1,cuv).rgb;float lu=dot(bc,vec3(.299,.587,.114));float fade=1.-smoothstep(.82,1.,P);
+  for(int k=1;k<=3;k++){float rk=float(k)*W*.55;float x=(-dc-rk)/(W*.2);float g=exp(-x*x*1.6);float dens=g*(1.05-float(k)*.22)*fade;
    vec3 rc=k==1?N3:k==2?N2:N1;vec3 ring=clamp(mix(vec3(lu),bc,2.2)*.86,0.,1.);ring=mix(ring,rc,.45);
-   if(dc<0.&&dens>th)col=ring;}
+   // 輪は2段のディザ：濃いところは輪の色、うすいところは輪の色と背景の中間色
+   if(dc<0.){if(dens>th)col=ring;else if(dens*1.7>th)col=mix(col,ring,.5);}}
  }else{col=texture2D(S0,uv).rgb;}
  for(int i=0;i<8;i++){float r=O[i].z;if(r<.5)continue;vec2 d=p-O[i].xy;vec2 cd=d-vec2(.38,-.5)*r;float cl=length(cd)/r;
   col*=1.-.16*exp(-cl*cl*2.2);col=scr(col,B[i]*exp(-pow(cl-.55,2.)*10.)*.45+C[i]*exp(-cl*cl*9.)*.35);}
