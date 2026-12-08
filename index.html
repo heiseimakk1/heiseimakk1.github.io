@@ -593,7 +593,6 @@ window.STKSKIN={
 <script type="module">
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 {
 const {G,SS,T,SH,TH,ST}=window.HM;
@@ -1522,7 +1521,7 @@ let recent=st.get('hm_recent',null)||['heisei','s:n01a','s:niku','s:copy-me-litt
 const pushRecent=id=>{recent=[id,...recent.filter(x=>x!==id)].slice(0,10);st.set('hm_recent',recent)};
 const getLogoTex=id=>logoTex[id]||(logoTex[id]=new Promise(r=>texL.load(imgOf(id),t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null))));
 
-const decalSrc=new THREE.Mesh(shell.geometry);decalSrc.updateMatrixWorld(true);
+
 const decals={};
 /* 貼ったシールの光り方：浮いているシールと同じ加工（a クリアホロ／b オーロラ／c ラメ／e メタル／f マット／g 金箔）。本体を回すと光が動く */
 const foilU={value:0};
@@ -1542,37 +1541,36 @@ void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
   else if(uKind==5){vec3 gold=mix(vec3(.66,.44,.12),vec3(1.,.93,.6),.5+.5*sin(ph*8.));c=mix(c,c*gold*1.4,.45);c+=band*.3*vec3(1.,.9,.6);}
   diffuseColor.rgb=c;}`)};
  mat.needsUpdate=true}
-/* 側面・上下に貼る時：角の丸みで伸びないよう、面のまん中にまっすぐ貼り、丸みにかからない大きさにする */
-function sideFix(o){const n=new THREE.Vector3(...o.n);
- // 角の丸みの上に貼られた時：正面寄りなら正面の平らな所へずらす、横寄りなら側面としてまっすぐ貼る（見切れ・伸び防止）
- if(Math.abs(n.z)>.6){const p=new THREE.Vector3(...o.p),R=.42;
-  if(Math.abs(n.z)<.8&&Math.abs(n.x)>=Math.abs(n.y))n.set(Math.sign(n.x)||1,0,0);
-  else if(Math.abs(n.z)<.8)n.set(0,Math.sign(n.y)||1,0);
-  else{const ar=arOf(o.id);let w=o.s;const h=w/ar,c=Math.abs(Math.cos(o.r)),sn=Math.abs(Math.sin(o.r));let hx=(w*c+h*sn)/2,hy=(w*sn+h*c)/2;
-   const lx=CW/2-R,ly=CH/2-R;const k=Math.min(1,lx/hx,ly/hy);if(k<1){w*=k;hx*=k;hy*=k}
-   p.x=clamp(p.x,-lx+hx,lx-hx);p.y=clamp(p.y,-ly+hy,ly-hy);p.z=CD/2;return{w,r:o.r,n:new THREE.Vector3(0,0,Math.sign(n.z)),p}}}
- if(Math.abs(n.z)>.6)return{w:o.s,r:o.r,n,p:new THREE.Vector3(...o.p)};
- const ar=arOf(o.id),MAX=.6;let w=o.s,h=w/ar,r=o.r;const p=new THREE.Vector3(...o.p);
- if(Math.abs(n.x)>=Math.abs(n.y)){const sg=Math.sign(n.x)||1;n.set(sg,0,0);p.set(sg*CW/2,clamp(p.y,-CH/2+.7,CH/2-.7),0);
-  if(ar>1)r=Math.PI/2+(r%.3);const across=Math.abs(w*Math.cos(r))+Math.abs(h*Math.sin(r));if(across>MAX){const k=MAX/across;w*=k}}
- else{const sg=Math.sign(n.y)||1;n.set(0,sg,0);p.set(clamp(p.x,-CW/2+.7,CW/2-.7),sg*CH/2,0);const across=Math.max(w,h);if(across>MAX)w*=MAX/across}
- return{w,r,n,p}}
-/* 面の向きが大きく違う所（角の向こう側）にはシールを回り込ませない。回り込んだ部分は引き伸ばされて見えるため切り落とす */
-function clipDecal(g,n,lim){const A=g.attributes,cnt=A.position.count,keep=[];const nv=new THREE.Vector3();
- for(let t=0;t<cnt;t+=3){nv.set(0,0,0);for(let k=0;k<3;k++)nv.x+=A.normal.getX(t+k),nv.y+=A.normal.getY(t+k),nv.z+=A.normal.getZ(t+k);
-  if(nv.normalize().dot(n)>=lim)keep.push(t)}
- if(keep.length*3===cnt)return;
- for(const k of Object.keys(A)){const src=A[k],sz=src.itemSize,arr=new Float32Array(keep.length*3*sz);let o=0;
-  for(const t of keep)for(let v=0;v<3;v++)for(let c=0;c<sz;c++)arr[o++]=src.array[(t+v)*sz+c];
-  g.setAttribute(k,new THREE.BufferAttribute(arr,sz))}}
+/* 角をまたいで貼れるシール：本体の表面を、丸みに沿って平らに「ひらいた」座標で貼る。
+   投影（まっすぐ光を当てる方式）ではないので、角の向こう側でも伸びたり、切れたり、反転したりしない */
+const SR=.42,SA={x:CW/2-SR,y:CH/2-SR,z:CD/2-SR};
+// 断面（u方向とf方向）で、f側の面の中心から表面に沿って測った距離
+function unroll(u,f,au,af){const su=Math.sign(u)||1,au_=Math.abs(u),cu=Math.min(au_,au),cf=clamp(f,-af,af);
+ const mu=au_-cu,mf=f-cf;if(mu<=1e-6)return su*cu;const th=Math.atan2(mu,mf);return su*(cu+SR*Math.max(0,th)+(th>0?(af-cf):0))}
+function wrapGeo(p,n,r,w,h){const src=shell.geometry.index?shell.geometry.toNonIndexed():shell.geometry,P=src.attributes.position,N=src.attributes.normal;
+ const ax=['x','y','z'],k=ax.reduce((a,b)=>Math.abs(n[b])>Math.abs(n[a])?b:a),sg=Math.sign(n[k])||1;
+ // 上向き＝V、右向き＝V×面の向き（見た目で左右反転しないように）
+ const Vv=new THREE.Vector3(...(k==='y'?[0,0,1]:[0,1,0])),Nv=new THREE.Vector3(),Uv=new THREE.Vector3();Nv[k]=sg;Uv.crossVectors(Vv,Nv);
+ const U=ax.find(a=>Math.abs(Uv[a])>.5),su=Uv[U],V=ax.find(a=>Math.abs(Vv[a])>.5),sv=Vv[V];
+ const coord=q=>[unroll(q[U]*su,q[k]*sg,SA[U],SA[k]),unroll(q[V]*sv,q[k]*sg,SA[V],SA[k])];
+ const c0=coord(p),cr=Math.cos(-r),sr=Math.sin(-r);
+ const pos=[],nor=[],uv=[],q={x:0,y:0,z:0},tri=[];
+ for(let t=0;t<P.count;t+=3){let back=0;tri.length=0;
+  for(let v=0;v<3;v++){q.x=P.getX(t+v);q.y=P.getY(t+v);q.z=P.getZ(t+v);   const d=[N.getX(t+v),N.getY(t+v),N.getZ(t+v)][ax.indexOf(k)]*sg;if(d<-.35)back++;
+   const c=coord(q),dx=c[0]-c0[0],dy=c[1]-c0[1];
+   const lx=dx*cr-dy*sr,ly=dx*sr+dy*cr;tri.push([q.x,q.y,q.z,N.getX(t+v),N.getY(t+v),N.getZ(t+v),.5+lx/w,.5+ly/h])}
+  if(back)continue;
+  if(tri.every(a=>a[6]<0)||tri.every(a=>a[6]>1)||tri.every(a=>a[7]<0)||tri.every(a=>a[7]>1))continue;
+  for(const a of tri){pos.push(a[0]+a[3]*.03,a[1]+a[4]*.03,a[2]+a[5]*.03);nor.push(a[3],a[4],a[5]);uv.push(a[6],a[7])}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g}
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
- const ar=arOf(o.id),sf=sideFix(o),w=sf.w,h=w/ar,n=sf.n,p=sf.p;o={...o,r:sf.r};
- const ori=new THREE.Object3D();ori.position.copy(p);if(Math.abs(n.y)>.9)ori.up.set(0,0,1);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
- const g=new DecalGeometry(decalSrc,p,ori.rotation,new THREE.Vector3(w,h,1.2));
- clipDecal(g,n,Math.abs(n.z)>.6?.25:.55);
- const pa=g.attributes.position,na=g.attributes.normal;for(let i=0;i<pa.count;i++)pa.setXYZ(i,pa.getX(i)+na.getX(i)*.03,pa.getY(i)+na.getY(i)*.03,pa.getZ(i)+na.getZ(i)*.03);
+ const ar=arOf(o.id),w=o.s,h=w/ar,n=new THREE.Vector3(...o.n),p=new THREE.Vector3(...o.p);
+ const g=wrapGeo(p,n,o.r,w,h);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
  const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?0:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
- if(art)foilMat(mat,FIN[o.id.slice(2)]||'a');const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
+ if(art)foilMat(mat,FIN[o.id.slice(2)]||'a');
+ // シールの外側（絵の範囲外）は描かない。ななめから見た時の筋を防ぐ
+ {const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,re)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,re);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','if(vMapUv.x<0.||vMapUv.x>1.||vMapUv.y<0.||vMapUv.y>1.)discard;\n#include <map_fragment>')};mat.needsUpdate=true}
+ const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);decoOrder();dirty=true;return m}
 function decoOrder(){deco.forEach((q,i)=>{const m=decals[q.id];if(m){m.renderOrder=10+i;m.material.polygonOffsetFactor=-4-i;m.material.polygonOffsetUnits=-4-i}});dirty=true}
 function dropDecal(id){const m=decals[id];if(m){con.remove(m);m.geometry.dispose();delete decals[id];dirty=true}deco=deco.filter(o=>o.id!==id);st.set('hm_deco',deco)}
