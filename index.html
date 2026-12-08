@@ -184,6 +184,7 @@ body.viewing .vback{display:flex}
  animation:morph 6s ease-in-out infinite;animation-delay:calc(var(--dl,0s) * -1)}
 .orb s::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);background-size:90px;mix-blend-mode:overlay;opacity:.35}
 .orb s::after{content:"";position:absolute;left:14%;top:10%;width:48%;height:40%;border-radius:50%;background:radial-gradient(closest-side,#ffffff55,#fff0);filter:blur(2px)}
+.orb .bk{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(120% 120% at 32% 26%,#55535c 0,#26252b 45%,#111114 100%);box-shadow:inset -3px -4px 8px #0008,0 4px 8px -3px #0006}
 .orb.skel s{background:radial-gradient(120% 120% at 32% 26%,#ffffffee 0,#f1effaa8 40%,#d9d4ec90 70%,#b9b2d6a0 100%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset -6px -8px 14px #8b84b055,inset 5px 6px 10px #fff9,0 12px 22px -6px #6a60a040,0 3px 6px #0002}
 .orb i{position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--o) 75%,#fff) 0,transparent 66%);opacity:0;transition:opacity .25s}
 .orb.hot i{opacity:1;animation:pulse 1.2s ease-in-out infinite}
@@ -934,14 +935,14 @@ const orbSnd=k=>tone(523*Math.pow(2,[0,2,4,7,9,12,14,16][k%8]/12),.12,.03,'sine'
 /* 色の玉：読み込み中は小さな玉がくるくる回り、そのまま広がって色の玉になる */
 let LD=null;
 function orbSet(os){const P=$('#pick');P.querySelectorAll('.orb').forEach(o=>o.remove());
- return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<i></i><s></s>';P.appendChild(b);return{b,th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
+ return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<i></i><s></s><em class="bk"></em>';P.appendChild(b);return{b,bk:b.querySelector('.bk'),gl:b.querySelector('i'),th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
 function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('scr');P.classList.add('on');$('#pq').style.opacity='0';$('#plogo').style.opacity='0';
  LD={os,orbs:orbSet(os),ang:0,spd:.11,t0:performance.now(),ex:0,out:0,live:true};
  const C=$('#plogo'),fr=now=>{if(!LD||!LD.live)return;const r=C.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=Math.min(vw*.4,vh*.3,240),el=(now-LD.t0)/1000;
   const pe=LD.ex?Math.min(1,(now-LD.ex)/1300):0;LD.ang+=LD.spd*(1-pe)+.0026*pe;
   LD.orbs.forEach(o=>{if(o.lock)return;let e=0;if(LD.ex){const p=Math.max(0,Math.min(1,(now-LD.ex-o.k*55)/900));e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
    const rIn=15,r=rIn+(rad-rIn)*e,sc=.2+.8*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
-   const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3)});
+   o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3)});
   requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 // 2回目以降：くるくるを小さく消して終わる
 function finishLoader(){return new Promise(r=>{if(!LD){r();return}LD.out=performance.now();setTimeout(()=>{LD.live=false;LD=null;$('#pick').classList.remove('on');$('#pick').querySelectorAll('.orb').forEach(o=>o.remove());r()},340)})}
