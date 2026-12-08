@@ -620,7 +620,7 @@ async function labelTex(i){const g=G[i];const im=await loadImg(`img/lbl/${g.id}.
   x.restore();
   x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.5;rr(x,ix,iy,iw,ih,8);x.stroke();
   // タイトル
-  x.textBaseline='alphabetic';x.fillStyle='#1d1d1b';let fs=38;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`;const t=g.t[0];while(x.measureText(t).width>w-130&&fs>18){fs-=2;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`}x.fillText(t,20,h-62);
+  x.textBaseline='alphabetic';x.fillStyle='#141412';let fs=52;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`;const t=g.id==='nebo'?'ネボケモンスター':g.t[0];while(x.measureText(t).width>w-120&&fs>24){fs-=2;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`}x.fillText(t,20,h-52);
   // 平成末期の小さな印（右下の丸）
   x.save();x.translate(w-50,h-70);x.scale(.9,.9);x.strokeStyle='#1d1d1b';x.lineWidth=2.5;x.beginPath();x.arc(0,0,30,0,7);x.stroke();x.font='700 15px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1d1d1b';x.fillText('平成',0,-7);x.fillText('末期',0,10);x.restore();
   // 細かい注意書き
