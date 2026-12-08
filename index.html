@@ -1037,6 +1037,8 @@ const FXFS=`precision highp float;
 uniform vec2 R,HP,CC,CS;uniform float T,P,FX,DP,NE,KM;uniform sampler2D S0,S1,S2;uniform vec4 O[8];uniform vec3 A[8],B[8],C[8],ST[8];uniform vec3 N2,N3,D0,D1;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 vec3 scr(vec3 a,vec3 b){return 1.-(1.-a)*(1.-clamp(b,0.,1.));}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+float fb3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*nz(p);p=p*2.03+17.1;a*=.5;}return v/.875;}
 vec2 loc(vec4 o,vec3 st,vec2 p){vec2 d=p-o.xy;vec2 dr=st.xy;float s=st.z;float a=dot(d,dr);vec2 pp=d-a*dr;return (dr*a/(1.+s)+pp/(1.-.42*s))/max(o.z,.001);}
 vec3 og(vec3 a,vec3 b,vec3 cc,vec2 q){float d=length(q-vec2(-.34,.38));vec3 c=mix(cc,b,smoothstep(0.,.8,d));return mix(c,a,smoothstep(.75,1.6,d));}
 float km(vec2 p){vec2 d=abs(p-CC)/CS;return pow(pow(d.x,NE)+pow(d.y,NE),1./NE);}
@@ -1047,22 +1049,22 @@ void main(){vec2 p=gl_FragCoord.xy,uv=p/R;float msk=smoothstep(.55,.95,texture2D
   float rip=sin(dk/(11.*DP))*exp(-max(0.,-dk)/(110.*DP))*exp(-max(0.,dk)/(8.*DP))*(1.-smoothstep(.8,1.,P));
   vec2 o=nrm*rip*7.*DP/R;vec3 a=vec3(texture2D(S0,uv+o*.8).r,texture2D(S0,uv+o).g,texture2D(S0,uv+o*1.2).b);vec3 b=vec3(texture2D(S1,uv+o*.8).r,texture2D(S1,uv+o).g,texture2D(S1,uv+o*1.2).b);
   vec3 cn=mix(a,b,smoothstep(4.*DP,-14.*DP,dk));cn=scr(cn,mix(vec3(1.),N3,.35)*pow(max(0.,rip),3.)*1.1);cn=scr(cn,vec3(1.)*exp(-abs(dk)/(3.*DP))*.5);
-  vec3 bg=mix(texture2D(S0,uv).rgb,texture2D(S1,uv).rgb,smoothstep(4.*DP,-20.*DP,dk));
-  float gdk=(gk-kF)*hw;float wv=sin(gdk/(13.*DP))*exp(-max(0.,-gdk)/(130.*DP))*exp(-max(0.,gdk)/(10.*DP))*(1.-smoothstep(.8,1.,P));
-  vec2 dp=gc+gn*wv*1.8*DP;float dr=(.75+.9*max(0.,wv))*DP;float dm=smoothstep(dr+.7*DP,dr-.5*DP,length(p-dp));
-  vec3 dc=mix(D0,D1,step(gdk,0.));bg=mix(bg,mix(dc,scr(dc,N2),max(0.,wv)*.8),dm*(.3+.5*max(0.,wv)));bg=scr(bg,N2*pow(max(0.,wv),4.)*.08);
+  float wv=sin(dk/(13.*DP))*exp(-max(0.,-dk)/(130.*DP))*exp(-max(0.,dk)/(10.*DP))*(1.-smoothstep(.8,1.,P));
+  vec2 ob=nrm*wv*6.*DP/R;vec3 bg=mix(texture2D(S0,uv+ob).rgb,texture2D(S1,uv+ob).rgb,smoothstep(4.*DP,-20.*DP,dk));bg=scr(bg,N2*pow(max(0.,wv),3.)*.14);
   col=mix(bg,cn,msk);col=scr(col,N3*exp(-length(p-HP)/(20.*DP+220.*DP*P))*(1.-smoothstep(0.,.25,P))*.8);
- }else{col=texture2D(S0,uv).rgb;float dm=smoothstep(1.4*DP,.4*DP,length(p-gc));col=mix(col,mix(col,D0,.35),dm*(1.-msk));}
+ }else{col=texture2D(S0,uv).rgb;}
  for(int i=0;i<8;i++){float r=O[i].z;if(r<.5)continue;vec2 d=p-O[i].xy;vec2 cd=d-vec2(.38,-.5)*r;float cl=length(cd)/r;
   col*=1.-.16*exp(-cl*cl*2.2);col=scr(col,B[i]*exp(-pow(cl-.55,2.)*10.)*.45+C[i]*exp(-cl*cl*9.)*.35);}
  for(int i=0;i<8;i++){float r=O[i].z;if(r<.5)continue;vec2 q=loc(O[i],ST[i],p);float l=length(q);if(l>1.06)continue;
-  float aa=1.5*DP/r;float m=smoothstep(1.+aa,1.-aa,l);float z=sqrt(max(0.,1.-l*l));vec3 n=vec3(q,z);vec2 ce=O[i].xy;vec2 spp=ce-(p-ce)*.6;vec2 off=q*(1.-z)*r*.35;
-  vec3 rf=vec3(0.);float br=r*.085;vec2 ca=q*r*(.05+.16*(1.-z));
-  for(int k=0;k<10;k++){float fk=float(k);float an=fk*2.39996+h2(p)*6.28;vec2 jo=vec2(cos(an),sin(an))*br*sqrt((fk+.5)/10.);
-   rf+=vec3(texture2D(S0,(spp-off+jo+ca)/R).r,texture2D(S0,(spp-off*1.2+jo)/R).g,texture2D(S0,(spp-off*1.4+jo-ca)/R).b);}
-  rf/=10.;vec3 tint=og(A[i],B[i],C[i],q);float lu=dot(B[i],vec3(.3,.59,.11));vec3 g=mix(rf*tint*1.2,tint,.52+.35*(1.-smoothstep(.15,.5,lu)));
-  g+=B[i]*pow(max(0.,-q.y*.8+.2),2.)*.55*(1.-z*.4);float fr=pow(1.-z,3.);g=mix(g,C[i]+.25,fr*.75);
-  vec3 Ld=normalize(vec3(-.5,.6,.75));vec3 hh=normalize(Ld+vec3(0.,0.,1.));g+=pow(max(dot(n,hh),0.),70.)*1.3+pow(max(dot(n,normalize(vec3(.5,-.55,.7))),0.),30.)*.15;
+  float aa=1.5*DP/r;float m=smoothstep(1.+aa,1.-aa,l);float z=sqrt(max(0.,1.-l*l));float fi=float(i);
+  // 背景と同じ考え方：玉の中で本体の色の仲間がゆっくり溶け合って流れる
+  vec2 fq=q*.42+vec2(fi*3.7,fi*1.9);float w=nz(fq*1.2+vec2(T*.12,-T*.1));float v=nz(fq+w*.9+vec2(-T*.08,T*.07))*.75+(.5-.5*q.y+.3*q.x)*.25;v=clamp((v-.5)*1.5+.5,0.,1.);
+  vec3 g=v<.5?mix(A[i],B[i],smoothstep(0.,.5,v)):mix(B[i],C[i],smoothstep(.5,1.,v));
+  float lu=dot(B[i],vec3(.3,.59,.11));float lt=smoothstep(.12,.45,lu);
+  g=mix(g,vec3(1.),(.08+.3*smoothstep(.3,-1.1,q.x-q.y))*(.35+.65*lt));            // 左上がふんわり白む
+  g=mix(g,vec3(1.),exp(-length(q-vec2(-.36,.42))*4.2)*(.25+.25*lt));              // やわらかい光だまり
+  g*=.9+.1*z;g=mix(g,B[i]*.85,pow(1.-z,2.)*.25*(1.-smoothstep(-.2,.6,-q.x+q.y)));  // 右下のふちに少しだけ色の深み
+  float rim=smoothstep(.86,.985,l)*(1.-smoothstep(.985,1.,l));g=scr(g,vec3(1.)*rim*smoothstep(-.1,.9,dot(normalize(q+.0001),vec2(-.7,.7)))*.55);  // 左上だけ細い光のふち
   col=mix(col,g,m);}
  gl_FragColor=vec4(col,1.);}`;
 function fxInit(){if(FXS.gl)return true;const cv=$('#fxc'),g=cv.getContext('webgl',{antialias:false,premultipliedAlpha:false});if(!g)return false;
@@ -1126,10 +1128,10 @@ async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy
  gl.style.opacity='';$('#intro').classList.remove('on')}
 // 色を変える：カセットをよけて本体を真ん中に呼び、そのまわりに色の玉を並べる
 let conPick=null;
-function conLayout(){const k=wpp(),Sp=Math.min(Si,vw*.66*k/CW,vh*.64*k/CH),c=toWorld(vw/2,vh*.54,0);return{Sp,pos:new THREE.Vector3(0,c.y,0)}}
+function conLayout(){const k=wpp(),Sp=Math.min(Si*1.15,vw*.8*k/CW,vh*.72*k/CH),c=toWorld(vw/2,vh*.56,0);return{Sp,pos:new THREE.Vector3(0,c.y,0)}}
 function conEll(){con.updateMatrixWorld(true);const P=(x,y)=>{const v=con.localToWorld(new THREE.Vector3(x,y,CD/2)).project(cam);return{x:(v.x+1)/2*vw,y:(1-v.y)/2*vh}};
  const t=P(0,CH/2),b=P(0,-CH/2),l=P(-CW/2,0),r=P(CW/2,0),hw=(r.x-l.x)/2,hh=(b.y-t.y)/2;
- const rr=Math.min(vw/2-34,vh/2-64,Math.max(hw,hh)+30);return{cx:(l.x+r.x)/2,cy:(t.y+b.y)/2,rx:rr,ry:rr}}
+ const lg=P(0,1.52),rr=Math.min(vw/2-34,lg.y-64,vh-lg.y-64,hw+14);return{cx:lg.x,cy:lg.y,rx:rr,ry:rr}}
 $('#cbtn').onclick=async()=>{if(busy||zoomed||phase!=='main')return;busy=true;SFX.tick();SFX.whoosh();
  const L1=conLayout(),p0=con.position.clone(),s0=con.scale.x,cap=$('#cap');$('#cf').classList.add('away');if(cap)cap.style.opacity='0';spin.vx=spin.vy=0;
  await tween(620,t=>{con.position.lerpVectors(p0,L1.pos,t);con.scale.setScalar(s0+(L1.Sp-s0)*t);spin.x*=.8;spin.y*=.8;dirty=true},E.back);spin.x=spin.y=0;
