@@ -25,12 +25,9 @@ button{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-#holo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:var(--holoA,.6);transition:opacity .7s ease}
-#holo b{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
-#holo b:nth-child(1){left:-25%;top:-5%;width:90%;height:55%;background:conic-gradient(from 0deg,var(--h1),var(--h2),var(--h3),var(--h4),var(--h1));animation:hspin 26s linear infinite}
-#holo b:nth-child(2){right:-30%;top:30%;width:95%;height:60%;background:conic-gradient(from 140deg,var(--h2),var(--h4),var(--h1),var(--h3),var(--h2));animation:hspin 34s linear infinite reverse}
-#holo b:nth-child(3){left:-10%;bottom:-20%;width:80%;height:50%;background:conic-gradient(from 260deg,var(--h3),var(--h1),var(--h4),var(--h2),var(--h3));animation:hspin 30s linear infinite}
-#holo i{position:absolute;inset:0;background-image:radial-gradient(#fff 0 .8px,transparent 1.2px);background-size:4px 4px;mix-blend-mode:soft-light;opacity:.9}
+#holo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#holo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bgg{mix-blend-mode:overlay;opacity:.48}
 @keyframes hspin{to{transform:rotate(360deg)}}
 .stk{position:fixed;inset:0;pointer-events:none;transition:opacity .4s}
 .sk2{position:absolute;left:0;top:0;will-change:transform,opacity;filter:drop-shadow(0 6px 8px #0003)}
@@ -84,7 +81,7 @@ button{font:inherit;color:inherit}
 .sk{position:absolute;left:0;top:0;will-change:transform;filter:drop-shadow(0 6px 8px #0003)}
 .sk svg{display:block;width:100%;height:auto;overflow:visible}
 </style>
-<div id="holo" aria-hidden="true"><b></b><b></b><b></b><i></i></div>
+<div id="holo" aria-hidden="true"><canvas id="bgf"></canvas><canvas id="bgg"></canvas></div>
 <div class="stk off" id="stkB" aria-hidden="true"></div><div class="stk off" id="stkF" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <filter id="cut" x="-30%" y="-30%" width="160%" height="160%"><feMorphology in="SourceAlpha" operator="dilate" radius="7" result="d"/><feGaussianBlur in="d" stdDeviation=".8" result="b"/><feComponentTransfer in="b" result="d2"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer><feFlood flood-color="#fff"/><feComposite operator="in" in2="d2"/></filter>
@@ -936,20 +933,63 @@ addEventListener('resize',()=>{layout();if(zoomed){const R=winRect(),W=$('#win')
 function logoIdle(){const lh=270*290/1050;scr.mode='boot';scr.light=1;scr.sub=true;scr.ly=(SC.height-lh)/2-16;drawScreen();led.material.color.set(0xff3b2f)}
 /* ===== テーマ（思い出の色） ===== */
 let theme=TH.find(t=>t.id===st.get('hm_theme',''))||TH[0];
-const BGC={clear:{t:'#fafaf8',m:'#f0f1ee',b:'#dcdeda',h:['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8'],a:.62},
-grape:{t:'#fcfaff',m:'#f2ecfd',b:'#dccff6',h:['#7a4dff','#ff5fc0','#4fc8ff','#c79bff'],a:.5},
-soda:{t:'#fafcff',m:'#ebf3fd',b:'#cfe0f7',h:['#1f6dff','#22dcff','#8a5cff','#7fffe0'],a:.5},
-mikan:{t:'#fffcf9',m:'#fff1e5',b:'#fbd9bf',h:['#ff4a2e','#ffd23f','#ff5f9a','#ffa63a'],a:.5},
-red:{t:'#41444d',m:'#2a2c32',b:'#0f1115',h:['#ff2d55','#ff7a3d','#c4001f','#ff5fa0'],a:.36},
-yellow:{t:'#4a7be0',m:'#2f55a8',b:'#122b66',h:['#ffd60a','#ff9d00','#4fd0ff','#fff2a0'],a:.36},
-teal:{t:'#fbfefc',m:'#ecf8f4',b:'#c9ece4',h:['#00b3a6','#6fffd2','#4fa8ff','#d8ff8a'],a:.5},
-black:{t:'#fafaf8',m:'#efeeea',b:'#d8d6d0',h:['#2a2a32','#9fe3ff','#ffc4ef','#e8e8f0'],a:.5}};
+// 背景：白ベースに、本体の色の仲間4色がホログラムのように流れる（案A 輪郭のある円）
+const BGC={clear:{w:'#fafaf8',h:['#cbbfff','#9ff0e4','#ffc6ee','#9fd8ff']},
+grape:{w:'#fcfaff',h:['#7a4dff','#ff5fc0','#4fc8ff','#c79bff']},
+soda:{w:'#fafcff',h:['#1f6dff','#22dcff','#8a5cff','#7fffe0']},
+mikan:{w:'#fffcf9',h:['#ff4a2e','#ffd23f','#ff5f9a','#ffa63a']},
+red:{w:'#fffafa',h:['#ff3b5c','#ff8a4d','#ff7a95','#ff5fa0'],txt:1},
+yellow:{w:'#fffef6',h:['#ffd60a','#ff9d00','#4fd0ff','#fff2a0'],txt:1},
+teal:{w:'#fbfefc',h:['#00b3a6','#6fffd2','#4fa8ff','#d8ff8a']},
+black:{w:'#fafaf9',h:['#5a5a62','#c4c4cb','#8a8a93','#e2e2e7']}};
 const bgc=th=>BGC[th.id]||BGC.clear;
-const bgImg=th=>{const c=bgc(th);return`radial-gradient(140% 85% at 50% 0%,${c.t} 0%,${c.m} 45%,${c.b} 100%)`};
+// 白い背景になったので、もともと暗い背景用だった赤・黄の文字色を暗い色にする
+const TXT={ink:'#1d1d1b',sub:'#66665f',line:'#c9c6bc'};
+const tcol=(th,k)=>bgc(th).txt?TXT[k]:th[k];
+const bgImg=th=>bgc(th).w;
+const BGF=(()=>{const bx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);const cv=document.getElementById('bgf'),gc=document.getElementById('bgg');let g=null,u={},on=false,th0=null,t=0,last=0,acc=0,raf=0;
+ const FS=`precision highp float;uniform vec2 R;uniform float T,S,CX;uniform vec3 C0,C1,C2,C3,BS;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+float fb3(vec2 p){float v=0.,a=.5;for(int i=0;i<3;i++){v+=a*nz(p);p=p*2.03+17.1;a*=.5;}return v/.875;}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*nz(p);p=p*2.03+17.1;a*=.5;}return v;}
+vec3 pal(float x){x=fract(x)*4.;float i=floor(x),f=smoothstep(0.,1.,fract(x));vec3 a=i<1.?C0:i<2.?C1:i<3.?C2:C3;vec3 b=i<1.?C1:i<2.?C2:i<3.?C3:C0;return mix(a,b,f);}
+vec3 flow(vec2 q){float t=T;float sc=mix(.8,1.1,CX);vec2 qq=q*sc;
+ vec2 w=vec2(fb3(qq*1.1+vec2(t*.04,0.)),fb3(qq*1.1+vec2(3.1,-t*.035)));
+ float v=mix(fb3(qq*1.4+w*mix(1.3,2.2,CX)),fbm(qq*1.4+w*2.2),CX);v=(v-.5)*mix(2.,1.,CX)+.5;
+ vec3 c=pal(v*1.7+qq.x*.35-qq.y*.2+t*.015);float m=smoothstep(mix(.05,.2,CX),mix(.65,.78,CX),(fb3(qq*.75+w*1.3+5.)-.5)*mix(1.8,1.,CX)+.5);
+ vec3 col=mix(BS,c,clamp(S*m,0.,1.));float st=pow(.5+.5*sin(v*mix(5.,14.,CX)+qq.y*3.),6.);return mix(col,vec3(1.),st*.245);}
+float pdisk(vec2 q,vec2 c,float r,float ang,float soft){vec2 d=q-c;float l=length(d);float k=.5+.5*cos(atan(d.y,d.x)-ang);float e=mix(.0016,soft,k*k);return smoothstep(r+e,r-e*.25-.001,l);}
+void main(){vec2 q=gl_FragCoord.xy/R.y;float asp=R.x/R.y;float t=T;vec3 col=flow(q);
+ vec2 c1=vec2(asp*.22,.66)+vec2(sin(t*.11)*.07+sin(t*.043)*.04,cos(t*.09)*.05+sin(t*.031+1.)*.04);
+ vec2 c2=vec2(asp*.8,.36)+vec2(cos(t*.08+2.)*.07+sin(t*.05)*.03,sin(t*.1+1.)*.06);
+ float r1=.34+.02*sin(t*.13),r2=.27+.018*sin(t*.11+2.);
+ col=mix(col,mix(flow(q+vec2(.41,.17)),vec3(1.),.12),pdisk(q,c1,r1,2.4+.35*sin(t*.07),.16));
+ col=mix(col,mix(flow(q+vec2(-.3,.52)),vec3(1.),.08),pdisk(q,c2,r2,.6+.35*sin(t*.06+1.),.14)*.95);
+ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
+ function init(){try{g=cv.getContext('webgl',{antialias:false,preserveDrawingBuffer:true,alpha:false});if(!g)return false;
+  const sh=(ty,src)=>{const x=g.createShader(ty);g.shaderSource(x,src);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(x));return x};
+  const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS));g.linkProgram(p);g.useProgram(p);
+  const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),g.STATIC_DRAW);const al=g.getAttribLocation(p,'a');g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
+  ['R','T','S','CX','C0','C1','C2','C3','BS'].forEach(k=>u[k]=g.getUniformLocation(p,k));g.uniform1f(u.S,.56);g.uniform1f(u.CX,.14);return true}catch(e){g=null;return false}}
+ function size(){const d=Math.min(devicePixelRatio||1,2)*.6;cv.width=Math.max(2,Math.round(innerWidth*d));cv.height=Math.max(2,Math.round(innerHeight*d));grain()}
+ // 質感の粒：画面の画素と1対1の止まった粒を、大きさが変わった時だけ描く
+ function grain(){const d=Math.min(devicePixelRatio||1,3),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(gc.width===w&&gc.height===h)return;gc.width=w;gc.height=h;
+  const x=gc.getContext('2d'),im=x.createImageData(w,h),a=im.data;for(let i=0;i<w*h;i++){const v=128+(Math.random()+Math.random()+Math.random()-1.5)*73;a[i*4]=a[i*4+1]=a[i*4+2]=v;a[i*4+3]=255}x.putImageData(im,0,0)}
+ function uni(th){const c=bgc(th);c.h.forEach((h,i)=>g.uniform3fv(u['C'+i],bx(h)));g.uniform3fv(u.BS,bx(c.w))}
+ function draw(th){if(!g)return;g.viewport(0,0,cv.width,cv.height);g.uniform2f(u.R,cv.width,cv.height);g.uniform1f(u.T,t);uni(th||th0);g.drawArrays(g.TRIANGLE_STRIP,0,4);if(th&&th!==th0)uni(th0)}
+ // 30コマ/秒でゆっくり動かす。画面が隠れている間は止める
+ function loop(now){raf=0;if(!on||document.hidden)return;const dt=Math.min(.1,(now-(last||now))/1000);last=now;t+=dt;acc+=dt;if(acc>=1/31){acc=0;draw()}raf=requestAnimationFrame(loop)}
+ function go(){if(!raf&&on&&!document.hidden){last=0;raf=requestAnimationFrame(loop)}}
+ document.addEventListener('visibilitychange',go);let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{size();draw()},150)});
+ return{set(th){th0=th;if(!g&&!on){on=init();if(on)size();}if(g){uni(th);draw()}go()},
+  // 色変更の演出用：その色の背景＋粒を1枚の絵にする
+  shot(th,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle=bgc(th).w;x.fillRect(0,0,W,H);
+   if(g){draw(th);x.drawImage(cv,0,0,W,H);if(th!==th0)draw()}x.globalCompositeOperation='overlay';x.globalAlpha=.48;x.drawImage(gc,0,0,W,H);x.globalCompositeOperation='source-over';x.globalAlpha=1;return c}}})();
 const YU={clear:['#f4f1ff','#14121f','multiply'],grape:['#ffe14a','#4b1fb8','multiply'],soda:['#ff6aa8','#0a2f9e','multiply'],mikan:['#2f5bff','#fff36a','screen'],red:['#ff2d3d','#fff7e0','screen'],yellow:['#ffe600','#1d3bc4','multiply'],teal:['#ff5f8f','#062e2a','multiply'],black:['#ff5b1f','#111111','multiply']};
-function themeVars(th){const r=document.documentElement.style;{const y=YU[th.id]||YU.clear;r.setProperty('--yuP',y[0]);r.setProperty('--yuI',y[1]);r.setProperty('--yuB',y[2])}r.setProperty('--bg',th.b1);r.setProperty('--bgimg',bgImg(th));r.setProperty('--ink',th.ink);r.setProperty('--sub',th.sub);r.setProperty('--line',th.line);r.setProperty('--orb',th.o);r.setProperty('--acc',th.acc);r.setProperty('--ai',th.ai);const hc=bgc(th).h;hc.forEach((c,k)=>r.setProperty('--h'+(k+1),c));r.setProperty('--holoA',String(bgc(th).a));
- document.documentElement.style.colorScheme=th.dk?'dark':'light'}
-function themeTextOnly(th){const r=document.documentElement.style;r.setProperty('--bg',th.b1);['ink','sub','line'].forEach(k=>r.setProperty('--'+k,th[k]));document.documentElement.style.colorScheme=th.dk?'dark':'light'}
+function themeVars(th){const r=document.documentElement.style;{const y=YU[th.id]||YU.clear;r.setProperty('--yuP',y[0]);r.setProperty('--yuI',y[1]);r.setProperty('--yuB',y[2])}r.setProperty('--bg',bgc(th).txt?bgc(th).w:th.b1);r.setProperty('--bgimg',bgImg(th));r.setProperty('--ink',tcol(th,'ink'));r.setProperty('--sub',tcol(th,'sub'));r.setProperty('--line',tcol(th,'line'));r.setProperty('--orb',th.o);r.setProperty('--acc',th.acc);r.setProperty('--ai',th.ai);BGF.set(th);
+ document.documentElement.style.colorScheme=th.dk&&!bgc(th).txt?'dark':'light'}
+function themeTextOnly(th){const r=document.documentElement.style;r.setProperty('--bg',bgc(th).txt?bgc(th).w:th.b1);['ink','sub','line'].forEach(k=>r.setProperty('--'+k,tcol(th,k)));document.documentElement.style.colorScheme=th.dk&&!bgc(th).txt?'dark':'light'}
 function applyTheme(th){theme=th;themeVars(th);back.visible=false;shellTheme(th);dirty=true}
 applyTheme(theme);
 const orbSnd=k=>tone(523*Math.pow(2,[0,2,4,7,9,12,14,16][k%8]/12),.12,.03,'sine');
@@ -1037,11 +1077,7 @@ const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 function fxMix(a,b,t){const A=hx(a),B=hx(b);return'rgb('+A.map((v,i)=>Math.round((v+(B[i]-v)*t)*255)).join(',')+')'}
 // 3Dの本体をそのまま写し取る（同じ瞬間に描いてから写すので保存設定は不要）
 function fxSnap(){const c=document.createElement('canvas');c.width=FXS.W;c.height=FXS.H;renderer.render(scene,cam);c.getContext('2d').drawImage(renderer.domElement,0,0,FXS.W,FXS.H);return c}
-function fxBg(th,snap){const W=FXS.W,H=FXS.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- x.save();x.setTransform(1.4*W/(.85*H),0,0,1,W/2,0);const g=x.createRadialGradient(0,0,0,0,0,.85*H);const bc=bgc(th);g.addColorStop(0,bc.t);g.addColorStop(.45,bc.m);g.addColorStop(1,bc.b);x.fillStyle=g;x.fillRect(-W*3,0,W*6,H);x.restore();
- const hc=bgc(th).h;x.globalAlpha=bgc(th).a*.72;
- [[.2,.225,.45,.275,0,2],[.825,.6,.475,.3,1,3],[.3,.95,.4,.25,2,0]].forEach(([cx,cy,rx,ry,a,b])=>{[[a,-.12],[b,.12]].forEach(([k,o])=>{x.save();x.setTransform(rx*W/(ry*H),0,0,1,(cx+o*rx)*W,(cy-o*ry)*H);const rg=x.createRadialGradient(0,0,0,0,0,ry*H);const cc=hx(hc[k]).map(v=>Math.round(v*255)).join(',');rg.addColorStop(0,`rgba(${cc},1)`);rg.addColorStop(1,`rgba(${cc},0)`);x.fillStyle=rg;x.fillRect(-W*3,-H*2,W*6,H*4);x.restore()})});
- x.globalAlpha=1;if(snap)x.drawImage(snap,0,0,W,H);return c}
+function fxBg(th,snap){const c=BGF.shot(th,FXS.W,FXS.H);if(snap)c.getContext('2d').drawImage(snap,0,0,FXS.W,FXS.H);return c}
 const fxDot=th=>{const a=hx(th.b1);return(a[0]+a[1]+a[2])/3>.5?[1,1,1]:[.75,.8,.95]};
 function fxStart(withCon,ctr,shape){if(!fxInit())return false;const d=Math.min(devicePixelRatio||1,2),cv=$('#fxc');FXS.dpr=d;FXS.W=cv.width=Math.round(vw*d);FXS.H=cv.height=Math.round(vh*d);
  const snap=withCon?fxSnap():null,blank=document.createElement('canvas');blank.width=blank.height=2;
