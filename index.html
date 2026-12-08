@@ -236,13 +236,11 @@ body.viewing .vback{display:flex}
 .tags span:first-child{color:var(--ink)}
 .wf{display:flex;gap:8px;margin-top:auto}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:999px;background:var(--acc);color:var(--ai,#fff);font:700 17px/1 var(--body);letter-spacing:.04em;text-decoration:none;cursor:pointer;box-shadow:0 2px 0 color-mix(in srgb,var(--acc) 68%,#000),0 8px 16px -8px color-mix(in srgb,var(--acc) 60%,transparent);transition:transform .08s,box-shadow .08s}
-.btn.sub{flex:0 0 auto;padding:0 20px;background:#2a2a28;box-shadow:0 2px 0 #000;font-size:14px}
+.btn.sub{flex:0 0 auto;padding:0 20px;background:#2a2a28;color:#fff;box-shadow:0 2px 0 #000;font-size:14px}
 .btn.pdn,.tb.pdn,.wx.pdn,.arr.pdn{transform:translateY(2px);box-shadow:none}
 .btn svg{width:12px;height:12px}
 @media (min-width:900px){
- .win{flex-direction:row}
- .ws{height:auto;flex:1 1 auto}
- .wb{flex:0 0 340px;padding:24px}
+ .wb{padding:20px 28px 24px}
  .wb h2{font-size:28px}
 }
 </style>
@@ -256,7 +254,6 @@ body.viewing .vback{display:flex}
   <div class="wdots" id="wdots"></div>
  </div>
  <div class="wb">
-  <div class="wh"><span data-t="manual">とりあつかい説明書</span><b id="wno"></b></div>
   <h2 id="wtitle"></h2><p id="wdesc"></p><div class="tags" id="wtags"></div>
   <div class="wf"><button class="btn sub" id="ej" data-t="eject">取り出す</button><a class="btn" id="play" target="_blank" rel="noopener"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z" fill="currentColor"/></svg><span data-t="play">あそぶ</span></a></div>
  </div>
@@ -595,8 +592,8 @@ const slotGap=new THREE.Mesh(new THREE.BoxGeometry(2.36,.03,.36),new THREE.MeshB
 // 画面のまわり（ベゼル）
 const bez=new THREE.Shape();{const w=2.96,h=2.8,r=.16,x0=-w/2,y0=-h/2;bez.moveTo(x0+r,y0);bez.lineTo(x0+w-r,y0);bez.quadraticCurveTo(x0+w,y0,x0+w,y0+r);bez.lineTo(x0+w,y0+h-r);bez.quadraticCurveTo(x0+w,y0+h,x0+w-r,y0+h);bez.lineTo(x0+r,y0+h);bez.quadraticCurveTo(x0,y0+h,x0,y0+h-r);bez.lineTo(x0,y0+r);bez.quadraticCurveTo(x0,y0,x0+r,y0)}
 const bezel=new THREE.Mesh(new THREE.ShapeGeometry(bez),new THREE.MeshStandardMaterial({color:0x1e1f23,roughness:.4,envMapIntensity:.5}));bezel.position.set(0,1.3,CD/2+.004);con.add(bezel);
-const printTex=canvasTex(512,96,(x,w,h)=>{x.fillStyle='#c3c7ce';x.font='700 30px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.fillText('HEISEI MAKKI',w/2,40);x.font='22px DotGothic16,monospace';x.fillStyle='#ff7a45';x.fillText('HM-31',w/2,78)});
-const print=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.3),new THREE.MeshBasicMaterial({map:printTex,transparent:true,toneMapped:false}));print.position.set(0,-.02,CD/2+.006);con.add(print);
+const printTex=canvasTex(512,96,(x,w,h)=>{x.fillStyle='#c3c7ce';x.font='700 30px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.fillText('HEISEI MAKKI',w/2,36);x.font='22px DotGothic16,monospace';x.fillStyle='#ff7a45';x.fillText('HM-31',w/2,76)});
+const print=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.3),new THREE.MeshBasicMaterial({map:printTex,transparent:true,toneMapped:false}));print.position.set(0,.1,CD/2+.006);con.add(print);
 // 画面（キャンバス）
 const SC=document.createElement('canvas');SC.width=400;SC.height=360;const sx=SC.getContext('2d');const scrTex=new THREE.CanvasTexture(SC);scrTex.colorSpace=THREE.SRGBColorSpace;
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(2.5,2.25),new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false}));screen.position.set(0,1.42,CD/2+.006);con.add(screen);
@@ -711,8 +708,8 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function toWorld(px,py,z){ndc.set(px/vw*2-1,-(py/vh)*2+1);ray.setFromCamera(ndc,cam);const t=(z-ray.ray.origin.z)/ray.ray.direction.z;return ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t))}
 function layout(){vw=innerWidth;vh=innerHeight;renderer.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
  const desk=vw>=900,k=wpp(),hdr=$('.top').getBoundingClientRect().bottom;
- conTopPx=Math.round(vh*(desk?.62:.63));
- S=desk?Math.min(vw*.3*k/CW,(vh-conTopPx)*k/2.7):Math.min(vw*.9*k/CW,(vh-conTopPx)*k/2.55);
+ let Wc=0;if(desk){Wc=Math.min(vw*.36,(vh-hdr-124)/1.78);conTopPx=Math.round(hdr+4+Wc*.764*60/52+96+28);S=Wc*k/CW}
+ else{conTopPx=Math.round(vh*.63);S=Math.min(vw*.9*k/CW,(vh-conTopPx)*k/2.55)}
  const top=toWorld(vw/2,conTopPx,0);base.set(0,top.y-CH*S/2,0);
  {con.position.copy(base);con.scale.setScalar(S);con.rotation.set(baseRx,0,0);con.updateMatrixWorld(true);const v=con.localToWorld(new THREE.Vector3(0,CH/2,CD/2)).project(cam),py=(1-v.y)/2*vh;base.y-=(conTopPx-py)*k}
  Si=desk?Math.min(vh*.8*k/CH,vw*.4*k/CW):Math.min(vw*.9*k/CW,vh*.8*k/CH);{const c=toWorld(vw/2,vh*.54,0);introPos.set(0,c.y,0)}
@@ -722,7 +719,7 @@ function layout(){vw=innerWidth;vh=innerHeight;renderer.setSize(vw,vh,false);cam
  back.scale.set(Math.abs(b.x-a.x)+.05,Math.abs(a.y-b.y)+.05,1);back.position.set((a.x+b.x)/2,(a.y+b.y)/2,bz);floor.position.z=bz+.01;
  key.position.set(base.x-4,base.y+7,10);key.target=con;
  const cfTop=hdr+4,cfH=conTopPx-cfTop-(desk?24:12);document.documentElement.style.setProperty('--cfTop',cfTop+'px');document.documentElement.style.setProperty('--cfH',cfH+'px');
- cw=Math.round(Math.min((cfH-96)*52/60,desk?330:vw*.72));document.documentElement.style.setProperty('--cw',cw+'px');
+ cw=desk?Math.round(Wc*.764):Math.round(Math.min((cfH-96)*52/60,vw*.72));document.documentElement.style.setProperty('--cw',cw+'px');
  document.documentElement.style.setProperty('--hitTop',(conTopPx-20)+'px');
  placeItems();dirty=true}
 
@@ -831,7 +828,7 @@ function cartScaleFor(rect,z){return rect.width*.8*wpp(z)/KW}
 async function pickUp(i,px,py){if(held||busy)return;const m=await cartOf(i);if(busy||inserted||held)return;const r=itemRect(i),z=2.2;scene.add(m);
  m.position.copy(toWorld(r.left+r.width/2,r.top+r.height*.45,z));m.rotation.set(-.04,-.1,0);const s0=cartScaleFor(r,z);m.scale.setScalar(s0);
  held={i,mesh:m,lx:px,vx:0,s:s0};$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift();
- const p0=m.position.clone();const s1=Math.min(s0*.82,S*1.1);await tween(160,t=>{m.scale.setScalar(s0+(s1-s0)*t)});if(held)held.s=s1;moveHeld(px,py)}
+ const p0=m.position.clone();const s1=S*wpp(2.2)/wpp(0)*1.08;await tween(160,t=>{m.scale.setScalar(s0+(s1-s0)*t)});if(held)held.s=s1;moveHeld(px,py)}
 function moveHeld(px,py){if(!held)return;const p=toWorld(px,py-held.s*KH*.25/wpp(2.2),2.2);held.vx=held.vx*.6+(px-held.lx)*.4;held.lx=px;
  held.mesh.position.lerp(p,.55);held.mesh.rotation.z=clamp(-held.vx*.012,-.4,.4);held.mesh.rotation.y=-.1+clamp(held.vx*.005,-.25,.25);
  const over=py>conTopPx-80;held.mesh.rotation.x=over?.18:-.04;dirty=true}
@@ -859,7 +856,7 @@ async function bootScreen(i){scr.mode='boot';scr.light=0;scr.sub=false;scr.ly=-9
 
 /* ===== 説明ウィンドウ ===== */
 const wt=$('#wt');let wk=0,wn=1;
-function fillWin(i){const g=G[i];$('#wno').textContent=`HM-${String(i+1).padStart(2,'0')}`;$('#wtitle').textContent=g.t[L];$('#wdesc').textContent=g.d[L];
+function fillWin(i){const g=G[i];$('#wtitle').textContent=g.t[L];$('#wdesc').textContent=g.d[L];
  $('#wtags').innerHTML=g.k.map(x=>`<span>${esc(x[L])}</span>`).join('');$('#play').href=g.url;$('#win').setAttribute('aria-label',g.t[L])}
 function fillShots(i){const im=shots(G[i].id);wn=im.length;wt.innerHTML=im.map(u=>`<figure><img src="${u}" alt="" decoding="async"></figure>`).join('');
  $('#wdots').innerHTML=im.map(()=>'<i></i>').join('');wt.scrollLeft=0;setWk(0,true)}
@@ -869,7 +866,7 @@ wt.addEventListener('scroll',()=>{const k=Math.round(wt.scrollLeft/wt.clientWidt
 $('#wl').onclick=()=>wgo(-1);$('#wr').onclick=()=>wgo(1);
 const SAT=()=>{const p=document.createElement('div');p.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden';document.body.appendChild(p);const v=p.getBoundingClientRect().height;p.remove();return v};
 function winRect(){const desk=vw>=900,sa=SAT();
- if(desk){const w=Math.min(1120,vw-96),h=Math.min(700,vh-96);return{x:(vw-w)/2,y:(vh-h)/2,w,h,sh:h}}
+ if(desk){const w=Math.min(820,vw-96),h=Math.min(900,vh-64),sh=Math.round(Math.min(w*.5625,h-250));return{x:(vw-w)/2,y:(vh-h)/2,w,h,sh}}
  const top=12+sa,w=vw-24,h=vh-top-12;return{x:12,y:top,w,h,sh:Math.round(Math.min(w*1.05,h*.56))}}
 function screenRect(){const pts=[[-1.25,1.125],[1.25,1.125],[-1.25,-1.125],[1.25,-1.125]].map(([x,y])=>{const v=screen.localToWorld(new THREE.Vector3(x,y,0)).project(cam);return[(v.x+1)/2*vw,(1-v.y)/2*vh]});
  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}}
