@@ -970,7 +970,7 @@ function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('sc
   const pe=LD.ex?Math.min(1,(now-LD.ex)/1300):0;LD.ang+=LD.spd*(1-pe)+.0026*pe;
   LD.orbs.forEach(o=>{if(o.lock)return;let e=0;if(LD.ex){const p=Math.max(0,Math.min(1,(now-LD.ex-o.k*55)/900));e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
    const N=LD.orbs.length,dd=((Math.floor(el*10)-o.k)%N+N)%N,fL=1-.7*dd/(N-1),rIn=26,r=rIn+(rad-rIn)*e,sc=.22*fL+(1-.22*fL)*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
-   o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);o.gw=o.gw||o.b.querySelector('.gw');o.gw.style.opacity=e.toFixed(3);o.sEl=o.sEl||o.b.querySelector('s');const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r*kx;o.y=cy+Math.sin(a)*r*(1-.08*e)*ky;o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3);
+   o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);o.gw=o.gw||o.b.querySelector('.gw');o.gw.style.opacity=e.toFixed(3);o.sEl=o.sEl||o.b.querySelector('s');const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r*kx;o.y=cy+Math.sin(a)*r*(ell?1:1-.08*e)*ky;o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3);
    // 慣性：速く動くと進む向きに伸び、止まるとちょっと揺れ戻って丸に戻る
    const vx=o.x-(o.lx??o.x),vy=o.y-(o.ly??o.y),sp=Math.hypot(vx,vy);o.lx=o.x;o.ly=o.y;if(sp>.4)o.ang=Math.atan2(vy,vx);
    o.dv=((o.dv||0)+(Math.min(.42,sp*.03)-(o.dd||0))*.2)*.74;o.dd=(o.dd||0)+o.dv;const dg=((o.ang||0)*57.2958).toFixed(1);
@@ -1021,10 +1021,10 @@ async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy
  gl.style.opacity='';$('#intro').classList.remove('on')}
 // 色を変える：カセットをよけて本体を真ん中に呼び、そのまわりに色の玉を並べる
 let conPick=null;
-function conLayout(){const k=wpp(),Sp=Math.min(Si,(vw-170)*k/CW,vh*.56*k/CH),c=toWorld(vw/2,vh*.54,0);return{Sp,pos:new THREE.Vector3(0,c.y,0)}}
+function conLayout(){const k=wpp(),Sp=Math.min(Si,vw*.66*k/CW,vh*.64*k/CH),c=toWorld(vw/2,vh*.54,0);return{Sp,pos:new THREE.Vector3(0,c.y,0)}}
 function conEll(){con.updateMatrixWorld(true);const P=(x,y)=>{const v=con.localToWorld(new THREE.Vector3(x,y,CD/2)).project(cam);return{x:(v.x+1)/2*vw,y:(1-v.y)/2*vh}};
  const t=P(0,CH/2),b=P(0,-CH/2),l=P(-CW/2,0),r=P(CW/2,0),hw=(r.x-l.x)/2,hh=(b.y-t.y)/2;
- return{cx:(l.x+r.x)/2,cy:(t.y+b.y)/2,rx:Math.min(vw/2-34,hw+50),ry:Math.min(vh/2-56,hh+40)}}
+ const rr=Math.min(vw/2-34,vh/2-64,Math.max(hw,hh)+30);return{cx:(l.x+r.x)/2,cy:(t.y+b.y)/2,rx:rr,ry:rr}}
 $('#cbtn').onclick=async()=>{if(busy||zoomed||phase!=='main')return;busy=true;SFX.tick();SFX.whoosh();
  const L1=conLayout(),p0=con.position.clone(),s0=con.scale.x,cap=$('#cap');$('#cf').classList.add('away');if(cap)cap.style.opacity='0';spin.vx=spin.vy=0;
  await tween(620,t=>{con.position.lerpVectors(p0,L1.pos,t);con.scale.setScalar(s0+(L1.Sp-s0)*t);spin.x*=.8;spin.y*=.8;dirty=true},E.back);spin.x=spin.y=0;
