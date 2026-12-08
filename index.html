@@ -264,6 +264,7 @@ body.viewing .vback{display:flex}
 .pq.top{top:calc(env(safe-area-inset-top) + 72px)}
 #pick.scr .pl,#pick.scr .pq{display:none}
 #pick.scr.ask .pq{display:block;top:auto;bottom:calc(34px + env(safe-area-inset-bottom))}
+#pick.blink .pq span{animation:pqBlink 1.1s steps(1,end) infinite;font-size:15px;color:var(--ink)}@keyframes pqBlink{50%{opacity:.15}}@media(prefers-reduced-motion:reduce){#pick.blink .pq span{animation:none}}
 #fxc{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:11;pointer-events:none;display:none;opacity:0;transition:opacity .35s ease}
 #fxc.on{display:block}#fxc.vis{opacity:1}
 #pick.gx .orb>*{opacity:0!important;transition:opacity .3s}
@@ -1487,6 +1488,13 @@ async function openPick(){if(busy||zoomed||phase!=='main')return;busy=true;picki
  const p1=con.position.clone(),s1=con.scale.x;SFX.whoosh();
  await tween(620,t=>{con.position.lerpVectors(p1,base,t);con.scale.setScalar(s1+(S-s1)*t);dirty=true},E.io);
  con.position.copy(base);con.scale.setScalar(S);$('#cf').classList.remove('away');if(cap)cap.style.opacity='';placeItems();busy=false;picking=false;tabUI()}
+// はじめて：色を選んだあと、本体が下へ → カセットが左から流れてくる（画面はつけない）
+async function introToMain(){busy=true;unlocked=true;const p0=con.position.clone(),s0=con.scale.x;SFX.whoosh();
+ await tween(780,t=>{con.position.lerpVectors(p0,base,t);con.scale.setScalar(s0+(S-s0)*t);con.rotation.x+=(baseRx-con.rotation.x)*t;dirty=true},E.back);con.rotation.set(baseRx,0,0);phase='main';
+ $('#intro').classList.add('gone');$('#cf').classList.remove('away');pos=-6;target=0;vel=0;lastFloor=-6;placeItems();
+ await tween(1100,t=>{pos=-6+6*t;placeItems();rollTick()},E.out);pos=target=0;placeItems();caption(true);busy=false;phaseUI();if(hasNew()){const t=$('#toast');t.textContent=dkt('got');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}}
+// はじめての色選び：「好きな色をタップ（クリック）してください！」を点滅させる
+function pickAsk(on){const q=$('#pq span');if(!q)return;if(on){const tap=!matchMedia('(hover:hover) and (pointer:fine)').matches;q.textContent=L?(tap?'Tap your favorite color!':'Click your favorite color!'):(tap?'好きな色をタップしてください！':'好きな色をクリックしてください！')}else q.textContent=T.pickq[L];$('#pick').classList.toggle('blink',on)}
 async function powerOn(){if(phase!=='intro'||busy)return;busy=true;unlocked=true;$('#intro').classList.add('on');
  const lh=270*290/1050,tg=(SC.height-lh)/2-16;SFX.btn();ledOn(true);scr.mode='boot';scr.light=0;scr.sub=false;scr.ly=-lh;drawScreen();
  await tween(320,t=>{scr.light=t;drawScreen()});
@@ -1514,7 +1522,7 @@ const DK={full:['貼れるシールは20枚まで。長押しで はがしてか
 const dkt=k=>DK[k][L];
 /* 各ゲームのミッション（2026-12-08 ユーザー決定） */
 const MIS={shasou:['終点まで走りきる','Ride all the way to the last station'],manekoto:['小鳥に言葉を1つ覚えさせる','Teach the bird one word'],ari:['ゾウを倒す','Defeat the elephant'],
- niku:['60秒 生き残る','Survive for 60 seconds'],gyakusou:['2分間 逆走しつづける','Keep going the wrong way for 2 minutes'],yutuber:['Sランクの撮れ高を撮る','Capture an S-rank shot'],
+ niku:['60秒 生き残る','Survive for 60 seconds'],gyakusou:['1分間 逆走しつづける','Keep going the wrong way for 1 minute'],yutuber:['Sランクの撮れ高を撮る','Capture an S-rank shot'],
  nebo:['最後のステージまでクリアする','Clear every stage, up to the last one'],sea:['深海の底までたどり着く','Reach the bottom of the deep sea'],shiji:['最後までクリアする','Beat the game to the very end'],
  kiai:['1等を当てる','Win the 1st prize'],tairyou:['写真を1回、商品にする','Turn a photo into a product']};
 const misOf=g=>g.id==='heisei'?(L?'Free from the start':'最初からもらえるシール'):`『${g.t[L]}』 ${(MIS[g.id]||MIS.sea)[L]}`;
@@ -1699,11 +1707,10 @@ const firstVisit=!st.get('hm_theme',null)||/[?&]intro\b/.test(location.search);
  if(firstVisit&&fxOK){
   const p1=L1.pos.clone(),p0=p1.clone().add(new THREE.Vector3(0,-CH*L1.Sp*.85,0));con.position.copy(p0);con.scale.setScalar(L1.Sp*.92);con.rotation.set(baseRx+.35,0,0);$('#gl').style.opacity='';SFX.whoosh();
   await tween(1200,t=>{con.position.lerpVectors(p0,p1,t);con.scale.setScalar(L1.Sp*(.92+.08*t));con.rotation.x=baseRx+.35*(1-t);dirty=true;fxLive(true)},E.out);
-  $('#pick').classList.add('ask');await pick('con');$('#pick').classList.remove('scr','ask');
-  const p2=con.position.clone(),s2=con.scale.x;$('#intro').classList.remove('gone');$('#intro').classList.add('on');SFX.whoosh();
-  await tween(700,t=>{con.position.lerpVectors(p2,introPos,t);con.scale.setScalar(s2+(Si-s2)*t);dirty=true},E.io);
-  con.position.copy(introPos);con.scale.setScalar(Si);$('#intro').classList.remove('on');busy=false}
- else if(firstVisit){con.position.copy(introPos);await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
+  pickAsk(true);$('#pick').classList.add('ask');await pick('con');$('#pick').classList.remove('scr','ask');pickAsk(false);
+  // 色を選んだら、電源の場面をはさまず、そのままカセットが流れてくる
+  await bk;await introToMain()}
+ else if(firstVisit){con.position.copy(introPos);pickAsk(true);await pick();pickAsk(false);await bk;await introToMain()}else{await bk;await finishLoader();await enterMain();busy=false}
  bk.then(()=>slapFresh(Math.round(pos)))})();
 /* ソフト一覧：全部のカセットを並べて見る */
 function clearTag(i){const k='FHI'[i%3];return k==='F'?'<em class="ok kF"><span>CLEAR<var>!</var></span></em>':k==='H'?'<em class="ok kH">CLEAR!!<u aria-hidden="true">CLEAR!!</u></em>':'<em class="ok kI">CLEAR</em>'}
