@@ -21,7 +21,6 @@ body{margin:0;background:var(--bgimg,var(--bg));background-attachment:fixed;tran
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(min-width:900px) and (hover:hover){.cap{--capF:clamp(16.5px,calc(.6vw + 10.5px),22px);--capK:clamp(13.5px,calc(.3vw + 10.5px),16px)}.cap span{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -180,7 +179,7 @@ body.viewing .vback{display:flex}
 .yu.slap{animation:slap .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes slap{0%{opacity:0;transform:rotate(calc(var(--yr) - 25deg)) scale(2.2) translateY(-20%)}55%{opacity:1;transform:rotate(var(--yr)) scale(.92)}100%{transform:rotate(var(--yr)) scale(1)}}
 .ci.pdn img{transform:scale(.97)}
-.cap{--capF:14px;--capK:12px;position:absolute;left:0;right:0;top:calc(var(--cw,220px)*60/52 + 4px);text-align:center;pointer-events:none;padding:0 24px;transition:opacity .18s}
+.cap{--capF:clamp(14px,max(calc(var(--cw,220px)*.043),1.75vmin),23px);--capK:clamp(12px,max(calc(var(--cw,220px)*.031),1.35vmin),17px);position:absolute;left:0;right:0;top:calc(var(--cw,220px)*60/52 + 4px);text-align:center;pointer-events:none;padding:0 24px;transition:opacity .18s}
 .cap.fade{opacity:0}
 .cap p{margin:0 auto;max-width:22em;font-size:var(--capF,14px);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:auto-phrase;text-wrap:balance;min-height:calc(var(--capF,14px)*1.7*2)}
 .cap span{display:block;margin-top:6px;font:var(--capK,12px)/1.5 var(--dot);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
@@ -870,14 +869,14 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
  return{el,gi,slot,W,rb:el.querySelector('.rb'),gl:el.querySelector('.gl'),seed:Math.random()*6.28,shown:false}}
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
-const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732};
+const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
-const STK2={gyakusou:['wrong-way-highway'],tairyou:['factory'],shasou:['train','jump','slant-ring'],sea:SEA5.slice(0,3),manekoto:['copy-me-little-bird'],ari:['ant-vs-elephant'],niku:['niku','steak','run'],yutuber:['cracked-rec-phone','red-splatter'],shiji:['rabbit','duck-princess'],kiai:['good-luck']};
+const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['n04b','niku','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:['n07c','n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess'],kiai:['n10c','n10b'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
-const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g'};
+const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
 /* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
-const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess']);
-const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62};
+const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
+const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
 function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5,oy:-.3};const W=(SKAR[name]||1)*100,el=document.createElement('div');el.className='sk2';el.style.display='none';
  const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--m',`url(${u})`);el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
  if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
@@ -887,7 +886,7 @@ G.forEach((g,gi)=>(STK2[g.id]||[]).forEach((nm,k)=>{const o=mkSticker2(nm,gi,SLO
 let skLast=0,skV=0,skOn=false;
 let skLastAct=0,skLive=true;
 function updStk(now){if(document.hidden)return;const on=phase==='main'&&!$('#cf').classList.contains('away');if(on!==skOn){skOn=on;$('#stkB').classList.toggle('off',!on);$('#stkF').classList.toggle('off',!on)}if(!on)return;
- const dv=pos-skLast;skLast=pos;skV=skV*.85+dv*.15;if(Math.abs(dv)>1e-4||cfDrag)skLastAct=now;skLive=now-skLastAct<1400;const sp=Math.min(1,Math.abs(skV)*40),t=now/1000,ch=cw*60/52,top=parseFloat(document.documentElement.style.getPropertyValue('--cfTop'))||60,U=Math.min(vw*.24,128);
+ const dv=pos-skLast;skLast=pos;skV=skV*.85+dv*.15;if(Math.abs(dv)>1e-4||cfDrag)skLastAct=now;skLive=now-skLastAct<1400;const sp=Math.min(1,Math.abs(skV)*40),t=now/1000,ch=cw*60/52,top=parseFloat(document.documentElement.style.getPropertyValue('--cfTop'))||60,U=Math.min(cw*.36,vh*.24);
  for(const o of SK){const d=o.gi-pos;if(Math.abs(d)>1.7){if(o.shown){o.el.style.display='none';o.shown=false}continue}if(!o.shown){o.el.style.display='';o.shown=true}
   const s=o.slot,hh=U*s.sz,px=hh*(o.W/100),x0=vw/2+s.ax*cw+s.ox*px+d*vw*1.15*s.z,kk=1-Math.min(1,Math.abs(d)*2),x=x0+Math.max(0,8-x0)*kk-Math.max(0,x0+px-vw+8)*kk,y=top+s.ay*ch+s.oy*hh+Math.sin(t*.9+o.seed)*6,r=s.rot+Math.sin(t*.6+o.seed)*3+skV*-60*s.z;
   o.el.style.width=px+'px';o.el.style.opacity=Math.max(0,Math.min(1,1-(Math.abs(d)-.35)/.45)).toFixed(3);o.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)`;
