@@ -937,11 +937,11 @@ let LD=null;
 function orbSet(os){const P=$('#pick');P.querySelectorAll('.orb').forEach(o=>o.remove());
  return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<i></i><s></s><em class="bk"></em>';P.appendChild(b);return{b,bk:b.querySelector('.bk'),gl:b.querySelector('i'),th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
 function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('scr');P.classList.add('on');$('#pq').style.opacity='0';$('#plogo').style.opacity='0';
- LD={os,orbs:orbSet(os),ang:0,spd:.11,t0:performance.now(),ex:0,out:0,live:true};
+ LD={os,orbs:orbSet(os),ang:-Math.PI/2,spd:0,t0:performance.now(),ex:0,out:0,live:true};
  const C=$('#plogo'),fr=now=>{if(!LD||!LD.live)return;const r=C.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=Math.min(vw*.4,vh*.3,240),el=(now-LD.t0)/1000;
   const pe=LD.ex?Math.min(1,(now-LD.ex)/1300):0;LD.ang+=LD.spd*(1-pe)+.0026*pe;
   LD.orbs.forEach(o=>{if(o.lock)return;let e=0;if(LD.ex){const p=Math.max(0,Math.min(1,(now-LD.ex-o.k*55)/900));e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
-   const rIn=15,r=rIn+(rad-rIn)*e,sc=.2+.8*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
+   const N=LD.orbs.length,dd=((Math.floor(el*10)-o.k)%N+N)%N,fL=1-.7*dd/(N-1),rIn=26,r=rIn+(rad-rIn)*e,sc=.22*fL+(1-.22*fL)*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
    o.bk.style.opacity=(1-Math.min(1,e*1.6)).toFixed(3);o.gl.style.opacity=(e*.6).toFixed(3);const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3)});
   requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 // 2回目以降：くるくるを小さく消して終わる
