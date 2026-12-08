@@ -32,22 +32,21 @@ function mvDeep(dt){const T=MV.t,P=MV.P,pc=MV.pc,g=G.breaks[0],RX=g?g.x-10:890,R
     if(T<t0)mvOrbSet(MV.A[0]+Math.sin(T*3)*1.5,MV.A[1]-(T-4.4)*7+Math.sin(T*4)*1.2);
     else{if(!MV.s2){MV.s2=1;try{tone(880,2,.03,'sine',600)}catch(e){}MV.B=[o.x,o.y]}
       const s=mvEase(u),B=MV.B;mvOrbSet(B[0]+(RX-B[0])*s+Math.sin(u*8)*6*(1-u),B[1]+(RY-B[1])*s);
-      if(T>10.6)o.a=Math.max(0,o.a-dt*.9)}
+      }
     if(T>=4.4)mvCam(T<t0?(MV.A[0]+(o.x-MV.A[0])*.5):(o.x*.7+(CX0+RX)/2*.3),o.y+(T<t0?10:24))}
-  if(T>13)mvEnd()}
+  if(T>=10.6){try{flash=Math.max(flash,.22);flc=[255,236,170];tone(1320,.8,.04,'sine',1800)}catch(e){}mvEnd()}}/* 魂が岩に着いた瞬間に終わる */
 /* ===== ② クジラの骨のエリア ===== */
 function mvBone(dt){const T=MV.t,S=MV.S;
-  if(T<5){mvCam(S.x-56,S.y-38)}
-  if(!MV.orb&&T>.2)mvOrb(S.x-8,S.y-34);
-  if(MV.orb){const o=MV.orb;o.a=Math.min(1,o.a+dt*1.5);
-    if(T<3.8)mvOrbSet(S.x-8+Math.sin(T*1.7)*3,S.y-34+Math.sin(T*2.3)*2.5-Math.min(T,2)*3);
-    else{if(!MV.s2){MV.s2=1;mvSoulSfx();MV.B=[o.x,o.y]}const k=T-3.8,B=MV.B;/* 少し震えてから、左へ泳ぎ去る */
-      const u=Math.min(1,k/5.5),e=u*u;mvOrbSet(B[0]-e*190+(k<.6?(Math.random()-.5)*1.6:0),B[1]-e*14+Math.sin(k*2)*2);
-      if(T>5)mvCam(o.x-30,o.y+12);if(T>8.5)o.a=Math.max(0,o.a-dt*.9)}}
-  /* ダイオウイカが潜水艦の中から出てくる */
-  if(T>1.4){if(!MV.sq){MV.sq={kind:'gsquid',x:S.x+6,y:S.y-6,vx:0,vy:0,dir:-1,ang:-2.3,ph:.4,tilt:0,mouth:0,col:[200,90,80],glow:.6,hp:9};try{tone(60,3,.08,'sine',45);shake=Math.max(shake,2)}catch(e){}}
-    const q=MV.sq,sp=Math.min(1,(T-1.4)/2.6)*(T<4?22:22+(T-4)*14);q.x+=Math.cos(q.ang)*sp*dt;q.y+=Math.sin(q.ang)*sp*dt;q.ang+=(-2.6-q.ang)*.004*dt*60;q.ph+=dt}
-  if(T>11)mvEnd()}
+  /* 潜水艦の穴（絵の中心）から、魂だけがふわっと出て、左の奥へ消えていく（ダイオウイカは出さない） */
+  const HX=S.x,HY=S.y+2;
+  if(T<3.6)mvCam(S.x-22,S.y-30);
+  if(!MV.orb&&T>.4){mvOrb(HX,HY);mvSoulSfx()}
+  if(MV.orb){const o=MV.orb;if(T<6.8)o.a=Math.min(1,o.a+dt*.9);
+    if(T<3.6){const k=mvEase((T-.4)/3.2);mvOrbSet(HX+Math.sin(T*1.6)*2.5*k,HY-26*k+Math.sin(T*2.4)*1.2)}
+    else{if(!MV.s2){MV.s2=1;MV.B=[o.x,o.y]}const k=T-3.6,B=MV.B,u=Math.min(1,k/6),e=u*u*(3-2*u);/* 少しとまってから、左の奥へゆっくり */
+      mvOrbSet(B[0]-e*260,B[1]-e*16+Math.sin(k*1.7)*2.5);
+      mvCam(o.x-34+(T<5?(5-T)*10:0),o.y+14);if(T>=6.8)o.a=Math.max(0,o.a-dt*.6)}}
+  if(T>10)mvEnd()}
 /* 無敵：点滅させないよう、ムービー中のダメージだけ無効にする */
 {const _h=hitHost;hitHost=function(){if(MV.on)return;return _h.apply(this,arguments)}}
 {const _b=bossHurtHost;bossHurtHost=function(){if(MV.on)return;return _b.apply(this,arguments)}}

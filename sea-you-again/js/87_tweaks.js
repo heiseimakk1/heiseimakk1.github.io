@@ -60,3 +60,15 @@ addEventListener('pointermove',e=>{if(MVT.on&&e.pointerType==='mouse')MVT.mv+=Ma
   const ok=state==='play'&&!host&&soul.on&&!TAP.done&&!G.descended;
   if(!MVT.done&&!MVT.on&&ok&&PCUI()){MVT.w+=dt;if(MVT.w>1.8){MVT.on=true;MVT.t=0;MVT.mv=0;mvtMake();MVT.el.classList.add('on')}}
   if(MVT.on){MVT.t+=dt;if(MVT.mv>900||MVT.t>14||host||!ok)mvtEnd()}}}
+
+/* ---------- 大深海の細い通路を広げる／当たりをすこしゆるく ----------
+   ・赤いチョウチンアンコウの近くの、たて長の細い隙間（幅13）と、ななめの細い割れ目を広げる
+   ・体の当たり判定を、全体に1割ほどゆるくする（小さな出っぱりに引っかかりにくい） */
+try{carveT([[900,4164],[900,4224]],16,4);carveT([[1124,3392],[1196,3480]],9,2.5);carveT([[968,3224],[972,3218]],9,2)}catch(e){}
+{hostHit=function(h,x,y){const d=hdef(h),bx=d.bx*.88,by=d.by*.88;return solid(x+bx,y)||solid(x-bx,y)||solid(x,y-by)||solid(x,y+by)||solid(x+bx*.7,y+by*.6)||solid(x-bx*.7,y+by*.6)||solid(x+bx*.7,y-by*.6)||solid(x-bx*.7,y-by*.6)}}
+/* ---------- タカアシガニ：潜水艦の下にたまらない ----------
+   ・カニどうしが重ならないよう、近づきすぎたら離れる
+   ・潜水艦のまわり（ほら穴の奥の行き止まり）には入らず、手前で引き返す */
+{const _sc=scrabStep;scrabStep=function(b,dt,P){_sc.apply(this,arguments);
+  try{for(const o of beasts){if(o===b||o.kind!=='scrab')continue;if(Math.abs(o.x-b.x)<13&&Math.abs(o.fy-b.fy)<9){const s=Math.sign(b.x-o.x)||(b.ph>o.ph?1:-1);b.x+=s*.6;b.wv=s*Math.abs(b.wv||.1);b.x=Math.max(30,b.x)}}
+    if(b.x>1625&&b.x<1900&&b.fy>4380&&b.fy<4700){b.x=Math.min(b.x,1625);b.wv=-Math.abs(b.wv||.1);b.dir=-1}}catch(e){}}}
