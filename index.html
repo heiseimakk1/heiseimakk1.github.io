@@ -1072,7 +1072,7 @@ function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if
   o.gone=true;o.sc=0;o.b.style.opacity=0;buzz([25,40,15]);
   const old=theme,nw=o.th;st.set('hm_theme',nw.id);
   if(FXS.on){FXS.from=old;FXS.to=nw;applyTheme(nw);fxUp(1,fxBg(nw,FXS.withCon?fxSnap():null));FXS.FX=1;SFXP.hit();
-   await tween(2300,t=>{FXS.P=t},E.lin);FXS.P=1;await wait(120);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
+   await tween(1300,t=>{FXS.P=t},E.lin);FXS.P=1;await wait(40);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
   else{SFX.splash();applyTheme(nw);await wait(500);LD.live=false;LD=null}
   P.classList.remove('on');P.style.opacity='';P.querySelectorAll('.orb').forEach(q=>q.remove());res(o.th)}})}
 async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy(introPos).add(new THREE.Vector3(0,-1.2,0));con.scale.setScalar(Si*.9);con.rotation.set(baseRx+.25,0,0);renderer.render(scene,cam);
