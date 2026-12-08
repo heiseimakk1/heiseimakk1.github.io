@@ -1115,8 +1115,14 @@ function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if
   await tween(240,t=>{const k=t*t*t;o.x=bx+(c.x-bx)*k;o.y=by+(c.y-by)*k;o.dd=.15+.4*k;o.sc=s1*(1-.55*k)},E.lin);
   o.gone=true;o.sc=0;o.b.style.opacity=0;buzz([25,40,15]);
   const old=theme,nw=o.th;st.set('hm_theme',nw.id);
-  if(FXS.on){FXS.from=old;FXS.to=nw;applyTheme(nw);fxUp(1,fxBg(nw,FXS.withCon?fxSnap():null));FXS.FX=1;SFXP.hit();
-   await tween(1300,t=>{FXS.P=t},E.lin);FXS.P=1;await wait(40);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
+  if(FXS.on){FXS.from=old;FXS.to=nw;
+   // 玉が当たった勢いで、本体がくるくる3回転しながら減速する（回っている本体を毎コマ写して重ねる）
+   const W=FXS.W,H=FXS.H,b0=BGF.shot(old,W,H);applyTheme(nw);const b1=BGF.shot(nw,W,H);
+   const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c},L0=mk(),L1=mk();
+   const upd=()=>{const sn=FXS.withCon?fxSnap():null;[[L0,b0,0],[L1,b1,1]].forEach(([Lc,b,i])=>{const x=Lc.getContext('2d');x.drawImage(b,0,0);if(sn)x.drawImage(sn,0,0,W,H);fxUp(i,Lc)});if(sn)fxUp(2,sn)};
+   upd();FXS.FX=1;SFXP.hit();const ry0=con.rotation.y;
+   const spin=FXS.withCon?tween(1900,t=>{con.rotation.y=ry0+Math.PI*6*(1-Math.pow(1-t,3.2));upd()},E.lin):Promise.resolve();
+   await tween(1300,t=>{FXS.P=t},E.lin);FXS.P=1;await spin;con.rotation.y=ry0;if(FXS.withCon)upd();await wait(40);LD.live=false;LD=null;await fxEnd();FXS.FX=0;FXS.P=0}
   else{SFX.splash();applyTheme(nw);await wait(500);LD.live=false;LD=null}
   P.classList.remove('on');P.style.opacity='';P.querySelectorAll('.orb').forEach(q=>q.remove());res(o.th)}})}
 async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy(introPos).add(new THREE.Vector3(0,-1.2,0));con.scale.setScalar(Si*.9);con.rotation.set(baseRx+.25,0,0);renderer.render(scene,cam);
