@@ -161,7 +161,6 @@ body.viewing .vback{display:flex}
 </style>
 <canvas id="gl"></canvas>
 <div id="hit" aria-hidden="true"></div>
-<div class="vhint" aria-hidden="true"><svg viewBox="0 0 44 16"><path d="M14 11l8-6 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <button class="vback" id="vback" type="button"><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span data-k="vback"></span></button>
 <style>
 #intro{position:fixed;inset:0;z-index:6;cursor:pointer;touch-action:none}
@@ -174,19 +173,22 @@ body.viewing .vback{display:flex}
 <style>
 #pick{position:fixed;inset:0;z-index:12;display:none;touch-action:none}
 #pick.on{display:block}
-.pl{position:absolute;left:50%;top:46%;width:min(56vw,300px);aspect-ratio:1050/290;transform:translate(-50%,-50%);background:var(--ink);-webkit-mask:url(img/heisei.webp) center/contain no-repeat;mask:url(img/heisei.webp) center/contain no-repeat;transition:background-color .3s}
+.pl{position:absolute;left:50%;top:46%;opacity:0;width:min(56vw,300px);aspect-ratio:1050/290;transform:translate(-50%,-50%);background:var(--ink);-webkit-mask:url(img/heisei.webp) center/contain no-repeat;mask:url(img/heisei.webp) center/contain no-repeat;transition:background-color .3s}
 .pq{position:absolute;left:0;right:0;top:calc(46% + min(40vw,30vh,240px)*.92 + 44px);text-align:center;font:14px/1.6 var(--dot);letter-spacing:.08em;color:var(--sub);transition:opacity .3s}
-.pq b{display:block;font:700 13px/1.6 var(--body);color:var(--ink);letter-spacing:.04em;min-height:1.6em}
-.pskip{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);border:0;background:none;font:13px/1 var(--dot);color:var(--sub);min-height:44px;padding:0 16px;cursor:pointer;letter-spacing:.06em}
+.pq b{display:none;font:700 13px/1.6 var(--body);color:var(--ink);letter-spacing:.04em;min-height:1.6em}
+.pskip{display:none;position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);border:0;background:none;font:13px/1 var(--dot);color:var(--sub);min-height:44px;padding:0 16px;cursor:pointer;letter-spacing:.06em}
 .orb{position:absolute;left:0;top:0;width:var(--os,58px);height:var(--os,58px);margin:calc(var(--os,58px)/-2) 0 0 calc(var(--os,58px)/-2);border:0;padding:0;border-radius:50%;cursor:pointer;background:none;will-change:transform}
-.orb s{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--o) 40%,#fff) 0,var(--o) 55%,color-mix(in srgb,var(--o) 60%,#000) 100%);box-shadow:0 0 18px 2px color-mix(in srgb,var(--o) 70%,transparent),0 0 40px 6px color-mix(in srgb,var(--o) 35%,transparent),inset 0 0 12px #fff8;animation:morph 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
-.orb s::before{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff0 70%);opacity:.8;animation:glowin 2.6s ease-in-out infinite;animation-delay:var(--dl,0s)}
-.orb s::after{content:"";position:absolute;left:24%;top:16%;width:26%;height:16%;border-radius:50%;background:#fffd;filter:blur(1px)}
-.orb.skel s{background:radial-gradient(circle at 50% 50%,#fffc 0,color-mix(in srgb,var(--o) 55%,#fff8) 55%,color-mix(in srgb,var(--o) 85%,#0004) 100%)}
+.orb s{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+ background:radial-gradient(120% 120% at 32% 26%,color-mix(in srgb,var(--o) 45%,#fff) 0,color-mix(in srgb,var(--o) 88%,#fff) 34%,var(--o) 58%,color-mix(in srgb,var(--o) 70%,#000) 100%);
+ box-shadow:inset -7px -9px 16px color-mix(in srgb,var(--o) 55%,#000a),inset 6px 7px 12px #ffffff40,0 12px 22px -6px color-mix(in srgb,var(--o) 55%,#0006),0 3px 6px #0002;
+ animation:morph 6s ease-in-out infinite;animation-delay:calc(var(--dl,0s) * -1)}
+.orb s::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);background-size:90px;mix-blend-mode:overlay;opacity:.35}
+.orb s::after{content:"";position:absolute;left:14%;top:10%;width:48%;height:40%;border-radius:50%;background:radial-gradient(closest-side,#ffffff55,#fff0);filter:blur(2px)}
+.orb.skel s{background:radial-gradient(120% 120% at 32% 26%,#ffffffee 0,#f1effaa8 40%,#d9d4ec90 70%,#b9b2d6a0 100%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset -6px -8px 14px #8b84b055,inset 5px 6px 10px #fff9,0 12px 22px -6px #6a60a040,0 3px 6px #0002}
 .orb i{position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--o) 75%,#fff) 0,transparent 66%);opacity:0;transition:opacity .25s}
 .orb.hot i{opacity:1;animation:pulse 1.2s ease-in-out infinite}
 @media (hover:hover){.orb:hover i{opacity:.5}}
-@keyframes morph{0%,100%{border-radius:50%}33%{border-radius:56% 44% 52% 48%/48% 56% 44% 52%}66%{border-radius:46% 54% 44% 56%/54% 46% 56% 44%}}
+@keyframes morph{0%,100%{border-radius:52% 48% 50% 50%/50% 52% 48% 50%}33%{border-radius:57% 43% 53% 47%/46% 57% 43% 54%}66%{border-radius:45% 55% 44% 56%/55% 45% 57% 43%}}
 @keyframes glowin{50%{transform:scale(.7) translate(10%,8%);opacity:.5}}
 @keyframes pulse{50%{transform:scale(1.15);opacity:.6}}
 .ripple{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:clip-path}
@@ -331,7 +333,7 @@ tairyou:[{s:'rect',v:'holo',t:'大量',vert:1},{s:'pill',v:'blue',t:'ジャラ�
 SS:{manekoto:3,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3},
 T:{shelf:['ソフト棚','Game shelf'],hint:['長押しで持って本体へ・タップでも差せます','Long-press to pick up, or just tap'],manual:['とりあつかい説明書','Instruction manual'],
  keys:['画面タップか十字キーで、プレイ画面をめくれます','Tap the screen or D-pad to flip screenshots'],eject:['取り出す','Eject'],play:['あそぶ','Play'],
- snd:['音','SND'],pickq:['あなたの思い出の色は？','What color do you remember?'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
+ snd:['音','SND'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
 };
 </script><script>
 /* 平成末期 作品シール（Claude描きおろし・SVG） 100×100 の中に描く */
@@ -929,22 +931,32 @@ function themeTextOnly(th){const r=document.documentElement.style;r.setProperty(
 function applyTheme(th){theme=th;themeVars(th);back.visible=false;shellTheme(th);dirty=true}
 applyTheme(theme);
 const orbSnd=k=>tone(523*Math.pow(2,[0,2,4,7,9,12,14,16][k%8]/12),.12,.03,'sine');
-function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo'),onScr=mode==='screen';P.classList.toggle('scr',onScr);$('#pq').classList.toggle('top',onScr);P.classList.add('on');$('#pq').style.opacity='';$('#pname').textContent='';C.style.opacity='';C.style.transform='translate(-50%,-50%)';
- P.querySelectorAll('.orb').forEach(o=>o.remove());
- const os=vw<600?54:62,R=()=>{if(onScr){const r=screenRect();return{x:r.x+r.w/2,y:r.y+r.h/2,rad:Math.min(vw/2-os*.6-6,r.w*.78),ry:r.h*.82}}const r=C.getBoundingClientRect();const rad=Math.min(vw*.4,vh*.3,240);return{x:r.left+r.width/2,y:r.top+r.height/2,rad,ry:rad*.92}};
- const orbs=TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.3)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<i></i><s></s>';P.appendChild(b);return{b,th,k,a0:k/TH.length*Math.PI*2,sc:0,r:2.2,op:0}});
- let ang=0,live=true,t0=performance.now(),chosen=null;
- const frame=now=>{if(!live)return;const c=R(),el=(now-t0)/1000;ang+=.0026*(chosen?0:1);
-  orbs.forEach(o=>{if(o.lock)return;const d=Math.max(0,el-o.k*.07),p=Math.min(1,d/1.1),e=1-Math.pow(1-p,3);o.r=c.rad*(2.4-1.4*e);o.sc=Math.min(1,d/.6);o.op=Math.min(1,d/.4);
-   const a=o.a0+ang-(1-e)*2.4;o.x=c.x+Math.cos(a)*o.r;o.y=c.y+Math.sin(a)*o.r*c.ry/c.rad;o.b.style.transform=`translate(${o.x}px,${o.y}px) scale(${o.sc})`;o.b.style.opacity=o.op});
-  if(p0===null&&el>.1){p0=1;orbs.forEach(o=>setTimeout(()=>orbSnd(o.k),o.k*70))}requestAnimationFrame(frame)};let p0=null;requestAnimationFrame(frame);
- orbs.forEach(o=>{o.b.addEventListener('pointerenter',()=>{$('#pname').textContent=o.th.n[L]});o.b.addEventListener('pointerdown',e=>{e.stopPropagation();unlocked=true;if(chosen)return;chosen=o;go(o)})});
- $('#pskip').onclick=()=>{if(chosen)return;chosen=orbs[0];go(orbs[0])};
+/* 色の玉：読み込み中は小さな玉がくるくる回り、そのまま広がって色の玉になる */
+let LD=null;
+function orbSet(os){const P=$('#pick');P.querySelectorAll('.orb').forEach(o=>o.remove());
+ return TH.map((th,k)=>{const b=document.createElement('button');b.className='orb '+(th.sk?'skel':'sol');b.style.setProperty('--o',th.o);b.style.setProperty('--os',os+'px');b.style.setProperty('--dl',(k*.7)+'s');b.setAttribute('aria-label',th.n[L]);b.innerHTML='<i></i><s></s>';P.appendChild(b);return{b,th,k,a0:k/TH.length*Math.PI*2,x:0,y:0,sc:.2,r:0}})}
+function startLoader(){const P=$('#pick'),os=vw<600?56:64;P.classList.remove('scr');P.classList.add('on');$('#pq').style.opacity='0';$('#plogo').style.opacity='0';
+ LD={os,orbs:orbSet(os),ang:0,spd:.11,t0:performance.now(),ex:0,out:0,live:true};
+ const C=$('#plogo'),fr=now=>{if(!LD||!LD.live)return;const r=C.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,rad=Math.min(vw*.4,vh*.3,240),el=(now-LD.t0)/1000;
+  const pe=LD.ex?Math.min(1,(now-LD.ex)/1300):0;LD.ang+=LD.spd*(1-pe)+.0026*pe;
+  LD.orbs.forEach(o=>{if(o.lock)return;let e=0;if(LD.ex){const p=Math.max(0,Math.min(1,(now-LD.ex-o.k*55)/900));e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2}
+   const rIn=15,r=rIn+(rad-rIn)*e,sc=.2+.8*e,fo=LD.out?Math.max(0,1-(now-LD.out)/320):1,op=Math.min(1,el/.25)*fo;
+   const a=o.a0+LD.ang;o.x=cx+Math.cos(a)*r;o.y=cy+Math.sin(a)*r*(1-.08*e);o.sc=sc*(LD.out?fo:1);o.b.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${o.sc.toFixed(3)})`;o.b.style.opacity=op.toFixed(3)});
+  requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+// 2回目以降：くるくるを小さく消して終わる
+function finishLoader(){return new Promise(r=>{if(!LD){r();return}LD.out=performance.now();setTimeout(()=>{LD.live=false;LD=null;$('#pick').classList.remove('on');$('#pick').querySelectorAll('.orb').forEach(o=>o.remove());r()},340)})}
+function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo');if(!LD)startLoader();P.classList.add('on');$('#pname').textContent='';
+ const orbs=LD.orbs,now0=performance.now();LD.ex=now0;let chosen=null;
+ // 真ん中のロゴがふわっと出る＋説明
+ tween(700,t=>{C.style.opacity=t;C.style.transform=`translate(-50%,-50%) scale(${.94+.06*t})`;C.style.filter=`blur(${(1-t)*6}px)`},E.out).then(()=>{C.style.filter=''});
+ setTimeout(()=>{$('#pq').style.opacity=''},500);orbs.forEach(o=>setTimeout(()=>orbSnd(o.k),200+o.k*55));
+ const R=()=>{const r=C.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+ orbs.forEach(o=>{o.b.addEventListener('pointerdown',e=>{e.stopPropagation();unlocked=true;if(chosen||performance.now()-now0<500)return;chosen=o;go(o)})});
  async function go(o){$('#pname').textContent=o.th.n[L];o.lock=true;o.b.classList.add('hot');SFX.choose();buzz(8);
   orbs.forEach(q=>{if(q===o)return;q.lock=true;const s0=q.sc;tween(260,t=>{q.b.style.transform=`translate(${q.x}px,${q.y}px) scale(${s0*(1-t)})`;q.b.style.opacity=1-t})});
   $('#pq').style.opacity=0;
   await tween(380,t=>{o.b.style.transform=`translate(${o.x}px,${o.y}px) scale(${1+.7*t})`},E.back);
-  const c=R(),dx=c.x-o.x,dy=c.y-o.y,L0=Math.hypot(dx,dy),ux=dx/L0,uy=dy/L0,ang2=Math.atan2(dy,dx)*180/Math.PI;await wait(140);
+  const c=R();o.lock=true;const dx=c.x-o.x,dy=c.y-o.y,L0=Math.hypot(dx,dy),ux=dx/L0,uy=dy/L0,ang2=Math.atan2(dy,dx)*180/Math.PI;await wait(140);
   // 助走：少し下がってためる
   await tween(300,t=>{const b=-30*Math.sin(t*Math.PI/2);o.b.style.transform=`translate(${o.x+ux*b}px,${o.y+uy*b}px) rotate(${ang2}deg) scale(${1.7-.15*t},${1.7+.1*t}) rotate(${-ang2}deg)`},E.out);
   SFX.dash();
@@ -956,7 +968,7 @@ function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo'),on
   const old=theme,nw=o.th;st.set('hm_theme',nw.id);scr.flash=1;
   const mk=(bg,z,op)=>{const d=document.createElement('div');d.className='ripple';d.style.background=bg;d.style.opacity=op;d.style.clipPath='circle(0 at 0 0)';document.body.appendChild(d);return d};
   const lead=mk(`radial-gradient(circle at ${c.x}px ${c.y}px,color-mix(in srgb,${nw.o} 55%,#fff) 0,color-mix(in srgb,${nw.o} 30%,transparent) 60%,transparent 100%)`,1,.75),rp=mk(bgImg(nw),1,1);
-  if(onScr){const s1=con.scale.x;tween(520,t=>{con.scale.setScalar(s1*(1+.05*Math.sin(t*Math.PI)*(1-t)));scr.flash=1-t;drawScreen()})}const far=Math.hypot(Math.max(c.x,vw-c.x),Math.max(c.y,vh-c.y))*1.25;
+  if(false){const s1=con.scale.x;tween(520,t=>{con.scale.setScalar(s1*(1+.05*Math.sin(t*Math.PI)*(1-t)));scr.flash=1-t;drawScreen()})}const far=Math.hypot(Math.max(c.x,vw-c.x),Math.max(c.y,vh-c.y))*1.25;
   const rings=[0,1,2].map(n=>{const d=document.createElement('div');d.className='ring';d.style.border=`2px solid ${nw.o}`;d.style.left=c.x+'px';d.style.top=c.y+'px';d.style.width=d.style.height='0px';document.body.appendChild(d);return d});
   tween(260,t=>{C.style.transform=`translate(-50%,-50%) scale(${1+.14*Math.sin(t*Math.PI)})`});
   const wob=(R,ph,amp)=>{let p='polygon(';for(let k=0;k<72;k++){const a=k/72*Math.PI*2,r=Math.max(0,R*(1+amp*Math.sin(5*a+ph)+amp*.55*Math.sin(9*a-ph*1.4)+amp*.3*Math.sin(14*a+ph*.7)));p+=`${(c.x+Math.cos(a)*r).toFixed(1)}px ${(c.y+Math.sin(a)*r).toFixed(1)}px${k<71?',':')'}`}return p};
@@ -968,7 +980,7 @@ function pick(mode){return new Promise(res=>{const P=$('#pick'),C=$('#plogo'),on
    const k=Math.min(1,Math.max(0,(t-.08)/.7)),e=k*k*(3-2*k);if(t>.05&&!hv._f){hv._f=1;hv.setProperty('--holoA','0')}if(!swapped&&e>=.5){swapped=true;shellTheme(nw);themeTextOnly(nw);const hc=nw.id==='clear'?['#cbbfff','#9ff0e4','#ffc6ee','#fff1b8']:[nw.o,'#9ff0e4','#ffc6ee','#fff1b8'];hc.forEach((cc,q)=>hv.setProperty('--h'+(q+1),cc))}
    shellMat.color.copy(tmp.copy(C0.sh).lerp(C1.sh,e));bezel.material.color.copy(tmp.copy(C0.bz).lerp(C1.bz,e));btnMat.color.copy(tmp.copy(C0.bt).lerp(C1.bt,e));dirty=true},E.io);
   hv._f=0;applyTheme(nw);await wait(60);rp.remove();lead.remove();rings.forEach(d=>d.remove());
-  await wait(onScr?150:350);live=false;await tween(320,t=>{P.style.opacity=1-t});P.classList.remove('on');P.style.opacity='';res(o.th)}})}
+  await wait(350);LD.live=false;LD=null;await tween(320,t=>{P.style.opacity=1-t});P.classList.remove('on');P.style.opacity='';P.querySelectorAll('.orb').forEach(q=>q.remove());res(o.th)}})}
 async function appear(){const gl=$('#gl');gl.style.opacity='0';con.position.copy(introPos).add(new THREE.Vector3(0,-1.2,0));con.scale.setScalar(Si*.9);con.rotation.set(baseRx+.25,0,0);renderer.render(scene,cam);
  $('#intro').classList.remove('gone');$('#intro').classList.add('on');SFX.whoosh&&0;const p0=con.position.clone();
  await tween(1100,t=>{gl.style.opacity=String(Math.min(1,t*1.6));con.position.lerpVectors(p0,introPos,t);con.scale.setScalar(Si*(.9+.1*t));con.rotation.x=baseRx+.25*(1-t)},E.out);
@@ -985,6 +997,13 @@ async function powerOn(){if(phase!=='intro'||busy)return;busy=true;unlocked=true
  $('#intro').classList.add('gone');$('#cf').classList.remove('away');pos=-6;target=0;vel=0;lastFloor=-6;placeItems();
  await tween(1100,t=>{pos=-6+6*t;placeItems();rollTick()},E.out);pos=target=0;placeItems();caption(true);busy=false;phaseUI();if(hasNew()){const t=$('#toast');t.textContent=dkt('got');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}}
 $('#intro').addEventListener('pointerdown',powerOn);
+/* 2回目以降：本体は最初から下に置き、カセットを流し込む */
+async function enterMain(){phase='main';$('#intro').classList.add('gone');logoIdle();con.position.copy(base);con.scale.setScalar(S);con.rotation.set(baseRx,0,0);
+ const gl=$('#gl'),y1=base.y,y0=base.y-1.2;con.position.y=y0;renderer.render(scene,cam);
+ tween(650,t=>{gl.style.opacity=String(Math.min(1,t*1.5));con.position.y=y0+(y1-y0)*t},E.out).then(()=>{gl.style.opacity=''});
+ $('#cf').classList.remove('away');pos=-6;target=0;vel=0;lastFloor=-6;placeItems();await wait(120);
+ await tween(950,t=>{pos=-6+6*t;placeItems();rollTick()},E.out);pos=target=0;placeItems();caption(true);phaseUI();
+ if(hasNew()){const t=$('#toast');t.textContent=dkt('got');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}}
 
 /* ===== クリアのごほうび：タイトルロゴのシールを本体に貼る ===== */
 const LOGO_AR={"heisei":3.1609,"sea": 6.7045, "manekoto": 1.8019, "shasou": 4.069, "ari": 2.6854, "kiai": 1.3435, "shiji": 1.4152, "yutuber": 2.2748, "nebo": 3.2198, "niku": 2.5419, "gyakusou": 4.0552, "tairyou": 1.2333};
@@ -1086,8 +1105,11 @@ const dkEnd=e=>{if(!dkPtr||e.pointerId!==dkPtr.id)return;const q=dkPtr;dkPtr=nul
 $('#dk').addEventListener('pointerup',dkEnd);$('#dk').addEventListener('pointercancel',dkEnd);
 dkBadge();window.__dkReady=true;dkTexts();
 layout();requestAnimationFrame(loop);
-(async()=>{busy=true;$('#gl').style.opacity='0';await appear();busy=false})();
-bakeThumbs().then(()=>{renderYu();dirty=true;slapFresh(Math.round(pos))});
+const firstVisit=!st.get('hm_theme',null);
+(async()=>{busy=true;$('#gl').style.opacity='0';startLoader();const bk=bakeThumbs().then(()=>{renderYu();dirty=true});
+ await Promise.all([wait(firstVisit?700:500),document.fonts?document.fonts.ready:0]);
+ if(firstVisit){await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
+ bk.then(()=>slapFresh(Math.round(pos)))})();
 window.__hm={go:i=>{target=i},insert,closeWin,get state(){return{inserted:!!inserted,zoomed,busy}}};
 }
 </script>
