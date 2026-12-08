@@ -6,7 +6,7 @@
 <title>平成末期 ソフト棚</title>
 <meta name="claude:search" content="平成末期のゲーム作品集。上にCDジャケットのように切り替わるカセットの並び、下に透明な携帯ゲーム機の3Dモデル。カセットを長押しで持って本体へ運ぶと、1回転して奥まで差さり、本体が沈んで浮き上がり、画面に平成末期のロゴが出てから大きな説明ウィンドウが開く。スタジオで撮った製品写真のような質感のゲーム作品ページ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 透明な携帯ゲーム機を撮った製品写真。静かで上質、触ると楽しい
    IDEA: 平成末期オリジナルの透明携帯機「HM-31」と作品ごとのカセット。CDジャケットのようにめくって、持って、差す
@@ -294,7 +294,23 @@ body.viewing .vback{display:flex}
 .wmis{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;margin:-6px 0 16px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .wmis b{grid-row:span 2;font:700 10px/1 var(--dot);letter-spacing:.08em;color:#fff;background:var(--acc,#1d1d1b);padding:5px 7px;border-radius:6px}
 .wmis.ok{background:color-mix(in srgb,#1f9d55 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#1f9d55 35%,transparent)}.wmis.ok b{background:#1f9d55}.wmis.ok span{text-decoration:line-through;text-decoration-color:color-mix(in srgb,#1f9d55 70%,transparent);text-decoration-thickness:2px}.wmis.ok small{color:#1a7f45;font-weight:600}
-.lc .ok{font-style:normal;position:absolute;right:2%;top:4%;z-index:2;font:700 9.5px/1 var(--dot,monospace);letter-spacing:.06em;color:#fff;background:#1f9d55;padding:4px 6px;border-radius:6px;transform:rotate(6deg);box-shadow:0 3px 8px -3px rgba(0,0,0,.35)}
+/* CLEARシール：ドット文字（F）・マンガ（H）・ホロ（I）の3種をゲームごとに。色は選んでいるテーマ色 */
+.lc .im{container-type:inline-size}
+.lc .ok{font-style:normal;position:absolute;z-index:2;pointer-events:none;white-space:nowrap}
+.ok.kF{right:0;top:5%;font:6.4cqw/1 'Press Start 2P',var(--dot),monospace;color:#fff;background:var(--ink,#1d1d1b);padding:3.6cqw 3.2cqw 3.2cqw 3.8cqw;transform:rotate(4deg);box-shadow:0 0 0 1.6cqw #fff,2cqw 2cqw 0 1.6cqw var(--acc,#ff5b1f);text-shadow:1cqw 1cqw 0 var(--acc,#ff5b1f)}
+.ok.kF var{font-style:normal;margin:0 -.32em 0 -.18em}
+.ok.kH{right:-1%;top:3%;transform:rotate(-8deg);font:10.5cqw/1 'Dela Gothic One',var(--ui);font-style:italic;letter-spacing:-.02em;color:var(--acc,#ff3b6b);-webkit-text-stroke:3.4cqw #fff;paint-order:stroke;filter:drop-shadow(0 1.8cqw 0 var(--ink,#1d1d1b))}
+.ok.kI{right:1%;top:6%;padding:4.2cqw 6.4cqw;border-radius:999px;font:900 6.8cqw/1 var(--ui);letter-spacing:.12em;color:var(--ink,#1d1d1b);background:linear-gradient(115deg,color-mix(in srgb,var(--acc) 30%,#fff),#fff 28%,color-mix(in srgb,var(--acc) 55%,#fff) 52%,#fff7c8 76%,color-mix(in srgb,var(--acc) 30%,#fff));background-size:220% 100%;box-shadow:0 0 0 1.6cqw #fff,0 3cqw 5cqw -2cqw rgba(0,0,0,.35);transform:rotate(7deg);animation:okHo 3.2s linear infinite}
+@keyframes okHo{to{background-position:220% 0}}
+/* 加工：浮いているシールと同じ素材（虹のホロ・光の帯・ラメ・紙の粒）を重ね、ゆっくり光が流れる */
+.ok.kF,.ok.kI{overflow:hidden}
+.ok.kF::after,.ok.kI::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 42%,#fff 50%,transparent 58%),var(--rain);background-size:300% 100%,300% 100%;mix-blend-mode:screen;opacity:.5;animation:okSw 3.6s linear infinite}
+.ok.kF::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--glit);background-size:70px;mix-blend-mode:screen;opacity:.28}.ok.kF::after{opacity:.32}.ok.kF span{position:relative;z-index:1}
+.ok.kI::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:var(--grain);background-size:90px;mix-blend-mode:overlay;opacity:.4}
+.ok.kH{position:absolute}.ok.kH u{position:absolute;inset:0;text-decoration:none;-webkit-text-stroke:0;color:transparent;background:linear-gradient(115deg,transparent 40%,#fff 50%,transparent 60%),var(--rain);background-size:300% 100%,300% 100%;-webkit-background-clip:text;background-clip:text;mix-blend-mode:hard-light;opacity:.7;animation:okSw 3.6s linear infinite}
+@keyframes okSw{from{background-position:120% 0,0 0}to{background-position:-180% 0,300% 0}}
+@media(prefers-reduced-motion:reduce){.ok::after,.ok.kH u{animation:none}}
+@media(prefers-reduced-motion:reduce){.ok.kI{animation:none}}
 .wmis span{font:700 14px/1.4 var(--ui);color:var(--ink)}.wmis small{font:12px/1.4 var(--ui);color:var(--sub)}
 .wf{display:flex;gap:8px;margin-top:auto}
 .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%),var(--acc);color:var(--ai,#fff);font:700 17px/1 var(--ui);letter-spacing:.01em;text-decoration:none;cursor:pointer;}
@@ -953,7 +969,7 @@ $('#al').onclick=()=>{unlocked=true;go(Math.round(target)-1)};$('#ar').onclick=(
   if(cfDrag.moved){{let p=cfDrag.p0-dx/(cw*1.1);if(p<0)p=-(1-Math.exp(p*1.4))*.3;else if(p>G.length-1){const o=p-(G.length-1);p=G.length-1+(1-Math.exp(-o*1.4))*.3}pos=p}const now=performance.now();cfDrag.v=(e.clientX-cfDrag.lx)/Math.max(1,now-cfDrag.lt);cfDrag.lx=e.clientX;cfDrag.lt=now;placeItems();rollTick()}});
  const up=e=>{if(!cfDrag||e.pointerId!==cfDrag.id)return;const q=cfDrag;cfDrag=null;clearTimeout(q.lp);clearTimeout(q.pt);if(q.el)q.el.classList.remove('pdn','peel');
   if(q.grab){if(q.sw){const dy=e.clientY-q.y,sp=dy/Math.max(1,performance.now()-q.t);if(dy>70||sp>.45){insert(held?held.i:+q.el.dataset.i)}else if(held)drop(e.clientX,e.clientY);else{pickWant=false;const w=setInterval(()=>{if(held){clearInterval(w);drop(-1,-1)}},30);setTimeout(()=>clearInterval(w),800)}return}pickWant=false;if(held)drop(e.clientX,e.clientY);return}
-  if(!q.moved){if(q.el){smp('swish',.6,1+(Math.random()-.5)*.08);const i=+q.el.dataset.i;if(i===Math.round(pos))insert(i);else go(i)}placeItems();return}
+  if(!q.moved){if(q.el){const i=+q.el.dataset.i;if(i===Math.round(pos))insert(i);else go(i)}placeItems();return}
   const fling=-q.v*240/(cw*1.1);go(Math.round(pos+clamp(fling,-4,4)));vel=0};
  cf.addEventListener('pointerup',up);cf.addEventListener('pointercancel',up);
  // 指を離したのを取りこぼしても、長押し扱いのまま固まらないように（画面のどこで離しても・つかみが外れても終わらせる）
@@ -1080,7 +1096,7 @@ async function insert(i){if(busy||inserted||phase!=='main')return;busy=true;smpP
  // 本体をまっすぐに戻してから差す
  if(Math.abs(spin.x)+Math.abs(spin.y)>.002){const sx0=spin.x,sy0=spin.y;await tween(200,t=>{spin.x=sx0*(1-t);spin.y=sy0*(1-t);spin.vx=spin.vy=0})}
  spin.x=spin.y=spin.vx=spin.vy=0;con.rotation.set(baseRx,0,0);con.updateMatrixWorld(true);
- const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;if(!smp('spin',1,1.12,.26))SFX.whoosh();
+ const p0=m.position.clone(),r0=m.rotation.clone(),s0=m.scale.x,above=con.localToWorld(slotLocal(KH/2+.55)),ry1=Math.round(r0.y/(Math.PI*2))*Math.PI*2+Math.PI*3;if(!smp('spin',1,1.12,.26))SFX.whoosh();setTimeout(()=>smp('swish',.6,1+(Math.random()-.5)*.08),130);
  await tween(720,t=>{m.position.lerpVectors(p0,above,t);m.position.z+=Math.sin(t*Math.PI)*1.4;m.rotation.set(r0.x+(baseRx-r0.x)*t,r0.y+(ry1-r0.y)*t,r0.z*(1-t));m.scale.setScalar(s0+(S-s0)*t)},E.io);
  con.attach(m);m.rotation.set(0,Math.PI,0);m.scale.setScalar(1);m.position.copy(slotLocal(KH/2+.55));
  const a=m.position.clone(),b=slotLocal(KH/2-.86*KH);SFX.slide();
@@ -1661,8 +1677,9 @@ const firstVisit=!st.get('hm_theme',null)||/[?&]intro\b/.test(location.search);
  else if(firstVisit){con.position.copy(introPos);await pick();await appear();busy=false}else{await bk;await finishLoader();await enterMain();busy=false}
  bk.then(()=>slapFresh(Math.round(pos)))})();
 /* ソフト一覧：全部のカセットを並べて見る */
+function clearTag(i){const k='FHI'[i%3];return k==='F'?'<em class="ok kF"><span>CLEAR<var>!</var></span></em>':k==='H'?'<em class="ok kH">CLEAR!!<u aria-hidden="true">CLEAR!!</u></em>':'<em class="ok kI">CLEAR</em>'}
 function libBuild(){const cur=clamp(Math.round(pos),0,G.length-1);
- $('#libG').innerHTML=G.map((g,i)=>{const im=$(`.ci[data-i="${i}"] img`);return `<button class="lc${i===cur?' cur':''}" type="button" data-i="${i}" style="--n:${i}"><span class="im">${im?`<img src="${im.src}" alt="">`:'<i></i>'}${clears[g.id]?'<em class="ok">✓ CLEAR</em>':''}</span><b>${g.t[L]}</b><s>${g.k.map(x=>'#'+x[L]).join(' ')}</s></button>`}).join('');
+ $('#libG').innerHTML=G.map((g,i)=>{const im=$(`.ci[data-i="${i}"] img`);return `<button class="lc${i===cur?' cur':''}" type="button" data-i="${i}" style="--n:${i}"><span class="im">${im?`<img src="${im.src}" alt="">`:'<i></i>'}${clears[g.id]?clearTag(i):''}</span><b>${g.t[L]}</b><s>${g.k.map(x=>'#'+x[L]).join(' ')}</s></button>`}).join('');
  $('#libN').textContent=G.length;libSel(cur,true)}
 let libI=0;function libSel(i,quiet){libI=i;$$('#libG .lc').forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));const g=G[i];$('#liT').textContent=g.t[L];$('#liD').textContent=g.d[L];$('#liK').textContent=g.k.map(x=>'#'+x[L]).join('  ');$('#liPlay').href=g.url;if(!quiet){const p=$('#libI');p.classList.remove('sw');void p.offsetWidth;p.classList.add('sw')}}
 function libOpen(){if(phase!=='main'||inserted||held){try{SFX.tick()}catch(e){};const b=$('#libb');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');return}
