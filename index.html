@@ -1004,16 +1004,17 @@ const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'
 const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','play','ghost','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
 const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'play':.5,'ghost':.8,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
 function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5,oy:-.3};const W=(SKAR[name]||1)*100,el=document.createElement('div');el.className='sk2';el.style.display='none';
- const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--m',`url(${u})`);el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
- if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
- el.innerHTML=`<img src="${u}" alt="" draggable="false">${RIM.has(name)?'<s class="rim"></s>':''}<i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b>`;
- return{el,gi,slot:{...slot,sz:slot.sz*(SZ2[name]||1)},W,img:true,gl:null,rb:null,seed:Math.random()*6.28,shown:false}}
+ const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
+ el.innerHTML=`<img alt="" draggable="false">${RIM.has(name)?'<s class="rim"></s>':''}<i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b>`;
+ return{el,gi,slot:{...slot,sz:slot.sz*(SZ2[name]||1)},W,img:true,gl:null,rb:null,seed:Math.random()*6.28,shown:false,
+  // 絵は、そのカセットの近くに来て初めて読み込む（最初の読み込みを軽く）
+  load(){if(this.ok)return;this.ok=true;this.el.style.setProperty('--m',`url(${u})`);if(RIM.has(name))this.el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);this.el.querySelector('img').src=u}}}
 G.forEach((g,gi)=>(STK2[g.id]||[]).forEach((nm,k)=>{if(!nm)return;const o=mkSticker2(nm,gi,SLOTS[k%3]);(o.slot.f?$('#stkF'):$('#stkB')).appendChild(o.el);SK.push(o)}));
 let skLast=0,skV=0,skOn=false;
 let skLastAct=0,skLive=true;
 function updStk(now){if(document.hidden)return;const on=phase==='main'&&!$('#cf').classList.contains('away');if(on!==skOn){skOn=on;$('#stkB').classList.toggle('off',!on);$('#stkF').classList.toggle('off',!on)}if(!on)return;
  const dv=pos-skLast;skLast=pos;skV=skV*.85+dv*.15;if(Math.abs(dv)>1e-4||cfDrag)skLastAct=now;skLive=now-skLastAct<1400;const sp=Math.min(1,Math.abs(skV)*40),t=now/1000,ch=cw*60/52,top=parseFloat(document.documentElement.style.getPropertyValue('--cfTop'))||60,U=Math.min(cw*.36,vh*.24);
- for(const o of SK){const d=o.gi-pos;if(Math.abs(d)>1.7){if(o.shown){o.el.style.display='none';o.shown=false}continue}if(!o.shown){o.el.style.display='';o.shown=true}
+ for(const o of SK){const d=o.gi-pos;if(Math.abs(d)>1.7){if(o.shown){o.el.style.display='none';o.shown=false}continue}if(!o.shown){if(o.load)o.load();o.el.style.display='';o.shown=true}
   const s=o.slot,hh=U*s.sz,px=hh*(o.W/100),x0=vw/2+s.ax*cw+s.ox*px+d*vw*1.15*s.z,kk=1-Math.min(1,Math.abs(d)*2),x=x0+Math.max(0,8-x0)*kk-Math.max(0,x0+px-vw+8)*kk,y=top+s.ay*ch+s.oy*hh+Math.sin(t*.9+o.seed)*6,r=s.rot+Math.sin(t*.6+o.seed)*3+skV*-60*s.z;
   o.el.style.width=px+'px';o.el.style.opacity=Math.max(0,Math.min(1,1-(Math.abs(d)-.35)/.45)).toFixed(3);o.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)`;
   const ph=((x+px/2)/vw-.5)*-1.6+Math.sin(t*.4+o.seed)*.15;const gx=(ph*o.W*1.4).toFixed(1);
