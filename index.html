@@ -22,7 +22,9 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #jin{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(20,22,20,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:20px}
-#jin.on{display:grid}#jinBox{width:min(420px,100%);background:#e9ede4;color:#1d201c;border-radius:14px;padding:18px 18px 16px;box-shadow:0 0 0 4px #1d201c,0 20px 50px -10px rgba(0,0,0,.5);font-family:DotGothic16,monospace}
+#jin.on{display:grid}
+#setX{position:fixed;z-index:30;right:max(14px,env(safe-area-inset-right));top:calc(var(--toolsH,36px) + 30px + env(safe-area-inset-top));width:44px;height:44px;border:0;border-radius:50%;display:none;place-items:center;background:rgba(255,255,255,.72);color:var(--ink,#1d1d1b);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08),0 4px 12px -4px rgba(0,0,0,.2);cursor:pointer;transition:transform .12s}
+#setX.on{display:grid}#setX svg{width:18px;height:18px}#setX:active{transform:scale(.94)}#jinBox{width:min(420px,100%);background:#e9ede4;color:#1d201c;border-radius:14px;padding:18px 18px 16px;box-shadow:0 0 0 4px #1d201c,0 20px 50px -10px rgba(0,0,0,.5);font-family:DotGothic16,monospace}
 #jinBox.nope{animation:nope .32s}#jinT{margin:0 0 10px;font-size:16px}#jinE{margin:6px 0 0;min-height:1.2em;font-size:13px;color:#8a2a22}
 #jinA{width:100%;box-sizing:border-box;border:2px solid #1d201c;border-radius:8px;background:#f6f8f2;padding:10px;font:18px/1.5 DotGothic16,monospace;letter-spacing:.08em;resize:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .jinB{display:flex;gap:10px;margin-top:10px}.jinB .btn{flex:1;min-height:44px}
@@ -113,7 +115,7 @@ button{font:inherit;color:inherit}
 </style>
 <header class="top">
  <a class="logo" aria-label="平成末期" href="https://heiseimakki.com/"></a>
- <div class="tools"><button class="tb libb" id="libb" aria-label="ソフト一覧"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2.5" y="3" width="4" height="5.6" rx="1"/><rect x="8" y="3" width="4" height="5.6" rx="1"/><rect x="13.5" y="3" width="4" height="5.6" rx="1"/><rect x="2.5" y="11.4" width="4" height="5.6" rx="1"/><rect x="8" y="11.4" width="4" height="5.6" rx="1"/><rect x="13.5" y="11.4" width="4" height="5.6" rx="1"/></svg></button><button class="tb dkb" id="dkb" aria-label="シール"><svg viewBox="0 0 20 20"><path d="M4 3.5h9l3.5 3.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3.5V7h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="2" fill="currentColor"/></svg><b></b></button><button class="tb cbtn" id="cbtn" aria-label="色"><i></i></button><button class="tb snd" id="snd"></button><button class="tb setb" id="setb" aria-label="設定"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.2v2.2M10 15.6v2.2M2.2 10h2.2M15.6 10h2.2M4.5 4.5l1.55 1.55M13.95 13.95l1.55 1.55M4.5 15.5l1.55-1.55M13.95 6.05l1.55-1.55" stroke-linecap="round"/></svg></button><div class="lang" hidden><button class="tb" data-l="ja">JP</button><button class="tb" data-l="en">EN</button></div></div>
+ <div class="tools"><button class="tb libb" id="libb" aria-label="ソフト一覧"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2.5" y="3" width="4" height="5.6" rx="1"/><rect x="8" y="3" width="4" height="5.6" rx="1"/><rect x="13.5" y="3" width="4" height="5.6" rx="1"/><rect x="2.5" y="11.4" width="4" height="5.6" rx="1"/><rect x="8" y="11.4" width="4" height="5.6" rx="1"/><rect x="13.5" y="11.4" width="4" height="5.6" rx="1"/></svg></button><button class="tb dkb" id="dkb" aria-label="シール"><svg viewBox="0 0 20 20"><path d="M4 3.5h9l3.5 3.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3.5V7h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="2" fill="currentColor"/></svg><b></b></button><button class="tb cbtn" id="cbtn" aria-label="色"><i></i></button><button class="tb snd" id="snd"></button><button class="tb setb" id="setb" aria-label="設定"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.00,3.60 L11.68,1.57 L13.29,2.05 L13.56,4.68 L14.53,5.47 L17.15,5.22 L17.95,6.71 L16.28,8.75 L16.40,10.00 L18.43,11.68 L17.95,13.29 L15.32,13.56 L14.53,14.53 L14.78,17.15 L13.29,17.95 L11.25,16.28 L10.00,16.40 L8.32,18.43 L6.71,17.95 L6.44,15.32 L5.47,14.53 L2.85,14.78 L2.05,13.29 L3.72,11.25 L3.60,10.00 L1.57,8.32 L2.05,6.71 L4.68,6.44 L5.47,5.47 L5.22,2.85 L6.71,2.05 L8.75,3.72 Z M12.7,10 A2.7,2.7 0 1 0 7.3,10 A2.7,2.7 0 1 0 12.7,10 Z"/></svg></button><div class="lang" hidden><button class="tb" data-l="ja">JP</button><button class="tb" data-l="en">EN</button></div></div>
 </header>
 <style>
 .tb.nope{animation:nope .32s}@keyframes nope{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
@@ -224,6 +226,7 @@ body.viewing .vback{display:flex}
 #intro.on #introHint{opacity:0;animation:none;transition:opacity .2s}
 @keyframes blink{50%{opacity:.35}}
 </style>
+<button id="setX" type="button" aria-label="とじる"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
 <div id="jin" aria-hidden="true"><div id="jinBox"><p id="jinT"></p><textarea id="jinA" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea><p id="jinE"></p><div class="jinB"><button class="btn" id="jinNo" type="button"></button><button class="btn pri" id="jinOk" type="button"></button></div></div></div>
 <div id="intro" class="gone"><span id="introHint" data-t="power"></span></div>
 <style>
@@ -1221,7 +1224,7 @@ async function flyBack(i,m){const r=itemRect(i),z=2.2,p0=m.position.clone(),r0=m
 /* 本体のボタン：押した見た目（へこんで戻る）。左下＝ソフト一覧、右下＝シール帳、B＝色、A＝挿す、十字＝左右 */
 const conExtra=[];
 function conBtnHit(x,y){ndc.set(x/vw*2-1,-(y/vh)*2+1);ray.setFromCamera(ndc,cam);con.updateMatrixWorld(true);return ray.intersectObjects([...dpad.children,...bA.children,...bB.children,sel,sta,...conExtra],true)}
-function pressBtn(o){const g=dpad.children.includes(o)?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;if(g._p)return g;g._p=1;SFX.btn();buzz(5);const z=g.position.z;
+function pressBtn(o,quiet){const g=dpad.children.includes(o)?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;if(g._p)return g;g._p=1;if(!quiet)SFX.btn();buzz(5);const z=g.position.z;
  tween(110,t=>{g.position.z=z-.06*Math.sin(t*Math.PI);dirty=true}).then(()=>{g.position.z=z;g._p=0;dirty=true});return g}
 /* ===== ボタン類 ===== */
 document.addEventListener('pointerdown',e=>{unlocked=true;const b=e.target.closest('.btn,.tb,.wx,.arr');if(b)b.classList.add('pdn')},true);
@@ -1507,7 +1510,7 @@ async function enterMain(){phase='main';$('#intro').classList.add('gone');logoId
 /* ===== クリアのごほうび：タイトルロゴのシールを本体に貼る ===== */
 const LOGO_AR={"heisei":3.1609,"sea": 6.7045, "manekoto": 1.8019, "shasou": 4.069, "ari": 2.6854, "kiai": 1.3435, "shiji": 1.4152, "yutuber": 2.2748, "nebo": 3.2198, "niku": 2.5419, "gyakusou": 4.0552, "tairyou": 1.2333};
 const DK={full:['貼れるシールは20枚まで。長押しで はがしてから貼ってね','Up to 20 stickers. Long-press one to peel it off first.'],dkT:['シール帳','Sticker Book'],dkS:['ミッションを達成すると、そのゲームのロゴシールが貰えます。','Complete a game’s mission to earn its logo sticker.'],dkDone:['できた','Done'],dkTest:['テスト用：全部達成したことにする / もどす','Test: mark all missions done / undo'],vback:['カセットにもどる','Back to cartridges'],
- drag:['タップかドラッグで本体に貼る ・ 長押しで はがす','Tap or drag to stick · Long-press to peel'],peel2:['貼った！ 長押しで はがして動かせます','Stuck! Long-press it to peel and move'],dkAll:['すべて','All'],dkAllT:['すべてのシール','All stickers'],lock:['ミッション：##','Mission: ##'],done:['達成済み：##','Done: ##'],got:['ミッション達成！ ロゴシールを手に入れた','Mission complete! You got a logo sticker'],peel:['はがした。別の場所に貼れます','Peeled. Stick it somewhere else'],miss:['本体の上で はなしてね','Release it over the console']};
+ drag:['タップかドラッグで本体に貼る ・ 長押しで はがす','Tap or drag to stick · Long-press to peel'],peel2:['貼った！ 長押しで はがして動かせます','Stuck! Long-press it to peel and move'],dkAll:['すべて','All'],dkAllT:['すべてのシール','All stickers'],lock:['ミッション：##','Mission: ##'],done:['達成済み：##','Done: ##'],got:['ミッション達成！ ロゴシールを手に入れた','Mission complete! You got a logo sticker'],peel:['はがした。別の場所に貼れます','Peeled. Stick it somewhere else'],miss:['本体の上で はなしてね','Release it over the console'],off:['シールを はがしました','Sticker removed']};
 const dkt=k=>DK[k][L];
 /* 各ゲームのミッション（2026-12-08 ユーザー決定） */
 const MIS={shasou:['終点まで走りきる','Ride all the way to the last station'],manekoto:['小鳥に言葉を1つ覚えさせる','Teach the bird one word'],ari:['ゾウを倒す','Defeat the elephant'],
@@ -1577,13 +1580,15 @@ function wrapGeo(p,n,r,w,h){const src=shell.geometry.index?shell.geometry.toNonI
   for(const a of tri){pos.push(a[0]+a[3]*.03,a[1]+a[4]*.03,a[2]+a[5]*.03);nor.push(a[3],a[4],a[5]);uv.push(a[6],a[7])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));return g}
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
+ // 絵の読み込みを待つ間に、はがされた・貼り直された時は古い方を作らない（新しい方を消さないため）
+ if(!deco.includes(o))return null;
  const ar=arOf(o.id),w=o.s,h=w/ar,n=new THREE.Vector3(...o.n),p=new THREE.Vector3(...o.p);
  const g=wrapGeo(p,n,o.r,w,h);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
  const au=o.id==='heisei',art=isArt(o.id),mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,toneMapped:!art,roughness:au?.26:.32,metalness:0,clearcoat:art?.5:.8,clearcoatRoughness:.2,iridescence:au?.85:art?0:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
  if(art)foilMat(mat,FIN[o.id.slice(2)]||'a');
  // シールの外側（絵の範囲外）は描かない。ななめから見た時の筋を防ぐ
  {const prev=mat.onBeforeCompile;mat.onBeforeCompile=(sh,re)=>{if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev(sh,re);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','if(vMapUv.x<0.||vMapUv.x>1.||vMapUv.y<0.||vMapUv.y>1.)discard;\n#include <map_fragment>')};mat.needsUpdate=true}
- const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
+ const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;m.userData.o=o;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);decoOrder();scrDecals();dirty=true;return m}
 function decoOrder(){deco.forEach((q,i)=>{const m=decals[q.id];if(m){m.renderOrder=10+i;m.material.polygonOffsetFactor=-4-i;m.material.polygonOffsetUnits=-4-i}});dirty=true}
 function dropDecal(id){const m=decals[id];if(m){con.remove(m);m.geometry.dispose();delete decals[id];dirty=true}deco=deco.filter(o=>o.id!==id);st.set('hm_deco',deco)}
@@ -1644,7 +1649,7 @@ async function ghostDrop(){if(!gh)return;const g=gh;gh=null;const h=hitShell(g.x
   deco=deco.filter(q=>q.id!==g.id);deco.push(o);st.set('hm_deco',deco);decoOrder();
   await tween(110,t=>{g.s=1.05-.2*t;g.el.style.opacity=String(1-t);ghostDraw(g)},E.in);g.el.remove();
   await makeDecal(o);if(!smp('stk',.9))SFX.stamp();buzz(14);renderTray();return}
- dkHint(dkt('miss'));const x0=g.x,y0=g.y,hm=g.home||{x:vw/2,y:80};await tween(260,t=>{g.x=x0+(hm.x-x0)*t;g.y=y0+(hm.y+56-y0)*t;g.s=1.05-.6*t;g.el.style.opacity=String(1-t*.8);ghostDraw(g)},E.io);g.el.remove();SFX.tick()}
+ dkHint(dkt(g.home===null?'off':'miss'));const x0=g.x,y0=g.y,hm=g.home||{x:vw/2,y:80};await tween(260,t=>{g.x=x0+(hm.x-x0)*t;g.y=y0+(hm.y+56-y0)*t;g.s=1.05-.6*t;g.el.style.opacity=String(1-t*.8);ghostDraw(g)},E.io);g.el.remove();SFX.tick()}
 // トレイから取り出す
 $('#dkTray').addEventListener('pointerdown',e=>{const it=e.target.closest('.dk-it');if(!it||busy||gh)return;e.preventDefault();const id=it.dataset.id;
  if(!owns(id)){it.classList.remove('shake');void it.offsetWidth;it.classList.add('shake');SFX.no?SFX.no():SFX.tick();const g=G.find(q=>q.id===id);dkHint(dkt('lock').replace('##',misOf(g)));return}
@@ -1760,21 +1765,29 @@ const pwr=new THREE.Mesh(new RoundedBoxGeometry(.11,.2,.12,3,.035),btnMat);pwr.p
  const lm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});lm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','if(vMapUv.x<0.||vMapUv.x>1.||vMapUv.y<0.||vMapUv.y>1.)discard;\n#include <map_fragment>')};
  const lb=new THREE.Mesh(lg,lm);lb.renderOrder=5;con.add(lb)}
 conExtra.push(pwr,pwrSlot,screen);
-let pwrOn=false;
+let pwrOn=false,pwrVis=false;
+// スイッチの見た目は画面と連動：画面がついていればON、消えればOFF
+function pwrSync(){const on=scr.mode!=='off';if(on!==pwrVis){pwrVis=on;pwrSet(on)}}
+// 電源ONの画面で流す絵：説明ページの画像から1枚ずつ（タイトルロゴ入りのサムネイルは使わない）。
+// 縦長の絵は横幅を画面に合わせ、見どころのあたりを上下にゆっくり動かす（[上端の位置の始まり, 終わり]＝絵の高さに対する割合）
+const DEMOIMG={shasou:['shasou-1',[.25,.4]],manekoto:['manekoto-1',[.08,.18]],ari:['ari-3'],niku:['niku-1',[.02,.12]],gyakusou:['gyakusou-2'],yutuber:['yutuber-1',[.1,.25]],
+ nebo:['nebo-1'],sea:['sea-1'],shiji:['shiji-2'],kiai:['kiai-2',[.38,.5]],tairyou:['tairyou-3',[.2,.32]]};
 function pwrSet(on,anim=true){const y1=PWY[on?1:0],y0=pwr.position.y;if(!anim||Math.abs(y1-y0)<1e-4){pwr.position.y=y1;dirty=true;return}tween(110,t=>{pwr.position.y=y0+(y1-y0)*t;dirty=true})}
 const DEMO={tok:0,k:0,t0:0,ims:[],iv:0,on:false,white:null};
 function whiteLogo(){if(DEMO.white||!scr.logo)return DEMO.white;const c=document.createElement('canvas');c.width=scr.logo.width;c.height=scr.logo.height;const g=c.getContext('2d');g.drawImage(scr.logo,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return DEMO.white=c}
 function drawDemo(x,w,h){const n=G.length,now=performance.now(),per=2600,el=now-DEMO.t0,k=Math.floor(el/per)%n,f=(el%per)/per;DEMO.k=k;
  x.fillStyle='#0c0d0c';x.fillRect(0,0,w,h);
- const cover=(im,a,zoom)=>{if(!im)return;const sc=Math.max(w/im.width,h/im.height)*zoom;x.globalAlpha=a;x.drawImage(im,(w-im.width*sc)/2,(h-im.height*sc)/2,im.width*sc,im.height*sc);x.globalAlpha=1};
- const fade=Math.min(1,f/.18);cover(DEMO.ims[(k+n-1)%n],1,1.12);cover(DEMO.ims[k],fade,1.04+.08*f);
+ const cover=(im,a,zoom,t)=>{if(!im)return;x.globalAlpha=a;
+  if(im.height>im.width){const sc=w/im.width,ih=im.height*sc,pan=im._pan||[.2,.35],top=(pan[0]+(pan[1]-pan[0])*t)*ih;x.drawImage(im,0,-clamp(top,0,ih-h),w,ih)}
+  else{const sc=Math.max(w/im.width,h/im.height)*zoom;x.drawImage(im,(w-im.width*sc)/2,(h-im.height*sc)/2,im.width*sc,im.height*sc)}x.globalAlpha=1};
+ const fade=Math.min(1,f/.18);cover(DEMO.ims[(k+n-1)%n],1,1.12,1);cover(DEMO.ims[k],fade,1.04+.08*f,f);
  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'rgba(0,0,0,.55)');g.addColorStop(.45,'rgba(0,0,0,.15)');g.addColorStop(1,'rgba(0,0,0,.7)');x.fillStyle=g;x.fillRect(0,0,w,h);
  const wl=whiteLogo();if(wl){const lw=250,lh=lw*290/1050;x.drawImage(wl,(w-lw)/2,54,lw,lh)}
  x.textAlign='center';x.fillStyle='#fff';x.font='20px DotGothic16,monospace';x.fillText(G[k].t[L],w/2,h-74);
  if(Math.floor(now/520)%2===0){x.fillStyle='#ffe066';x.font='18px DotGothic16,monospace';x.fillText(L?'PUSH START':'STARTで あそぶ',w/2,h-38)}}
 function demoLoop(){if(!DEMO.on)return;if(scr.mode==='demo')drawScreen();DEMO.iv=setTimeout(demoLoop,90)}
 async function demoStart(){const tk=++DEMO.tok;DEMO.on=false;clearTimeout(DEMO.iv);
- if(!DEMO.ims.length)G.forEach((g,i)=>loadImg(shots(g.id)[0]).then(im=>{DEMO.ims[i]=im;dirty=true}));
+ if(!DEMO.ims.length)G.forEach((g,i)=>{const d=DEMOIMG[g.id];loadImg(d?`img/ss/${d[0]}.webp`:shots(g.id)[0]).then(im=>{if(im){im._pan=d&&d[1];DEMO.ims[i]=im;dirty=true}})});
  scr.mode='boot';scr.light=0;scr.sub=false;scr.ly=-90;drawScreen();ledOn(true);
  await tween(260,t=>{if(tk!==DEMO.tok)return;scr.light=t;drawScreen()});if(tk!==DEMO.tok)return;
  const h=SC.height,lh=270*290/1050,tg=(h-lh)/2-16;await tween(560,t=>{if(tk!==DEMO.tok)return;scr.ly=-lh+(tg+lh)*t;drawScreen()},E.back);if(tk!==DEMO.tok)return;
@@ -1787,16 +1800,24 @@ function togglePower(){if(inserted||held||SET.on){SFX.tick();const z=pwr.positio
  if(pwrOn)demoStart();else{demoStop();scr.mode='off';scr.light=0;drawScreen();ledOn(false)}}
 
 /* 画面がついている間は、画面の上に貼ったシールを見えなくする（消したら元どおり） */
-function decalOnScreen(m){if(m.userData.onScr!==undefined)return m.userData.onScr;m.geometry.computeBoundingBox();const b=m.geometry.boundingBox,sx0=-1.25,sx1=1.25,sy0=1.42-1.125,sy1=1.42+1.125;
- const ox=Math.min(b.max.x,sx1)-Math.max(b.min.x,sx0),oy=Math.min(b.max.y,sy1)-Math.max(b.min.y,sy0);return m.userData.onScr=(ox>.05&&oy>.05&&b.max.z>CD/2-.05)}
-function scrDecals(){try{scrDecals2()}catch(e){}}
+// シールの位置と大きさ（貼った時の情報）から、画面に重なっているかを決める。正面に貼ったものだけ
+function decalOnScreen(m){if(m.userData.onScr!==undefined)return m.userData.onScr;const o=m.userData.o;if(!o)return m.userData.onScr=false;
+ const w=o.s,h=w/arOf(o.id),c=Math.abs(Math.cos(o.r)),sn=Math.abs(Math.sin(o.r)),hx=(w*c+h*sn)/2*.8,hy=(w*sn+h*c)/2*.8,px=o.p[0],py=o.p[1];
+ const ox=Math.min(px+hx,1.25)-Math.max(px-hx,-1.25),oy=Math.min(py+hy,1.42+1.125)-Math.max(py-hy,1.42-1.125);
+ return m.userData.onScr=(o.n[2]>.5&&ox>.08&&oy>.08)}
+function scrDecals(){try{scrDecals2()}catch(e){}try{pwrSync()}catch(e){}}
 function scrDecals2(){const lit=scr.mode!=='off'&&phase!=='deco';for(const id in decals){const m=decals[id];if(!m)continue;const v=!(lit&&decalOnScreen(m));if(m.visible!==v){m.visible=v;dirty=true}}}
 
 /* ===================== 設定（本体の画面の中にメニューが出る） =====================
    十字キーで選んでAで決定、Bでもどる。画面を直接タップ・クリックしても選べる */
-const STXT={title:['せってい','SETTINGS'],lang:['ことば','LANGUAGE'],show:['ふっかつのじゅもんを みる','SHOW PASSWORD'],in:['ふっかつのじゅもんを いれる','ENTER PASSWORD'],home:['ホームがめんに ついか','ADD TO HOME SCREEN'],intro:['はじめの えんしゅつを みる','REPLAY THE INTRO'],erase:['データを けす','ERASE DATA'],back:['もどる','BACK'],
+const STXT={bk:['B：もどる','B: BACK'],sel:['A：けってい','A: SELECT'],title:['せってい','SETTINGS'],lang:['ことば','LANGUAGE'],show:['ふっかつのじゅもんを みる','SHOW PASSWORD'],in:['ふっかつのじゅもんを いれる','ENTER PASSWORD'],home:['ホームがめんに ついか','ADD TO HOME SCREEN'],intro:['はじめの えんしゅつを みる','REPLAY THE INTRO'],erase:['データを けす','ERASE DATA'],back:['もどる','BACK'],
  copy:['A：コピー','A: COPY'],copied:['コピーしました','COPIED'],pages:['←→：ページ','←→: PAGE'],sure:['ほんとうに けしますか？','REALLY ERASE?'],no:['いいえ','NO'],yes:['はい','YES'],ok:['ふっかつ しました','RESTORED'],bad:['じゅもんが ちがいます','WRONG PASSWORD']};
 const st2=k=>STXT[k][L];
+// 設定メニューの音：ゲームボーイ風の矩形波。動く＝ピッ、決定＝上がる2音、もどる＝下がる2音、ページ＝ふたつ打ち、だめ＝低いブブッ
+const GBS={move(){chip(1568,.028,.038,.125)},ok(){chip(1047,.045,.042,.25);chip(1568,.075,.042,.25,.045)},back(){chip(1175,.045,.038,.25);chip(784,.08,.038,.25,.045)},
+ page(){chip(1319,.03,.034,.5);chip(1760,.04,.03,.5,.035)},nope(){chip(196,.07,.05,.5);chip(185,.09,.05,.5,.085)},
+ open(){[784,1047,1319,1568].forEach((f,i)=>chip(f,.05,.036,.25,i*.045))},close(){[1568,1319,1047,784].forEach((f,i)=>chip(f,.045,.032,.25,i*.04))},
+ copy(){chip(1319,.04,.04,.25);chip(1760,.04,.04,.25,.04);chip(2637,.12,.03,.125,.08)},erase(){[880,740,587,440,294].forEach((f,i)=>chip(f,.07,.045,.5,i*.07))}};
 const SROWS=['lang','show','in','home','intro','erase','back'];
 const HOME_TXT=[[
  'iPhoneの Safariは、7日かん','このサイトを ひらかないと','セーブが きえることが あります。','','ホームがめんに ついかすると','この ルールの たいしょうがいに','なり、きえにくく なります。'],[
@@ -1804,29 +1825,31 @@ const HOME_TXT=[[
 const HOME_TXT_EN=[[
  'Safari on iPhone may erase','saved data if you don\'t open','this site for 7 days.','','Adding it to your Home Screen','makes it exempt from that rule,','so your save is much safer.'],[
  'iPhone: tap Share (□ with ↑)','→ "Add to Home Screen"','','Android: menu (⋮) at top right','→ "Add to Home screen"','','Also note down your password','just in case.']];
-const LCD={bg:'#e9ede4',ink:'#1d201c',sub:'#6a7064',sel:'#1d201c'};
+const LCD={bg:'#e9ede4',ink:'#1d201c',sub:'#6a7064',sel:'#1d201c'};const MR0=58,MRH=36;
+function menuFoot(x,w,h,txt){x.fillStyle=LCD.ink;x.fillRect(0,h-40,w,40);x.fillStyle=LCD.bg;x.font=menuFont(16);x.textAlign='left';x.fillText(txt,14,h-20);x.textAlign='right';x.fillText(st2('bk'),w-14,h-20);x.textAlign='left'}
 function menuFont(px){return px+'px DotGothic16,monospace'}
 function drawMenu(x,w,h){x.fillStyle=LCD.bg;x.fillRect(0,0,w,h);x.textBaseline='middle';x.textAlign='left';
  // 見出しの帯
  x.fillStyle=LCD.ink;x.fillRect(0,0,w,40);x.fillStyle=LCD.bg;x.font=menuFont(20);x.fillText('⚙ '+st2('title'),16,21);
+ x.strokeStyle=LCD.bg;x.lineWidth=3;x.lineCap='round';x.beginPath();x.moveTo(w-30,12);x.lineTo(w-14,28);x.moveTo(w-14,12);x.lineTo(w-30,28);x.stroke();
  const P=SET.page;
- if(P==='top'){SROWS.forEach((k,i)=>{const y=62+i*41,on=i===SET.sel;if(on){x.fillStyle=LCD.ink;x.fillRect(10,y-17,w-20,34)}x.fillStyle=on?LCD.bg:(k==='erase'?'#8a2a22':LCD.ink);x.font=menuFont(19);
-   let t=st2(k);if(k==='lang')t+='：'+(L?'ENGLISH':'にほんご');x.fillText((on?'▶ ':'  ')+t,18,y+1)})}
+ if(P==='top'){SROWS.forEach((k,i)=>{const y=MR0+i*MRH,on=i===SET.sel;if(on){x.fillStyle=LCD.ink;x.fillRect(10,y-16,w-20,32)}x.fillStyle=on?LCD.bg:(k==='erase'?'#8a2a22':LCD.ink);x.font=menuFont(19);
+   let t=st2(k);if(k==='lang')t+='：'+(L?'ENGLISH':'にほんご');x.fillText((on?'▶ ':'  ')+t,18,y+1)});menuFoot(x,w,h,st2('sel'))}
  else if(P==='show'){const c=SET.code,per=84,pages=Math.max(1,Math.ceil(c.length/per)),pg=Math.min(SET.cp,pages-1),part=c.slice(pg*per,pg*per+per);
   x.fillStyle=LCD.ink;x.font=menuFont(18);x.fillText(st2('show'),18,62);
   x.font=menuFont(24);for(let l=0;l<7;l++){const seg=part.slice(l*12,l*12+12);if(!seg)break;x.fillText(seg.match(/.{1,4}/g).join(' '),26,104+l*31)}
-  x.fillStyle=LCD.ink;x.fillRect(0,h-40,w,40);x.fillStyle=LCD.bg;x.font=menuFont(16);x.fillText(st2('copy')+'   '+(pages>1?st2('pages')+'  '+(pg+1)+'/'+pages:''),16,h-20)}
+  menuFoot(x,w,h,st2('copy')+(pages>1?'  ←→ '+(pg+1)+'/'+pages:''))}
  else if(P==='home'){const T=(L?HOME_TXT_EN:HOME_TXT)[SET.hp];x.fillStyle=LCD.ink;x.font=menuFont(17);T.forEach((t,i)=>x.fillText(t,18,64+i*30));
-  x.fillStyle=LCD.ink;x.fillRect(0,h-40,w,40);x.fillStyle=LCD.bg;x.font=menuFont(16);x.fillText((SET.hp===0?'A：'+(L?'NEXT':'つぎへ'):'A：'+st2('back'))+'   '+(SET.hp+1)+'/2',16,h-20)}
+  menuFoot(x,w,h,(SET.hp===0?'A：'+(L?'NEXT':'つぎへ'):'A：'+(L?'DONE':'おわり'))+'  '+(SET.hp+1)+'/2')}
  else if(P==='erase'){x.fillStyle='#8a2a22';x.font=menuFont(20);x.fillText(st2('sure'),18,92);x.fillStyle=LCD.ink;x.font=menuFont(16);
   x.fillText(L?'Colors, stickers, missions and records':'いろ・シール・ミッション・きろくが',18,134);x.fillText(L?'will all be erased.':'すべて きえます。',18,162);
-  ['no','yes'].forEach((k,i)=>{const y=226+i*48,on=i===SET.sel;if(on){x.fillStyle=k==='yes'?'#8a2a22':LCD.ink;x.fillRect(10,y-19,w-20,38)}x.fillStyle=on?LCD.bg:LCD.ink;x.font=menuFont(20);x.fillText((on?'▶ ':'  ')+st2(k),24,y+1)})}
+  ['no','yes'].forEach((k,i)=>{const y=210+i*46,on=i===SET.sel;if(on){x.fillStyle=k==='yes'?'#8a2a22':LCD.ink;x.fillRect(10,y-19,w-20,38)}x.fillStyle=on?LCD.bg:LCD.ink;x.font=menuFont(20);x.fillText((on?'▶ ':'  ')+st2(k),24,y+1)});menuFoot(x,w,h,st2('sel'))}
  if(SET.msg&&performance.now()<SET.msgT){x.font=menuFont(18);const tw=x.measureText(SET.msg).width+40;x.fillStyle=LCD.ink;x.fillRect((w-tw)/2,h/2-26,tw,52);x.fillStyle=LCD.bg;x.textAlign='center';x.fillText(SET.msg,w/2,h/2+1);x.textAlign='left'}}
 function setMsg(t){SET.msg=t;SET.msgT=performance.now()+1400;drawScreen();setTimeout(()=>{if(SET.on)drawScreen()},1450)}
 async function setOpen(){if(SET.on)return;if(phase==='main'&&!inserted&&!held){await openView();await until(()=>!busy)}if(phase!=='view')return;
- SET.on=true;SET.page='top';SET.sel=0;SET.prev=pwrOn?'demo':'off';demoStop();scr.mode='menu';ledOn(true);drawScreen();tabUI();SFX.tick()}
-function setClose(fromView){if(!SET.on)return;SET.on=false;tabUI();if(pwrOn)demoStart();else{scr.mode='off';scr.light=0;drawScreen();ledOn(false)}if(!fromView&&phase==='view')closeView()}
-async function setAct(){const P=SET.page;SFX.btn();
+ SET.on=true;SET.page='top';SET.sel=0;SET.prev=pwrOn?'demo':'off';demoStop();scr.mode='menu';ledOn(true);drawScreen();tabUI();GBS.open();$('#setX').classList.add('on')}
+function setClose(fromView){if(!SET.on)return;SET.on=false;GBS.close();$('#setX').classList.remove('on');tabUI();if(pwrOn)demoStart();else{scr.mode='off';scr.light=0;drawScreen();ledOn(false)}if(!fromView&&phase==='view')closeView()}
+async function setAct(){const P=SET.page;if(!(P==='erase'&&SET.sel===1))GBS.ok();
  if(P==='top'){const k=SROWS[SET.sel];
   if(k==='lang'){L=L?0:1;st.set('hm_lang2',L);texts();drawScreen()}
   else if(k==='show'){SET.code=await jumonMake();SET.cp=0;SET.page='show';drawScreen()}
@@ -1835,19 +1858,21 @@ async function setAct(){const P=SET.page;SFX.btn();
   else if(k==='intro'){location.href=location.pathname+'?intro'}
   else if(k==='erase'){SET.page='erase';SET.sel=0;drawScreen()}
   else if(k==='back')setClose()}
- else if(P==='show'){try{await navigator.clipboard.writeText(SET.code);setMsg(st2('copied'))}catch(e){setMsg(L?'Could not copy':'コピーできませんでした')}}
+ else if(P==='show'){try{await navigator.clipboard.writeText(SET.code);GBS.copy();setMsg(st2('copied'))}catch(e){GBS.nope();setMsg(L?'Could not copy':'コピーできませんでした')}}
  else if(P==='home'){if(SET.hp===0){SET.hp=1;drawScreen()}else setBack()}
- else if(P==='erase'){if(SET.sel===1){saveKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.href=location.pathname}else setBack()}}
-function setBack(){SFX.tick();if(SET.page==='top')setClose();else{SET.sel=SET.page==='erase'?SROWS.indexOf('erase'):SET.page==='show'?1:SET.page==='home'?3:0;SET.page='top';drawScreen()}}
-function setMove(d){const P=SET.page;SFX.tick();
+ else if(P==='erase'){if(SET.sel===1){GBS.erase();await wait(420);saveKeys().forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.href=location.pathname}else setBack()}}
+function setBack(){if(SET.page==='top')setClose();else{GBS.back();SET.sel=SET.page==='erase'?SROWS.indexOf('erase'):SET.page==='show'?1:SET.page==='home'?3:0;SET.page='top';drawScreen()}}
+function setMove(d){const P=SET.page;GBS.move();
  if(P==='top'){SET.sel=(SET.sel+d+SROWS.length)%SROWS.length;drawScreen()}
  else if(P==='erase'){SET.sel=SET.sel?0:1;drawScreen()}}
-function setSide(d){const P=SET.page;if(P==='show'){const pages=Math.max(1,Math.ceil(SET.code.length/84));SET.cp=clamp(SET.cp+d,0,pages-1);SFX.tick();drawScreen()}
- else if(P==='home'){SET.hp=clamp(SET.hp+d,0,1);SFX.tick();drawScreen()}else if(P==='top'&&SET.sel===0)setAct()}
+function setSide(d){const P=SET.page;if(P==='show'){const pages=Math.max(1,Math.ceil(SET.code.length/84));const c2=clamp(SET.cp+d,0,pages-1);if(c2===SET.cp)GBS.nope();else{SET.cp=c2;GBS.page()}drawScreen()}
+ else if(P==='home'){const h2=clamp(SET.hp+d,0,1);if(h2===SET.hp)GBS.nope();else{SET.hp=h2;GBS.page()}drawScreen()}else if(P==='top'&&SET.sel===0)setAct()}
 // 画面をタップした場所から、どの行かを決める
 function setTapScreen(uv){const x=uv.x*SC.width,y=(1-uv.y)*SC.height,P=SET.page;
- if(P==='top'){const i=Math.round((y-62)/41);if(i>=0&&i<SROWS.length){SET.sel=i;drawScreen();setAct()}}
- else if(P==='erase'){if(y>200){SET.sel=y<250?0:1;drawScreen();setAct()}}
+ if(y<44&&x>SC.width-70){setClose();return}
+ if(y>SC.height-44&&x>SC.width*.6){setBack();return}
+ if(P==='top'){const i=Math.round((y-MR0)/MRH);if(i>=0&&i<SROWS.length){SET.sel=i;drawScreen();setAct()}}
+ else if(P==='erase'){if(y>186&&y<SC.height-44){SET.sel=y<233?0:1;drawScreen();setAct()}}
  else if(P==='show'){if(y>SC.height-44)setAct();else setSide(x<SC.width/2?-1:1)}
  else if(P==='home')setAct()}
 
@@ -1856,18 +1881,20 @@ function conTap(o,hit){
  if(o===pwr||o===pwrSlot){togglePower();return true}
  if(SET.on){
   if(o===screen&&hit.uv){setTapScreen(hit.uv);return true}
-  const g=o.parent===dpad?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;pressBtn(o);
+  const g=o.parent===dpad?dpad:bA.children.includes(o)?bA:bB.children.includes(o)?bB:o;pressBtn(o,true);if(g===sel||g===sta)GBS.nope();
   if(g===dpad){const lp=dpad.worldToLocal(hit.point.clone());if(Math.abs(lp.y)>Math.abs(lp.x))setMove(lp.y>0?-1:1);else setSide(lp.x<0?-1:1)}
   else if(g===bA)setAct();else if(g===bB)setBack();return true}
- if(scr.mode==='demo'&&DEMO.on&&o===sta){pressBtn(o);const g=G[DEMO.k];if(!played[g.id]){played[g.id]='new';st.set('hm_played',played)}SFX.btn();window.open(g.url,'_blank','noopener');return true}
- if(o===screen)return phase!=='main'?true:false;
+ // 電源ONの画面：STARTでも、画面を直接タップしても、映っているゲームのページへ
+ if(scr.mode==='demo'&&DEMO.on&&(o===sta||o===screen)){if(o===sta)pressBtn(o,true);const g=G[DEMO.k];if(!played[g.id]){played[g.id]='new';st.set('hm_played',played)}GBS.ok();window.open(g.url,'_blank','noopener');return true}
+ // 画面そのものは押しこまない（へこむと枠の色が見えて灰色になるため）
+ if(o===screen)return true;
  return false}
 // キーボードでも設定を動かせる
 addEventListener('keydown',e=>{if(!SET.on||$('#jin').classList.contains('on'))return;const k=e.key;
  if(k==='ArrowUp'||k==='ArrowDown'){setMove(k==='ArrowUp'?-1:1)}else if(k==='ArrowLeft'||k==='ArrowRight'){setSide(k==='ArrowLeft'?-1:1)}
  else if(k==='Enter'||k===' '||k==='a'||k==='z'){setAct()}else if(k==='Escape'||k==='Backspace'||k==='b'||k==='x'){setBack()}else return;
  e.preventDefault();e.stopImmediatePropagation()},true);
-$('#setb').onclick=()=>nav('set');
+$('#setb').onclick=()=>nav('set');$('#setX').onclick=()=>setClose();
 
 /* ===================== ふっかつのじゅもん =====================
    保存しているデータ（本体の色・シール・ミッション・遊んだ記録など）をまとめて、カタカナの文字列にする */
@@ -1887,8 +1914,8 @@ async function jumonRead(str){const by=k2b(str.replace(/\s/g,''));if(by.length<3
    saveKeys().forEach(k=>localStorage.removeItem(k));for(const k in o){const raw=k[0]==='~',kk=raw?k.slice(1):k;if(/^hm_/.test(kk)||kk==='heisei_clear')localStorage.setItem(kk,raw?o[k]:JSON.stringify(o[k]))}return true}catch(e){}}z=z.slice(0,-1)}
  return false}
 function jumonAsk(){const J=$('#jin');J.classList.add('on');$('#jinT').textContent=L?'Enter your password':'ふっかつのじゅもんを いれてください';$('#jinA').placeholder=L?'Paste it here':'ここに はりつけ';$('#jinOk').textContent=L?'Restore':'ふっかつ';$('#jinNo').textContent=L?'Cancel':'やめる';$('#jinA').value='';setTimeout(()=>$('#jinA').focus(),50)}
-$('#jinNo').onclick=()=>{SFX.tick();$('#jin').classList.remove('on')};
-$('#jinOk').onclick=async()=>{const ok=await jumonRead($('#jinA').value);if(ok){SFX.btn();$('#jin').classList.remove('on');setMsg(st2('ok'));setTimeout(()=>location.href=location.pathname,900)}else{SFX.tick();const b=$('#jinBox');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');$('#jinE').textContent=st2('bad')}};
+$('#jinNo').onclick=()=>{GBS.back();$('#jin').classList.remove('on')};
+$('#jinOk').onclick=async()=>{const ok=await jumonRead($('#jinA').value);if(ok){GBS.ok();$('#jin').classList.remove('on');setMsg(st2('ok'));setTimeout(()=>location.href=location.pathname,900)}else{GBS.nope();const b=$('#jinBox');b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');$('#jinE').textContent=st2('bad')}};
 
 /* セーブを消さないようブラウザに頼む（許可するかはブラウザ次第。見た目は変わらない） */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
