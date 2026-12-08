@@ -269,12 +269,8 @@ body.viewing .vback{display:flex}
 .dk-it{position:relative;flex:0 0 108px;height:72px;scroll-snap-align:start;display:grid;place-items:center;border-radius:12px;cursor:grab;touch-action:none}
 .dk-it img{max-width:92%;max-height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 2px 2px #0003);transition:transform .12s}
 .dk-it.pdn img{transform:scale(.94)}
-.dk-it .dk-au{position:relative;display:block;width:92%;filter:drop-shadow(0 2px 2px #0003);animation:dkAu 5s ease-in-out infinite alternate}
+.dk-it .dk-au{position:relative;display:block;width:92%;filter:drop-shadow(0 2px 2px #0003)}
 .dk-it .dk-au img{max-width:none;max-height:none;width:100%;filter:none}
-@property --mx{syntax:'<number>';inherits:true;initial-value:.5}
-@property --my{syntax:'<number>';inherits:true;initial-value:.5}
-@keyframes dkAu{from{--mx:.05;--my:.3}to{--mx:.95;--my:.7}}
-@media (prefers-reduced-motion:reduce){.dk-it .dk-au{animation:none}}
 .dk-it.lock img{filter:brightness(0) opacity(.16)}
 .dk-it.lock::after{content:'?';position:absolute;font:16px/1 var(--dot);color:var(--sub)}
 .dk-it.used img{opacity:.35}
@@ -974,12 +970,8 @@ const cSeen=st.get('hm_cseen',{});let deco=st.get('hm_deco',[]);
 const hasNew=()=>G.some(g=>clears[g.id]&&!cSeen[g.id]);
 function dkBadge(){$('#dkb').classList.toggle('new',hasNew()||!cSeen.heisei)}
 const texL=new THREE.TextureLoader(),logoTex={};
-const getLogoTex=id=>logoTex[id]||(logoTex[id]=id==='heisei'?auroraTex():new Promise(r=>texL.load(`img/logo/${id}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null))));
-/* 平成末期ロゴ：黒い文字の部分をオーロラ箔の色にする */
-function auroraTex(){return new Promise(r=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
- const g=x.createLinearGradient(0,0,c.width,c.height*1.6);['#ff1fa8','#ff6a00','#ffc400','#00d468','#00a6ff','#5b3cff','#ff1fa8'].forEach((v,i,a)=>g.addColorStop(i/(a.length-1),v));
- x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)};im.onerror=()=>r(null);im.src='img/logo/heisei.webp'})}
+const getLogoTex=id=>logoTex[id]||(logoTex[id]=new Promise(r=>texL.load(`img/logo/${id}.webp`,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;r(t)},undefined,()=>r(null))));
+
 const decalSrc=new THREE.Mesh(shell.geometry);decalSrc.updateMatrixWorld(true);
 const decals={};
 async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
@@ -987,7 +979,7 @@ async function makeDecal(o){const t=await getLogoTex(o.id);if(!t)return null;
  const ori=new THREE.Object3D();ori.position.copy(p);ori.lookAt(p.clone().add(n));ori.rotateZ(o.r);
  const g=new DecalGeometry(decalSrc,p,ori.rotation,new THREE.Vector3(w,h,1.2));
  const pa=g.attributes.position,na=g.attributes.normal;for(let i=0;i<pa.count;i++)pa.setXYZ(i,pa.getX(i)+na.getX(i)*.03,pa.getY(i)+na.getY(i)*.03,pa.getZ(i)+na.getZ(i)*.03);
- const au=o.id==='heisei',mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,roughness:au?.25:.32,metalness:au?.12:0,clearcoat:.8,clearcoatRoughness:.2,iridescence:au?1:.55,iridescenceIOR:au?1.8:1.35,iridescenceThicknessRange:au?[150,900]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
+ const au=o.id==='heisei',mat=new THREE.MeshPhysicalMaterial({map:t,transparent:true,alphaTest:.04,roughness:au?.26:.32,metalness:0,clearcoat:.8,clearcoatRoughness:.2,iridescence:au?.85:.55,iridescenceIOR:au?1.5:1.35,iridescenceThicknessRange:au?[200,600]:[100,400],polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false});
  const m=new THREE.Mesh(g,mat);m.renderOrder=6;m.userData.id=o.id;
  if(decals[o.id]){con.remove(decals[o.id]);decals[o.id].geometry.dispose()}decals[o.id]=m;con.add(m);dirty=true;return m}
 function dropDecal(id){const m=decals[id];if(m){con.remove(m);m.geometry.dispose();delete decals[id];dirty=true}deco=deco.filter(o=>o.id!==id);st.set('hm_deco',deco)}
@@ -996,7 +988,7 @@ let decoPos=new THREE.Vector3(),Sd=1;
 function decoLayout(){const k=wpp(),tr=$('.dk-panel').getBoundingClientRect(),top=tr.bottom+8,bot=vh-16;
  Sd=Math.min(vw*.9*k/CW,(bot-top)*k/CH);const c=toWorld(vw/2,(top+bot)/2,0);decoPos.set(0,c.y,0)}
 function renderTray(){const tr=$('#dkTray');tr.innerHTML=TRAY.map((g,i)=>{const own=g.id==='heisei'||!!clears[g.id],used=deco.some(o=>o.id===g.id);
- return `<div class="dk-it${own?'':' lock'}${used?' used':''}${own&&!cSeen[g.id]?' nw':''}" data-id="${g.id}" role="button" aria-label="${esc(g.t[L])}">${g.id==='heisei'?`<span class="sk2 f-b dk-au" style="--m:url(img/logo/heisei.webp);--o:0"><img src="img/logo/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="img/logo/${g.id}.webp" alt="" draggable="false">`}</div>`}).join('')}
+ return `<div class="dk-it${own?'':' lock'}${used?' used':''}${own&&!cSeen[g.id]?' nw':''}" data-id="${g.id}" role="button" aria-label="${esc(g.t[L])}">${g.id==='heisei'?`<span class="sk2 f-a dk-au" style="--m:url(img/logo/heisei.webp);--o:0;--mx:.35;--my:.45"><img src="img/logo/heisei.webp" alt="" draggable="false"><i class="l1"></i><i class="l3"></i><i class="l2"></i><b></b></span>`:`<img src="img/logo/${g.id}.webp" alt="" draggable="false">`}</div>`}).join('')}
 function dkTexts(){$$('#dk [data-k],#vback [data-k]').forEach(e=>e.textContent=dkt(e.dataset.k));$('#dkb').setAttribute('aria-label',L?'Stickers':'シール');if(phase==='deco'){renderTray()}}
 let dkHintT=0;function dkHint(s){const h=$('#dkHint');h.textContent=s;clearTimeout(dkHintT);dkHintT=setTimeout(()=>{if(phase==='deco')h.textContent=dkt('drag')},4200)}
 async function openDeco(){if(phase==='view'&&!busy){$('#cf').classList.remove('up')}if(busy||(phase!=='main'&&phase!=='view')||zoomed||inserted||held)return;busy=true;SFX.open?SFX.open():SFX.whoosh();
