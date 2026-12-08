@@ -936,7 +936,7 @@ $('#al').onclick=()=>{unlocked=true;go(Math.round(target)-1)};$('#ar').onclick=(
  cf.addEventListener('pointerdown',e=>{if(e.target.closest('.arr'))return;unlocked=true;if(busy||inserted)return;const el=e.target.closest('.ci');
   cfDrag={x:e.clientX,y:e.clientY,p0:pos,t:performance.now(),v:0,lx:e.clientX,lt:performance.now(),moved:false,el,id:e.pointerId};
   try{cf.setPointerCapture(e.pointerId)}catch(_){}
-  if(el){el.classList.add('pdn');cfDrag.pt=setTimeout(()=>{if(cfDrag&&!cfDrag.moved)el.classList.add('peel')},140);cfDrag.lp=setTimeout(()=>{if(!cfDrag||cfDrag.moved)return;const i=+el.dataset.i;cfDrag.grab=true;target=pos=Math.round(pos);if(i!==Math.round(pos)){target=pos=i}placeItems();pickUp(i,e.clientX,e.clientY)},RM?200:360)}});
+  if(el){el.classList.add('pdn');{const rc=el.getBoundingClientRect();gust(rc.left+rc.width/2,rc.top+rc.height/2,.7)}cfDrag.pt=setTimeout(()=>{if(cfDrag&&!cfDrag.moved)el.classList.add('peel')},140);cfDrag.lp=setTimeout(()=>{if(!cfDrag||cfDrag.moved)return;const i=+el.dataset.i;cfDrag.grab=true;target=pos=Math.round(pos);if(i!==Math.round(pos)){target=pos=i}placeItems();pickUp(i,e.clientX,e.clientY)},RM?200:360)}});
  cf.addEventListener('pointermove',e=>{if(!cfDrag||e.pointerId!==cfDrag.id)return;const dx=e.clientX-cfDrag.x,dy=e.clientY-cfDrag.y;
   if(cfDrag.grab){moveHeld(e.clientX,e.clientY);return}
   if(!cfDrag.moved&&Math.hypot(dx,dy)>8&&dy>0&&dy>Math.abs(dx)*1.2&&cfDrag.el&&+cfDrag.el.dataset.i===Math.round(pos)&&!held){const i=+cfDrag.el.dataset.i;clearTimeout(cfDrag.lp);clearTimeout(cfDrag.pt);cfDrag.el.classList.remove('pdn','peel');cfDrag.moved=true;cfDrag.grab=true;cfDrag.sw=true;target=pos=i;placeItems();pickUp(i,e.clientX,e.clientY);return}
@@ -1016,12 +1016,17 @@ function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5
   load(){if(this.ok)return;this.ok=true;this.el.style.setProperty('--m',`url(${u})`);if(RIM.has(name))this.el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);this.el.querySelector('img').src=u}}}
 G.forEach((g,gi)=>(STK2[g.id]||[]).forEach((nm,k)=>{if(!nm)return;const o=mkSticker2(nm,gi,SLOTS[k%3]);(o.slot.f?$('#stkF'):$('#stkB')).appendChild(o.el);SK.push(o)}));
 let skLast=0,skV=0,skOn=false;
+/* カセットを押した・持った時に、周りのシールが風を受けたようにふわっと動いて戻る */
+let gustT=0;function gust(px,py,power=1){const now=performance.now();if(now-gustT<120)return;gustT=now;skLastAct=now;
+ for(const o of SK){if(!o.shown)continue;const r=o.el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=cx-px,dy=cy-py;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+  const f=power*Math.min(1.4,260/Math.max(120,d));o.gv=o.gv||{x:0,y:0,r:0,vx:0,vy:0,vr:0};o.gv.vx+=dx*9*f;o.gv.vy+=dy*7*f-2.5*f;o.gv.vr+=(dx>0?1:-1)*(5+Math.random()*3)*f}}
 let skLastAct=0,skLive=true;
 function updStk(now){if(document.hidden)return;const on=phase==='main'&&!$('#cf').classList.contains('away');if(on!==skOn){skOn=on;$('#stkB').classList.toggle('off',!on);$('#stkF').classList.toggle('off',!on)}if(!on)return;
  const dv=pos-skLast;skLast=pos;skV=skV*.85+dv*.15;if(Math.abs(dv)>1e-4||cfDrag)skLastAct=now;skLive=now-skLastAct<1400;const sp=Math.min(1,Math.abs(skV)*40),t=now/1000,ch=cw*60/52,top=parseFloat(document.documentElement.style.getPropertyValue('--cfTop'))||60,U=Math.min(cw*.36,vh*.24);
- for(const o of SK){const d=o.gi-pos;if(Math.abs(d)>1.7){if(o.shown){o.el.style.display='none';o.shown=false}continue}if(!o.shown){if(o.load)o.load();o.el.style.display='';o.shown=true}
+ for(const o of SK){if(o.gv){const g=o.gv;g.vx+=-g.x*.06;g.vy+=-g.y*.06;g.vr+=-g.r*.06;g.vx*=.86;g.vy*=.86;g.vr*=.86;g.x+=g.vx;g.y+=g.vy;g.r+=g.vr;if(Math.abs(g.x)+Math.abs(g.y)+Math.abs(g.r)+Math.abs(g.vx)+Math.abs(g.vy)<.02)o.gv=null}
+  const d=o.gi-pos;if(Math.abs(d)>1.7){if(o.shown){o.el.style.display='none';o.shown=false}continue}if(!o.shown){if(o.load)o.load();o.el.style.display='';o.shown=true}
   const s=o.slot,hh=U*s.sz,px=hh*(o.W/100),x0=vw/2+s.ax*cw+s.ox*px+d*vw*1.15*s.z,kk=1-Math.min(1,Math.abs(d)*2),x=x0+Math.max(0,8-x0)*kk-Math.max(0,x0+px-vw+8)*kk,y=top+s.ay*ch+s.oy*hh+Math.sin(t*.9+o.seed)*6,r=s.rot+Math.sin(t*.6+o.seed)*3+skV*-60*s.z;
-  o.el.style.width=px+'px';o.el.style.opacity=Math.max(0,Math.min(1,1-(Math.abs(d)-.35)/.45)).toFixed(3);o.el.style.transform=`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)`;
+  o.el.style.width=px+'px';o.el.style.opacity=Math.max(0,Math.min(1,1-(Math.abs(d)-.35)/.45)).toFixed(3);const gx_=o.gv?o.gv.x:0,gy_=o.gv?o.gv.y:0,gr_=o.gv?o.gv.r:0;o.el.style.transform=`translate3d(${(x+gx_).toFixed(1)}px,${(y+gy_).toFixed(1)}px,0) rotate(${(r+gr_).toFixed(2)}deg)`;
   const ph=((x+px/2)/vw-.5)*-1.6+Math.sin(t*.4+o.seed)*.15;const gx=(ph*o.W*1.4).toFixed(1);
   if(o.img){if(skLive){const st=o.el.style;st.setProperty('--mx',(.5+ph*.42).toFixed(3));st.setProperty('--my',(.5+Math.sin(t*.5+o.seed)*.22+skV*-8).toFixed(3));st.setProperty('--k',(.85+.45*sp).toFixed(3))}}else{o.gl.setAttribute('transform',`translate(${gx},0) skewX(-22)`);o.gl.style.opacity=(.18+.8*sp).toFixed(3)}
   if(o.rb){o.rb.setAttribute('transform',`translate(${(ph*o.W*2-o.W*.3).toFixed(1)},0) skewX(-22)`);o.rb.style.opacity=(.5+.5*sp).toFixed(3)}}}
@@ -1053,7 +1058,7 @@ async function addYu(m,i){const old=m.getObjectByName('yu');if(old){m.remove(old
  mesh.name='yu';mesh.position.set(cx+dx,cy+dy,KD/2+.035);mesh.rotation.z=rz;mesh.renderOrder=8;m.add(mesh);dirty=true}
 async function pickUp(i,px,py){if(held||busy||pickWant)return;pickWant=true;const m=await cartOf(i);const ok=pickWant;pickWant=false;if(!ok||busy||inserted||held)return;addYu(m,i);const r=itemRect(i),z=2.2;scene.add(m);
  m.position.copy(toWorld(r.left+r.width/2,r.top+r.height*.45,z));m.rotation.set(-.04,-.1,0);const s0=cartScaleFor(r,z);m.scale.setScalar(s0);
- held={i,mesh:m,lx:px,vx:0,s:s0};$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift();
+ held={i,mesh:m,lx:px,vx:0,s:s0};gust(px,py,1.2);$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift();
  const p0=m.position.clone();const s1=S*wpp(2.2)/wpp(0)*1.08;await tween(160,t=>{m.scale.setScalar(s0+(s1-s0)*t)});if(held)held.s=s1;moveHeld(px,py)}
 function moveHeld(px,py){if(!held)return;const p=toWorld(px,py-held.s*KH*.25/wpp(2.2),2.2);held.vx=held.vx*.6+(px-held.lx)*.4;held.lx=px;
  held.mesh.position.lerp(p,.55);held.mesh.rotation.z=clamp(-held.vx*.012,-.4,.4);held.mesh.rotation.y=-.1+clamp(held.vx*.005,-.25,.25);
