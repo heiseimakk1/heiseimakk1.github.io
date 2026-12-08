@@ -71,6 +71,10 @@ button{font:inherit;color:inherit}
 .sk2.f-e .l3{opacity:calc(.4 * var(--g));background:var(--grain);background-size:90px;mix-blend-mode:overlay}
 
 /* F マット紙＋粒：刷り物っぽいザラッとした紙。光は白フチだけ少し */
+.sk2.f-g img{filter:saturate(1.1) contrast(1.08)}
+.sk2.f-g .l1{opacity:calc(.62 * var(--k));background:linear-gradient(100deg,#fff6d0 0%,#c8932e 16%,#fff1b8 30%,#a8701c 46%,#ffe9a0 60%,#b9822a 78%,#fff6d0 100%);background-size:260% 100%;background-position:calc((var(--mx) + var(--o)) * 100%) 0;mix-blend-mode:overlay}
+.sk2.f-g .l2{opacity:calc(.8 * var(--k));background:linear-gradient(115deg,transparent 44%,#fff7d6 50%,transparent 56%);background-size:300% 100%;background-position:calc((var(--mx) + var(--o)) * 100%) 0;mix-blend-mode:screen}
+.sk2.f-g .l3{opacity:calc(.3 * var(--g));background:var(--grain);background-size:100px;mix-blend-mode:overlay}
 .sk2.f-f img{filter:saturate(1.08) contrast(.98)}
 .sk2.f-f .l3{opacity:calc(.7 * var(--g));background:var(--grain);background-size:110px;mix-blend-mode:multiply}
 .sk2.f-f .l1{opacity:calc(.35 * var(--g));background:var(--grain);background-size:70px;mix-blend-mode:screen}
@@ -866,14 +870,14 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
  return{el,gi,slot,W,rb:el.querySelector('.rb'),gl:el.querySelector('.gl'),seed:Math.random()*6.28,shown:false}}
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
-const SKAR={"wrong-way-highway":0.995,"factory":1.3836,"jump":1.5479,"slant-ring":0.9127,"sea-coelacanth":1.3883,"sea-oarfish":0.8366,"sea-flapjack-octopus":1.3883,"sea-giant-squid":1.0125,"sea-anglerfish":1.2785,"copy-me-little-bird":1.005,"ant-vs-elephant":1.5598};
-const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5);
-const STK2={gyakusou:['wrong-way-highway'],tairyou:['factory'],shasou:['jump','slant-ring'],sea:SEA5.slice(0,3),manekoto:['copy-me-little-bird'],ari:['ant-vs-elephant']};
+const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732};
+const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
+const STK2={gyakusou:['wrong-way-highway'],tairyou:['factory'],shasou:['train','jump','slant-ring'],sea:SEA5.slice(0,3),manekoto:['copy-me-little-bird'],ari:['ant-vs-elephant'],niku:['niku','steak','run'],yutuber:['cracked-rec-phone','red-splatter'],shiji:['rabbit','duck-princess'],kiai:['good-luck']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
-const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e'};
-/* 白フチもホロにするシール（標識・工場・シーラカンスは白フチのまま） */
-const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid']);
-const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9};
+const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g'};
+/* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
+const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess']);
+const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62};
 function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5,oy:-.3};const W=(SKAR[name]||1)*100,el=document.createElement('div');el.className='sk2';el.style.display='none';
  const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--m',`url(${u})`);el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
  if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
