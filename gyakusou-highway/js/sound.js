@@ -140,7 +140,7 @@ export class Sound {
     const air = o.air ? 1 : 0;
     this.lp.frequency.setTargetAtTime(20000 - o.slow * 19000, t, .05); if (this.bgmLP) this.bgmLP.frequency.setTargetAtTime(20000 - o.slow * 18200, t, .06);
     this.duck.gain.setTargetAtTime(o.replay ? .25 : 1 - air * .65, t, air ? .08 : .15); // リプレイ中は周りの車の音を下げて衝突音を主役に                     // ジャンプ中は外の音がすっと遠のく
-    // エンジン：アクセルを入れた瞬間に「グッ」と前に出て、そこから回転が伸びる（GPT版V3）
+    // エンジン：アクセルを入れた瞬間に「グッ」と前に出て、そこから回転が伸びる（V3）
     const mode = o.engineMode ?? (o.playing ? 'ride' : 'off'), ride = mode === 'ride';
     const dt = Math.max(0, Math.min(.1, this.engineT == null ? 1 / 60 : t - this.engineT)); this.engineT = t;
     const speedMix = sat((o.kmh - 150) / 50), travel = sat(o.kmh / 150);
