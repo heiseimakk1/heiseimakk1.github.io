@@ -169,14 +169,14 @@ body.viewing .vback{display:flex}
 .ci i{position:absolute;inset:10% 14% 12%;border-radius:10px;background:#d0d0ca}
 .ci.held{visibility:hidden}
 .ci img{transition:transform .12s ease-out}
-.yu{position:absolute;right:-6%;top:-2%;width:44%;transform:rotate(var(--yr,0deg)) translate(var(--yx,0),var(--yy,0));pointer-events:none;filter:brightness(var(--yb,1)) drop-shadow(0 3px 3px #0004);z-index:3}
+.yu{position:absolute;right:15%;top:9%;width:28%;transform:rotate(var(--yr,0deg)) translate(var(--yx,0),var(--yy,0));pointer-events:none;filter:brightness(var(--yb,1)) drop-shadow(0 1px 1px #0003);z-index:3}
 .yu i{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
 .yu .pp{background:var(--yuP,#fff)}
 .yu .hl{background:linear-gradient(115deg,transparent 18%,#ff8be0aa 30%,#8ff3ffaa 40%,#fff6a0aa 50%,#c2a8ffaa 60%,transparent 74%),linear-gradient(115deg,transparent 44%,#ffffffee 49%,transparent 54%);background-size:320% 100%,320% 100%;background-position:var(--hp,50%) 0,calc(var(--hp,50%) * 1.6) 0;mix-blend-mode:var(--yuB,hard-light);opacity:1}
 .yu .ik{background:var(--yuI,#111)}
 .yu{transform-origin:14% 86%;transition:transform .22s ease-out,filter .22s ease-out}
-@media (hover:hover){.ci:hover .yu{transform:rotate(var(--yr,0deg)) translate(var(--yx,0),var(--yy,0)) perspective(300px) rotate3d(1,1,0,14deg);filter:brightness(var(--yb,1)) drop-shadow(2px 6px 5px #0005)}}
-.ci.peel .yu{transition:transform .4s cubic-bezier(.3,1.3,.5,1),filter .4s;transform:rotate(var(--yr,0deg)) translate(var(--yx,0),var(--yy,0)) perspective(260px) rotate3d(1,1,0,34deg) translateZ(4px);filter:brightness(var(--yb,1)) drop-shadow(5px 12px 7px #0006)}
+
+
 @media (prefers-reduced-motion:reduce){.ci.peel .yu,.ci:hover .yu{transform:rotate(var(--yr,0deg)) translate(var(--yx,0),var(--yy,0))}}
 .yu.slap{animation:slap .55s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes slap{0%{opacity:0;transform:rotate(calc(var(--yr) - 25deg)) scale(2.2) translateY(-20%)}55%{opacity:1;transform:rotate(var(--yr)) scale(.92)}100%{transform:rotate(var(--yr)) scale(1)}}
@@ -885,14 +885,14 @@ function mkSticker(d,gi,slot){const n=skN++,W=100,holo=d.b==='holo',sk=window.ST
  return{el,gi,slot,W,rb:el.querySelector('.rb'),gl:el.querySelector('.gl'),seed:Math.random()*6.28,shown:false}}
 const SLOTS=[{ax:-.5,ay:.06,ox:-.62,oy:-.45,z:1.2,f:1,rot:-12,sz:1},{ax:.5,ay:.86,ox:-.42,oy:-.5,z:.9,f:1,rot:10,sz:.92},{ax:-.5,ay:.9,ox:-.5,oy:-.55,z:1.05,f:1,rot:8,sz:.8}];
 /* 作品のかけらシール（GPTで作った採用素材 img/stk/。白フチは足してある） */
-const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471};
+const SKAR={"wrong-way-highway":0.9958,"factory":1.3793,"jump":1.5434,"slant-ring":0.9062,"sea-coelacanth":1.3833,"sea-oarfish":0.8375,"sea-flapjack-octopus":1.3873,"sea-giant-squid":1.0127,"sea-anglerfish":1.2732,"copy-me-little-bird":1.0042,"ant-vs-elephant":1.5534,"train":1.1268,"steak":1.3714,"niku":1.4634,"run":2.9268,"red-splatter":1.0278,"cracked-rec-phone":0.6271,"rabbit":1.1594,"duck-princess":0.8104,"good-luck":1.9433,"sea-coelacanth-k":1.3833,"sea-oarfish-k":0.8375,"sea-flapjack-octopus-k":1.3873,"sea-giant-squid-k":1.0127,"sea-anglerfish-k":1.2732,"n01a":0.9896,"n02b":1.3043,"n03a":1.0959,"n04b":1.0762,"n05b":1.0021,"n07a":1.4458,"n07b":0.9458,"n07c":1.194,"n08a":2.2222,"n08c":1.2152,"n10b":1.3559,"n10c":1.3333,"n11a":0.7375,"n11b":1.1707,"n11c":1.039,"play":5.6471,"ghost":0.8479};
 const SEA5=['sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid'].sort(()=>Math.random()-.5).map((n,k)=>k===0||Math.random()<.3?n+'-k':n);
-const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
+const STK2={shasou:['n01a','train','jump'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter','ghost'],nebo:[null,'n07a','n07b'],sea:['n08a','n08c',SEA5[0]].sort(()=>Math.random()-.5),shiji:['rabbit','duck-princess','play'],kiai:['n10c','good-luck'],tairyou:['n11a','n11b','n11c']};
 /* シールごとの加工：a クリアホロ／b オーロラ箔／c ラメ／e メタル箔／f マット＋粒 */
-const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','play':'a','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
+const FIN={'ant-vs-elephant':'a','copy-me-little-bird':'c','wrong-way-highway':'e','jump':'b','factory':'f','slant-ring':'e','train':'e','sea-anglerfish':'b','sea-flapjack-octopus':'c','sea-oarfish':'a','sea-coelacanth':'f','sea-giant-squid':'e','sea-anglerfish-k':'e','sea-flapjack-octopus-k':'a','sea-oarfish-k':'a','sea-coelacanth-k':'e','sea-giant-squid-k':'e','niku':'b','steak':'f','run':'e','cracked-rec-phone':'a','red-splatter':'f','rabbit':'c','duck-princess':'b','good-luck':'g','play':'a','ghost':'a','n01a':'a','n02b':'c','n03a':'a','n04b':'f','n05b':'e','n07a':'f','n07b':'a','n07c':'b','n08a':'a','n08c':'b','n10b':'g','n10c':'f','n11a':'a','n11b':'f','n11c':'e'};
 /* 白フチもホロにするシール（標識・工場・肉・血の跡・青いシーラカンス・GOOD LUCKは白フチのまま） */
-const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','play','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
-const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'play':.5,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
+const RIM=new Set(['ant-vs-elephant','copy-me-little-bird','jump','slant-ring','train','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-giant-squid-k','sea-coelacanth-k','niku','run','cracked-rec-phone','rabbit','duck-princess','play','ghost','n01a','n02b','n03a','n05b','n07b','n07c','n08a','n08c','n11a','n11c']);
+const SZ2={'wrong-way-highway':1,'copy-me-little-bird':1,'ant-vs-elephant':.92,'jump':.78,'factory':.9,'train':.95,'niku':.85,'steak':.82,'run':.5,'cracked-rec-phone':1.05,'red-splatter':.8,'rabbit':1,'duck-princess':1.05,'good-luck':.62,'play':.5,'ghost':.8,'n01a':1.05,'n02b':.92,'n03a':1.05,'n04b':1,'n05b':.9,'n07a':.95,'n07b':1,'n07c':1.08,'n08a':.62,'n08c':1,'n10b':.78,'n10c':1,'n11a':1.1,'n11b':.92,'n11c':.88};
 function mkSticker2(name,gi,slot){if(slot===SLOTS[0])slot={...slot,ay:.14,ox:-.5,oy:-.3};const W=(SKAR[name]||1)*100,el=document.createElement('div');el.className='sk2';el.style.display='none';
  const u=`img/stk/${name}.webp`;el.className='sk2 f-'+(FIN[name]||'a');el.style.setProperty('--m',`url(${u})`);el.style.setProperty('--o',(Math.random()-.5).toFixed(2));
  if(RIM.has(name))el.style.setProperty('--rm',`url(img/stk/${name}-rim.webp)`);
@@ -921,7 +921,21 @@ const slotLocal=(dy)=>new THREE.Vector3(0,CH/2+dy,-.27);
 const cache={};const cartOf=async i=>cache[i]||(cache[i]=await makeCart(i));
 const itemRect=i=>$(`.ci[data-i="${i}"]`).getBoundingClientRect();
 function cartScaleFor(rect,z){return rect.width*.8*wpp(z)/KW}
-let pickWant=false;async function pickUp(i,px,py){if(held||busy||pickWant)return;pickWant=true;const m=await cartOf(i);const ok=pickWant;pickWant=false;if(!ok||busy||inserted||held)return;const r=itemRect(i),z=2.2;scene.add(m);
+let pickWant=false;/* 持ち上げた3Dのカセットにも「遊」シールを同じ位置に貼る */
+const yuImg={};const ldImg=u=>yuImg[u]||(yuImg[u]=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u}));
+async function addYu(m,i){const old=m.getObjectByName('yu');if(old){m.remove(old);old.geometry.dispose();old.material.map&&old.material.map.dispose();old.material.dispose()}
+ const g=G[i];if(!played[g.id])return;const p=yuPick[g.id];if(!p)return;const k=(L?'E':'J')+p.n,hgt=YUAR[p.n-1];
+ const [pp,ik]=await Promise.all([ldImg(`img/yu/${k}p.png`),ldImg(`img/yu/${k}i.png`)]);if(!pp||!ik)return;
+ const y=YU[theme.id]||YU.clear,c=document.createElement('canvas');c.width=512;c.height=hgt;const x=c.getContext('2d');
+ const layer=(im,col)=>{const t=document.createElement('canvas');t.width=512;t.height=hgt;const tx=t.getContext('2d');tx.drawImage(im,0,0,512,hgt);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,512,hgt);x.drawImage(t,0,0)};
+ layer(pp,y[0]);layer(ik,y[1]);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+ const w=.28/.8*KW,h=w*hgt/512,W=1,Hd=60/52,hd=.28*hgt/512;
+ const cx=(.71-.5)/.8*KW,cy=(.45*Hd-(.09*Hd+hd/2))/.8*KW,rz=-p.r*Math.PI/180;
+ const ox=p.x/100*w,oy=-p.y/100*h,dx=ox*Math.cos(rz)-oy*Math.sin(rz),dy=ox*Math.sin(rz)+oy*Math.cos(rz);
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));
+ mesh.name='yu';mesh.position.set(cx+dx,cy+dy,KD/2+.035);mesh.rotation.z=rz;mesh.renderOrder=8;m.add(mesh);dirty=true}
+async function pickUp(i,px,py){if(held||busy||pickWant)return;pickWant=true;const m=await cartOf(i);const ok=pickWant;pickWant=false;if(!ok||busy||inserted||held)return;addYu(m,i);const r=itemRect(i),z=2.2;scene.add(m);
  m.position.copy(toWorld(r.left+r.width/2,r.top+r.height*.45,z));m.rotation.set(-.04,-.1,0);const s0=cartScaleFor(r,z);m.scale.setScalar(s0);
  held={i,mesh:m,lx:px,vx:0,s:s0};$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift();
  const p0=m.position.clone();const s1=S*wpp(2.2)/wpp(0)*1.08;await tween(160,t=>{m.scale.setScalar(s0+(s1-s0)*t)});if(held)held.s=s1;moveHeld(px,py)}
@@ -932,7 +946,7 @@ function drop(px,py){pickWant=false;if(!held)return;if(py>conTopPx-120){insert(h
 
 /* ===== 差す：1回転 → 奥までガシャ → 本体が沈んで浮く → ロゴ → 寄ってきてウィンドウ ===== */
 async function insert(i){if(busy||inserted||phase!=='main')return;busy=true;smpPrep();$('#hit').style.pointerEvents='none';spin.drag=false;
- let m;if(held&&held.i===i){m=held.mesh;held=null}else{m=await cartOf(i);const r=itemRect(i),z=2.2;scene.add(m);m.position.copy(toWorld(r.left+r.width/2,r.top+r.height*.45,z));m.rotation.set(-.04,-.1,0);m.scale.setScalar(cartScaleFor(r,z));$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift()}
+ let m;if(held&&held.i===i){m=held.mesh;held=null}else{m=await cartOf(i);addYu(m,i);const r=itemRect(i),z=2.2;scene.add(m);m.position.copy(toWorld(r.left+r.width/2,r.top+r.height*.45,z));m.rotation.set(-.04,-.1,0);m.scale.setScalar(cartScaleFor(r,z));$(`.ci[data-i="${i}"]`).classList.add('held');SFX.lift()}
  // 本体をまっすぐに戻してから差す
  if(Math.abs(spin.x)+Math.abs(spin.y)>.002){const sx0=spin.x,sy0=spin.y;await tween(200,t=>{spin.x=sx0*(1-t);spin.y=sy0*(1-t);spin.vx=spin.vy=0})}
  spin.x=spin.y=spin.vx=spin.vy=0;con.rotation.set(baseRx,0,0);con.updateMatrixWorld(true);
@@ -1305,7 +1319,7 @@ function dkBadge(){$('#dkb').classList.toggle('new',hasNew()||!cSeen.heisei)}
 const texL=new THREE.TextureLoader(),logoTex={};
 /* シール帳のシール：ロゴシール（ミッションでもらう）と、作品のシール（最初から使える。id は s:名前） */
 const isArt=id=>id.startsWith('s:'),imgOf=id=>isArt(id)?`img/stk/${id.slice(2)}.webp`:`img/logo/${id}.webp`,arOf=id=>isArt(id)?(SKAR[id.slice(2)]||1):(LOGO_AR[id]||2);
-const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run','n04b'],gyakusou:['n05b','wrong-way-highway'],yutuber:['cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
+const ART={shasou:['n01a','train','jump','slant-ring'],manekoto:['n02b','copy-me-little-bird'],ari:['n03a','ant-vs-elephant'],niku:['niku','steak','run','n04b'],gyakusou:['n05b','wrong-way-highway'],yutuber:['ghost','cracked-rec-phone','red-splatter'],nebo:['n07a','n07b','n07c'],
  sea:['n08a','n08c','sea-anglerfish','sea-flapjack-octopus','sea-oarfish','sea-coelacanth','sea-giant-squid','sea-anglerfish-k','sea-flapjack-octopus-k','sea-oarfish-k','sea-coelacanth-k','sea-giant-squid-k'],shiji:['play','rabbit','duck-princess'],kiai:['n10c','good-luck','n10b'],tairyou:['n11a','n11b','n11c','factory']};
 const owns=id=>isArt(id)||id==='heisei'||!!clears[id];
 const nameOf=id=>{if(isArt(id)){const g=G.find(q=>(ART[q.id]||[]).includes(id.slice(2)));return g?g.t[L]:''}const g=TRAY.find(q=>q.id===id);return g?g.t[L]:''};
