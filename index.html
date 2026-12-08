@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>平成末期 ソフト棚</title>
+<meta name="description" content="スマホ・PCのブラウザで、すぐ遊べるゲーム集">
+<meta property="og:title" content="平成末期 ソフト棚">
+<meta property="og:description" content="スマホ・PCのブラウザで、すぐ遊べるゲーム集">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://heiseimakk1.github.io/">
+<meta name="twitter:card" content="summary">
 <meta name="claude:search" content="平成末期のゲーム作品集。上にCDジャケットのように切り替わるカセットの並び、下に透明な携帯ゲーム機の3Dモデル。カセットを長押しで持って本体へ運ぶと、1回転して奥まで差さり、本体が沈んで浮き上がり、画面に平成末期のロゴが出てから大きな説明ウィンドウが開く。スタジオで撮った製品写真のような質感のゲーム作品ページ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Shippori+Mincho+B1:wght@800&family=Dela+Gothic+One&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -115,6 +121,7 @@ button{font:inherit;color:inherit}
 </style>
 <header class="top">
  <a class="logo" aria-label="平成末期" href="https://heiseimakki.com/"></a>
+ <p class="tagline" data-t="tagline"></p>
  <div class="tools"><button class="tb libb" id="libb" aria-label="ソフト一覧"><svg viewBox="0 0 20 20" fill="currentColor"><rect x="2.5" y="3" width="4" height="5.6" rx="1"/><rect x="8" y="3" width="4" height="5.6" rx="1"/><rect x="13.5" y="3" width="4" height="5.6" rx="1"/><rect x="2.5" y="11.4" width="4" height="5.6" rx="1"/><rect x="8" y="11.4" width="4" height="5.6" rx="1"/><rect x="13.5" y="11.4" width="4" height="5.6" rx="1"/></svg></button><button class="tb dkb" id="dkb" aria-label="シール"><svg viewBox="0 0 20 20"><path d="M4 3.5h9l3.5 3.5V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15V5A1.5 1.5 0 0 1 5 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 3.5V7h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="2" fill="currentColor"/></svg><b></b></button><button class="tb cbtn" id="cbtn" aria-label="色"><i></i><b class="nw"></b></button><button class="tb snd" id="snd"></button><button class="tb setb" id="setb" aria-label="設定"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.00,3.60 L11.68,1.57 L13.29,2.05 L13.56,4.68 L14.53,5.47 L17.15,5.22 L17.95,6.71 L16.28,8.75 L16.40,10.00 L18.43,11.68 L17.95,13.29 L15.32,13.56 L14.53,14.53 L14.78,17.15 L13.29,17.95 L11.25,16.28 L10.00,16.40 L8.32,18.43 L6.71,17.95 L6.44,15.32 L5.47,14.53 L2.85,14.78 L2.05,13.29 L3.72,11.25 L3.60,10.00 L1.57,8.32 L2.05,6.71 L4.68,6.44 L5.47,5.47 L5.22,2.85 L6.71,2.05 L8.75,3.72 Z M12.7,10 A2.7,2.7 0 1 0 7.3,10 A2.7,2.7 0 1 0 12.7,10 Z"/></svg></button><div class="lang" hidden><button class="tb" data-l="ja">JP</button><button class="tb" data-l="en">EN</button></div></div>
 </header>
 <style>
@@ -268,6 +275,8 @@ body.viewing .vback{display:flex}
 @media (prefers-reduced-motion:reduce){.orb .gw{animation:none}}
 .ripple{position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:clip-path}
 .ring{position:fixed;z-index:13;pointer-events:none;border-radius:50%}
+.tagline{position:absolute;left:max(16px,env(safe-area-inset-left));top:calc(100% - 4px);margin:0;font:500 11.5px/1.4 var(--ui);letter-spacing:.06em;color:var(--sub);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .4s}
+body.mainui .tagline{opacity:.9}@media(min-width:900px){.tagline{font-size:13px;top:calc(100% - 2px)}}
 .pq.top{top:calc(env(safe-area-inset-top) + 72px)}
 #pick.scr .pl,#pick.scr .pq{display:none}
 #pick.scr.ask .pq{display:block;top:auto;bottom:calc(34px + env(safe-area-inset-bottom))}
@@ -477,7 +486,7 @@ tairyou:[{s:'rect',v:'holo',t:'大量',vert:1},{s:'pill',v:'blue',t:'ジャラ�
 SS:{manekoto:4,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3},
 T:{shelf:['ソフト棚','Game shelf'],hint:['長押しで持って本体へ・タップでも差せます','Long-press to pick up, or just tap'],manual:['とりあつかい説明書','Instruction manual'],
  keys:['画面タップか十字キーで、プレイ画面をめくれます','Tap the screen or D-pad to flip screenshots'],eject:['取り出す','Eject'],play:['あそぶ','Play'],
- snd:['音','SND'],libT:['ソフト一覧','All Software'],libIns:['詳しく見る','Details'],wback:['一覧にもどる','Back to list'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
+ tagline:['スマホ・PCのブラウザで、すぐ遊べるゲーム集','Games you can play right away in your phone or PC browser'],snd:['音','SND'],libT:['ソフト一覧','All Software'],libIns:['詳しく見る','Details'],wback:['一覧にもどる','Back to list'],pickq:['お好きな色を選んでください。','Pick your favorite color.'],pskip:['このままでいい','Keep it clear'],power:['タップで電源オン','Tap to power on'],loading:['カセットを用意しています','Preparing cartridges'],no3d:['この端末では3D表示ができないため、かんたん表示にしています','3D is not available here, so a simple view is shown']}
 };
 </script><script>
 /* 平成末期 作品シール（SVG） 100×100 の中に描く */
