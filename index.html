@@ -606,25 +606,66 @@ const grill=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.28),new THREE.MeshBasicM
 /* --- カセット --- */
 const KW=2.2,KH=2.46,KD=.32;
 const ridgeGeo=new THREE.BoxGeometry(KW-.4,.035,.04),bodyGeo=new RoundedBoxGeometry(KW,KH,KD,4,.07);
-async function labelTex(i){const g=G[i];const im=await loadImg(`img/sp/${g.id}.webp`);
- return canvasTex(560,520,(x,w,h)=>{x.fillStyle='#f3efe4';x.fillRect(0,0,w,h);
-  const iw=w-40,ih=h-150;x.save();rr(x,20,20,iw,ih,10);x.clip();if(im){const s=Math.max(iw/im.width,ih/im.height);x.drawImage(im,20+(iw-im.width*s)/2,20,im.width*s,im.height*s)}x.restore();
-  x.fillStyle='#1d1d1b';let fs=36;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`;const t=g.t[0];while(x.measureText(t).width>w-48&&fs>18){fs-=2;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`}x.fillText(t,24,h-82);
-  x.font='18px DotGothic16,monospace';x.fillStyle='#7b776c';x.fillText('HEISEI MAKKI',24,h-40);x.textAlign='right';x.fillText(`HM-${String(i+1).padStart(2,'0')}`,w-24,h-40);
-  x.fillStyle=g.c;x.fillRect(0,h-16,w,16);
-  if(false){x.save();x.translate(w-80,ih-50);x.rotate(-.2);x.strokeStyle='#d8262c';x.lineWidth=6;x.beginPath();x.arc(0,0,42,0,7);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,34,0,7);x.stroke();x.fillStyle='#d8262c';x.font='800 44px "Shippori Mincho B1",serif';x.textAlign='center';x.textBaseline='middle';x.fillText('遊',0,3);x.restore()}
-  x.globalAlpha=.05;for(let k=0;k<1400;k++){x.fillStyle=k%2?'#000':'#fff';x.fillRect(Math.random()*w,Math.random()*h,1,1)}x.globalAlpha=1})}
+/* ラベル：平成末期オリジナルの印刷物（本家の文字・ロゴは使わない） */
+const PCODE={shasou:'SHA',manekoto:'MNK',ari:'ARI',niku:'NKU',gyakusou:'GYK',yutuber:'YTB',nebo:'NBK',sea:'SEA',shiji:'SJC',kiai:'KAI',tairyou:'TRY'};
+/* ロゴが左寄りの絵は、ロゴの下だけを使ってロゴを上の真ん中に置き直す（2026-12-08 ロゴは真ん中か上） */
+const ANCH={sea:.55,shiji:.5,kiai:.42,nebo:.12,manekoto:.05};
+const RELOGO={ari:{y:185,w:.66},gyakusou:{y:185,w:.74},tairyou:{y:320,w:.5}};
+async function labelTex(i){const g=G[i];const im=await loadImg(`img/sp/${g.id}.webp`),rl=RELOGO[g.id],lg=rl?await loadImg(`img/lg/${g.id}.webp`):null;
+ return canvasTex(600,560,(x,w,h)=>{
+  // 紙（少し黄ばんだ上質紙）
+  x.fillStyle='#f4f0e4';x.fillRect(0,0,w,h);
+  // 上の帯：作品色＋HM-31 SOFTWARE＋品番
+  x.fillStyle=g.c;x.fillRect(0,0,w,46);x.fillStyle='rgba(255,255,255,.92)';x.font='18px DotGothic16,monospace';x.textBaseline='middle';x.fillText('HM-31 SOFTWARE',18,24);
+  x.textAlign='right';x.fillText(`HM-${PCODE[g.id]||'XXX'}-JPN`,w-18,24);x.textAlign='left';
+  // 絵（角丸の窓）
+  const ix=16,iy=58,iw=w-32,ih=h-150,an=ANCH[g.id]??0;x.save();rr(x,ix,iy,iw,ih,8);x.clip();if(im&&rl){const sy=rl.y,sh=im.height-sy,s=Math.max(iw/im.width,ih/sh),dh=sh*s;x.drawImage(im,0,sy,im.width,sh,ix+(iw-im.width*s)/2,iy+(ih-dh)*.35,im.width*s,dh);
+   if(lg){const lw=iw*rl.w,lh=lw*lg.height/lg.width;x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.shadowOffsetY=3;x.drawImage(lg,ix+(iw-lw)/2,iy+14,lw,lh);x.restore()}}
+  else if(im){const s=Math.max(iw/im.width,ih/im.height),dh=im.height*s;x.drawImage(im,ix+(iw-im.width*s)/2,iy-(dh-ih)*an,im.width*s,dh)}
+  const gl=x.createLinearGradient(0,iy,0,iy+ih);gl.addColorStop(0,'rgba(255,255,255,.10)');gl.addColorStop(.5,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.08)');x.fillStyle=gl;x.fillRect(ix,iy,iw,ih);x.restore();
+  x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1.5;rr(x,ix,iy,iw,ih,8);x.stroke();
+  // タイトル
+  x.textBaseline='alphabetic';x.fillStyle='#1d1d1b';let fs=38;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`;const t=g.t[0];while(x.measureText(t).width>w-130&&fs>18){fs-=2;x.font=`900 ${fs}px "Zen Kaku Gothic New",sans-serif`}x.fillText(t,20,h-50);
+  // 平成末期の小さな印（右下の丸）
+  x.save();x.translate(w-50,h-50);x.scale(.82,.82);x.strokeStyle='#1d1d1b';x.lineWidth=2.5;x.beginPath();x.arc(0,0,30,0,7);x.stroke();x.font='700 15px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#1d1d1b';x.fillText('平成',0,-7);x.fillText('末期',0,10);x.restore();
+  // 細かい注意書き
+  x.fillStyle='#8a8578';x.font='13px DotGothic16,monospace';x.fillText(`© 2026 HEISEI MAKKI · HM-31 / HM-31 COLOR 共通 · MADE IN HEISEI · No.${String(i+1).padStart(2,'0')}`,20,h-20);x.textAlign='left';
+  // 年月の黄ばみ・角のすれ
+  const v=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.42,w/2,h/2,Math.max(w,h)*.75);v.addColorStop(0,'rgba(180,150,80,0)');v.addColorStop(1,'rgba(160,130,60,.16)');x.fillStyle=v;x.fillRect(0,0,w,h);
+  x.globalAlpha=.6;x.fillStyle='#fffdf6';for(const[cx,cy]of[[0,0],[w,0],[0,h],[w,h]])for(let k=0;k<18;k++){x.beginPath();x.arc(cx+(Math.random()-.5)*22,cy+(Math.random()-.5)*22,Math.random()*2.2,0,7);x.fill()}
+  x.globalAlpha=.045;for(let k=0;k<2200;k++){x.fillStyle=k%2?'#000':'#fff';x.fillRect(Math.random()*w,Math.random()*h,1,1)}x.globalAlpha=1})}
+/* プラスチックの梨地（細かいザラザラ）と、ラベルの光沢ムラ */
+function noiseTex(n,amp,base){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n);for(let k=0;k<d.data.length;k+=4){const v=base+(Math.random()-.5)*amp;d.data[k]=d.data[k+1]=d.data[k+2]=v;d.data[k+3]=255}x.putImageData(d,0,0);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+const grainBump=noiseTex(256,255,128);grainBump.repeat.set(5,5);const grainRough=noiseTex(256,70,150);grainRough.repeat.set(5,5);
+const smudge=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#2a2a2a';x.fillRect(0,0,256,256);for(let k=0;k<40;k++){const r=8+Math.random()*30,gx=Math.random()*256,gy=Math.random()*256,gr=x.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(140,140,140,.35)');gr.addColorStop(1,'rgba(140,140,140,0)');x.fillStyle=gr;x.fillRect(0,0,256,256)}return new THREE.CanvasTexture(c)})();
+/* 上の刻印：HEISEI MAKKI（平成末期の印） */
+const stampTex=canvasTex(512,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.font='700 30px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(0,0,0,.28)';x.fillText('HEISEI MAKKI  HM-31',w/2,h/2+1.5);x.fillStyle='rgba(255,255,255,.35)';x.fillText('HEISEI MAKKI  HM-31',w/2,h/2-1)});
 const backTex=g=>canvasTex(400,352,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='rgba(0,0,0,.22)';x.lineWidth=3;rr(x,8,8,w-16,h-16,18);x.stroke();
  x.fillStyle='rgba(0,0,0,.42)';x.font='700 26px "Zen Kaku Gothic New",sans-serif';x.textAlign='center';x.fillText('HEISEI MAKKI',w/2,80);x.font='16px DotGothic16,monospace';x.fillText('MADE IN HEISEI · HM-31 SOFTWARE',w/2,112);
  x.beginPath();x.arc(w/2,h-90,22,0,7);x.fillStyle='rgba(0,0,0,.25)';x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;x.beginPath();x.moveTo(w/2-10,h-90);x.lineTo(w/2+10,h-90);x.moveTo(w/2,h-100);x.lineTo(w/2,h-80);x.stroke()});
-async function makeCart(i){const g=G[i],grp=new THREE.Group();
- const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(g.c),roughness:.28,transmission:.55,thickness:.4,ior:1.45,clearcoat:.8,clearcoatRoughness:.15,attenuationColor:new THREE.Color(g.c),attenuationDistance:.6});
+/* ラベルを囲む縁（ラベルが一段へこんで見える） */
+const lipGeo=(()=>{const W2=1.98,H2=1.86,r=.08,s=new THREE.Shape();const R=(sh,w,h,rad)=>{sh.moveTo(-w/2+rad,-h/2);sh.lineTo(w/2-rad,-h/2);sh.quadraticCurveTo(w/2,-h/2,w/2,-h/2+rad);sh.lineTo(w/2,h/2-rad);sh.quadraticCurveTo(w/2,h/2,w/2-rad,h/2);sh.lineTo(-w/2+rad,h/2);sh.quadraticCurveTo(-w/2,h/2,-w/2,h/2-rad);sh.lineTo(-w/2,-h/2+rad);sh.quadraticCurveTo(-w/2,-h/2,-w/2+rad,-h/2)};
+ R(s,W2,H2,r);const hole=new THREE.Path();R(hole,1.88,1.76,.05);s.holes.push(hole);return new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelThickness:.008,bevelSize:.01,bevelSegments:2,curveSegments:6})})();
+const gripGeo=new THREE.BoxGeometry(.42,.03,.03),notchGeo=new THREE.BoxGeometry(.03,.16,KD*.7);
+const CLEAR=new Set(['sea','manekoto']);   // 透明なカセット（それ以外は半透明の色プラ）
+async function makeCart(i){const g=G[i],grp=new THREE.Group(),clear=CLEAR.has(g.id);
+ const mat=new THREE.MeshPhysicalMaterial({color:new THREE.Color(g.c),roughness:clear?.22:.42,roughnessMap:grainRough,bumpMap:grainBump,bumpScale:.0025,transmission:clear?.82:.38,thickness:.4,ior:1.46,
+  clearcoat:clear?.9:.35,clearcoatRoughness:clear?.08:.35,attenuationColor:new THREE.Color(g.c),attenuationDistance:clear?1.2:.5,sheen:.25,sheenRoughness:.6,sheenColor:new THREE.Color('#ffffff')});
  const b=new THREE.Mesh(bodyGeo,mat);b.castShadow=true;grp.add(b);
- for(let k=0;k<6;k++){const r=new THREE.Mesh(ridgeGeo,mat);r.position.set(0,KH/2-.16-k*.075,KD/2);grp.add(r)}
+ // 上の左右のすべり止め（中央は刻印）
+ for(const sx of[-1,1])for(let k=0;k<5;k++){const r=new THREE.Mesh(gripGeo,mat);r.position.set(sx*(KW/2-.33),KH/2-.14-k*.07,KD/2+.004);grp.add(r)}
+ const st=new THREE.Mesh(new THREE.PlaneGeometry(1.0,.125),new THREE.MeshBasicMaterial({map:stampTex,transparent:true,depthWrite:false}));st.position.set(0,KH/2-.21,KD/2+.002);grp.add(st);
+ // 側面の小さな切り欠き
+ for(const sx of[-1,1]){const n=new THREE.Mesh(notchGeo,new THREE.MeshStandardMaterial({color:new THREE.Color(g.c).multiplyScalar(.55),roughness:.6}));n.position.set(sx*(KW/2-.005),KH/2-.42,0);grp.add(n)}
+ // 中の基板と端子
  const inner=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.62),new THREE.MeshStandardMaterial({color:0x2d6a43,roughness:.6}));inner.position.set(0,-KH/2+.42,0);grp.add(inner);
  for(let k=0;k<14;k++){const f=new THREE.Mesh(new THREE.PlaneGeometry(.07,.2),new THREE.MeshStandardMaterial({color:0xd8b25a,metalness:.9,roughness:.25}));f.position.set(-.72+k*.11,-KH/2+.2,.001);grp.add(f)}
- const lb=new THREE.Mesh(new THREE.PlaneGeometry(1.86,1.73),new THREE.MeshPhysicalMaterial({map:await labelTex(i),roughness:.45,clearcoat:.4,clearcoatRoughness:.3}));lb.position.set(0,-.12,KD/2+.002);grp.add(lb);
- const arrow=new THREE.Mesh(new THREE.CircleGeometry(.07,3),mat);arrow.rotation.z=-Math.PI/2;arrow.position.set(0,KH/2-.08,KD/2+.003);
+ // ラベル（一段へこんだ所に貼る）＋縁
+ const lip=new THREE.Mesh(lipGeo,mat);lip.position.set(0,-.13,KD/2-.004);grp.add(lip);
+ const lb=new THREE.Mesh(new THREE.PlaneGeometry(1.86,1.74),new THREE.MeshPhysicalMaterial({map:await labelTex(i),roughness:.38,clearcoat:.55,clearcoatRoughness:.22,clearcoatRoughnessMap:smudge,sheen:.2}));lb.position.set(0,-.13,KD/2+.001);grp.add(lb);
+ // 下の差し込み方向の矢印（へこみ）
+ const arrow=new THREE.Mesh(new THREE.CircleGeometry(.065,3),new THREE.MeshStandardMaterial({color:new THREE.Color(g.c).multiplyScalar(.6),roughness:.5}));arrow.rotation.z=-Math.PI/2;arrow.position.set(0,-KH/2+.1,KD/2+.003);grp.add(arrow);
  const back=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.5),new THREE.MeshPhysicalMaterial({map:backTex(g),roughness:.5,transparent:true}));back.rotation.y=Math.PI;back.position.set(0,-.1,-KD/2-.002);grp.add(back);
  grp.userData.i=i;return grp}
 
