@@ -413,7 +413,7 @@ function classify(A){const mid=(hero.x+EN.x)/2;let kind=null,tier=0;
  return{kind,tier}}
 function cast(g,ink,used){if(embMode){embMode=false;embPv=null;fading.push({g,t:0,em:1});castEmblem(g);return}const A=analyse(g);fading.push({g,t:0,el:ELEM});preview=null;
  if(A.len<6){const m=MINES.find(m=>Math.hypot(m.x-A.b[0],m.y-A.b[1])<m.r+6);if(m){hero.mp=Math.min(hero.maxmp,hero.mp+used);explodeMine(m);return}}
- const C=classify(A);if(C.miss)return miss(C.miss,A);const kind=C.kind,tier=C.tier;CASTK=kind;CASTN++;
+ const C=classify(A);if(C.miss)return miss(C.miss,A);const kind=C.kind,tier=C.tier;CASTK=kind;CASTN++;fxCast(A,kind,tier);
  if(kind==='bolt'&&used<3){if(hero.mp<3-used)return miss(L()?'Not enough MP…':'MPが足りない…',A);hero.mp-=3-used;used=3}
  // not enough MP: drop to the tier we can afford
  const B=curBook()[kind];
@@ -430,7 +430,7 @@ function miss(text,A){shout(text,true);for(let i=0;i<4;i++)smoke(A.b[0]+(R()-.5)
 
 const SP=[];let stopT=0,trauma=0,shakeT=0,flash=null;
 const FEEL=[{stop:0.03,trauma:0.2},{stop:0.07,trauma:0.5},{stop:0.12,trauma:0.9}];
-function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()));runHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
+function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()));runHit(n);fxHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
  NUMS.push({n,x:EN.x+(R()-.5)*20,y:EN.y-EN.h-EN.lift-6,t:0,el:ELEM});
  if(feel){stopT=Math.max(stopT,feel.stop);trauma=Math.min(1,trauma+feel.trauma)}
  if(EN.hp<=0&&!EN.down){EN.down=1;if(runOwnsBattle()){runWin();return}setTimeout(()=>shout('やっつけた！'),300);winSnd();setTimeout(()=>{EN.hp=EN.maxhp;EN.down=0;EN.char=0;shout(ENNAME()+'が 起き上がった')},3000)}}
@@ -613,7 +613,7 @@ const glowB=document.createElement('canvas');glowB.width=W/12;glowB.height=Math.
 function render(tt){
  cx.setTransform(1,0,0,1,-camX,-camY);cx.globalCompositeOperation='source-over';if(S3.on||S2.on)cx.clearRect(-BGM-8,-10,W+BGM*2+16,H+20);else{cx.fillStyle='#05070a';cx.fillRect(-BGM-8,-10,W+BGM*2+16,H+20);cx.drawImage(BG,-BGM,0)}
  if(!S3.on&&!S2.on)for(const [x,y] of TORCH){const fr=Math.floor(tt*10);for(let i=0;i<8;i++){const w=Math.max(0,Math.round(3*Math.pow(1-i/8,0.7)+((fr*7+i*13+x)%3===0?1:0)-0.3));cx.fillStyle=i<3?'#ffe6a0':i<6?'#ffa040':'#d0501a';cx.fillRect(x-w,y-i,w*2+1,1)}}
- floorTint();stage3Back(tt);stage2Back(tt);cx.fillStyle='rgba(8,4,2,.5)';cx.fillRect(hero.x-5,hero.y,12,1);cx.fillRect(hero.x-4,hero.y+1,10,1);
+ floorTint();stage3Back(tt);stage2Back(tt);fxDim();cx.fillStyle='rgba(8,4,2,.5)';cx.fillRect(hero.x-5,hero.y,12,1);cx.fillRect(hero.x-4,hero.y+1,10,1);
  const ew=Math.round(EN.w*(1+EN.squash*0.25)),eh=Math.round(EN.h*(1-EN.squash*0.3));cx.fillRect(EN.x-ew/2+2,EN.y+1,ew-4,2);
  const hs=hero.hit>0&&Math.floor(hero.hit*20)%2===0?HERO_HIT:(hero.burn>0?HERO_BURNT:(hero.cast>0?HERO_CAST:HERO));
  if(hero.down){cx.save();cx.translate(hero.x,hero.y);cx.rotate(-Math.PI/2);cx.drawImage(hs,-27,-7);cx.restore()}else cx.drawImage(hs,hero.x-7,hero.y-27);
@@ -636,7 +636,7 @@ function render(tt){
   poly(R0*0.74,3,1,0.85,0);if(m.tier>=1)poly(R0*0.74,3,1,0.85,Math.PI/3);if(m.tier>=2)poly(R0*0.5,5,2,0.8,0);
   // a small bright core flickers when armed
   if(m.t>0.6){cx.fillStyle=`rgba(255,240,200,${0.6+0.4*pulse})`;cx.fillRect(Math.round(m.x)-1,Math.round(m.y),3,1)}}
- {const S=1.4,px=Math.round(EN.x),py=Math.round(EN.y);cx.save();cx.translate(px,py);cx.scale(S,S);cx.translate(-px,-py);if(ENTYPE==='slime')drawSlime(Math.round(ew/S),Math.round(eh/S));else drawGoblin();cx.restore()}stage3Grade();stage2Grade();drawWard();drawWeak();
+ {const S=1.4,px=Math.round(EN.x),py=Math.round(EN.y);cx.save();cx.translate(px,py);cx.scale(S,S);cx.translate(-px,-py);if(ENTYPE==='slime'){cx.restore();drawSlime(ew,eh)}else{drawGoblin();cx.restore()}}stage3Grade();stage2Grade();drawWard();drawWeak();
  for(const s of SHOTS){const x=Math.round(s.x),y=Math.round(s.y);if(s.fire){cx.fillStyle='#4a1118';cx.fillRect(x-3,y-2,7,5);cx.fillRect(x-2,y-3,5,7);cx.fillStyle='#f2701f';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#ffe27a';cx.fillRect(x-1,y-1,3,3);if(R()<0.5)ember(s.x+3,s.y,30+R()*20,-10-R()*20,0.25);continue}cx.fillStyle='#123018';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#4fbf5a';cx.fillRect(x-1,y-1,3,3);cx.fillStyle='#d4f8c0';cx.fillRect(x-1,y-1,1,1)}
  // chalk lines
  cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=2;
@@ -669,7 +669,7 @@ function render(tt){
   const d=imB.data,gw=W/12,gh=Math.ceil(H/12);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let s=0;for(let yy=0;yy<12&&y*12+yy<H;yy+=3)for(let xx=0;xx<12;xx+=3)s+=heat[(y*12+yy)*W+x*12+xx];s/=16;const o=(y*gw+x)*4;d[o]=255;d[o+1]=110;d[o+2]=35;d[o+3]=Math.min(255,s*520)}gB.putImageData(imB,0,0);
   cx.save();cx.globalCompositeOperation='lighter';cx.imageSmoothingEnabled=true;cx.filter='blur(14px)';cx.globalAlpha=0.75;cx.drawImage(glowB,0,0,W,gh*12);
   cx.filter='blur(3px)';cx.globalAlpha=0.55;cx.drawImage(glowA,0,0,W,H);cx.restore();cx.imageSmoothingEnabled=false}
- zLightDraw();
+ zLightDraw();fxPost();
  // HUD: enemy HP above the slime, hero MP bottom-left
  const hy=EN.y-EN.h-12-EN.lift;cx.fillStyle='#000';cx.fillRect(EN.x-21,hy,42,4);cx.fillStyle='#4a1010';cx.fillRect(EN.x-20,hy+1,40,2);cx.fillStyle='#ffae35';cx.fillRect(EN.x-20,hy+1,Math.round(40*EN.hp/EN.maxhp),2);
  for(const n of NUMS){const k=n.t/0.8;digits(n.n,Math.round(n.x),Math.round(n.y-k*10),k<0.15?'#ffffff':n.el==='thunder'?'#bfe0ff':'#ffd27a',n.el==='thunder'?'#0c1640':'#3a1408')}
@@ -725,7 +725,7 @@ function drawSlime(w,h){const bx=EN.x,by=Math.round(EN.y-EN.lift);if(EN.down){h=
   for(let x=-half;x<=half;x++){const edge=Math.abs(x)>=half||y===h-1||y===0;
    let c=edge?SL[0]:(y<3?SL[1]:(x<-half*0.15&&v>0.5&&v<0.9?SL[3]:SL[2]));if(!edge&&x<-half*0.35&&v>0.62&&v<0.78)c=SL[4];
    if(!edge&&!EN.down&&(Math.abs(x+7)<1||Math.abs(x-7)<1)&&v>0.38&&v<0.56)c=SL[0];
-   if(EN.frozen>0)c=edge?[44,110,158]:[162,226,246];else if(EN.zap>0&&((performance.now()/40)|0)%2)c=edge?TH[2]:TH[5];else if(EN.hit>0)c=edge?FIRE[2]:FIRE[7];else if(EN.char>0){const k=EN.char;c=[c[0]*(1-k)+SOOT[0]*k,c[1]*(1-k)+SOOT[1]*k,c[2]*(1-k)+SOOT[2]*k]}
+   if(EN.frozen>0)c=edge?[44,110,158]:[162,226,246];else if(EN.zap>0&&((performance.now()/40)|0)%2)c=edge?TH[2]:TH[5];else if(EN.hit>0)c=edge?[40,20,14]:[c[0]*0.45+140,c[1]*0.45+140,c[2]*0.45+140];else if(EN.char>0){const k=EN.char;c=[c[0]*(1-k)+SOOT[0]*k,c[1]*(1-k)+SOOT[1]*k,c[2]*(1-k)+SOOT[2]*k]}
    if(EN.hit<=0)c=[c[0]*0.75+30,c[1]*0.7+10,c[2]*0.55];
    cx.fillStyle=`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;cx.fillRect(bx+x,yy,1,1)}}}
 function shake(dt){if(trauma<=0){wrap.style.transform='';return}trauma=Math.max(0,trauma-1.3*dt);shakeT+=dt*30;const s=trauma*trauma*SET.shake;
@@ -1096,9 +1096,9 @@ const XSTEP={},XDRAW={};
 // pressure ring on the ground (wind)
 XSTEP.pring=s=>s.t<s.dur;XDRAW.pring=s=>{if(s.t<0)return;const k=s.t/s.dur,r=Math.max(1,s.r1*(1-Math.pow(1-k,3))),C=XRGB[s.el];for(let a=0;a<6.283;a+=1/(r+1))pxa2(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*0.3,C[k<0.5?6:5],0.85*(1-k))};
 XSTEP.bolt=(s,dt)=>{const u=Math.min(1,s.t/s.dur);s.x=s.ox+(s.tx-s.ox)*u;s.y=s.oy+(s.ty-s.oy)*u-Math.sin(u*Math.PI)*(s.el==='wind'?2:8);s.ang=Math.atan2(s.ty-s.oy,s.tx-s.ox);
- if(R()<0.7){if(s.el==='ice')xpart(s.el,'flake',s.x,s.y,(R()-.5)*20,(R()-.5)*20,0.4,1);else if(s.el==='water')xpart(s.el,'drop',s.x,s.y,(R()-.5)*30,-R()*30,0.4,1);else xpart(s.el,'streak',s.x,s.y,-Math.cos(s.ang)*40,-Math.sin(s.ang)*40,0.2,1)}
+ if(R()<0.25){if(s.el==='ice')xpart(s.el,'flake',s.x,s.y,(R()-.5)*20,(R()-.5)*20,0.4,1);else if(s.el==='water')xpart(s.el,'drop',s.x,s.y,(R()-.5)*30,-R()*30,0.4,1);else xpart(s.el,'streak',s.x,s.y,-Math.cos(s.ang)*40,-Math.sin(s.ang)*40,0.2,1)}
  if(u<1)return;xburst(s.el,s.tx,s.ty,8+s.c*2,90);xl(s.tx,s.ty,26+s.c*3,0.4,0.18,s.el);xsnd(s.el,'small');xhit(s.el,s.tx,s.ty,8,(3+s.c*0.5)*s.boost,FEEL[0],0,s.ox);return false};
-XDRAW.bolt=s=>{if(s.x==null)return;const P=X32[s.el];if(s.el==='ice')xdiamond(P,s.x,s.y,3+s.c*0.4,s.ang+s.t*14);else if(s.el==='water')xball(P,s.x,s.y,2.2+s.c*0.4);else xcrescent(P,s.x-Math.cos(s.ang)*3,s.y-Math.sin(s.ang)*3,5+s.c*0.6,s.ang,1.6)};
+XDRAW.bolt=s=>{return;const P=X32[s.el];if(s.el==='ice')xdiamond(P,s.x,s.y,3+s.c*0.4,s.ang+s.t*14);else if(s.el==='water')xball(P,s.x,s.y,2.2+s.c*0.4);else xcrescent(P,s.x-Math.cos(s.ang)*3,s.y-Math.sin(s.ang)*3,5+s.c*0.6,s.ang,1.6)};
 XSTEP.jet=(s,dt)=>{if(s.t>=s.dur)return false;const ca=Math.cos(s.ang),sa=Math.sin(s.ang),el=s.el,t=s.tier;
  const n=(el==='ice'?[1,2,3]:[2,3,4])[t];for(let q=0;q<n;q++){const d=R()*20,sp=(el==='wind'?420:el==='water'?320:200)*(0.8+R()*0.4),a=s.ang+(R()-.5)*(el==='ice'?0.3+t*0.08:el==='wind'?0.25:0.08);
   if(el==='ice')xpart(el,R()<0.5?'flake':'shard',s.ox+ca*d,s.oy+sa*d,Math.cos(a)*sp,Math.sin(a)*sp,s.reach/sp,1+(R()<0.3?1:0));else if(el==='wind')xpart(el,R()<0.85?'streak':'leaf',s.ox+ca*d,s.oy+sa*d+(R()-.5)*8,Math.cos(a)*sp,Math.sin(a)*sp,s.reach/sp,1)}
@@ -1111,7 +1111,7 @@ XSTEP.jet=(s,dt)=>{if(s.t>=s.dur)return false;const ca=Math.cos(s.ang),sa=Math.s
 XDRAW.jet=s=>{const el=s.el,P=X32[el],C=XRGB[el],ca=Math.cos(s.ang),sa=Math.sin(s.ang),t=s.tier,k=s.t/s.dur,f=k>0.85?(1-k)/0.15:1;
  if(el==='water'){const w=[1.5,2.5,3.5][t];const pts=[];for(let d=0;d<=s.reach;d+=3){const j=Math.sin(d*0.18-s.t*30)*(d/s.reach)*(1.5+t);pts.push([s.ox+ca*d-sa*j,s.oy+sa*d+ca*j])}
   zthick(pts,P[2],Math.ceil(w));zthick(pts,P[4],Math.max(1,Math.floor(w*0.6)));for(let q=0;q<pts.length;q++)if(((q+((s.t*30)|0))%5)<2)px(pts[q][0],pts[q][1]-1,P[6]);circ(s.ox,s.oy,2+t,P[5])}
- else if(el==='ice'){for(let d=0;d<s.reach;d+=2){const w=2+d*(0.10+t*0.03);for(let q=-w;q<=w;q+=2){const n=Math.sin(d*0.3+q*0.7-s.t*20);pxa2(s.ox+ca*d-sa*q,s.oy+sa*d+ca*q,C[n>0.3?5:4],0.16*f*(1-d/s.reach*0.6))}}}
+ else if(el==='ice'){for(let d=0;d<s.reach;d+=1){const w=2+d*(0.10+t*0.03);for(let q=-w;q<=w;q+=1){const n=Math.sin(d*0.3+q*0.7-s.t*20);pxa2(s.ox+ca*d-sa*q,s.oy+sa*d+ca*q,C[n>0.3?5:4],0.09*f*(1-d/s.reach*0.6))}}}
  else{for(let b=0;b<3+t*2;b++){const o=(b-(2+t)/2)*4,ph=s.t*40+b*1.7;for(let d=0;d<s.reach;d+=1){if(((d+ph*6)|0)%26>10)continue;const j=Math.sin(d*0.08+ph)*2;pxa2(s.ox+ca*d-sa*(o+j),s.oy+sa*d+ca*(o+j),C[5],0.55*f)}}}};
 // --- tor: icicles (ice) / geyser (water) / whirlwind (wind)
 XSTEP.tor=(s,dt)=>{const el=s.el,t=s.tier;if(s.t>s.dur+(el==='ice'?0.6:0))return false;
@@ -1224,7 +1224,7 @@ function xDraw(tt){
   else if(p.k==='streak'){const L=5+p.s*2,vl=Math.hypot(p.vx,p.vy)||1;for(let q=0;q<L;q++)pxa2(p.x-p.vx/vl*q,p.y-p.vy/vl*q+Math.sin(q*0.5)*0.6,C[q<2?6:5],(1-k)*(1-q/L)*0.9)}
   else if(p.k==='leaf'){const c=Math.cos(p.a);px(p.x,p.y,P[c>0?4:3]);px(p.x+c,p.y+Math.sin(p.a),P[2])}}
  // frozen enemy: a block of ice around it
- if(EN.frozen>0&&!EN.down){const C=XRGB.ice,P=X32.ice,x0=EN.x-EN.w/2-3,x1=EN.x+EN.w/2+3,y1=EN.y+1-EN.lift,y0=y1-EN.h-6;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=x===x0||x===x1||y===y0||y===y1;if(e)px(x,y,P[5]);else if((x+y)%7===0)pxa2(x,y,C[6],0.5);else pxa2(x,y,C[4],0.22)}}}
+ if(false){const C=XRGB.ice,P=X32.ice,x0=EN.x-EN.w/2-3,x1=EN.x+EN.w/2+3,y1=EN.y+1-EN.lift,y0=y1-EN.h-6;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const e=x===x0||x===x1||y===y0||y===y1;if(e)px(x,y,P[5]);else if((x+y)%7===0)pxa2(x,y,C[6],0.5);else pxa2(x,y,C[4],0.22)}}}
 function xWallDraw(w,tt){const el=w.elem,P=X32[el],C=XRGB[el],ht=w.ht*Math.min(1,w.t/0.2),k=w.t/w.dur;
  if(el==='ice'){for(let y=0;y<ht;y++)for(let x=-w.half;x<=w.half;x++){const e=Math.abs(x)===w.half||y>ht-2;const blk=((y/7|0)+(x/5|0))%2;let c=e?P[1]:blk?P[4]:P[3];if(!e&&((x*3+y)%11===0))c=P[6];
    if(k>0.7&&((x*7+y*13)%23===0))c=P[1];px(w.x+x,w.base-y,c)}for(let x=-w.half;x<=w.half;x+=3)xspike(P,w.x+x,w.base-ht+1,5,1.2)}
@@ -1441,6 +1441,108 @@ function stage2Back(tt){if(!S2.on)return;const dt=Math.min(0.05,tt-(S2.t||tt));S
   cx.globalAlpha=0.5*(1-k);cx.strokeStyle='#bfefff';cx.beginPath();cx.ellipse(r.x,r.y,2+k*14,0.6+k*3,0,0,Math.PI*2);cx.stroke()}cx.restore()}
 function stage2Grade(){if(!S2.on)return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='source-atop';cx.globalAlpha=0.24;cx.fillStyle='#164a4a';cx.fillRect(0,0,VW,VH);
  const gl=cx.createLinearGradient(0,0,VW,0);gl.addColorStop(0,'rgba(80,230,200,.16)');gl.addColorStop(0.5,'rgba(0,0,0,0)');gl.addColorStop(1,'rgba(255,170,80,.14)');cx.globalAlpha=1;cx.fillStyle=gl;cx.fillRect(0,0,VW,VH);cx.restore()}
+
+// ===================== 魔法の見た目の仕上げ（fxp） =====================
+// 1) bloom: every spell's pixels glow softly (box-filtered, so no sparkle)  2) scene light: the dungeon is lit in the spell's colour
+// 3) impact: a crisp star + dark shards on every hit, bigger for bigger hits  4) cast flare: the drawn line ignites when it turns into magic
+// 5) big spells dim the room for a beat  6) finishing blow: an ink burst  7) frozen foes sit in a faceted ice crystal
+const FXP={hits:[],shards:[],flares:[],rings:[],blots:[],dim:0,lastHit:0,lt:0};
+const FXDARK='#170c08';
+const fxc2=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=true;return[c,g]};
+const [BL1,bl1]=fxc2(240,135),[BL2,bl2]=fxc2(120,68),[BL3,bl3]=fxc2(60,34),[BL4,bl4]=fxc2(30,17);
+const fxCol=()=>ELCOL[ELEM]||'#ffae35';
+const fxRGB=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255]};
+const fxLite=(h,k)=>{const c=fxRGB(h);return`rgb(${c.map(v=>Math.round(v+(255-v)*k)).join(',')})`};
+function fxStar(x,y,r,n,rot,inner){cx.beginPath();for(let i=0;i<n*2;i++){const a=rot+i*Math.PI/n,rr=i%2?r*inner:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr*0.85)}cx.closePath()}
+// --- hooks -----------------------------------------------------------------
+function fxHit(n){const now=performance.now(),s=Math.min(1,n/26),fin=EN.hp<=n&&!EN.down;
+ if(now-FXP.lastHit<70&&!fin&&s<0.6){if(R()<0.5)fxShard(EN.x+(R()-.5)*EN.w*0.6,EN.y-EN.h*0.5-EN.lift+(R()-.5)*EN.h*0.5,0.4);return}
+ FXP.lastHit=now;const x=EN.x+(R()-.5)*EN.w*0.35,y=EN.y-EN.h*0.55-EN.lift+(R()-.5)*EN.h*0.35;
+ FXP.hits.push({x,y,t:0,s,rot:R()*6.283,n:s>0.6?8:6,c:fxCol()});
+ for(let i=0;i<3+Math.round(s*7);i++)fxShard(x,y,0.6+s);
+ if(s>0.55)FXP.rings.push({x,y,t:0,r:10+s*22,c:fxCol()});
+ if(fin)fxFinish()}
+function fxShard(x,y,p){const a=R()*6.283,sp=(50+R()*120)*p;FXP.shards.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30*p,r:R()*6.283,vr:(R()-.5)*18,t:0,life:0.32+R()*0.2,dark:R()<0.4,len:2+R()*3*p,c:fxCol()})}
+function fxFinish(){const x=EN.x,y=EN.y-EN.h*0.5-EN.lift,c=fxCol();FXP.dim=Math.max(FXP.dim,0.7);
+ for(let i=0;i<7;i++){const a=R()*6.283,d=6+R()*EN.w*0.5;FXP.blots.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*0.6,r:3+R()*7,t:0,c})}
+ FXP.rings.push({x,y,t:0,r:EN.w*0.9+20,c});FXP.rings.push({x,y,t:-0.08,r:EN.w*0.6+10,c:'#ffffff'});for(let i=0;i<22;i++)fxShard(x,y,1.6)}
+function fxCast(A,kind,tier){if(!A||!A.g)return;const g=A.g.map(s=>s.map(p=>[p[0],p[1]]));FXP.flares.push({g,t:0,tier,c:fxCol(),tap:kind==='bolt'});
+ if(tier>=2)FXP.dim=Math.max(FXP.dim,0.85);else if(tier===1)FXP.dim=Math.max(FXP.dim,0.5)}
+// drawn before hero/enemy: darkens only the room, so the caster, the foe and the magic stand out
+function fxDim(dt){if(FXP.dim<=0.01)return;cx.fillStyle=`rgba(6,4,12,${(Math.min(1,FXP.dim)*0.62).toFixed(3)})`;cx.fillRect(-200,-200,W+400,H+400)}
+// --- after the frame is composited ------------------------------------------
+function fxPost(){const now=performance.now()/1000,dt=Math.min(0.05,now-(FXP.lt||now));FXP.lt=now;FXP.dim=Math.max(0,FXP.dim-dt*1.6);
+ fxFrozen();fxBloomLight();fxBolts();
+ cx.save();
+ // cast flare: the line burns from start to end, then thins out into the spell
+ for(let i=FXP.flares.length-1;i>=0;i--){const f=FXP.flares[i];f.t+=dt;const L=f.tap?0.16:0.42;if(f.t>L){FXP.flares.splice(i,1);continue}
+  const k=f.t/L,burn=Math.min(1,f.t/(f.tap?0.04:0.12));
+  for(const s of f.g){if(s.length<2){const p=s[0];if(!p)continue;cx.globalAlpha=1-k;cx.fillStyle='#fff';cx.beginPath();cx.arc(p[0],p[1],3*(1-k)+1,0,6.283);cx.fill();continue}
+   const m=Math.max(2,Math.round(s.length*burn));cx.lineCap='round';cx.lineJoin='round';
+   const path=()=>{cx.beginPath();cx.moveTo(s[0][0],s[0][1]);for(let j=1;j<m;j++)cx.lineTo(s[j][0],s[j][1])};
+   cx.globalCompositeOperation='source-over';cx.globalAlpha=(1-k)*0.8;cx.strokeStyle=FXDARK;cx.lineWidth=4+f.tier;path();cx.stroke();
+   cx.globalCompositeOperation='lighter';cx.globalAlpha=(1-k)*0.35;cx.strokeStyle=f.c;cx.lineWidth=9+f.tier*3;path();cx.stroke();
+   cx.globalAlpha=(1-k);cx.lineWidth=2.4+f.tier*0.6;path();cx.stroke();
+   cx.globalAlpha=(1-k)*(k<0.4?1:0.5);cx.strokeStyle='#ffffff';cx.lineWidth=1;path();cx.stroke();
+   if(burn<1){const p=s[m-1];cx.globalAlpha=1;cx.fillStyle='#fff';fxStar(p[0],p[1],5+f.tier*2,4,now*9,0.3);cx.fill()}}}
+ // rings: thin, crisp, quick
+ for(let i=FXP.rings.length-1;i>=0;i--){const g=FXP.rings[i];g.t+=dt;if(g.t>0.3){FXP.rings.splice(i,1);continue}if(g.t<0)continue;const k=g.t/0.3,r=g.r*(0.3+0.7*(1-Math.pow(1-k,3)));
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1-k;cx.strokeStyle=g.c;cx.lineWidth=Math.max(0.6,2.4*(1-k));cx.beginPath();cx.ellipse(g.x,g.y,r,r*0.62,0,0,6.283);cx.stroke()}
+ // ink blots of the finishing blow: dark centre, coloured rim, they swell then shrink
+ for(let i=FXP.blots.length-1;i>=0;i--){const b=FXP.blots[i];b.t+=dt;if(b.t>0.5){FXP.blots.splice(i,1);continue}const k=b.t/0.5,r=b.r*(k<0.25?k/0.25:1-(k-0.25)/0.75*0.7);
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1-k*0.6;cx.fillStyle=b.c;cx.beginPath();cx.arc(b.x,b.y,r+1.2,0,6.283);cx.fill();cx.fillStyle=FXDARK;cx.beginPath();cx.arc(b.x,b.y,r,0,6.283);cx.fill()}
+ // impact stars: 1 frame white, then the element colour with a dark rim, shrinking
+ for(let i=FXP.hits.length-1;i>=0;i--){const h=FXP.hits[i];h.t+=dt;const L=0.16+h.s*0.08;if(h.t>L){FXP.hits.splice(i,1);continue}const k=h.t/L,r=(10+h.s*16)*(k<0.2?0.7+k*1.5:1.0-(k-0.2)*0.9);
+  cx.globalCompositeOperation='source-over';cx.globalAlpha=1;
+  fxStar(h.x+1,h.y+1,r+1.5,h.n,h.rot,0.32);cx.fillStyle=FXDARK;cx.fill();
+  fxStar(h.x,h.y,r,h.n,h.rot,0.32);cx.fillStyle=k<0.12?'#ffffff':h.c;cx.fill();
+  fxStar(h.x,h.y,r*0.5,h.n,h.rot+0.3,0.45);cx.fillStyle=k<0.5?'#ffffff':fxLite(h.c,0.6);cx.fill();
+  if(k<0.35){cx.globalCompositeOperation='lighter';cx.globalAlpha=0.5*(1-k/0.35);const gr=cx.createRadialGradient(h.x,h.y,0,h.x,h.y,r*2.2);gr.addColorStop(0,h.c);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(h.x-r*2.2,h.y-r*2.2,r*4.4,r*4.4)}}
+ // shards: thin slivers, some dark (contrast), tumbling and falling
+ cx.globalCompositeOperation='source-over';
+ for(let i=FXP.shards.length-1;i>=0;i--){const s=FXP.shards[i];s.t+=dt;if(s.t>s.life){FXP.shards.splice(i,1);continue}s.vy+=300*dt;s.vx*=0.96;s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=s.vr*dt;
+  cx.globalAlpha=1-s.t/s.life;cx.save();cx.translate(s.x,s.y);cx.rotate(s.r);cx.fillStyle=s.dark?FXDARK:s.c;cx.fillRect(-s.len,-0.7,s.len*2,1.4);if(!s.dark){cx.fillStyle='#fff';cx.fillRect(-s.len*0.4,-0.5,s.len*0.8,1)}cx.restore()}
+ cx.restore()}
+// soft bloom from the spell layer + a coloured light thrown on the room (ice / water / wind; fire and thunder light themselves)
+function fxBloomLight(){
+ bl1.clearRect(0,0,240,135);bl1.drawImage(fireCv,0,0,240,135);bl2.clearRect(0,0,120,68);bl2.drawImage(BL1,0,0,120,68);bl3.clearRect(0,0,60,34);bl3.drawImage(BL2,0,0,60,34);bl4.clearRect(0,0,30,17);bl4.drawImage(BL3,0,0,30,17);
+ const k=ELEM==='fire'?0.35:ELEM==='thunder'?0.5:0.75;
+ cx.save();cx.globalCompositeOperation='lighter';cx.imageSmoothingEnabled=true;cx.globalAlpha=0.55*k;cx.drawImage(BL2,0,0,W,H);cx.globalAlpha=0.6*k;cx.drawImage(BL4,0,0,W,H);
+ if(ELEM!=='fire'&&ELEM!=='thunder'){// where is the magic, and how much of it?
+  let d;try{d=bl4.getImageData(0,0,30,17).data}catch(e){d=null}
+  if(d){let sx=0,sy=0,sw=0;for(let i=0;i<30*17;i++){const a=d[i*4+3]/255,l=(d[i*4]+d[i*4+1]+d[i*4+2])/765*a;if(l>0.02){sw+=l;sx+=(i%30)*l;sy+=((i/30)|0)*l}}
+   if(sw>0.05){const x=(sx/sw+0.5)*W/30,y=(sy/sw+0.5)*H/17,c=fxRGB(ELCOL[ELEM]),a=Math.min(0.32,sw*0.05),r=150;
+    const gr=cx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${c},${a})`);gr.addColorStop(0.5,`rgba(${c},${a*0.35})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+    cx.globalAlpha=1;cx.fillStyle=gr;cx.fillRect(x-r,y-r,r*2,r*2);
+    // floor pool: light lands on the ground under the magic
+    const fy=Math.max(y,175),g2=cx.createRadialGradient(x,fy,0,x,fy,90);g2.addColorStop(0,`rgba(${c},${a*0.8})`);g2.addColorStop(1,'rgba(0,0,0,0)');cx.save();cx.translate(x,fy);cx.scale(1,0.3);cx.translate(-x,-fy);cx.fillStyle=g2;cx.fillRect(x-90,fy-90,180,180);cx.restore()}}}
+ cx.restore();cx.imageSmoothingEnabled=false}
+// a faceted ice crystal around a frozen foe (replaces the plain box)
+function fxFrozen(){if(!(EN.frozen>0)||EN.down)return;const x=EN.x,b=EN.y+1-EN.lift,w=EN.w/2+5,h=EN.h+8,t=performance.now()/1000;
+ const P=[[x-w,b],[x-w-2,b-h*0.45],[x-w*0.55,b-h*0.92],[x-w*0.1,b-h-4],[x+w*0.5,b-h*0.88],[x+w+2,b-h*0.5],[x+w,b]];
+ cx.save();cx.beginPath();P.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+ const gr=cx.createLinearGradient(x-w,b-h,x+w,b);gr.addColorStop(0,'rgba(226,251,255,0.55)');gr.addColorStop(0.5,'rgba(120,200,240,0.32)');gr.addColorStop(1,'rgba(40,110,170,0.45)');cx.fillStyle=gr;cx.fill();
+ cx.lineWidth=1.5;cx.strokeStyle='#e2fbff';cx.stroke();cx.clip();
+ // facets: a few straight cuts, one bright, one dark
+ cx.lineWidth=1;cx.strokeStyle='rgba(255,255,255,0.8)';cx.beginPath();cx.moveTo(P[2][0],P[2][1]);cx.lineTo(x-w*0.2,b-h*0.35);cx.lineTo(P[5][0],P[5][1]);cx.stroke();
+ cx.strokeStyle='rgba(22,60,96,0.7)';cx.beginPath();cx.moveTo(P[3][0],P[3][1]);cx.lineTo(x+w*0.15,b-h*0.4);cx.lineTo(x+w*0.3,b);cx.stroke();
+ // a glint sweeps across
+ const gx=x-w*1.5+((t*0.7)%1)*w*3;cx.globalCompositeOperation='lighter';cx.fillStyle='rgba(255,255,255,0.35)';cx.beginPath();cx.moveTo(gx,b-h-6);cx.lineTo(gx+5,b-h-6);cx.lineTo(gx-7,b+2);cx.lineTo(gx-12,b+2);cx.closePath();cx.fill();
+ cx.restore()}
+// tap shots of ice / water / wind: a crisp head (shard / drop / crescent) with a tapering tail, instead of a dotted trail
+function fxBolts(){if(typeof XS==='undefined')return;const now=performance.now()/1000;
+ for(const s of XS){if(s.k!=='bolt'||s.t>=s.dur)continue;if(s.x==null)continue;const u=Math.min(1,s.t/s.dur),x=s.x,y=s.y,a=s.ang||0,c=ELCOL[s.el]||'#fff',sz=1+Math.min(2,(s.c||1)-1)*0.25,L=(16+8*sz)*Math.min(1,u*4);
+  cx.save();cx.translate(x,y);cx.rotate(a);
+  // tail: dark sliver under a coloured taper, white spine
+  cx.globalAlpha=0.85;cx.fillStyle=FXDARK;cx.beginPath();cx.moveTo(1,-3.2*sz);cx.lineTo(-L-2,0);cx.lineTo(1,3.2*sz);cx.fill();
+  cx.fillStyle=c;cx.beginPath();cx.moveTo(0,-2.4*sz);cx.lineTo(-L,0);cx.lineTo(0,2.4*sz);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(0,-0.8*sz);cx.lineTo(-L*0.6,0);cx.lineTo(0,0.8*sz);cx.fill();cx.globalAlpha=1;
+  // head
+  if(s.el==='ice'){cx.rotate(now*12);cx.fillStyle=FXDARK;fxStar(0,0,6*sz,4,0,0.35);cx.fill();cx.fillStyle=c;fxStar(0,0,5*sz,4,0,0.35);cx.fill();cx.fillStyle='#fff';fxStar(0,0,2.2*sz,4,0,0.5);cx.fill()}
+  else if(s.el==='water'){cx.fillStyle=FXDARK;cx.beginPath();cx.arc(0,0,4.4*sz,0,6.283);cx.fill();cx.fillStyle=c;cx.beginPath();cx.arc(0,0,3.6*sz,0,6.283);cx.fill();cx.fillStyle='#effaff';cx.beginPath();cx.arc(1,-1.2,1.3*sz,0,6.283);cx.fill()}
+  else if(s.el==='wind'){cx.rotate(-now*16);cx.lineCap='round';cx.strokeStyle=FXDARK;cx.lineWidth=3.4;cx.beginPath();cx.arc(0,0,5*sz,-1.2,1.9);cx.stroke();cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,5*sz,-1.2,1.9);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=0.8;cx.beginPath();cx.arc(0,0,5*sz,-0.6,1.2);cx.stroke()}
+  cx.globalCompositeOperation='lighter';cx.globalAlpha=0.45;const gr=cx.createRadialGradient(0,0,0,0,0,12*sz);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(-12*sz,-12*sz,24*sz,24*sz);
+  cx.restore()}}
 
 // ===================== INK WITCH v2.0 — the journey (title → grimoire → map → battle → spoils …) =====================
 // Screens are drawn as an open grimoire (parchment pages, ink, gold). The battle itself is the drawing battle above.
