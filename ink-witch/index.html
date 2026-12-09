@@ -476,6 +476,8 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 ruby{ruby-align:center}
 .cat .spk .tiers{gap:8px}
 .cat .grp .sp small.kn{font-size:8px;line-height:1;color:#b8a27a;white-space:nowrap;letter-spacing:-.02em;margin-top:2px}
+
+#intro .ihint{margin:8px auto 0;font:14px/1.5 "Zen Antique Soft",serif;color:#ffd890;max-width:min(92vw,30em)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -683,7 +685,7 @@ function miss(text,A){SPX.penReset();shout(text,true);for(let i=0;i<4;i++)smoke(
 
 const SP=[];let stopT=0,trauma=0,shakeT=0,flash=null;
 const FEEL=[{stop:0.03,trauma:0.2},{stop:0.07,trauma:0.5},{stop:0.12,trauma:0.9}];
-function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()*comboMul()));runHit(n);fxHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
+function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()*comboMul()*kindMul()));runHit(n);fxHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
  NUMS.push({n,x:EN.x+(R()-.5)*20,y:EN.y-EN.h-EN.lift-6,t:0,el:ELEM});
  if(feel){stopT=Math.max(stopT,feel.stop);trauma=Math.min(1,trauma+feel.trauma)}
  if(EN.hp<=0&&!EN.down){EN.down=1;if(runOwnsBattle()){runWin();return}setTimeout(()=>shout('やっつけた！'),300);winSnd();setTimeout(()=>{EN.hp=EN.maxhp;EN.down=0;EN.char=0;shout(ENNAME()+'が 起き上がった')},3000)}}
@@ -889,7 +891,7 @@ function render(tt){
   poly(R0*0.74,3,1,0.85,0);if(m.tier>=1)poly(R0*0.74,3,1,0.85,Math.PI/3);if(m.tier>=2)poly(R0*0.5,5,2,0.8,0);
   // a small bright core flickers when armed
   if(m.t>0.6){cx.fillStyle=`rgba(255,240,200,${0.6+0.4*pulse})`;cx.fillRect(Math.round(m.x)-1,Math.round(m.y),3,1)}}
- {const S=1.4,px=Math.round(EN.x),py=Math.round(EN.y);cx.save();cx.translate(px,py);cx.scale(S,S);cx.translate(-px,-py);if(ENTYPE==='slime'){cx.restore();drawSlime(ew,eh)}else{drawGoblin();cx.restore()}}stage3Grade();stage2Grade();drawWard();drawMarks();drawWeak();
+ {const S=1.4,px=Math.round(EN.x),py=Math.round(EN.y);cx.save();cx.translate(px,py);cx.scale(S,S);cx.translate(-px,-py);if(ENTYPE==='slime'){cx.restore();drawSlime(ew,eh)}else{drawGoblin();cx.restore()}}stage3Grade();stage2Grade();drawWard();drawMarks();drawTell();drawWeak();
  for(const s of SHOTS){const x=Math.round(s.x),y=Math.round(s.y);if(s.fire){cx.fillStyle='#4a1118';cx.fillRect(x-3,y-2,7,5);cx.fillRect(x-2,y-3,5,7);cx.fillStyle='#f2701f';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#ffe27a';cx.fillRect(x-1,y-1,3,3);if(R()<0.5)ember(s.x+3,s.y,30+R()*20,-10-R()*20,0.25);continue}cx.fillStyle='#123018';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#4fbf5a';cx.fillRect(x-1,y-1,3,3);cx.fillStyle='#d4f8c0';cx.fillRect(x-1,y-1,1,1)}
  // chalk lines
  cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=2;
@@ -900,7 +902,7 @@ function render(tt){
   if(tier>=1){cx.lineWidth=tier===2?6:4;cx.strokeStyle=`rgba(${hc[0]},${hc[1]},${hc[2]},${0.35*a})`;cx.fillStyle=cx.strokeStyle;path(g)}
   cx.lineWidth=2;cx.strokeStyle=`rgba(${col[0]},${col[1]},${col[2]},${a})`;cx.fillStyle=cx.strokeStyle;path(g)};
  const pt=preview&&!preview.miss?preview.tier:null;
- if(gesture.length)drawG(gesture,0.95,pt);for(const f of fading)drawG(f.g,1-f.t/0.35,null);
+ if(gesture.length){drawG(gesture,0.95,pt);inkFx(gesture,pt)}else INKFX.tier=null;for(const f of fading)drawG(f.g,1-f.t/0.35,null);
  // fire
  f32.fill(0);
  if(ymax>=ymin)for(let y=Math.max(0,ymin);y<=Math.min(H-1,ymax);y++){const row=y*W;for(let x=0;x<W;x++){const h=heat[row+x];if(h<0.06)continue;const k=(h*7.4+bay(x,y)*0.25-0.12)|0;if(k<0)continue;f32[row+x]=PAL32[k>7?7:k]}}
@@ -1237,7 +1239,7 @@ function stepGoblin(dt){dt*=enemySpd();GOB.stunCD=Math.max(0,GOB.stunCD-dt);
   else{GOB.st='attack';gobPlay('attack','w',true)}}
  else if(GOB.st==='back'){gobPlay('run','e');EN.x=Math.min(GOB.home,EN.x+GOBSPD*0.9*dt);if(EN.x>=GOB.home){GOB.st='idle';GOB.t=0;gobPlay('idle','w')}}
  const ev=gobAnim(dt);
- for(const e of ev){if(e==='windup')SPX.foe('gob_windup');
+ for(const e of ev){if(e==='windup'){SPX.foe('gob_windup');tell('melee')}
   else if(e==='hit'&&GOB.st==='attack'){if(Math.abs(EN.x-hero.x)<44&&!hero.down){hurtHero(enDmg(10));trauma=Math.min(1,trauma+0.55);stopT=Math.max(stopT,0.07);clubSnd();for(let q=0;q<5;q++)dust(hero.x+(R()-.5)*8,hero.y-2,0.5)}else SPX.foe('gob_whiff')}
   else if((e==='step_l'||e==='step_r')&&GOB.anim==='run')SPX.foe('step')}
  if(GOB.st==='attack'&&GOB.done){GOB.st='back';GOB.t=0}}
@@ -1248,7 +1250,7 @@ function stepImp(dt){if(!EN.down)dt*=enemySpd();GOB.stunCD=Math.max(0,GOB.stunCD
  // drift: figure-eight around home, slowly rising back to flying height
  const tx=GOB.home+Math.sin(GOB.t*0.8)*38,ty=GOB.fly+Math.sin(GOB.t*1.6)*7;EN.x+=(tx-EN.x)*Math.min(1,dt*2.5);EN.y+=(ty-EN.y)*Math.min(1,dt*(EN.y>ty+20?1.2:4));
  if(GOB.stun>0){GOB.stun-=dt;gobAnim(dt);if(GOB.stun<=0)gobPlay('idle','w');return}
- if(GOB.st==='attack'){const ev=gobAnim(dt);for(const e of ev){if(e==='windup')SPX.foe('imp_windup');
+ if(GOB.st==='attack'){const ev=gobAnim(dt);for(const e of ev){if(e==='windup'){SPX.foe('imp_windup');tell('shot')}
    else if(e==='hit'){const sx=EN.x-12,sy=EN.y-16-EN.lift,tx2=hero.x+2,ty2=hero.y-14,d=Math.hypot(tx2-sx,ty2-sy),sp=120;SHOTS.push({x:sx,y:sy,vx:(tx2-sx)/d*sp,vy:(ty2-sy)/d*sp,g:0,fire:1});SPX.foe('imp_throw')}}
   if(GOB.done){GOB.st='idle';gobPlay('idle','w')}return}
  gobPlay('idle','w');gobAnim(dt);
@@ -1260,7 +1262,7 @@ function drawGoblin(){const D=CUR(),A=D.A[GOB.anim][GOB.dir],f=A.f[Math.min(GOB.
 // weakness: hitting with the enemy's weak element does 1.5x and says so
 const WTXT=[];let weakCD=0;
 function weakMul(){if(ELEM!==WEAK[ENTYPE])return 1;HITF.weak=1;if(weakCD<=0){WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-14,t:0});weakCD=0.6}return WEAKX}
-function drawWeak(){for(let i=WTXT.length-1;i>=0;i--){const w=WTXT[i];w.t+=1/60;if(w.t>0.9){WTXT.splice(i,1);continue}const k=w.t/0.9,y=Math.round(w.y-k*10);
+function drawWeak(){for(let i=WTXT.length-1;i>=0;i--){const w=WTXT[i];w.t+=1/60;if(w.t>(w.d||0.9)){WTXT.splice(i,1);continue}const k=w.t/(w.d||0.9),y=Math.round(w.y-Math.max(0,w.t)*11);
  cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.fillStyle='#1a0e04';const wt=w.txt||(L()?'Weak!':'弱点！');cx.fillText(wt,Math.round(w.x)+1,y+1);cx.fillStyle=k<0.2?'#ffffff':(w.txt?(w.c||'#bfe8ff'):'#ffe27a');cx.fillText(wt,Math.round(w.x),y);cx.textAlign='left'}weakCD-=1/60}
 function setEnemy(type){ENTYPE=type;if(window.WARD){WARD.up=false;WARD.t=4}if(typeof comboReset==='function')comboReset();EN.x=330;EN.y=176;EN.lift=0;EN.hop=null;EN.down=0;EN.char=0;EN.squash=0;SHOTS.length=0;MINES.length=0;
  if(type==='goblin'){EN.w=18;EN.h=30;EN.maxhp=EN.hp=120}else if(type==='imp'){EN.w=22;EN.h=24;EN.maxhp=EN.hp=90;EN.y=GOB.fly}else{EN.w=40;EN.h=28;EN.maxhp=EN.hp=150}EN.w=Math.round(EN.w*1.4);EN.h=Math.round(EN.h*1.4);
@@ -1521,7 +1523,7 @@ const meteorFallSnd=t=>SPX.play('fire','fall',t);
 const boomSnd=t=>SPX.play('fire','boom',t);
 const wallSnd=t=>SPX.play('fire','wall',t);
 const fizzleSnd=()=>SPX.fizzle();
-const spitSnd=()=>SPX.foe('spit');
+const spitSnd=()=>{SPX.foe('spit');tell('lob')};
 const sizzleSnd=()=>SPX.foe('blocked');
 const ouchSnd=()=>{};
 const winSnd=()=>SPX.flow('wave');
@@ -2789,9 +2791,8 @@ function battleIntro(kind,quick){if(!quick)SPX.flow('intro');const b=RUN.battle,
  const tag=kind==='boss'?(L()?'BOSS':'ボス'):kind==='elite'?(L()?'ELITE':'強敵'):(L()?'ENCOUNTER':'遭遇');
  const ros=b.roster&&b.roster.length>1?`<div class="ros">${b.roster.map((t,i)=>`<span class="${i===b.wave-1?'cur':i<b.wave-1?'done':''}">${FOE[t][L()]}</span>`).join('<i>›</i>')}</div>`:'';
  const sub=b.waves>1?(L()?`${b.waves} foes — ${b.wave} of ${b.waves}`:`${b.waves}体の群れ　${b.wave}体目`):'';
- introEl.className='on '+kind+(quick?' quick':'');introEl.innerHTML=`<i class="ibar it"></i><i class="ibar ib2"></i><div class="icard"><small>${tag}</small><b>${b.name}</b>${sub?`<em>${sub}</em>`:''}${ros}</div>`;
- try{if(soundOn){tone(kind==='boss'?55:82,40,0.9,0.22,'sine');nz(0.6,'lowpass',400,120,0.05,0.25,0.02,1)}}catch(e){}
- INTRO={st,rm,t:setTimeout(()=>introOut(false),hold)}}
+ introEl.className='on '+kind+(quick?' quick':'');introEl.innerHTML=`<i class="ibar it"></i><i class="ibar ib2"></i><div class="icard"><small>${tag}</small><b>${b.name}</b>${sub?`<em>${sub}</em>`:''}${ros}${kindHint()}</div>`;
+  INTRO={st,rm,t:setTimeout(()=>introOut(false),hold)}}
 function introOut(fast){if(!INTRO)return;SPX.flow('fight');clearTimeout(INTRO.t);const {st,rm}=INTRO;INTRO=null;const d=fast?0.25:0.75;
  if(!rm){st.style.transition=`transform ${d}s cubic-bezier(.6,0,.2,1)`;st.style.transform='scale(1)'}
  introEl.classList.add('out');try{if(soundOn)nz(d,'bandpass',600,2400,0.02,0.18,d*0.7,1.5)}catch(e){}
@@ -2832,9 +2833,11 @@ var MK={wet:0,volt:0,burn:0,gust:0,chill:0},MKseen={},DOT=null,CBcd=0;
 const MKCOL={wet:'#5aa8ff',volt:'#ffe27a',burn:'#ff9a40',gust:'#9ff0b0',chill:'#c8f6ff'};
 const CBTXT={shock:['感電！','Shock!','#ffe27a'],steam:['蒸気爆発！','Steam Burst!','#f0f4f8'],shatter:['粉砕！','Shatter!','#c8f6ff'],blaze:['延焼！','Wildfire!','#ff9a40']};
 const MKHINT={wet:['濡れた！ 雷がよく効く','Soaked! Thunder hits hard'],volt:['帯電！ 水で感電','Charged! Water shocks it'],burn:['燃えている！ 風で燃え広がる','Burning! Wind spreads it'],gust:['風をまとった！ 火で燃え広がる','Windswept! Fire spreads'],chill:['凍った！ 火で蒸気爆発・強い一撃で粉砕','Frozen! Fire bursts it, a big hit shatters it']};
-function popAt(txt,dy,t0,c){const w=txt.length*(L()?6:10)/2+4,x=Math.max(w,Math.min(480-w,EN.x)),y=Math.max(22,EN.y-EN.h-EN.lift-dy);WTXT.push({x,y,t:t0,txt,c})}
-function comboPop(k){const t=CBTXT[k];popAt(t[L()?1:0],30,-0.25,t[2])}
-function markHint(m){if(MKseen[m])return;MKseen[m]=1;popAt(MKHINT[m][L()?1:0],44,-1.1,MKCOL[m])}
+function popAt(txt,dy,dur,c){const w=txt.length*(L()?6:10)/2+4,x=Math.max(w,Math.min(480-w,EN.x));let y=Math.max(22,EN.y-EN.h-EN.lift-dy);
+ const busy=v=>WTXT.some(o=>Math.abs(o.y-Math.max(0,o.t)*11-v)<12);const C=[];for(let k=0;k<7;k++)C.push(y-k*12);for(let k=1;k<7;k++)C.push(y+k*12);
+ const pick=C.find(v=>v>=14&&v<=200&&!busy(v));WTXT.push({x,y:pick??Math.max(14,y),t:0,d:dur,txt,c})}
+function comboPop(k){const t=CBTXT[k];popAt(t[L()?1:0],30,1.15,t[2])}
+function markHint(m){if(MKseen[m])return;MKseen[m]=1;popAt(MKHINT[m][L()?1:0],44,2.0,MKCOL[m])}
 function comboMul(){if(EN.down||DOT&&DOT.inside||HITF.blk)return 1;const el=ELEM,x=EN.x,y=EN.y-EN.h*0.5-EN.lift;let mul=1,k=null;
  if(CBcd<=0){
   if((el==='thunder'&&MK.wet>0)||(el==='water'&&MK.volt>0)){k='shock';mul=2;MK.wet=0;MK.volt=0;EN.slow=Math.max(EN.slow||0,1.5);
@@ -2860,6 +2863,50 @@ function drawMarks(){if(EN.down)return;const on=Object.keys(MK).filter(k=>MK[k]>
   else if(k==='burn'||k==='fireDOT'){cx.fillRect(x,y-3,1,1);cx.fillRect(x-1,y-2,2,1);cx.fillRect(x-2,y-1,4,2);cx.fillRect(x-2,y+1,5,2);cx.fillStyle='#ffe27a';cx.fillRect(x-1,y+1,2,1)}
   else{cx.fillRect(x-2,y-2,4,1);cx.fillRect(x+2,y-1,1,2);cx.fillRect(x-1,y+1,3,1);cx.fillRect(x-3,y,1,1)}
   x+=10}}
+
+// ===== the drawn line as a show piece: element texture, a glowing pen tip, and a flare each time it powers up =====
+var INKFX={tier:null,pulse:0,n:0};
+function inkFx(g,tier){const now=performance.now()/1000,el=ELEM,C=TIERCOL[el]||TIERCOL.fire;
+ if(tier!==INKFX.tier){if(tier!=null&&(INKFX.tier==null||tier>INKFX.tier)&&tier>=1){INKFX.pulse=1;INKFX.pt=tier;
+   const pts=[];for(const s of g)for(let i=0;i<s.length;i+=Math.max(1,(s.length/8)|0))pts.push(s[i]);
+   for(const p of pts){try{if(el==='thunder')zspark(p[0],p[1],2,90);else if(typeof XPAL!=='undefined'&&XPAL[el])xburst(el,p[0],p[1],2,70);else ember(p[0],p[1],(R()-.5)*60,-30-R()*50,0.45)}catch(e){}}}
+  INKFX.tier=tier}
+ const last=g[g.length-1];if(!last||!last.length)return;const tip=last[last.length-1];
+ // pulse: the whole line flashes wide and bright, then settles
+ if(INKFX.pulse>0){INKFX.pulse=Math.max(0,INKFX.pulse-1/60*3.2);const a=INKFX.pulse,c=C[2];cx.save();cx.lineCap='round';cx.lineJoin='round';
+  cx.lineWidth=2+a*(INKFX.pt===2?9:6);cx.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${0.5*a})`;for(const s of g){if(s.length<2)continue;cx.beginPath();cx.moveTo(s[0][0],s[0][1]);for(const p of s)cx.lineTo(p[0],p[1]);cx.stroke()}
+  cx.lineWidth=1.5;cx.strokeStyle=`rgba(255,255,255,${0.9*a})`;for(const s of g){if(s.length<2)continue;cx.beginPath();cx.moveTo(s[0][0],s[0][1]);for(const p of s)cx.lineTo(p[0],p[1]);cx.stroke()}cx.restore()}
+ if(tier==null)return;
+ // element texture along the line
+ INKFX.n++;
+ if(el==='thunder'&&tier>=1&&(INKFX.n%3)===0){cx.save();cx.strokeStyle=tier===2?'#ffffff':'#bfe0ff';cx.lineWidth=1;for(const s of g){if(s.length<4)continue;cx.beginPath();for(let i=0;i<s.length;i+=2){const p=s[i],o=(R()-.5)*(3+tier*2);i?cx.lineTo(p[0]+o,p[1]-o):cx.moveTo(p[0],p[1])}cx.stroke()}cx.restore()}
+ if(R()<0.35+tier*0.2){const s=g[(R()*g.length)|0];if(s&&s.length){const p=s[(R()*s.length)|0];try{
+  if(el==='fire')ember(p[0],p[1],(R()-.5)*20,-15-R()*25,0.35);
+  else if(el==='thunder')zspark(p[0],p[1],1,50);
+  else if(el==='ice')xpart('ice','flake',p[0],p[1],(R()-.5)*10,-5-R()*10,0.6,1);
+  else if(el==='water')xpart('water','drop',p[0],p[1],(R()-.5)*8,10+R()*20,0.5,1);
+  else if(el==='wind')xpart('wind','leaf',p[0],p[1],10+R()*30,-10-R()*10,0.6,1)}catch(e){}}}
+ // the pen tip: a small bright bead with a soft ring that grows with the tier
+ const c=C[Math.min(2,tier)],tx=Math.round(tip[0]),ty=Math.round(tip[1]),r=1+tier,pul=0.6+0.4*Math.sin(now*14);
+ cx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${0.25*pul})`;cx.beginPath();cx.arc(tx,ty,r+3,0,6.283);cx.fill();
+ cx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;cx.fillRect(tx-r,ty-r+1,r*2+1,r*2-1);cx.fillRect(tx-r+1,ty-r,r*2-1,r*2+1);cx.fillStyle='#ffffff';cx.fillRect(tx,ty,1,1)}
+
+// ===== each foe wants a different way of drawing, and every attack is announced =====
+const KINDFX={imp:{arrows:1.35,meteor:1.3,tor:1.2,ring:1.2,pillars:0.4,mine:0.4,lob:0.8},goblin:{pillars:1.3,mine:1.4,wall:1.2,snake:1.25},slime:{meteor:1.35,lob:1.3,ring:1.15,snake:0.8}};
+const KINDTIP={imp:['飛んでいる。空から・敵の上の技が効く。足元の技は届きにくい','It flies. Sky and over-the-foe spells work; ground spells barely reach'],
+ goblin:['走って殴りに来る。足元の技・罠・壁が効く','It charges in. Ground spells, traps and walls work'],
+ slime:['柔らかい。上から押しつぶす・山なりの技が効く','Soft. Crushing from above and lobbed spells work']};
+var KFX={n:-1,seen:{}};
+function kindMul(){if(!RUN||EN.down||HITF.blk||(DOT&&DOT.inside))return 1;const T=KINDFX[ENTYPE];if(!T)return 1;let m=T[CASTK]||1;if(ENTYPE==='imp'&&EN.lift<-1)m=1;
+ if(m!==1&&KFX.n!==CASTN){KFX.n=CASTN;const good=m>1;popAt(good?(L()?'Effective!':'効果大！'):(L()?'Barely reaches…':'届きにくい…'),good?18:14,1.0,good?'#ffd28a':'#9a8a7a')}
+ return m}
+function kindHint(){if(!KINDTIP[ENTYPE])return'';return `<p class="ihint">${KINDTIP[ENTYPE][L()?1:0]}</p>`}
+// attack tells: a blinking "!" over the foe, and a short tip the first times
+var TELL=null,TELLN={};
+const TELLTIP={melee:['殴りに来る！ 壁か罠で止められる','Charging! A wall or trap stops it'],shot:['火の玉が来る！ 壁で防げる','Fireball! A wall blocks it'],lob:['何か吐いた！ 壁で防げる','Spit incoming! A wall blocks it']};
+function tell(k){if(SCENE!=='battle'&&SCENE!=='practice')return;TELL={k,t:0.7};TELLN[k]=(TELLN[k]||0)+1;if(TELLN[k]<=2)popAt(TELLTIP[k][L()?1:0],40,1.8,'#ff9a8a')}
+function drawTell(){if(!TELL||EN.down)return;TELL.t-=1/60;if(TELL.t<=0){TELL=null;return}if(((performance.now()/90)|0)%2)return;
+ const x=Math.round(EN.x+EN.w*0.35+6),y=Math.round(EN.y-EN.h-EN.lift-6);cx.fillStyle='#120c0a';cx.fillRect(x-3,y-9,7,14);cx.fillStyle='#ff5a40';cx.fillRect(x-1,y-7,3,7);cx.fillRect(x-1,y+1,3,2)}
 
 </script>
 </body>
