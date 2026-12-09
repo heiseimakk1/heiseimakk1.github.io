@@ -151,11 +151,11 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .stat b{font-weight:normal;font-family:"Zen Antique",serif;font-size:16px;color:var(--inkc);font-variant-numeric:tabular-nums}
 .map{position:relative;flex:1;min-height:0;margin:4px 8px}
 .map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.node{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
+.node{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
  background:radial-gradient(circle at 40% 32%,#fffaea,#ead7ae 72%);box-shadow:0 0 0 2px #6a4418,0 0 0 4px #e3bc66,0 0 0 5px #5a3a14,0 4px 6px rgba(40,20,5,.45);transition:transform .12s}
-.node img{width:26px;height:26px;image-rendering:pixelated;display:block}
-.node.boss{width:58px;height:58px;margin:-29px 0 0 -29px;background:radial-gradient(circle at 40% 32%,#7a2a22,#2a0c0a 72%)}
-.node.boss img{width:38px;height:38px;filter:invert(1) sepia(.4) saturate(2) hue-rotate(-20deg) brightness(1.1)}
+.node img{width:24px;height:24px;image-rendering:pixelated;display:block}
+.node.boss{width:52px;height:52px;margin:-26px 0 0 -26px;background:radial-gradient(circle at 40% 32%,#7a2a22,#2a0c0a 72%)}
+.node.boss img{width:34px;height:34px;filter:invert(1) sepia(.4) saturate(2) hue-rotate(-20deg) brightness(1.1)}
 .node.past{filter:saturate(.3) brightness(.86)}
 .node.here{box-shadow:0 0 0 2px #6a4418,0 0 0 4px #e3bc66,0 0 0 5px #5a3a14,0 0 0 9px rgba(178,40,30,.35),0 4px 6px rgba(40,20,5,.45)}
 .node.here:after{content:"";position:absolute;left:50%;top:-16px;margin-left:-6px;border:6px solid transparent;border-top:9px solid #b3261b;filter:drop-shadow(0 1px 0 #3a0a06)}
@@ -413,15 +413,15 @@ function classify(A){const mid=(hero.x+EN.x)/2;let kind=null,tier=0;
  return{kind,tier}}
 function cast(g,ink,used){if(embMode){embMode=false;embPv=null;fading.push({g,t:0,em:1});castEmblem(g);return}const A=analyse(g);fading.push({g,t:0,el:ELEM});preview=null;
  if(A.len<6){const m=MINES.find(m=>Math.hypot(m.x-A.b[0],m.y-A.b[1])<m.r+6);if(m){hero.mp=Math.min(hero.maxmp,hero.mp+used);explodeMine(m);return}}
- const C=classify(A);if(C.miss)return miss(C.miss,A);const kind=C.kind,tier=C.tier;
- if(kind==='bolt'&&used<1){hero.mp=Math.max(0,hero.mp-(1-used));used=1}
+ const C=classify(A);if(C.miss)return miss(C.miss,A);const kind=C.kind,tier=C.tier;CASTK=kind;
+ if(kind==='bolt'&&used<3){if(hero.mp<3-used)return miss(L()?'Not enough MP…':'MPが足りない…',A);hero.mp-=3-used;used=3}
  // not enough MP: drop to the tier we can afford
  const B=curBook()[kind];
  // the more ink you laid down, the stronger (up to +60%)
- const boost=1+Math.min(0.6,ink/1200*0.6);
+ let boost=1+Math.min(0.6,ink/1200*0.6);const fat=fatigue(kind);boost*=fat;
  let name=B.names[tier];
- if(kind==='bolt'){const now=performance.now();combo=(now-lastTap<600)?combo+1:1;lastTap=now;if(combo>1)name+='×'+combo}
- shout(name+'！',false,'MP −'+Math.round(used));hero.cast=0.6;
+ if(kind==='bolt'){const now=performance.now();combo=(now-lastTap<600)?Math.min(3,combo+1):1;lastTap=now;if(combo>1)name+='×'+combo}
+ shout(name+'！',false,'MP −'+Math.round(used)+(fat<0.75?(L()?'  · dulled by repeats':'　同じ技で 効きが鈍っている'):''));hero.cast=0.6;
  if(ELEM==='thunder')ZT[kind](A,tier,boost);else if(XBOOK[ELEM])XT[kind](ELEM,A,tier,boost);else({bolt,jet,tor,meteor,wall,arrows,pillars,ring,snake,lob,wild,mine})[kind](A,tier,boost);
 }
 const pvEl=document.getElementById('pv');function previewLabel(t,c){if(pvEl.textContent!==t)pvEl.textContent=t;pvEl.style.color=c}
@@ -430,7 +430,7 @@ function miss(text,A){shout(text,true);for(let i=0;i<4;i++)smoke(A.b[0]+(R()-.5)
 
 const SP=[];let stopT=0,trauma=0,shakeT=0,flash=null;
 const FEEL=[{stop:0.03,trauma:0.2},{stop:0.07,trauma:0.5},{stop:0.12,trauma:0.9}];
-function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()));runHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
+function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()));runHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
  NUMS.push({n,x:EN.x+(R()-.5)*20,y:EN.y-EN.h-EN.lift-6,t:0,el:ELEM});
  if(feel){stopT=Math.max(stopT,feel.stop);trauma=Math.min(1,trauma+feel.trauma)}
  if(EN.hp<=0&&!EN.down){EN.down=1;if(runOwnsBattle()){runWin();return}setTimeout(()=>shout('やっつけた！'),300);winSnd();setTimeout(()=>{EN.hp=EN.maxhp;EN.down=0;EN.char=0;shout(ENNAME()+'が 起き上がった')},3000)}}
@@ -585,7 +585,7 @@ function stepEnemy(dt){
  stepMines(dt);if(ENTYPE==='goblin')stepGoblin(dt);else if(ENTYPE==='imp')stepImp(dt);
  if(ENTYPE==='slime'&&enemyAtk&&!EN.down){EN.moveT=(EN.moveT??2.5)-dt;if(EN.moveT<=0&&!EN.hop){EN.moveT=3.5+R()*2.5;EN.hop={x0:EN.x,x1:270+R()*100,t:0}}}
  if(EN.hop){EN.hop.t+=dt*enemySpd();const u=Math.min(1,EN.hop.t/0.55);EN.x=EN.hop.x0+(EN.hop.x1-EN.hop.x0)*u;EN.lift=Math.max(EN.lift,Math.sin(u*Math.PI)*14);if(u>=1){EN.hop=null;EN.squash=0.8}}
- if(ENTYPE==='slime'&&enemyAtk&&!EN.down){EN.spitT-=dt*enemySpd();if(EN.spitT<=0){EN.spitT=3+R()*1.4;EN.squash=-0.6;const sx=EN.x-14,sy=EN.y-16-EN.lift,tx=hero.x+4,ty=hero.y-14,T=1.1;
+ if(ENTYPE==='slime'&&enemyAtk&&!EN.down){EN.spitT-=dt*enemySpd();if(EN.spitT<=0){EN.spitT=2.4+R()*1.2;EN.squash=-0.6;const sx=EN.x-14,sy=EN.y-16-EN.lift,tx=hero.x+4,ty=hero.y-14,T=1.1;
   SHOTS.push({x:sx,y:sy,vx:(tx-sx)/T,vy:(ty-sy)/T-0.5*240*T,g:240});spitSnd()}}
  for(let i=SHOTS.length-1;i>=0;i--){const s=SHOTS[i];const px=s.x;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
   let blocked=false,bz=false;for(const w of SP)if(w.k==='wall'){const top=w.base-w.ht;if((((px-w.x)*(s.x-w.x)<=0)||Math.abs(s.x-w.x)<w.half+2)&&s.y>top-4&&s.y<w.base+2){blocked=true;if(w.elem)bz=w.elem}}
@@ -636,7 +636,7 @@ function render(tt){
   poly(R0*0.74,3,1,0.85,0);if(m.tier>=1)poly(R0*0.74,3,1,0.85,Math.PI/3);if(m.tier>=2)poly(R0*0.5,5,2,0.8,0);
   // a small bright core flickers when armed
   if(m.t>0.6){cx.fillStyle=`rgba(255,240,200,${0.6+0.4*pulse})`;cx.fillRect(Math.round(m.x)-1,Math.round(m.y),3,1)}}
- if(ENTYPE==='slime')drawSlime(ew,eh);else drawGoblin();stage3Grade();stage2Grade();drawWeak();
+ {const S=1.4,px=Math.round(EN.x),py=Math.round(EN.y);cx.save();cx.translate(px,py);cx.scale(S,S);cx.translate(-px,-py);if(ENTYPE==='slime')drawSlime(Math.round(ew/S),Math.round(eh/S));else drawGoblin();cx.restore()}stage3Grade();stage2Grade();drawWard();drawWeak();
  for(const s of SHOTS){const x=Math.round(s.x),y=Math.round(s.y);if(s.fire){cx.fillStyle='#4a1118';cx.fillRect(x-3,y-2,7,5);cx.fillRect(x-2,y-3,5,7);cx.fillStyle='#f2701f';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#ffe27a';cx.fillRect(x-1,y-1,3,3);if(R()<0.5)ember(s.x+3,s.y,30+R()*20,-10-R()*20,0.25);continue}cx.fillStyle='#123018';cx.fillRect(x-2,y-2,5,5);cx.fillStyle='#4fbf5a';cx.fillRect(x-1,y-1,3,3);cx.fillStyle='#d4f8c0';cx.fillRect(x-1,y-1,1,1)}
  // chalk lines
  cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=2;
@@ -998,7 +998,7 @@ function stepImp(dt){if(!EN.down)dt*=enemySpd();GOB.stunCD=Math.max(0,GOB.stunCD
    else if(e==='hit'){const sx=EN.x-12,sy=EN.y-16-EN.lift,tx2=hero.x+2,ty2=hero.y-14,d=Math.hypot(tx2-sx,ty2-sy),sp=120;SHOTS.push({x:sx,y:sy,vx:(tx2-sx)/d*sp,vy:(ty2-sy)/d*sp,g:0,fire:1});boltSnd()}}
   if(GOB.done){GOB.st='idle';gobPlay('idle','w')}return}
  gobPlay('idle','w');gobAnim(dt);
- if(enemyAtk){GOB.atkT-=dt;if(GOB.atkT<=0){GOB.atkT=2.6+R()*1.2;GOB.st='attack';gobPlay('attack','w',true)}}}
+ if(enemyAtk){GOB.atkT-=dt*ENSPD;if(GOB.atkT<=0){GOB.atkT=2.6+R()*1.2;GOB.st='attack';gobPlay('attack','w',true)}}}
 function drawGoblin(){const D=CUR(),A=D.A[GOB.anim][GOB.dir],f=A.f[Math.min(GOB.fi,A.f.length-1)];
  const im=EN.hit>0?D.W:(EN.zap>0&&((performance.now()/40)|0)%2?D.Z:D.T);if(!im)return;
  const x=Math.round(EN.x-24),y=Math.round(EN.y+1-EN.lift-39);cx.drawImage(im,f[0],f[1],48,48,x,y,48,48);
@@ -1007,9 +1007,9 @@ function drawGoblin(){const D=CUR(),A=D.A[GOB.anim][GOB.dir],f=A.f[Math.min(GOB.
 const WTXT=[];let weakCD=0;
 function weakMul(){if(ELEM!==WEAK[ENTYPE])return 1;if(weakCD<=0){WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-14,t:0});weakCD=0.6}return WEAKX}
 function drawWeak(){for(let i=WTXT.length-1;i>=0;i--){const w=WTXT[i];w.t+=1/60;if(w.t>0.9){WTXT.splice(i,1);continue}const k=w.t/0.9,y=Math.round(w.y-k*10);
- cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.fillStyle='#1a0e04';cx.fillText('弱点！',Math.round(w.x)+1,y+1);cx.fillStyle=k<0.2?'#ffffff':'#ffe27a';cx.fillText('弱点！',Math.round(w.x),y);cx.textAlign='left'}weakCD-=1/60}
-function setEnemy(type){ENTYPE=type;EN.x=330;EN.y=176;EN.lift=0;EN.hop=null;EN.down=0;EN.char=0;EN.squash=0;SHOTS.length=0;MINES.length=0;
- if(type==='goblin'){EN.w=18;EN.h=30;EN.maxhp=EN.hp=120}else if(type==='imp'){EN.w=22;EN.h=24;EN.maxhp=EN.hp=90;EN.y=GOB.fly}else{EN.w=40;EN.h=28;EN.maxhp=EN.hp=150}
+ cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.fillStyle='#1a0e04';const wt=w.txt||(L()?'Weak!':'弱点！');cx.fillText(wt,Math.round(w.x)+1,y+1);cx.fillStyle=k<0.2?'#ffffff':(w.txt?'#bfe8ff':'#ffe27a');cx.fillText(wt,Math.round(w.x),y);cx.textAlign='left'}weakCD-=1/60}
+function setEnemy(type){ENTYPE=type;if(window.WARD){WARD.up=false;WARD.t=2.5}EN.x=330;EN.y=176;EN.lift=0;EN.hop=null;EN.down=0;EN.char=0;EN.squash=0;SHOTS.length=0;MINES.length=0;
+ if(type==='goblin'){EN.w=18;EN.h=30;EN.maxhp=EN.hp=120}else if(type==='imp'){EN.w=22;EN.h=24;EN.maxhp=EN.hp=90;EN.y=GOB.fly}else{EN.w=40;EN.h=28;EN.maxhp=EN.hp=150}EN.w=Math.round(EN.w*1.4);EN.h=Math.round(EN.h*1.4);
  GOB.st='idle';GOB.t=0;GOB.stun=0;GOB.atkT=2.2;gobPlay('idle','w',true)}
 const clubSnd=()=>{nz(0.25,'lowpass',700,120,0.5,0.6,0.005);tone(110,45,0.2,0.35)};
 
@@ -1594,7 +1594,14 @@ const runOwnsBattle=()=>!!(RUN&&RUN.on&&SCENE==='battle');
 function dmgMul(){if(!runOwnsBattle())return 1;const m=RUN.mods;let k=m.pow*(m.el[ELEM]||1);if(hero.hp<=hero.maxhp*0.3)k*=m.last;return k}
 const inkMul=()=>runOwnsBattle()?RUN.mods.ink:1;
 const regenMul=()=>runOwnsBattle()?RUN.mods.regen:1;
-const enDmg=n=>runOwnsBattle()?Math.max(1,Math.round(n*RUN.edmg*dk().dmg)):n;
+const enDmg=n=>runOwnsBattle()?Math.max(1,Math.round(n*1.05*RUN.edmg*dk().dmg)):n;
+// the same technique over and over gets dulled (taps wear off fastest); variety keeps full power. recovers in about 2 seconds
+const FAT={};function fatigue(k){const f=Math.max(k==='bolt'?0.25:0.3,1-(FAT[k]||0));FAT[k]=(FAT[k]||0)+0.3;return f}
+// emblems learned during floor 1
+const ELORDER=['thunder','ice','water','wind'];
+const EMB={thunder:[['雷','右下の円に 縦のジグザグ'],['Thunder','a vertical zigzag in the circle']],ice:[['氷','右下の円に 3本の線を交差（＊）'],['Ice','three crossing lines (*) in the circle']],
+ water:[['水','右下の円に 横の波線'],['Water','a horizontal wave in the circle']],wind:[['風','右下の円に うず巻き'],['Wind','a spiral in the circle']]};
+function applyUnlock(){const u=RUN&&RUN.on?RUN.unlock||['fire','thunder','ice','water','wind']:['fire','thunder','ice','water','wind'];for(const k in UNLOCK)UNLOCK[k]=u.includes(k)?1:0;if(!UNLOCK[ELEM])ELEM='fire'}
 function runHit(n){if(runOwnsBattle())RUN.stats.best=Math.max(RUN.stats.best,n)}
 
 // ---------- the run ----------
@@ -1602,23 +1609,24 @@ function baseMods(){return {mp:0,hp:0,regen:1,ink:1,weak:0,echo:0,pow:1,last:1,d
 function recompute(){const m=baseMods();if(RUN.charm)CHB[RUN.charm].ap(m);RUN.scrolls.forEach(id=>SCRB[id].ap(m));m.hp+=RUN.bonus.hp;m.mp+=RUN.bonus.mp;m.pow+=RUN.bonus.pow;
  RUN.mods=m;RUN.maxhp=100+m.hp;RUN.maxmp=100+m.mp;WEAKX=1.5+m.weak}
 function newRun(charm){RUN={on:true,v:2,floor:1,step:0,pos:null,map:null,hp:100,maxhp:100,maxmp:100,gold:20,charm,scrolls:[],bonus:{hp:0,mp:0,pow:0},
- diff:SET.diff,stats:{kills:0,best:0,time:0}};recompute();RUN.hp=RUN.maxhp;if(CHB[charm].start)CHB[charm].start(RUN);RUN.map=genMap(1)}
+ diff:SET.diff,unlock:['fire'],stats:{kills:0,best:0,time:0}};recompute();RUN.hp=RUN.maxhp;if(CHB[charm].start)CHB[charm].start(RUN);RUN.map=genMap(1)}
 function heal(f){const h=Math.min(RUN.maxhp-RUN.hp,Math.round(RUN.maxhp*f));RUN.hp+=h;return h}
 function addScroll(id){RUN.scrolls.push(id);const s=SCRB[id];recompute();if(s.now)s.now();RUN.hp=Math.min(RUN.hp,RUN.maxhp)}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(R()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function roll(n,w){const out=[];let guard=0;while(out.length<n&&guard++<200){let x=R()*(w[0]+w[1]+w[2]),r=x<w[0]?0:x<w[0]+w[1]?1:2;const pool=SCR.filter(s=>s.r===r&&!out.includes(s));if(pool.length)out.push(pool[(R()*pool.length)|0])}return out}
 
 // map: 7 columns from left (entrance) to right (boss), 3 lanes; stairs after the boss lead to the next floor
-const POOL=[null,['battle','battle','event'],['battle','event','elite'],['elite','battle','event'],['shop','event','rest'],['rest','battle','elite']];
+const LAST=10,BOSSID=LAST+'-1';
+const POOL=[null,['battle','battle','event'],['battle','event','battle'],['elite','battle','event'],['shop','event','battle'],['rest','battle','event'],['elite','battle','event'],['battle','event','shop'],['battle','elite','event'],['rest','rest','battle']];
 function genMap(fl){const nodes=[],edges=[];const add=(c,r,t)=>{const n={id:c+'-'+r,c,r,t};nodes.push(n);return n};
  add(0,1,'battle');
- for(let c=1;c<=5;c++){let rows=[0,1,2];if(c!==4&&R()<0.4)rows.splice((R()*3)|0,1);const types=shuffle(POOL[c].slice());if(c===5&&rows.length<3)types.sort((a,b)=>(b==='rest')-(a==='rest'));
+ for(let c=1;c<LAST;c++){let rows=[0,1,2];if(c!==4&&c!==LAST-1&&R()<0.4)rows.splice((R()*3)|0,1);const types=shuffle(POOL[c].slice());if((c===5||c===LAST-1)&&rows.length<3)types.sort((a,b)=>(b==='rest')-(a==='rest'));
   if(fl===1&&c<=2)for(let i=0;i<types.length;i++)if(types[i]==='elite')types[i]='battle';
   rows.forEach((r,i)=>add(c,r,types[i]))}
- add(6,1,'boss');
+ add(LAST,1,'boss');
  const col=c=>nodes.filter(n=>n.c===c);
- for(let c=0;c<6;c++){const A=col(c),B=col(c+1);
-  for(const a of A)for(const b of B)if(c+1===6||c===0||Math.abs(a.r-b.r)<=1)edges.push([a.id,b.id]);
+ for(let c=0;c<LAST;c++){const A=col(c),B=col(c+1);
+  for(const a of A)for(const b of B)if(c+1===LAST||c===0||Math.abs(a.r-b.r)<=1)edges.push([a.id,b.id]);
   for(const b of B)if(!edges.some(e=>e[1]===b.id)){const a=A.slice().sort((p,q)=>Math.abs(p.r-b.r)-Math.abs(q.r-b.r))[0];edges.push([a.id,b.id])}
   for(const a of A)if(!edges.some(e=>e[0]===a.id)){const b=B.slice().sort((p,q)=>Math.abs(p.r-a.r)-Math.abs(q.r-a.r))[0];edges.push([a.id,b.id])}}
  return {nodes,edges,path:[]}}
@@ -1686,15 +1694,15 @@ function renderPrep(same){const cards=prepOffer.map(c=>`<button class="card${pre
  <div class="foot" style="margin-top:12px"><button class="ib" data-a="hub">${tr('back')}</button><button class="ib" data-a="depart"${prepPick?'':' aria-disabled="true"'}>${tr('depart')}</button></div></div></div>`,{same})}
 
 // ---------- the map (left → right; the stairs at the far right lead down) ----------
-const NX=c=>6+c*13.6,NY=r=>[22,52,82][r];
+const NX=c=>5+c*8.7,NY=r=>[22,52,82][r];
 function showMap(){SCENE='map';saveRun();stage3(RUN.floor===3);stage2(RUN.floor===2);const m=RUN.map,next=reachable();
  const P=id=>{const n=nodeById(id);return [NX(n.c),NY(n.r)+((n.c*7+n.r*3)%5-2)]};
  const onPath=(a,b)=>{const i=m.path.indexOf(a);return i>=0&&m.path[i+1]===b};
  const lines=m.edges.map(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b),on=onPath(a,b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#2a1a12':'#9a8466'}" stroke-width="${on?3:2}" ${on?'':'stroke-dasharray="4 6"'} vector-effect="non-scaling-stroke"/>`}).join('')
-  +(()=>{const [x,y]=P('6-1');return `<line x1="${x}" y1="${y}" x2="96" y2="${y}" stroke="#9a8466" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>`})();
+  +(()=>{const [x,y]=P(BOSSID);return `<line x1="${x}" y1="${y}" x2="96" y2="${y}" stroke="#9a8466" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>`})();
  const nodes=m.nodes.map(n=>{const [x,y]=P(n.id);const cls=['node',n.t==='boss'?'boss':'',m.path.includes(n.id)&&n.id!==RUN.pos?'past':'',n.id===RUN.pos?'here':'',next.includes(n.id)?'next':''].join(' ');
   return `<button class="${cls}" style="left:${x}%;top:${y}%" data-a="node" data-id="${n.id}" aria-label="${tr('nodes')[n.t]}">${img(n.t)}</button>`}).join('');
- const stairs=`<div class="node stairs" style="left:96%;top:${P('6-1')[1]}%;cursor:default">${img('stairs')}</div>`;
+ const stairs=`<div class="node stairs" style="left:96%;top:${P(BOSSID)[1]}%;cursor:default">${img('stairs')}</div>`;
  const leg=['battle','elite','event','shop','rest','boss'].map(t=>`<span>${img(t)}${tr('nodes')[t]}</span>`).join('');
  show(`<div class="book"><div class="spread"><div class="maphead"><p class="h">${RUN.floor}　${tr('floors')[RUN.floor-1]}</p>
   <div class="stat"><span>HP <b>${RUN.hp}/${RUN.maxhp}</b></span><span>${tr('gold')} <b>${RUN.gold}</b></span><span>${tr('scrolls')} <b>${RUN.scrolls.length}</b></span></div></div>
@@ -1705,20 +1713,25 @@ function enterNode(id){const n=nodeById(id);RUN.pos=id;RUN.map.path.push(id);RUN
 
 // ---------- battle ----------
 function clearField(){SP.length=0;SHOTS.length=0;MINES.length=0;NUMS.length=0;if(typeof XS!=='undefined'){XS.length=0;XP.length=0;XG.length=0}heat.fill(0);if(typeof CRATERS!=='undefined')CRATERS.length=0}
+function scaleFoe(kind,fl){const K=kind==='elite'?2.0:kind==='boss'?3.4:1;EN.maxhp=EN.hp=Math.round(EN.maxhp*1.5*(1+0.3*(fl-1))*K*dk().hp)}
+function setLbl(){const b=RUN.battle;rhud.querySelector('.lbl').innerHTML=`<b>${RUN.floor}-${RUN.step}</b>　${b.name}${b.waves>1?`　<b>${b.wave}/${b.waves}</b>`:''}`}
+function nextWave(){const b=RUN.battle;b.wave++;const type=['slime','goblin','imp'][(R()*3)|0];b.name=FOE[type][L()];SHOTS.length=0;MINES.length=0;setEnemy(type);SL.forEach((c,i)=>c.splice(0,3,...SL0[i]));scaleFoe('battle',RUN.floor);
+ SCENE='battle';enemyAtk=true;setLbl();shout(tr('appear',b.name),false,`${b.wave}/${b.waves}`);us('open')}
 function startBattle(kind){const fl=RUN.floor,F=FLOORS[fl-1];let type,name,pal=null;
  if(kind==='boss'){const b=F.boss[(R()*F.boss.length)|0];type=b[0];name=b[1+L()];pal=b[3]}
  else if(kind==='elite'){const e=F.elite[(R()*F.elite.length)|0];type=e[0];name=e[1+L()]}
  else{type=['slime','goblin','imp'][(R()*3)|0];name=FOE[type][L()]}
  clearField();setEnemy(type);SL.forEach((c,i)=>c.splice(0,3,...(pal?hex(SLPAL[pal][i]):SL0[i])));
  if(kind==='boss'&&type==='slime'){EN.w=66;EN.h=46}else if(kind==='elite'&&type==='slime'){EN.w=48;EN.h=34}
- const K=kind==='elite'?1.8:kind==='boss'?3.4:1;EN.maxhp=EN.hp=Math.round(EN.maxhp*(1+0.4*(fl-1))*K*dk().hp);
- ENSPD=(1+0.1*(fl-1))*(kind==='elite'?1.2:kind==='boss'?1.15:1)*dk().spd;RUN.edmg=(1+0.25*(fl-1))*(kind==='elite'?1.2:kind==='boss'?1.3:1);
+ scaleFoe(kind,fl);
+ ENSPD=1.15*(1+0.1*(fl-1))*(kind==='elite'?1.2:kind==='boss'?1.15:1)*dk().spd;RUN.edmg=(1+0.2*(fl-1))*(kind==='elite'?1.15:kind==='boss'?1.1:1);
  hero.maxhp=RUN.maxhp;hero.hp=RUN.hp;hero.maxmp=RUN.maxmp;hero.mp=hero.maxmp;hero.down=0;hero.burn=0;hero.hit=0;
- RUN.battle={kind,name,pal};stage3(fl===3);stage2(fl===2);if(fl===3&&kind==='boss'&&pal==='white')setTimeout(()=>{if(SCENE==='battle')stage3Sun(true)},900);SCENE='battle';PAUSED=false;hideUI();hudEl.style.display='none';help.classList.add('hide');enemyAtk=true;
- rhud.classList.add('on');rhud.querySelector('.lbl').innerHTML=`<b>${fl}-${RUN.step}</b>　${name}`;
+ applyUnlock();RUN.battle={kind,name,pal,wave:1,waves:kind==='battle'?(fl<3?2:3):1};stage3(fl===3);stage2(fl===2);if(fl===3&&kind==='boss'&&pal==='white')setTimeout(()=>{if(SCENE==='battle')stage3Sun(true)},900);SCENE='battle';PAUSED=false;hideUI();hudEl.style.display='none';help.classList.add('hide');enemyAtk=true;
+ rhud.classList.add('on');setLbl();
  const bb=rhud.querySelector('.bb');bb.style.display=kind==='battle'?'none':'block';bb.className='bb'+(kind==='elite'?' elite':'');bb.querySelector('span').textContent=name;
  shout(tr('appear',name),false,kind==='boss'?tr('nodes').boss:kind==='elite'?tr('nodes').elite:undefined);us('open')}
-function runWin(){if(RUN.battle.kind==='boss'&&RUN.battle.pal==='dark'&&!RUN.battle.p2){darkPhase2();return}winSnd();SCENE='after';enemyAtk=false;SHOTS.length=0;RUN.stats.kills++;RUN.hp=Math.min(hero.maxhp,hero.hp+RUN.mods.echo);setTimeout(()=>shout(tr('win')),250);
+function runWin(){if(RUN.battle.wave<RUN.battle.waves){winSnd();SCENE='after';enemyAtk=false;SHOTS.length=0;RUN.stats.kills++;setTimeout(()=>shout(L()?'Next one…':'まだ来る…'),250);setTimeout(nextWave,1300);return}if(RUN.battle.kind==='boss'&&RUN.battle.pal==='dark'&&!RUN.battle.p2){darkPhase2();return}winSnd();SCENE='after';enemyAtk=false;SHOTS.length=0;RUN.stats.kills++;RUN.newEl=null;if(!RUN.unlock)RUN.unlock=['fire','thunder','ice','water','wind'];
+ if(RUN.floor===1&&RUN.unlock.length<5){RUN.newEl=ELORDER[RUN.unlock.length-1];RUN.unlock.push(RUN.newEl)}if(RUN.battle.kind==='boss'&&RUN.floor===1)RUN.unlock=['fire'].concat(ELORDER);RUN.hp=Math.min(hero.maxhp,hero.hp+RUN.mods.echo);setTimeout(()=>shout(tr('win')),250);
  const kind=RUN.battle.kind;const g=kind==='boss'?45+((R()*16)|0):kind==='elite'?25+((R()*11)|0):10+((R()*9)|0);RUN.gold+=g;
  setTimeout(()=>{rhud.classList.remove('on');showReward(kind,g)},1500)}
 function runLose(){SCENE='after';enemyAtk=false;setTimeout(()=>shout(tr('lose'),true),200);RUN.hp=0;setTimeout(()=>{rhud.classList.remove('on');endRun(false)},2000)}
@@ -1732,7 +1745,8 @@ function darkPhase2(){const b=RUN.battle;b.p2=1;SCENE='after';enemyAtk=false;SHO
 let offer=[];
 function showReward(kind,g){SCENE='reward';offer=roll(3,kind==='boss'?[0,40,60]:kind==='elite'?[0,75,25]:[64,30,6]);us('gift');
  const cards=offer.map(s=>`<button class="card${s.r===1?' rare':s.r===2?' gold':''}" data-a="take" data-id="${s.id}"><span class="band"></span><span class="rr">${tr('rar')[s.r]}</span><span class="nm">${nm(s)[0]}</span><span class="ef">${nm(s)[1]}</span></button>`).join('');
- show(`<div class="book"><div class="spread"><p class="h">${tr('spoils')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${tr('spoilsS')}</small></p><div class="cards">${cards}</div>
+ const ne=RUN.newEl?EMB[RUN.newEl][L()]:null;
+ show(`<div class="book"><div class="spread"><p class="h">${tr('spoils')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${tr('spoilsS')}${ne?`<br><span class="red">${L()?'New emblem: ':'新しい紋章を覚えた：'}${ne[0]}</span>　${ne[1]}`:''}</small></p><div class="cards">${cards}</div>
  <div class="foot" style="margin-top:12px"><button class="ib" data-a="skip">${tr('skip',10)}</button></div></div></div>`)}
 function afterReward(){if(RUN.battle&&RUN.battle.kind==='boss')showFloorClear();else showMap()}
 
@@ -1785,7 +1799,7 @@ function showRecords(){SCENE='records';const rec=LS.get('iw_rec',{runs:0,clears:
 let recBack='hub';
 
 // ---------- practice room (the old test page) ----------
-function showPractice(){stage3(false);stage2(false);SCENE='practice';RUN=null;hideUI();clearField();setEnemy('slime');SL.forEach((c,i)=>c.splice(0,3,...SL0[i]));ENSPD=1;hero.maxhp=hero.hp=100;hero.maxmp=hero.mp=100;hero.down=0;WEAKX=1.5;
+function showPractice(){for(const k in UNLOCK)UNLOCK[k]=1;stage3(false);stage2(false);SCENE='practice';RUN=null;hideUI();clearField();setEnemy('slime');SL.forEach((c,i)=>c.splice(0,3,...SL0[i]));ENSPD=1;hero.maxhp=hero.hp=100;hero.maxmp=hero.mp=100;hero.down=0;WEAKX=1.5;
  hudEl.style.display='';help.classList.remove('hide');enemyAtk=bAtk.getAttribute('aria-pressed')==='true';us('open')}
 const bHub=document.createElement('button');bHub.className='btn';bHub.innerHTML='‹<small>'+tr('hub')+'</small>';bHub.onclick=()=>{us('back');showHub()};hudEl.prepend(bHub);
 bHub.addEventListener('pointerdown',()=>bHub.classList.add('down'));
@@ -1859,7 +1873,7 @@ rhud.addEventListener('click',e=>{if(e.target.closest('[data-a="pause"]'))openSe
 addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p'||e.key==='P')&&(SCENE==='battle'||setOpen)){setOpen?closeSettings():openSettings()}});
 
 // ---------- per-frame: time, boss bar, calmer flashes ----------
-function runTick(dt){if(RUN&&RUN.on&&!PAUSED&&SCENE!=='title')RUN.stats.time+=dt;if(SET.lowFlash&&flash)flash=null;
+function runTick(dt){if(WARD)wardTick(dt);for(const k in FAT)FAT[k]=Math.max(0,FAT[k]-dt*0.3);if(RUN&&RUN.on&&!PAUSED&&SCENE!=='title')RUN.stats.time+=dt;if(SET.lowFlash&&flash)flash=null;
  if(SCENE==='battle'&&RUN&&RUN.battle&&RUN.battle.kind!=='battle'){rhud.querySelector('.bb u').style.width=Math.max(0,100*EN.hp/EN.maxhp)+'%'}}
 // floors 2 and 3 tint the dungeon (cold blue-green caves, then the deep blue starfall cavern) — stand-in until their own art
 function floorTint(){if(S3.on||S2.on)return;const fl=RUN&&RUN.on?RUN.floor:1;if(fl<2)return;cx.save();cx.globalCompositeOperation='multiply';cx.fillStyle=fl===2?'rgb(120,190,185)':'rgb(64,86,168)';cx.fillRect(-BGM-8,-10,W+BGM*2+16,H+20);cx.restore()}
@@ -1873,7 +1887,21 @@ hudEl.style.display='none';help.classList.add('hide');showTitle();
 // dev shortcuts: #f3 = floor 3 map, #dawn = floor 3 dark boss (the sunrise switch)
 if(location.hash==='#f2'){newRun('cloak');RUN.floor=2;RUN.map=genMap(2);RUN.pos=null;showMap()}
 if(location.hash==='#f3'||location.hash==='#dawn'){newRun('cloak');RUN.floor=3;RUN.map=genMap(3);RUN.pos=null;showMap();
- if(location.hash==='#dawn'){FLOORS[2].boss=[FLOORS[2].boss[1]];RUN.pos=RUN.map.nodes.find(n=>n.c===5).id;RUN.step=6;enterNode('6-1')}}
+ if(location.hash==='#dawn'){FLOORS[2].boss=[FLOORS[2].boss[1]];RUN.pos=RUN.map.nodes.find(n=>n.c===LAST-1).id;RUN.step=LAST;enterNode(BOSSID)}}
+// 障壁（ward）: in run battles the foe raises a ward now and then. Taps barely scratch it; any drawn spell shatters it.
+// Purpose: tapping alone can't carry a fight — drawing is the answer the game asks for.
+var CASTK='',WARD={up:false,t:2.5,seen:false,br:0};
+function wardOn(){return runOwnsBattle()&&SCENE==='battle'&&!EN.down}
+function wardTick(dt){if(!wardOn()){WARD.up=false;return}WARD.br=Math.max(0,WARD.br-dt);if(WARD.up)return;WARD.t-=dt;
+ if(WARD.t<=0){WARD.up=true;if(!WARD.seen){WARD.seen=true;shout(L()?'A ward!':'障壁！',false,L()?'Taps barely scratch it — draw a spell to break it':'タップはほぼ効かない　描いた魔法で割れる')}}}
+function wardMul(){if(!WARD||!wardOn()||!WARD.up)return WARD.br>0?1.25:1;
+ if(CASTK==='bolt')return 0.2;
+ WARD.up=false;WARD.br=1.6;const fl=RUN.floor||1;WARD.t=Math.max(3.2,6.5-fl*0.8)+R()*2.5;
+ WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-24,t:0,txt:L()?'BREAK!':'ブレイク！'});try{sfxBreak()}catch(e){}return 1.25}
+function sfxBreak(){if(!window.AC||!AC)return}
+function drawWard(){if(!WARD||!WARD.up||!wardOn())return;const t=performance.now()/1000,cxp=Math.round(EN.x),cyp=Math.round(EN.y-EN.h/2-EN.lift),rx=Math.round(EN.w/2+12),ry=Math.round(EN.h/2+12);
+ cx.save();cx.globalAlpha=0.55+0.2*Math.sin(t*4);cx.strokeStyle='#bfe8ff';cx.lineWidth=2;cx.setLineDash([5,4]);cx.lineDashOffset=-t*20;
+ cx.beginPath();cx.ellipse(cxp,cyp,rx,ry,0,0,Math.PI*2);cx.stroke();cx.setLineDash([]);cx.globalAlpha=0.12;cx.fillStyle='#bfe8ff';cx.fill();cx.restore()}
 
 </script>
 </body>
