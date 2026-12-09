@@ -480,6 +480,28 @@ ruby{ruby-align:center}
 #intro .ihint{margin:8px auto 0;font:14px/1.5 "Zen Antique Soft",serif;color:#ffd890;max-width:min(92vw,30em)}
 
 .card img.relic.tk{width:48px;height:48px;margin:2px 0 2px}
+
+.cat .spk{cursor:pointer;border-radius:4px;padding:2px 3px;transition:background .12s}.cat .spk:hover{background:rgba(227,188,102,.08)}.cat .spk.down{background:rgba(227,188,102,.16);transform:scale(.97)}
+#demo{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(8,5,12,.62);padding:12px}
+#demo.on{display:flex}
+#demo .dcard{position:relative;width:min(560px,94vw);max-height:92vh;overflow:auto;background:linear-gradient(rgba(20,14,30,.97),rgba(10,7,16,.98));color:#e8d8b4;border-radius:4px;padding:14px 16px 12px;box-shadow:inset 0 0 0 1px #c99a48,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(227,188,102,.3),0 10px 30px rgba(0,0,0,.6)}
+#demo .dx{position:absolute;right:6px;top:4px;width:40px;height:40px;border:0;background:none;color:#e3bc66;font-size:24px;cursor:pointer}
+#demo .dh{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:normal 22px/1.3 "Zen Antique",serif;color:var(--ec)}
+#demo .dh img{width:48px;height:48px;image-rendering:pixelated}#demo .dh rt{font-size:.45em;color:#d8c49a}
+#demo .dtabs{display:flex;gap:6px}
+#demo .dtabs button{flex:1 1 0;min-width:0;min-height:44px;padding:6px;border:1px solid rgba(227,188,102,.35);background:rgba(0,0,0,.25);color:#d8c49a;border-radius:3px;font:12px/1.35 "Zen Antique Soft",serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+#demo .dtabs button.on{border-color:var(--ec);color:#fff3d6;background:rgba(227,188,102,.12)}
+#demo .lv{display:inline-flex;gap:5px}#demo .lv i{width:6px;height:6px;transform:rotate(45deg);box-shadow:0 0 0 1px #8a6a3a;display:block}#demo .lv i.on{background:var(--ec);box-shadow:0 0 4px var(--ec)}
+#demo svg.demo{display:block;width:100%;height:auto;max-height:40vh;margin:10px 0 4px;background:rgba(0,0,0,.25);border-radius:3px}
+#demo svg .gl{stroke:#e8d8b4;opacity:.35;stroke-width:.6;fill:none}#demo svg .me{fill:none;stroke:#e8d8b4;stroke-width:1.1;opacity:.75}#demo svg .me circle{fill:#e8d8b4}#demo svg .fo{fill:#e8d8b4;opacity:.45}
+#demo svg .dl{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:dl var(--dd) linear var(--dl) forwards}
+@keyframes dl{to{stroke-dashoffset:0}}
+#demo svg .pen{fill:#fff}
+#demo svg .tap{fill:none;stroke:#fff;stroke-width:1.2;animation:tap 1s ease-out infinite}@keyframes tap{0%{r:1;opacity:1}100%{r:9;opacity:0}}
+#demo .dn{margin:2px 0 8px;font-size:12px;color:#b8a27a}
+#demo .dfoot{display:flex;justify-content:flex-end}
+#quest{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);transform:translateX(-50%);z-index:30;display:none;max-width:min(560px,66vw);padding:6px 14px;border-radius:3px;background:rgba(10,7,16,.82);box-shadow:inset 0 0 0 1px #c99a48;color:#f4e6c8;text-align:center}
+#quest.on{display:block}#quest small{display:block;font-size:11px;color:#e3bc66}#quest b{font:normal 13px/1.45 "Zen Antique Soft",serif}#quest button{margin-left:10px;min-height:32px;padding:4px 10px;border:1px solid #c99a48;background:none;color:#e3bc66;border-radius:3px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -1198,7 +1220,7 @@ function zsmall(){if(SPX.play('thunder','small'))return;nz(0.07,'highpass',4200,
 function zbuzz(d,t){if(SPX.play('thunder','buzz',d,t))return;nz(d,'bandpass',1800,2600,0.05,0.22+t*0.06,0.04,3);tone(110,118,d,0.05+t*0.02,'sawtooth')}
 function zrumble(d){if(SPX.play('thunder','rumble',d))return;nz(d,'lowpass',120,60,0.05,0.4,d*0.6)}
 function zboom(t){if(SPX.play('thunder','boom',t))return;zcrack(Math.min(2,t+1));nz(1+t*0.4,'lowpass',400,50,0.4,0.6+t*0.15,0.02)}
-function switchSnd(el){SPX.swap(el);return;tone(392,784,0.16,0.14,'triangle');setTimeout(()=>tone(587,1175,0.2,0.12,'triangle'),90);if(el==='thunder')zsmall();else nz(0.3,'lowpass',600,1500,0.05,0.3,0.05)}
+function switchSnd(el){SPX.swap(el);questEv('swap');return;tone(392,784,0.16,0.14,'triangle');setTimeout(()=>tone(587,1175,0.2,0.12,'triangle'),90);if(el==='thunder')zsmall();else nz(0.3,'lowpass',600,1500,0.05,0.3,0.05)}
 function lockSnd(){SPX.nope();return;tone(220,200,0.07,0.15,'square');setTimeout(()=>tone(196,180,0.09,0.12,'square'),90)}
 
 // ===================== 敵: SpriteKilnで作ったドット絵の敵（ゴブリン・インプ） =====================
@@ -1526,7 +1548,7 @@ const boomSnd=t=>SPX.play('fire','boom',t);
 const wallSnd=t=>SPX.play('fire','wall',t);
 const fizzleSnd=()=>SPX.fizzle();
 const spitSnd=()=>{SPX.foe('spit');tell('lob')};
-const sizzleSnd=()=>SPX.foe('blocked');
+const sizzleSnd=()=>{SPX.foe('blocked');questEv('block')};
 const ouchSnd=()=>{};
 const winSnd=()=>SPX.flow('wave');
 function ui(kind){nz(0.02,'bandpass',1400,1500,0.3,0.35,0.002,2);const t={on:[294,440],off:[330,247]}[kind];if(t)tone(t[0],t[1],0.12,0.1,'triangle')}
@@ -2487,9 +2509,9 @@ function catalog(){const b=LS.get('iw_book',{}),e=BKEL.find(x=>x[0]===BKTAB),col
  for(const k in b)for(const q in b[k])got+=b[k][q];
  const tabs=BKEL.map(([k,j,en,c])=>`<button class="eltab${k===BKTAB?' on':''}" data-a="booktab" data-e="${k}" style="--ec:${c}">${L()?en[0]:j}</button>`).join('');
  const rows=BKGRP.map(([g,gn,list])=>`<div class="grp">${bkScene(g)}<span class="gn">${gn[L()]}</span><span class="gl2">${list.map(([k,h])=>{let N=['?'];try{N=bookOf(BKTAB)[k].names}catch(e){}
-  return `<span class="spk"><span class="tiers">${N.map((nm,t)=>`<span class="sp"><span class="ico"><img alt="" class="spi" src="${RELIC['sp_'+k+'_'+BKTAB+'_'+t]}"><span class="lv">${[0,1,2].map(q=>`<i class="${q<=t?'on':''}"></i>`).join('')}</span></span>${(!L()&&SPKANA[nm]&&SPKANA[nm][0])?`<small class="kn">${SPKANA[nm][0]}</small>`:''}<b>${L()?spNameH(nm):esc(nm)}</b></span>`).join('')}</span><small class="hw">${h[L()]}</small></span>`}).join('')}</span></div>`).join('');
+  return `<span class="spk" data-a="demo" data-k="${k}"><span class="tiers">${N.map((nm,t)=>`<span class="sp"><span class="ico"><img alt="" class="spi" src="${RELIC['sp_'+k+'_'+BKTAB+'_'+t]}"><span class="lv">${[0,1,2].map(q=>`<i class="${q<=t?'on':''}"></i>`).join('')}</span></span>${(!L()&&SPKANA[nm]&&SPKANA[nm][0])?`<small class="kn">${SPKANA[nm][0]}</small>`:''}<b>${L()?spNameH(nm):esc(nm)}</b></span>`).join('')}</span><small class="hw">${h[L()]}</small></span>`}).join('')}</span></div>`).join('');
  return `<div class="cat" style="--ec:${col}"><p class="h">${L()?'Spell Catalog':'魔法の目録'}<small>${L()?'Where you draw decides the spell':'どこに、どう描くかで魔法が決まる'}</small></p><div class="eltabs">${tabs}</div><div class="slist">${rows}</div><p class="spn">${L()?'Swipe · Draw bigger for more power':'横にスワイプ　｜　大きく描くほど強い'}</p></div>`}
-function showHub(same){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.get('iw_run',null);const has=sv&&sv.on&&sv.v===2;
+function showHub(same){{const q=document.getElementById('quest');if(q)q.className=''}stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.get('iw_run',null);const has=sv&&sv.on&&sv.v===2;
  const rec=LS.get('iw_rec',{runs:0,clears:0,list:[]}),best=rec.list.reduce((m,r)=>Math.max(m,r.floor||0),0),news=LS.get('iw_news',[]);
  let top;
  if(has){const rel=(sv.relics||[sv.charm]).filter(Boolean),un=sv.unlock||['fire'];
@@ -2559,13 +2581,13 @@ function nextWave(){const b=RUN.battle;b.wave++;const type=(b.roster&&b.roster[b
 function startBattle(kind){const fl=RUN.floor,F=FLOORS[fl-1];let type,name,pal=null;
  if(kind==='boss'){const b=F.boss[(R()*F.boss.length)|0];type=b[0];name=b[1+L()];pal=b[3]}
  else if(kind==='elite'){const e=F.elite[(R()*F.elite.length)|0];type=e[0];name=e[1+L()]}
- else{type=['slime','goblin','imp'][(R()*3)|0];name=FOE[type][L()]}
+ else{RUN.tut=RUN.tut||0;type=fl===1&&RUN.tut<3?['slime','goblin','imp'][RUN.tut]:['slime','goblin','imp'][(R()*3)|0];name=FOE[type][L()]}
  clearField();setEnemy(type);SL.forEach((c,i)=>c.splice(0,3,...(pal?hex(SLPAL[pal][i]):SL0[i])));
  if(kind==='boss'&&type==='slime'){EN.w=66;EN.h=46}else if(kind==='elite'&&type==='slime'){EN.w=48;EN.h=34}
  scaleFoe(kind,fl);
  ENSPD=1.15*(1+0.1*(fl-1))*(kind==='elite'?1.2:kind==='boss'?1.15:1)*dk().spd*(RUN.mods.espd||1);RUN.edmg=(1+0.2*(fl-1))*(kind==='elite'?1.15:kind==='boss'?1.1:1);
  hero.maxhp=RUN.maxhp;hero.hp=RUN.hp;hero.maxmp=RUN.maxmp;hero.mp=hero.maxmp;hero.down=0;hero.burn=0;hero.hit=0;
- applyUnlock();RUN.battle={kind,name,pal,wave:1,waves:kind==='battle'?(fl<3?2:3):1};{const b=RUN.battle;b.roster=[type];for(let i=1;i<b.waves;i++)b.roster.push(['slime','goblin','imp'][(R()*3)|0])}stage3(fl===3);stage2(fl===2);if(fl===3&&kind==='boss'&&pal==='white')setTimeout(()=>{if(SCENE==='battle')stage3Sun(true)},900);SCENE='battle';PAUSED=false;hideUI();hudEl.style.display='none';help.classList.add('hide');enemyAtk=true;
+ applyUnlock();RUN.battle={kind,name,pal,wave:1,waves:kind==='battle'?(fl===1&&(RUN.tut||0)<2?1:fl<3?2:3):1};if(kind==='battle'&&fl===1)RUN.tut=(RUN.tut||0)+1;{const b=RUN.battle;b.roster=[type];for(let i=1;i<b.waves;i++)b.roster.push(['slime','goblin','imp'][(R()*3)|0])}stage3(fl===3);stage2(fl===2);if(fl===3&&kind==='boss'&&pal==='white')setTimeout(()=>{if(SCENE==='battle')stage3Sun(true)},900);SCENE='battle';PAUSED=false;hideUI();hudEl.style.display='none';help.classList.add('hide');enemyAtk=true;
  rhud.classList.add('on');setLbl();
  const bb=rhud.querySelector('.bb');bb.style.display=kind==='battle'?'none':'block';bb.className='bb'+(kind==='elite'?' elite':'');bb.querySelector('span').textContent=name;
  battleIntro(kind,false)}
@@ -2643,7 +2665,7 @@ let recBack='hub';
 
 // ---------- practice room (the old test page) ----------
 function showPractice(){for(const k in UNLOCK)UNLOCK[k]=1;stage3(false);stage2(false);SCENE='practice';RUN=null;hideUI();clearField();setEnemy('slime');SL.forEach((c,i)=>c.splice(0,3,...SL0[i]));ENSPD=1;hero.maxhp=hero.hp=100;hero.maxmp=hero.mp=100;hero.down=0;WEAKX=1.5;
- hudEl.style.display='';help.classList.remove('hide');enemyAtk=bAtk.getAttribute('aria-pressed')==='true';us('open')}
+ hudEl.style.display='';help.classList.add('hide');enemyAtk=bAtk.getAttribute('aria-pressed')==='true';us('open');setTimeout(questDraw,50)}
 const bHub=document.createElement('button');bHub.className='btn';bHub.innerHTML='‹<small>'+tr('hub')+'</small>';bHub.onclick=()=>{us('back');showHub()};hudEl.prepend(bHub);
 bHub.addEventListener('pointerdown',()=>bHub.classList.add('down'));
 
@@ -2701,6 +2723,11 @@ uiEl.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)ret
  case 'node':{const id=a.dataset.id;if(!reachable().includes(id)){nope(a,id===RUN.pos?null:tr('notyet'));break}us('ok');enterNode(id);break}
  case 'take':addScroll(a.dataset.id);us('gift');afterReward();break;
  case 'booktab':BKTAB=a.dataset.e;us('page');showHub(true);break;
+ case 'demo':us('open');openDemo(a.dataset.k);break;
+ case 'demo-tier':us('tab');DM.t=+a.dataset.t;renderDemo();break;
+ case 'demo-close':us('close');closeDemo();break;
+ case 'demo-try':us('go');{const el=BKTAB;closeDemo();showPractice();ELEM=el;questDraw()}break;
+ case 'quest-reset':us('tap');LS.set('iw_quest',0);questDraw();break;
  case 'relic':{const seen=LS.get('iw_relseen',[]);if(!seen.includes(a.dataset.id)){seen.push(a.dataset.id);LS.set('iw_relseen',seen);newsAdd((L()?'New charm: ':'新しいお守り「')+nm(CHB[a.dataset.id])[0]+(L()?'':'」を見つけた'))}}addRelic(a.dataset.id);us('gift');toast((L()?'Got: ':'手に入れた：')+nm(CHB[a.dataset.id])[0]);afterReward();break;
  case 'relic-info':{const c=CHB[a.dataset.id];us('tap');toast(nm(c)[0]+'　'+nm(c)[1]+(nm(c)[2]?'　'+nm(c)[2]:''));break}
  case 'skip':RUN.gold+=10;us('back');afterReward();break;
@@ -2863,7 +2890,7 @@ function comboMul(){if(EN.down||DOT&&DOT.inside||HITF.blk)return 1;const el=ELEM
   else if(el==='fire'&&(EN.frozen>0||MK.chill>0)){k='steam';mul=2.2;EN.frozen=0;MK.chill=0;try{xburst('water',x,y,26,140);for(let i=0;i<8;i++)smoke(x+(R()-.5)*20,y+(R()-.5)*14,1.2)}catch(e){}}
   else if(el!=='ice'&&el!=='fire'&&EN.frozen>0&&CASTT>=1){k='shatter';mul=2.5;EN.frozen=0;MK.chill=0;try{xburst('ice',x,y,30,170);for(let i=0;i<10;i++)fxShard(x+(R()-.5)*EN.w,y+(R()-.5)*EN.h,0.9)}catch(e){}}
   else if((el==='fire'&&MK.gust>0)||(el==='wind'&&MK.burn>0)){k='blaze';mul=1.5;MK.gust=0;MK.burn=0;DOT={t:5,next:0.5};try{for(let i=0;i<24;i++)ember(x+(R()-.5)*EN.w,y+(R()-.5)*EN.h,(R()-.5)*90,-30-R()*80,0.6)}catch(e){}}}
- if(k){CBcd=0.5;comboPop(k);try{camBreak()}catch(e){}stopT=Math.max(stopT,0.12);trauma=Math.min(1,trauma+0.5);try{SPX.combo(k)}catch(e){}return mul}
+ if(k){CBcd=0.5;comboPop(k);questEv(k);try{camBreak()}catch(e){}stopT=Math.max(stopT,0.12);trauma=Math.min(1,trauma+0.5);try{SPX.combo(k)}catch(e){}return mul}
  // no reaction: leave this element's mark
  const m=el==='water'?'wet':el==='thunder'?'volt':el==='fire'?'burn':el==='wind'?'gust':el==='ice'?'chill':null;
  if(m){if(m==='chill'){MK.chill=EN.frozen>0?Math.max(MK.chill||0,EN.frozen):(MK.chill||0)}else MK[m]=6;if(m!=='chill'||EN.frozen>0)markHint(m)}
@@ -2931,8 +2958,60 @@ var ECHO={on:0};
 function castFire(kind,A,tier,boost){if(ELEM==='thunder')ZT[kind](A,tier,boost);else if(XBOOK[ELEM])XT[kind](ELEM,A,tier,boost);else({bolt,jet,tor,meteor,wall,arrows,pillars,ring,snake,lob,wild,mine})[kind](A,tier,boost)}
 function castDo(kind,A,tier,boost){castFire(kind,A,tier,boost);const m=RUN&&RUN.mods;const e=m&&m.echo2&&m.echo2[kind];
  if(e&&runOwnsBattle()){const el=ELEM;setTimeout(()=>{if(SCENE!=='battle'||EN.down)return;const el0=ELEM;ELEM=el;ECHO.on=e;try{castFire(kind,A,tier,boost)}catch(x){}ECHO.on=0;ELEM=el0},kind==='bolt'?90:320)}}
-function castAfter(kind,tier,used){const m=RUN&&RUN.mods;if(m&&m.blot&&tier>=1&&runOwnsBattle()){const g=Math.round(used*m.blot);if(g>0){hero.mp=Math.min(hero.maxmp,hero.mp+g)}}}
+function castAfter(kind,tier,used){questEv('cast',kind,tier);const m=RUN&&RUN.mods;if(m&&m.blot&&tier>=1&&runOwnsBattle()){const g=Math.round(used*m.blot);if(g>0){hero.mp=Math.min(hero.maxmp,hero.mp+g)}}}
 const tkImg=k=>`<img alt="" class="relic tk" src="${RELIC['sp_'+k+'_'+((RUN&&RUN.unlock&&RUN.unlock[RUN.unlock.length-1])||'fire')+'_1']}">`;
+
+// ===== learning: tap a spell in the catalog to watch a ghost pen draw it, then try it in practice =====
+// scene: you at x14, the foe at x92 (y≈40), ground y52, middle x53. Each tier is a list of strokes.
+const DEMO=(()=>{const H=(y,a,b,n)=>{const p=[[a,y]];for(let i=1;i<=n;i++)p.push([i%2?b:a,y+i*1.2]);return [p]};
+ const Z=(n,amp)=>{const p=[];for(let i=0;i<=n;i++)p.push([22+i*(66/n),40+(i%2?-amp:amp)]);return [p]};
+ const LOB=h=>{const p=[];for(let i=0;i<=16;i++){const u=i/16;p.push([20+u*70,44-(1-(2*u-1)**2)*h])}return [p]};
+ const BLOB=r=>{const p=[];for(let i=0;i<=8;i++)p.push([92-r+(i%2?2*r:0),40-r+i*(2*r/8)]);return [p]};
+ const V=(x,n,y0=50,y1=18)=>{const p=[[x,y0]];for(let i=1;i<=n+1;i++)p.push([x+(i%2?1:-1)*1.5,i%2?y1:y0]);return [p]};
+ const LOOP=(cx,cy,r,turns)=>{const p=[];const N=Math.round(24*turns);for(let i=0;i<=N;i++){const a=i/24*6.283-1.57,rr=r+i*0.08;p.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}return [p]};
+ const DIAG=n=>{const S=[];for(let i=0;i<n;i++){const x=72+i*7;S.push([[x,14],[x-12,34]])}return S};
+ const W=(w)=>{if(!w)return [[[30,50],[30,20]]];const p=[];for(let i=0;i<=10;i++)p.push([30+(i%2?w:0),50-i*3]);return [p]};
+ return {bolt:[[[[92,40],[92.5,40.5]]]],jet:[H(40,20,82,0),H(40,20,82,2),H(40,20,82,4)],snake:[Z(4,8),Z(6,8),Z(8,8)],lob:[LOB(10),LOB(22),LOB(34)],
+  meteor:[BLOB(5),BLOB(9),BLOB(13)],tor:[V(92,0),V(92,2),V(92,4)],ring:[LOOP(92,38,12,1.1),LOOP(92,38,12,2.1),LOOP(92,38,12,3.1)],arrows:[DIAG(2),DIAG(4),DIAG(6)],
+  pillars:[H(52,66,92,0),H(52,62,108,0),H(52,62,108,2)],mine:[LOOP(60,49,3,1.05),LOOP(60,47,6,1.05),LOOP(60,45,10,1.05)],wall:[W(0),W(5),W(10)]}})();
+const DHOW={bolt:[['敵をタップ'],['Tap the foe']],jet:[['横に1回','1〜3回往復','4回以上往復'],['One stroke across','Back and forth 1–3 times','4+ times']],
+ snake:[['ジグザグ2〜3回','4〜5回','6回以上'],['Zigzag 2–3 times','4–5 times','6+ times']],lob:[['低い山なり','中くらいの山','高い山なり'],['Low arc','Medium arc','High arc']],
+ meteor:[['敵の上を小さく塗る','中くらいに塗る','大きく塗る'],['Scribble small over it','Medium','Large']],tor:[['敵の上に縦線','縦に2〜3回往復','4回以上往復'],['Vertical line on it','Up-down 2–3 times','4+ times']],
+ ring:[['敵をぐるっと1周','2周','3周'],['Circle it once','Twice','Three times']],arrows:[['斜めの線を1〜2本','3〜4本','5本以上'],['1–2 slanted lines','3–4 lines','5+ lines']],
+ pillars:[['敵の足元に短い横線','長い横線','長い横線を往復'],['Short line at its feet','Long line','Long line, back and forth']],
+ mine:[['足元に小さい円','中くらいの円','大きい円'],['Small ring on the floor','Medium ring','Large ring']],wall:[['自分の前に細い縦線','太く塗った縦線','もっと太く'],['Thin line before you','Thick painted line','Thicker']]};
+let DM={k:null,t:0};
+function demoSvg(k,t){const S=(DEMO[k]||DEMO.bolt)[Math.min(t,(DEMO[k]||[]).length-1)],col=(BKEL.find(x=>x[0]===BKTAB)||[])[3]||'#ffb050';let d=0,html='';
+ S.forEach((p,i)=>{const L=p.reduce((a,q,j)=>j?a+Math.hypot(q[0]-p[j-1][0],q[1]-p[j-1][1]):0,0)||1,dur=Math.max(0.25,L/70);
+  const path='M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+  html+=`<path d="${path}" class="dl" style="--l:${L.toFixed(1)};--dl:${d.toFixed(2)}s;--dd:${dur.toFixed(2)}s;stroke:${col}"/>`+
+   `<circle r="2.2" class="pen" style="--dl:${d.toFixed(2)}s;--dd:${dur.toFixed(2)}s"><animateMotion dur="${dur.toFixed(2)}s" begin="${d.toFixed(2)}s" fill="freeze" path="${path}"/></circle>`;d+=dur+0.15});
+ const total=d+1.0;
+ return `<svg class="demo" viewBox="0 0 120 60" style="--T:${total.toFixed(2)}s"><path d="M0 52.5h120" class="gl"/><g class="me"><circle cx="14" cy="38" r="3"/><path d="M14 41v9M10 45h8"/></g><path d="M84 50q8-20 16 0z" class="fo"/>${k==='bolt'?`<circle cx="92" cy="40" r="3" class="tap"/>`:html}</svg>`}
+function openDemo(k){DM={k,t:0};renderDemo()}
+setInterval(()=>{const b=document.getElementById('demo');if(!b||b.className!=='on')return;const v=b.querySelector('svg.demo');if(!v)return;const T=parseFloat(v.style.getPropertyValue('--T'))||2;DM.el=(DM.el||0)+0.5;if(DM.el>=T){DM.el=0;v.outerHTML=demoSvg(DM.k,DM.t)}},500);
+function renderDemo(){let box=document.getElementById('demo');if(!box||!box.isConnected){box=document.createElement('div');box.id='demo';uiEl.appendChild(box)}
+ const k=DM.k,N=(bookOf(BKTAB)[k]||{names:['?']}).names,t=Math.min(DM.t,N.length-1),how=(DHOW[k]||DHOW.bolt)[L()?1:0];
+ box.className='on';box.innerHTML=`<div class="dcard" style="--ec:${(BKEL.find(x=>x[0]===BKTAB)||[])[3]}"><button class="dx" data-a="demo-close" aria-label="close">×</button>
+  <p class="dh"><img alt="" src="${RELIC['sp_'+k+'_'+BKTAB+'_'+t]}"><span>${spNameH(N[t])}</span></p>
+  <div class="dtabs">${N.map((nm,i)=>`<button data-a="demo-tier" data-t="${i}" class="${i===t?'on':''}"><span class="lv">${[0,1,2].map(q=>`<i class="${q<=i?'on':''}"></i>`).join('')}</span>${how[i]||''}</button>`).join('')}</div>
+  ${demoSvg(k,t)}<p class="dn">${L()?'The pen loops the motion. Draw it the same way.':'ペンが描き方をくり返し見せます。同じように描けば出ます'}</p>
+  <div class="dfoot"><button class="go" data-a="demo-try">${L()?'Try it in practice':'練習場で試す'}</button></div></div>`}
+function closeDemo(){const b=document.getElementById('demo');if(b){b.className='';b.innerHTML=''}}
+// ===== practice quests =====
+const QUEST=[{id:'swap',ja:'右下の魔法陣に紋章を描いて、属性を切り替える',en:'Draw an emblem on the circle (bottom right) to switch element'},
+ {id:'t3',ja:'3段目の技を出す（大きく・長く描く）',en:'Cast a tier-3 spell (draw big or long)'},
+ {id:'ring',ja:'敵をぐるっと囲んで、輪の技を出す',en:'Circle the foe to cast a ring spell'},
+ {id:'shock',ja:'水で濡らしてから雷で「感電」させる',en:'Soak it with water, then thunder: Shock!'},
+ {id:'cold',ja:'凍らせてから火で「蒸気爆発」か、強い技で「粉砕」',en:'Freeze it, then fire (Steam Burst) or a big hit (Shatter)'},
+ {id:'blaze',ja:'風を当ててから火で「延焼」させる',en:'Hit with wind, then fire: Wildfire!'},
+ {id:'block',ja:'敵の攻撃をオンにして、壁で攻撃を防ぐ',en:'Turn foe attacks on and block one with a wall'}];
+function questI(){return Math.min(QUEST.length,LS.get('iw_quest',0)|0)}
+function questEv(ev,kind,tier){if(SCENE!=='practice')return;const i=questI();if(i>=QUEST.length)return;const q=QUEST[i].id;
+ const ok=q==='swap'?ev==='swap':q==='t3'?ev==='cast'&&tier>=2:q==='ring'?ev==='cast'&&kind==='ring':q==='shock'?ev==='shock':q==='cold'?(ev==='steam'||ev==='shatter'):q==='blaze'?ev==='blaze':q==='block'?ev==='block':false;
+ if(!ok)return;LS.set('iw_quest',i+1);SPX.flow('wave');popAt(L()?'Quest clear!':'お題クリア！',36,1.4,'#ffe27a');setTimeout(questDraw,900)}
+function questDraw(){let el=document.getElementById('quest');if(SCENE!=='practice'){if(el)el.className='';return}if(!el){el=document.createElement('div');el.id='quest';document.body.appendChild(el);el.addEventListener('click',ev=>{if(ev.target.closest('[data-a="quest-reset"]')){us('tap');LS.set('iw_quest',0);questDraw()}})}
+ const i=questI();el.className='on';el.innerHTML=i>=QUEST.length?`<b>${L()?'All quests done!':'お題 ぜんぶクリア！'}</b><button data-a="quest-reset">${L()?'Again':'最初から'}</button>`:`<small>${L()?'Quest':'お題'} ${i+1}/${QUEST.length}</small><b>${QUEST[i][L()?'en':'ja']}</b>`}
 
 </script>
 </body>
