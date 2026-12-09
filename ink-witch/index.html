@@ -343,7 +343,7 @@ function dust(x,y,big){P.push({k:'smoke',x,y,vx:(R()-.5)*30,vy:-6-R()*10,life:0,
 // ---------- drawing: strokes are gathered into one gesture ----------
 let stroke=null,gesture=[],gestT0=0,castTimer=0,fading=[],drawSec=0,spent=0,preview=null;const INK=0.06; // MP per pixel of line drawn (ink)
 function toPix(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*VW+camX,(e.clientY-r.top)/r.height*VH+camY]}
-cv.addEventListener('pointerdown',e=>{ac();if(!gesture.length){const q=toPix(e),E=embPos();embMode=Math.hypot(q[0]-camX-E.x,q[1]-camY-E.y)<E.r+6}if(!embMode&&hero.mp<1&&!gesture.length){shout('MPが足りない…',true);fizzleSnd();return}cv.setPointerCapture(e.pointerId);clearTimeout(castTimer);if(!gesture.length){gestT0=performance.now();drawSec=0;spent=0}stroke=[toPix(e)];gesture.push(stroke);preview=null;chalk()});
+cv.addEventListener('pointerdown',e=>{ac();if(!gesture.length){const q=toPix(e),E=embPos();embMode=Math.hypot(q[0]-camX-E.x,q[1]-camY-E.y)<E.r+6}if(!embMode&&hero.mp<1&&!gesture.length){shout(L()?'Out of MP… hold to recharge':'MPが足りない…',true,L()?'Press and hold to recharge':'長押しで ためる');return}cv.setPointerCapture(e.pointerId);clearTimeout(castTimer);if(!gesture.length){gestT0=performance.now();drawSec=0;spent=0}stroke=[toPix(e)];gesture.push(stroke);preview=null;chalk()});
 cv.addEventListener('pointermove',e=>{if(!stroke)return;const p=toPix(e),l=stroke[stroke.length-1];const d=Math.hypot(p[0]-l[0],p[1]-l[1]);if(d<1.5)return;
  // ink costs MP as it is laid down; running dry ends the stroke
  if(embMode){stroke.push(p);if(R()<0.2)chalk();if(!(stroke.length%3))embPv=readEmblem(gesture);return}
@@ -411,7 +411,7 @@ function classify(A){const mid=(hero.x+EN.x)/2;let kind=null,tier=0;
  else if(A.w>A.h*1.3){if(A.a[0]>=mid-10&&A.x0>=mid-30){kind='pillars';tier=Math.min(2,(A.w<70?0:A.w<140?1:2)+(A.revX>=2?1:0))}else{kind='jet';tier=A.revX<1?0:A.revX<4?1:2}}
  else return{miss:'形が分からず不発…'};
  return{kind,tier}}
-function cast(g,ink,used){if(embMode){embMode=false;embPv=null;fading.push({g,t:0,em:1});castEmblem(g);return}const A=analyse(g);fading.push({g,t:0,el:ELEM});preview=null;
+function cast(g,ink,used){if(CHG.block){CHG.block=false;preview=null;return}if(embMode){embMode=false;embPv=null;fading.push({g,t:0,em:1});castEmblem(g);return}const A=analyse(g);fading.push({g,t:0,el:ELEM});preview=null;
  if(A.len<6){const m=MINES.find(m=>Math.hypot(m.x-A.b[0],m.y-A.b[1])<m.r+6);if(m){hero.mp=Math.min(hero.maxmp,hero.mp+used);explodeMine(m);return}}
  const C=classify(A);if(C.miss)return miss(C.miss,A);const kind=C.kind,tier=C.tier;CASTK=kind;CASTN++;fxCast(A,kind,tier);
  if(kind==='bolt'&&used<3){if(hero.mp<3-used)return miss(L()?'Not enough MP…':'MPが足りない…',A);hero.mp-=3-used;used=3}
@@ -752,7 +752,7 @@ const TBOOK={
  wall:  {names:['雷の結界','雷の城壁','万雷の大結界'],cost:[8,18,32]}};
 const curBook=()=>ELEM==='thunder'?TBOOK:(XBOOK[ELEM]||BOOK);
 // where the emblem circle sits (screen space, bottom-right)
-function embPos(){return{x:VW-50-SAFE.r,y:VH-46,r:32}}
+function embPos(){return{x:VW-60-SAFE.r,y:VH-55,r:40}}
 // reading the emblem drawn inside the circle
 function readEmblem(g){const A=analyse(g);if(A.len<14)return null;const S=Math.max(A.w,A.h,1);
  const st=g.map(s=>{let L=0;for(let i=1;i<s.length;i++)L+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);const a=s[0],b=s[s.length-1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -792,6 +792,7 @@ function drawEmblem(tt){const E=embPos(),col=hex(ELCOL[ELEM]),drawing=gesture.le
  for(let t=0;t<6.283;t+=1.4/(E.r-5))dot(Math.cos(t)*(E.r-5),Math.sin(t)*(E.r-5),col,0.45);
  for(let q=0;q<12;q++){const t=rot+q*0.5236;for(let u=0;u<3;u++)dot(Math.cos(t)*(E.r-1-u),Math.sin(t)*(E.r-1-u),col,0.6)}
  if(!drawing){const s=E.r*0.5;for(const pl of GLYPH[ELEM])for(let i=1;i<pl.length;i++){const a=pl[i-1],b=pl[i],L=Math.hypot(b[0]-a[0],b[1]-a[1])*s;for(let u=0;u<=L;u+=0.7){const x=(a[0]+(b[0]-a[0])*u/L)*s,y=(a[1]+(b[1]-a[1])*u/L)*s;dot(x,y,col,1);dot(x+1,y,col,0.6)}}}
+ {const R2=E.r+6,r2=-tt*0.55;for(let t=0;t<6.283;t+=1/R2){const seg=((t-r2)%(6.283/8)+6.283)%(6.283/8);if(seg<0.55)dot(Math.cos(t)*R2,Math.sin(t)*R2,col,a0*0.75)}for(let q=0;q<8;q++){const t=r2+q*0.7854+0.62;for(let u=-1;u<=1;u++)for(let v=0;v<3;v++){const tt2=t+u*0.03;dot(Math.cos(tt2)*(R2-1+v),Math.sin(tt2)*(R2-1+v),col,u?0.45:0.9)}}}
  if(embFx>0){const k=1-embFx,r=E.r*(1+k*0.9);for(let t=0;t<6.283;t+=1/r){dot(Math.cos(t)*r,Math.sin(t)*r,col,embFx);dot(Math.cos(t)*(r-1),Math.sin(t)*(r-1),[255,255,255],embFx*0.7)}}}
 
 // ===================== 雷: 共通の部品 =====================
@@ -1008,7 +1009,7 @@ const WTXT=[];let weakCD=0;
 function weakMul(){if(ELEM!==WEAK[ENTYPE])return 1;if(weakCD<=0){WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-14,t:0});weakCD=0.6}return WEAKX}
 function drawWeak(){for(let i=WTXT.length-1;i>=0;i--){const w=WTXT[i];w.t+=1/60;if(w.t>0.9){WTXT.splice(i,1);continue}const k=w.t/0.9,y=Math.round(w.y-k*10);
  cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.fillStyle='#1a0e04';const wt=w.txt||(L()?'Weak!':'弱点！');cx.fillText(wt,Math.round(w.x)+1,y+1);cx.fillStyle=k<0.2?'#ffffff':(w.txt?'#bfe8ff':'#ffe27a');cx.fillText(wt,Math.round(w.x),y);cx.textAlign='left'}weakCD-=1/60}
-function setEnemy(type){ENTYPE=type;if(window.WARD){WARD.up=false;WARD.t=2.5}EN.x=330;EN.y=176;EN.lift=0;EN.hop=null;EN.down=0;EN.char=0;EN.squash=0;SHOTS.length=0;MINES.length=0;
+function setEnemy(type){ENTYPE=type;if(window.WARD){WARD.up=false;WARD.t=4}EN.x=330;EN.y=176;EN.lift=0;EN.hop=null;EN.down=0;EN.char=0;EN.squash=0;SHOTS.length=0;MINES.length=0;
  if(type==='goblin'){EN.w=18;EN.h=30;EN.maxhp=EN.hp=120}else if(type==='imp'){EN.w=22;EN.h=24;EN.maxhp=EN.hp=90;EN.y=GOB.fly}else{EN.w=40;EN.h=28;EN.maxhp=EN.hp=150}EN.w=Math.round(EN.w*1.4);EN.h=Math.round(EN.h*1.4);
  GOB.st='idle';GOB.t=0;GOB.stun=0;GOB.atkT=2.2;gobPlay('idle','w',true)}
 const clubSnd=()=>{nz(0.25,'lowpass',700,120,0.5,0.6,0.005);tone(110,45,0.2,0.35)};
@@ -1472,7 +1473,7 @@ function fxCast(A,kind,tier){if(!A||!A.g)return;const g=A.g.map(s=>s.map(p=>[p[0
 function fxDim(dt){if(FXP.dim<=0.01)return;cx.fillStyle=`rgba(6,4,12,${(Math.min(1,FXP.dim)*0.62).toFixed(3)})`;cx.fillRect(-200,-200,W+400,H+400)}
 // --- after the frame is composited ------------------------------------------
 function fxPost(){const now=performance.now()/1000,dt=Math.min(0.05,now-(FXP.lt||now));FXP.lt=now;FXP.dim=Math.max(0,FXP.dim-dt*1.6);
- fxFrozen();fxBloomLight();fxBolts();
+ chgTick(dt);fxFrozen();fxBloomLight();fxBolts();cx.save();chgDraw(dt);cx.restore();
  cx.save();
  // cast flare: the line burns from start to end, then thins out into the spell
  for(let i=FXP.flares.length-1;i>=0;i--){const f=FXP.flares[i];f.t+=dt;const L=f.tap?0.16:0.42;if(f.t>L){FXP.flares.splice(i,1);continue}
@@ -1543,6 +1544,27 @@ function fxBolts(){if(typeof XS==='undefined')return;const now=performance.now()
   else if(s.el==='wind'){cx.rotate(-now*16);cx.lineCap='round';cx.strokeStyle=FXDARK;cx.lineWidth=3.4;cx.beginPath();cx.arc(0,0,5*sz,-1.2,1.9);cx.stroke();cx.strokeStyle=c;cx.lineWidth=2;cx.beginPath();cx.arc(0,0,5*sz,-1.2,1.9);cx.stroke();cx.strokeStyle='#fff';cx.lineWidth=0.8;cx.beginPath();cx.arc(0,0,5*sz,-0.6,1.2);cx.stroke()}
   cx.globalCompositeOperation='lighter';cx.globalAlpha=0.45;const gr=cx.createRadialGradient(0,0,0,0,0,12*sz);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(-12*sz,-12*sz,24*sz,24*sz);
   cx.restore()}}
+// ===== 長押しでMPをためる（瞑想） =====
+// Hold still on the screen for a moment: the witch stops attacking and draws ink back in (MP refills about 3x faster).
+// Releasing does not cast. Risk: while charging you deal no damage.
+var CHG={down:false,on:false,block:false,x:0,y:0,t0:0,pts:[],hum:0};
+cv.addEventListener('pointerdown',e=>{CHG.block=false;CHG.down=true;CHG.on=false;CHG.x=e.clientX;CHG.y=e.clientY;CHG.t0=performance.now()});
+cv.addEventListener('pointermove',e=>{if(CHG.down&&!CHG.on&&Math.hypot(e.clientX-CHG.x,e.clientY-CHG.y)>10)CHG.down=false});
+const chgEnd=()=>{if(CHG.on){CHG.block=true;try{tone(660,440,0.12,0.05,'sine')}catch(e){}}CHG.down=false;CHG.on=false};
+cv.addEventListener('pointerup',chgEnd);cv.addEventListener('pointercancel',chgEnd);
+function chgTick(dt){if(CHG.down&&!CHG.on&&!embMode&&!hero.down&&performance.now()-CHG.t0>350&&(SCENE==='battle'||SCENE==='practice')){CHG.on=true;
+  if(typeof stroke!=='undefined'&&gesture.length){gesture.length=0;stroke=null;preview=null}try{tone(330,495,0.25,0.06,'triangle')}catch(e){}}
+ if(!CHG.on)return;hero.mp=Math.min(hero.maxmp,hero.mp+dt*16*regenMul());CHG.hum-=dt;if(CHG.hum<=0){CHG.hum=0.28;try{tone(440+hero.mp/hero.maxmp*440,450+hero.mp/hero.maxmp*440,0.12,0.025,'sine')}catch(e){}}
+ if(R()<dt*40){const a=R()*6.283,d=14+R()*10;CHG.pts.push({x:hero.x+Math.cos(a)*d,y:hero.y-8+Math.sin(a)*d*0.5,t:0})}}
+function chgDraw(dt){const c=ELCOL[ELEM]||'#ffae35',now=performance.now()/1000;
+ for(let i=CHG.pts.length-1;i>=0;i--){const p=CHG.pts[i];p.t+=dt;if(p.t>0.5){CHG.pts.splice(i,1);continue}const k=p.t/0.5,tx=hero.x,ty=hero.y-12;p.x+=(tx-p.x)*dt*6;p.y+=(ty-p.y)*dt*6-12*dt;
+  cx.globalAlpha=1-k;cx.fillStyle=FXDARK;cx.fillRect(p.x-1.5,p.y-2.5,3,5);cx.fillStyle=c;cx.fillRect(p.x-1,p.y-2,2,4)}
+ if(!CHG.on){cx.globalAlpha=1;return}
+ // a small circle on the ground under the witch, turning, and a soft column of light
+ const x=hero.x,y=hero.y+1,r=13;cx.globalAlpha=0.9;cx.strokeStyle=c;cx.lineWidth=1;cx.beginPath();cx.ellipse(x,y,r,r*0.32,0,0,6.283);cx.stroke();
+ for(let q=0;q<6;q++){const a=now*2+q*1.047;cx.fillStyle=c;cx.fillRect(x+Math.cos(a)*r-1,y+Math.sin(a)*r*0.32-1,2,2)}
+ cx.globalCompositeOperation='lighter';cx.globalAlpha=0.35+0.1*Math.sin(now*8);const gr=cx.createLinearGradient(0,y,0,y-34);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-9,y-34,18,34);
+ cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
 
 // ===================== INK WITCH v2.0 — the journey (title → grimoire → map → battle → spoils …) =====================
 // Screens are drawn as an open grimoire (parchment pages, ink, gold). The battle itself is the drawing battle above.
@@ -1696,7 +1718,7 @@ const runOwnsBattle=()=>!!(RUN&&RUN.on&&SCENE==='battle');
 function dmgMul(){if(!runOwnsBattle())return 1;const m=RUN.mods;let k=m.pow*(m.el[ELEM]||1);if(hero.hp<=hero.maxhp*0.3)k*=m.last;return k}
 const inkMul=()=>runOwnsBattle()?RUN.mods.ink:1;
 const regenMul=()=>runOwnsBattle()?RUN.mods.regen:1;
-const enDmg=n=>runOwnsBattle()?Math.max(1,Math.round(n*1.05*RUN.edmg*dk().dmg)):n;
+const enDmg=n=>runOwnsBattle()?Math.max(1,Math.round(n*0.95*RUN.edmg*dk().dmg)):n;
 // the same technique over and over gets dulled (taps wear off fastest); variety keeps full power. recovers in about 2 seconds
 const FAT={};function fatigue(k){const f=Math.max(k==='bolt'?0.25:0.3,1-(FAT[k]||0));FAT[k]=(FAT[k]||0)+0.3;return f}
 // emblems learned during floor 1
@@ -1815,7 +1837,7 @@ function enterNode(id){const n=nodeById(id);RUN.pos=id;RUN.map.path.push(id);RUN
 
 // ---------- battle ----------
 function clearField(){SP.length=0;SHOTS.length=0;MINES.length=0;NUMS.length=0;if(typeof XS!=='undefined'){XS.length=0;XP.length=0;XG.length=0}heat.fill(0);if(typeof CRATERS!=='undefined')CRATERS.length=0}
-function scaleFoe(kind,fl){const K=kind==='elite'?2.0:kind==='boss'?3.4:1;EN.maxhp=EN.hp=Math.round(EN.maxhp*1.5*(1+0.3*(fl-1))*K*dk().hp)}
+function scaleFoe(kind,fl){const K=kind==='elite'?2.0:kind==='boss'?3.4:1;EN.maxhp=EN.hp=Math.round(EN.maxhp*1.3*(1+0.3*(fl-1))*K*dk().hp)}
 function setLbl(){const b=RUN.battle;rhud.querySelector('.lbl').innerHTML=`<b>${RUN.floor}-${RUN.step}</b>　${b.name}${b.waves>1?`　<b>${b.wave}/${b.waves}</b>`:''}`}
 function nextWave(){const b=RUN.battle;b.wave++;const type=['slime','goblin','imp'][(R()*3)|0];b.name=FOE[type][L()];SHOTS.length=0;MINES.length=0;setEnemy(type);SL.forEach((c,i)=>c.splice(0,3,...SL0[i]));scaleFoe('battle',RUN.floor);
  SCENE='battle';enemyAtk=true;setLbl();shout(tr('appear',b.name),false,`${b.wave}/${b.waves}`);us('open')}
@@ -1993,20 +2015,20 @@ if(location.hash==='#f3'||location.hash==='#dawn'){newRun('cloak');RUN.floor=3;R
 // 障壁（ward）: in run battles the foe raises a ward now and then. Taps barely scratch it.
 // Its colour (and the glyph above it) names an element: a drawn spell of that element breaks it in one hit;
 // any other drawn spell cracks it, a second one breaks it. The element is always one the player has.
-var CASTK='',CASTN=0,WARD={up:false,t:2.5,seen:false,br:0,el:'fire',hp:2,hitN:-1,shk:0},WSH=[];
+var CASTK='',CASTN=0,WARD={up:false,t:4,seen:false,br:0,el:'fire',hp:2,hitN:-1,shk:0},WSH=[];
 const WGLY={fire:['火','F'],thunder:['雷','T'],ice:['氷','I'],water:['水','~'],wind:['風','W']};
 function wardOn(){return runOwnsBattle()&&SCENE==='battle'&&!EN.down}
 function wardTick(dt){if(!wardOn()){WARD.up=false;return}WARD.br=Math.max(0,WARD.br-dt);WARD.shk=Math.max(0,WARD.shk-dt);if(WARD.up)return;WARD.t-=dt;
  if(WARD.t<=0){const u=(RUN.unlock&&RUN.unlock.length)?RUN.unlock:['fire'];WARD.el=u[(R()*u.length)|0];WARD.up=true;WARD.hp=2;WARD.hitN=-1;
   try{tone(1320,1760,0.18,0.05,'sine');nz(0.25,'bandpass',2000,4200,0.01,0.04,0.08,4)}catch(e){}
   if(!WARD.seen){WARD.seen=true;shout(L()?'A ward!':'障壁！',false,L()?'Same-colour spell breaks it in one hit · taps barely scratch it':'同じ色の魔法なら一撃で割れる　タップはほぼ効かない')}}}
-function wardBreak(big){WARD.up=false;WARD.br=big?2:1.6;const fl=RUN.floor||1;WARD.t=Math.max(3.2,6.5-fl*0.8)+R()*2.5;
+function wardBreak(big){WARD.up=false;WARD.br=big?2:1.6;const fl=RUN.floor||1;WARD.t=Math.max(5,9-fl*0.8)+R()*3;
  stopT=Math.max(stopT,big?0.14:0.1);trauma=Math.min(1,trauma+(big?0.45:0.3));
  const cxp=EN.x,cyp=EN.y-EN.h/2-EN.lift,c=ELCOL[WARD.el]||'#bfe8ff';
  for(let i=0;i<(big?22:14);i++){const a=R()*6.283,sp=60+R()*110;WSH.push({x:cxp+Math.cos(a)*(EN.w/2+10),y:cyp+Math.sin(a)*(EN.h/2+10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,r:R()*6.283,vr:(R()-0.5)*14,t:0,c})}
  WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-24,t:0,txt:L()?'BREAK!':'ブレイク！'});sfxBreak(big)}
 function wardMul(){if(!WARD||!wardOn()||!WARD.up)return WARD&&WARD.br>0?(WARD.br>1.6?1.5:1.25):1;
- if(CASTK==='bolt'){WARD.shk=0.12;return 0.2}
+ if(CASTK==="bolt"){WARD.shk=0.12;return 0.3}
  if(ELEM===WARD.el){wardBreak(true);return 1.5}
  if(WARD.hitN===CASTN)return 0.5;WARD.hitN=CASTN;WARD.hp--;
  if(WARD.hp<=0){wardBreak(false);return 1.25}
