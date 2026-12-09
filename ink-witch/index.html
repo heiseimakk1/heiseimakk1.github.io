@@ -427,6 +427,17 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .go{padding:9px 18px;min-height:42px;font-size:16px}
 .row{padding:6px 4px;min-height:40px}.row b{font-size:15px}
 .rows{margin-top:4px}.news{margin-top:6px}
+/* hub right page: keep "NEW" on screen on small phones */
+.hubbook .page.r{display:flex;flex-direction:column;min-height:0}
+.hubbook .rows{flex-direction:row;gap:8px}
+.hubbook .row{flex:1;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid rgba(122,98,72,.35);border-radius:3px;padding:6px 8px;min-width:0}
+.hubbook .row b{width:auto}
+.hubbook .row small{font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hubbook .news{flex:1;min-height:0;overflow:hidden;justify-content:flex-start}
+.hubbook .news span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:400px){.hubbook .cl3 .rl img{width:18px;height:18px}.hubbook .cont{gap:3px;padding:7px 9px}.hubbook .go{min-height:38px;padding:8px 16px}.hubbook .go2{min-height:36px}.hubbook .trail i{width:8px;height:8px}.hubbook .trail i.cur{width:10px;height:10px}}
+.hubbook .news{gap:3px;flex:none}
+.hubbook .news span{flex:none;line-height:1.45}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -2114,8 +2125,8 @@ function showHub(same){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv
  else top=`<div class="cont"><p class="ct">${L()?'A new journey':'新しい旅'}</p><p class="cnote">${L()?'Pick a charm, then into the dungeon. Elements are learned as you win.':'お守りを1つ選んで地下へ。属性は勝つたびに増えていく'}</p><div class="btns"><button class="go" data-a="newrun">${L()?'Set out':'旅に出る'}</button></div></div>`;
  show(`<div class="book hubbook"><div class="page l">${catalog()}</div>
  <div class="page r">${top}
- <div class="rows"><button class="row" data-a="practice"><b>${tr('practice')}</b><small>${L()?'Try strokes, pick a foe to test on':'描き方をためす・敵を選んで試し撃ち'}</small></button><button class="row" data-a="records"><b>${tr('records')}</b><small>${L()?`Deepest ${best}F · ${rec.runs} journeys`:`最深 ${best}層　旅 ${rec.runs}回`}</small></button></div>
- <div class="news">${news.length?news.map(t=>`<span><em>NEW</em>${esc(t)}</span>`).join(''):`<span class="dim">${L()?'Discoveries will appear here':'新しく覚えた魔法や発見がここに出ます'}</span>`}</div>
+ <div class="rows"><button class="row" data-a="practice"><b>${tr('practice')}</b><small>${L()?'Practice strokes':'描き方の練習'}</small></button><button class="row" data-a="records"><b>${tr('records')}</b><small>${L()?`Deepest ${best}F · ${rec.runs} journeys`:`最深 ${best}層　旅 ${rec.runs}回`}</small></button></div>
+ <div class="news">${news.length?news.slice(0,has?2:3).map(t=>`<span><em>NEW</em>${esc(t)}</span>`).join(''):`<span class="dim">${L()?'Discoveries will appear here':'新しく覚えた魔法や発見がここに出ます'}</span>`}</div>
  <button class="gearb" data-a="settings" aria-label="${tr('set')}"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.5 5.5l2-1.5-2-3.5-2.4 1a7 7 0 00-1.7-1L16 6h-4l-.4 2.5a7 7 0 00-1.7 1l-2.4-1-2 3.5 2 1.5a7 7 0 000 2l-2 1.5 2 3.5 2.4-1a7 7 0 001.7 1L12 22h4l.4-2.5a7 7 0 001.7-1l2.4 1 2-3.5-2-1.5a7 7 0 000-2z" transform="translate(-2 -2)" fill="currentColor"/></svg></button></div></div>`,{same})}
 
 // ---------- preparing: pick a charm ----------
