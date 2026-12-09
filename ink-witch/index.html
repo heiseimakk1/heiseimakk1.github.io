@@ -674,7 +674,7 @@ function cast(g,ink,used){if(CHG.block){CHG.block=false;preview=null;return}if(e
  let boost=1+Math.min(0.6,ink/1200*0.6);const fat=fatigue(kind);boost*=fat;
  let name=B.names[tier];const jpn=name;
  if(kind==='bolt'){const now=performance.now();combo=(now-lastTap<600)?Math.min(3,combo+1):1;lastTap=now;if(combo>1)name+='×'+combo}
- shout(castBanner(ELEM,kind,tier,jpn,name.slice(jpn.length)),false,'MP −'+Math.round(used)+(fat<0.75?(L()?'  · dulled by repeats':'　同じ技で 効きが鈍っている'):''));hero.cast=0.6;
+ shout(castBanner(ELEM,kind,tier,jpn,name.slice(jpn.length)),false,'MP −'+Math.round(used)+(fat<0.75?(L()?'  · dulled by repeats':'　同じ技で 効きが鈍っている'):''));hero.cast=0.6;if(kind!=='bolt'&&kind!=='wild')castSnd(ELEM,tier);
  if(ELEM==='thunder')ZT[kind](A,tier,boost);else if(XBOOK[ELEM])XT[kind](ELEM,A,tier,boost);else({bolt,jet,tor,meteor,wall,arrows,pillars,ring,snake,lob,wild,mine})[kind](A,tier,boost);
 }
 const pvEl=document.getElementById('pv');function previewLabel(t,c){if(pvEl.textContent!==t)pvEl.textContent=t;pvEl.style.color=c}
@@ -1848,6 +1848,31 @@ function camCast(A,tier){if(tier<1||!A||!A.g)return;const pts=A.g.flat();if(!pts
 function camBreak(){camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:0.15,hold:0.18,dur:0.6,slow:0.3,slowDur:0.28})}
 function camFinish(){const last=!RUN||!RUN.battle||RUN.battle.wave>=RUN.battle.waves;camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:last?0.22:0.12,hold:last?0.5:0.2,dur:0.8,slow:last?0.3:0.5,slowDur:last?0.6:0.3})}
 function camHit(n){camImpulse({gx:null,z:0,hold:0.05,dur:0.3,dx:-(4+Math.min(8,n||0)),dy:1})}
+// cast chime: grows with the spell's power tier (1 note / 2 notes / 3-note arpeggio + boom + sparkle). Element sets key and texture.
+const CSK={fire:{f:392,w:'triangle'},thunder:{f:440,w:'square'},ice:{f:523.25,w:'sine'},water:{f:349.23,w:'sine'},wind:{f:466.16,w:'triangle'}};
+function castSnd(el,tier){const a=ac();if(!a||!M)return;const K=CSK[el]||CSK.fire,t0=a.currentTime+0.01,out=a.createGain();out.gain.value=1;out.connect(M);
+ // short echo so it rings like a spell, longer for higher tiers
+ const dl=a.createDelay(0.5),fb=a.createGain(),wet=a.createGain();dl.delayTime.value=0.11;fb.gain.value=0.28+tier*0.1;wet.gain.value=0.35;out.connect(dl);dl.connect(fb).connect(dl);dl.connect(wet).connect(M);
+ const note=(f,t,dur,vol,type)=>{const o=a.createOscillator(),g=a.createGain(),lp=a.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);lp.type='lowpass';lp.frequency.value=type==='square'?2400:6000;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(lp).connect(g).connect(out);o.start(t);o.stop(t+dur+0.05);
+  // glassy partial on top
+  const o2=a.createOscillator(),g2=a.createGain();o2.type='sine';o2.frequency.setValueAtTime(f*(el==='ice'?2.76:2),t);g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(vol*0.35,t+0.005);g2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.6);o2.connect(g2).connect(out);o2.start(t);o2.stop(t+dur)};
+ const noise=(t,dur,type,f0,f1,vol,q)=>{const n=a.createBufferSource();n.buffer=noiseBuf(a,dur+0.05);const f=a.createBiquadFilter();f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*0.25);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);n.connect(f).connect(g).connect(out);n.start(t);n.stop(t+dur+0.05)};
+ // element texture under the notes
+ const tex=(t,dur,v)=>{if(el==='fire')noise(t,dur,'lowpass',400,2200,v,0.7);
+  else if(el==='thunder'){for(let i=0;i<3+tier*3;i++)noise(t+i*0.035,0.03,'highpass',3000,5000,v*0.9,1)}
+  else if(el==='ice')noise(t,dur,'bandpass',6000,9000,v*0.6,4);
+  else if(el==='water'){for(let i=0;i<2+tier*2;i++){const o=a.createOscillator(),g=a.createGain(),tt=t+i*0.06;o.frequency.setValueAtTime(500+i*90,tt);o.frequency.exponentialRampToValueAtTime(1300+i*120,tt+0.05);g.gain.setValueAtTime(0.0001,tt);g.gain.exponentialRampToValueAtTime(v*0.7,tt+0.005);g.gain.exponentialRampToValueAtTime(0.0001,tt+0.06);o.connect(g).connect(out);o.start(tt);o.stop(tt+0.08)}}
+  else noise(t,dur,'bandpass',500,2600,v,1.6)};
+ const f=K.f,V=0.07;
+ if(tier<=0){note(f,t0,0.28,V,K.w);tex(t0,0.2,0.05)}
+ else if(tier===1){note(f,t0,0.25,V,K.w);note(f*1.5,t0+0.08,0.4,V*1.05,K.w);tex(t0,0.35,0.07)}
+ else{[1,1.5,2].forEach((m,i)=>note(f*m,t0+i*0.075,0.35+i*0.2,V*(1+i*0.15),K.w));
+  const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(130,t0);o.frequency.exponentialRampToValueAtTime(45,t0+0.5);g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.22,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.55);o.connect(g).connect(out);o.start(t0);o.stop(t0+0.6);
+  [4,5,6,8].forEach((m,i)=>note(f*m*(1+(Math.random()-.5)*0.01),t0+0.24+i*0.06,0.25,V*0.35,'sine'));tex(t0,0.6,0.1)}
+ setTimeout(()=>{try{out.disconnect();wet.disconnect();fb.disconnect()}catch(e){}},2500)}
+
 // spell name readings: kanji name -> [katakana reading, English]. English is the katakana word itself.
 const SPKANA={
 '火の弾':['ファイアボール','Fireball'],'火炎放射':['フレイムジェット','Flame Jet'],'烈火放射':['ブレイズジェット','Blaze Jet'],'獄炎放射':['インフェルノジェット','Inferno Jet'],
