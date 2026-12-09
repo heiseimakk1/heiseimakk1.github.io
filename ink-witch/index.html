@@ -305,6 +305,46 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .card.relic-c .nm{font-size:clamp(15px,4.2vh,19px)}
 .card.relic-c .ef{font-size:12px;line-height:1.55}
 .maphead .owned{margin:0 0 8px;min-height:0;align-self:center}
+/* ===== pick screens in the "window over the book" style: dark panels, thin gold lines ===== */
+.cards.gacha .card{background:linear-gradient(rgba(20,14,30,.96),rgba(10,7,16,.98));color:#e8d8b4;box-shadow:inset 0 0 0 1px #c99a48,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(227,188,102,.3),0 6px 12px rgba(20,8,2,.45);border-radius:3px;perspective:900px;transform-style:preserve-3d}
+.cards.gacha .card:before,.cards.gacha .card:after{content:"";position:absolute;left:auto;right:auto;width:10px;height:10px;border-radius:0;background:#120c1a;border:1px solid #f2d488;transform:rotate(45deg);box-shadow:none;top:-6px}
+.cards.gacha .card:before{left:-6px}.cards.gacha .card:after{right:-6px;bottom:auto}
+.cards.gacha .card .nm{color:#fff3d6}.cards.gacha .card .ef{color:#c8b890}.cards.gacha .card .ef .red{color:#ff8a6a}
+.cards.gacha .card .rr{color:#bba984}
+.cards.gacha .card.rare,.cards.gacha .card.r-u{box-shadow:inset 0 0 0 1px #6aa0e0,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(120,170,240,.35),0 0 16px rgba(80,140,230,.35)}
+.cards.gacha .card.gold,.cards.gacha .card.r-r{box-shadow:inset 0 0 0 1.5px #ffd77a,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(255,215,122,.5),0 0 22px rgba(255,190,80,.55)}
+.cards.gacha .card.r-b{box-shadow:inset 0 0 0 1.5px #e0503a,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(224,80,58,.45),0 0 22px rgba(208,64,42,.5)}
+.cards.gacha .card.rare .rr,.cards.gacha .card.r-u .rr{color:#8ac0ff}.cards.gacha .card.gold .rr,.cards.gacha .card.r-r .rr{color:#ffd77a}.cards.gacha .card.r-b .rr{color:#ff8a6a}
+.cards.gacha .card .band{display:none}
+.cards.gacha .card.gold .band,.cards.gacha .card.r-r .band{display:block;background:linear-gradient(105deg,transparent 38%,rgba(255,240,190,.25) 50%,transparent 62%) 0 0/260% 100% no-repeat;animation:shine 2.6s ease-in-out infinite}
+.cards.gacha.busy{pointer-events:none}
+/* face-down back: dark, a gold diamond and the ink-witch rune */
+.card .cback{position:absolute;inset:0;border-radius:3px;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(227,188,102,.18),transparent 40%),repeating-linear-gradient(45deg,rgba(227,188,102,.07) 0 2px,transparent 2px 12px),linear-gradient(#1a1226,#0c0812);box-shadow:inset 0 0 0 1px #c99a48,inset 0 0 0 5px #0c0812,inset 0 0 0 6px rgba(227,188,102,.4)}
+.card .cback:after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border:2px solid #e3bc66;transform:rotate(45deg);box-shadow:0 0 0 5px #0c0812,0 0 0 6px rgba(227,188,102,.5)}
+.card.hid{transform:perspective(900px) rotateY(180deg) scale(.92)}
+.card.hid>*:not(.cback){opacity:0}
+.card.hid .cback{opacity:1;transform:rotateY(180deg)}
+.card.tease{animation:tease .45s ease-in-out infinite}
+.card.t-r .cback{box-shadow:inset 0 0 0 1px #ffd77a,inset 0 0 0 5px #0c0812,inset 0 0 0 6px #ffd77a,0 0 24px rgba(255,200,90,.8)}
+.card.t-b .cback{box-shadow:inset 0 0 0 1px #e0503a,inset 0 0 0 5px #0c0812,inset 0 0 0 6px #e0503a,0 0 24px rgba(220,60,40,.7)}
+@keyframes tease{25%{transform:perspective(900px) rotateY(180deg) scale(.94) rotate(-2deg)}75%{transform:perspective(900px) rotateY(180deg) scale(.94) rotate(2deg)}}
+.card.flip{animation:cflip .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes cflip{0%{transform:perspective(900px) rotateY(180deg) scale(.92)}60%{transform:perspective(900px) rotateY(-8deg) scale(1.07)}100%{transform:perspective(900px) rotateY(0) scale(1)}}
+.card .cfx{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none;z-index:5}
+.card .cfx b{position:absolute;width:6px;height:6px;margin:-3px;background:var(--c);transform:rotate(45deg);box-shadow:0 0 6px var(--c);animation:spark .8s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes spark{0%{transform:translate(0,0) rotate(45deg) scale(1.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(45deg) scale(.2);opacity:0}}
+/* rarity reveal effects */
+.card.fx-u .cfx:after{content:"";position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px;border-radius:50%;border:2px solid #8ac8ff;box-shadow:0 0 12px #8ac8ff;transform:none;background:none;animation:ring .6s ease-out forwards;z-index:4}
+@keyframes ring{to{width:240px;height:240px;margin:-120px;opacity:0}}
+.card.fx-r .cfx:before{content:"";position:absolute;left:-150px;top:-150px;width:300px;height:300px;background:conic-gradient(from 0deg,transparent 0 8deg,rgba(255,224,140,.55) 10deg 14deg,transparent 16deg 40deg,rgba(255,224,140,.45) 42deg 45deg,transparent 47deg 80deg,rgba(255,224,140,.5) 82deg 86deg,transparent 88deg 130deg,rgba(255,224,140,.4) 132deg 135deg,transparent 137deg 180deg,rgba(255,224,140,.5) 182deg 186deg,transparent 188deg 230deg,rgba(255,224,140,.45) 232deg 235deg,transparent 237deg 290deg,rgba(255,224,140,.5) 292deg 296deg,transparent 298deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);animation:rays 1.6s ease-out forwards;z-index:-1}
+@keyframes rays{0%{transform:rotate(0) scale(.3);opacity:0}20%{opacity:1}100%{transform:rotate(60deg) scale(1.1);opacity:0}}
+.card.fx-b .cfx:before{content:"";position:absolute;left:-120px;top:-100px;width:240px;height:200px;background:radial-gradient(ellipse,rgba(140,20,10,.75),rgba(60,0,0,.4) 45%,transparent 70%);filter:blur(4px);animation:smoke 1.2s ease-out forwards;z-index:-1}
+@keyframes smoke{0%{transform:scale(.3);opacity:0}25%{opacity:1}100%{transform:scale(1.3) translateY(-20px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.card.flip,.card.tease{animation:none}.card .cfx{display:none}}
+#ui .gflash{position:fixed;inset:0;pointer-events:none;z-index:40;animation:gfl .8s ease-out forwards}
+#ui .gflash.g-r{background:radial-gradient(circle at 50% 50%,rgba(255,236,170,.55),rgba(255,200,90,.15) 40%,transparent 70%)}
+#ui .gflash.g-b{background:radial-gradient(circle at 50% 50%,rgba(200,40,20,.45),rgba(60,0,0,.25) 45%,transparent 75%)}
+@keyframes gfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -2018,12 +2058,12 @@ let offer=[];
 function showReward(kind,g){if(kind==='elite'||kind==='boss'){showRelicReward(kind,g);return}SCENE='reward';offer=roll(3,kind==='boss'?[0,40,60]:kind==='elite'?[0,75,25]:[64,30,6]);us('gift');
  const cards=offer.map(s=>`<button class="card${s.r===1?' rare':s.r===2?' gold':''}" data-a="take" data-id="${s.id}"><span class="band"></span><span class="rr">${tr('rar')[s.r]}</span><span class="nm">${nm(s)[0]}</span><span class="ef">${nm(s)[1]}</span></button>`).join('');
  const ne=RUN.newEl?EMB[RUN.newEl][L()]:null;
- show(`<div class="book"><div class="spread"><p class="h">${tr('spoils')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${tr('spoilsS')}${ne?`<br><span class="red">${L()?'New emblem: ':'新しい紋章を覚えた：'}${ne[0]}</span>　${ne[1]}`:''}</small></p><div class="cards">${cards}</div>
- <div class="foot" style="margin-top:12px"><button class="ib" data-a="skip">${tr('skip',10)}</button></div></div></div>`)}
+ show(`<div class="book"><div class="spread"><p class="h">${tr('spoils')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${tr('spoilsS')}${ne?`<br><span class="red">${L()?'New emblem: ':'新しい紋章を覚えた：'}${ne[0]}</span>　${ne[1]}`:''}</small></p><div class="cards gacha">${cards}</div>
+ <div class="foot" style="margin-top:12px"><button class="ib" data-a="skip">${tr('skip',10)}</button></div></div></div>`);gachaReveal()}
 function showRelicReward(kind,g){SCENE='reward';const offer2=kind==='boss'?rollRelic(3,{b:1}):rollRelic(3,{c:50,u:35,r:15});us('gift');
  const cards=offer2.map(c=>relicCard(c,'relic')).join('');const ne=RUN.newEl?EMB[RUN.newEl][L()]:null;
- show(`<div class="book"><div class="spread"><p class="h">${kind==='boss'?(L()?'Boss Relic':'ボスのお守り'):(L()?'A Relic':'お守りを見つけた')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${kind==='boss'?(L()?'Powerful, with a price. Choose one.':'強い代わりに、何かを失う。1つ選ぶ'):(L()?'Choose one to keep for this journey':'1つ選んで、この旅のあいだ持っていく')}${ne?`<br><span class="red">${L()?'New emblem: ':'新しい紋章を覚えた：'}${ne[0]}</span>　${ne[1]}`:''}</small></p><div class="cards">${cards}</div>
- <div class="foot" style="margin-top:12px"><button class="ib" data-a="skip">${tr('skip',10)}</button></div></div></div>`)}
+ show(`<div class="book"><div class="spread"><p class="h">${kind==='boss'?(L()?'Boss Relic':'ボスのお守り'):(L()?'A Relic':'お守りを見つけた')}<small><span class="gold">${tr('goldGot',g)}</span>　·　${kind==='boss'?(L()?'Powerful, with a price. Choose one.':'強い代わりに、何かを失う。1つ選ぶ'):(L()?'Choose one to keep for this journey':'1つ選んで、この旅のあいだ持っていく')}${ne?`<br><span class="red">${L()?'New emblem: ':'新しい紋章を覚えた：'}${ne[0]}</span>　${ne[1]}`:''}</small></p><div class="cards gacha">${cards}</div>
+ <div class="foot" style="margin-top:12px"><button class="ib" data-a="skip">${tr('skip',10)}</button></div></div></div>`);gachaReveal()}
 function afterReward(){if(RUN.battle&&RUN.battle.kind==='boss')showFloorClear();else showMap()}
 
 // ---------- campfire ----------
@@ -2253,6 +2293,28 @@ function introOut(fast){if(!INTRO)return;clearTimeout(INTRO.t);const {st,rm}=INT
   shout(tr('appear',b.name),false,b.kind==='boss'?tr('nodes').boss:b.kind==='elite'?tr('nodes').elite:(b.waves>1?`${b.wave}/${b.waves}`:undefined));us('open')},d*1000)}
 // a tap during the intro skips it (and does not cast)
 window.addEventListener('pointerdown',e=>{if(SCENE==='intro'&&INTRO){e.stopPropagation();e.preventDefault();introOut(true)}},true);
+
+// ===== ガチャのように1枚ずつめくれる: 普通はさっと、希少は青い輪、秘宝は溜めてから金の光、ボスは赤い煙 =====
+function rarOf(b){const c=b.className;return /r-b/.test(c)?'b':/r-r|\bgold\b/.test(c)?'r':/r-u|\brare\b/.test(c)?'u':'c'}
+function gachaReveal(){const box=uiEl.querySelector('.cards.gacha');if(!box)return;const cards=[...box.querySelectorAll('.card')];
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;box.classList.add('busy');
+ cards.forEach(c=>{c.classList.add('hid');c.insertAdjacentHTML('beforeend','<i class="cback"></i><i class="cfx"></i>')});
+ let t=rm?0:520;cards.forEach((c,i)=>{const r=rarOf(c),pre=rm?0:r==='r'?520:r==='b'?420:0;
+  if(pre)setTimeout(()=>{c.classList.add('tease','t-'+r);gsnd('tease',r)},t);
+  setTimeout(()=>{c.classList.remove('hid','tease');c.classList.add('flip','fx-'+r);gsnd('flip',r);if(!rm)burst(c,r);
+   if(r==='r'||r==='b'){FXP.dim=Math.max(FXP.dim,r==='r'?0.4:0.6);if(!rm){const f=document.createElement('i');f.className='gflash g-'+r;uiEl.appendChild(f);setTimeout(()=>f.remove(),900)}}},t+pre);
+  t+=pre+(rm?0:360)});
+ setTimeout(()=>box.classList.remove('busy'),t+100)}
+function gsnd(k,r){if(!soundOn)return;try{DEST=UIG;if(k==='tease'){nz(0.45,'bandpass',600,2600,0.02,0.18,0.4,2)}
+ else{nz(0.08,'highpass',3000,1500,0.05,0.25,0.005,1);
+  if(r==='u'){glass(1175,0.35,0.06);setTimeout(()=>{DEST=UIG;try{glass(1568,0.3,0.05)}finally{DEST=null}},70)}
+  else if(r==='r'){[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>{DEST=UIG;try{glass(f,0.5,0.06)}finally{DEST=null}},i*70));tone(98,49,0.6,0.12,'sine')}
+  else if(r==='b'){tone(73,36,0.9,0.18,'sawtooth');nz(0.8,'lowpass',800,120,0.05,0.3,0.05,1)}
+  else tone(587,587,0.05,0.03,'triangle')}}finally{DEST=null}}
+// small DOM sparks flying out of the card (crisp diamonds, not soft dots)
+function burst(c,r){const n={c:6,u:12,r:22,b:16}[r],col={c:'#e3bc66',u:'#8ac8ff',r:'#ffe08a',b:'#ff6a4a'}[r];const fx=c.querySelector('.cfx');if(!fx)return;
+ for(let i=0;i<n;i++){const s=document.createElement('b');const a=Math.random()*6.283,d=40+Math.random()*(r==='r'?110:70);s.style.cssText=`--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--c:${col};animation-delay:${Math.random()*0.06}s`;fx.appendChild(s)}
+ setTimeout(()=>{fx.innerHTML=''},1200)}
 
 </script>
 </body>
