@@ -464,6 +464,18 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .cat .spk .tiers{display:flex;gap:2px}
 .cat .spk .hw{font-size:10px;color:#9a8664;white-space:nowrap}
 .cat .grp .sp b{white-space:nowrap;letter-spacing:-.04em}
+#call .crow{display:inline-flex;align-items:center;gap:10px}#call .ccol{display:flex;flex-direction:column;align-items:center}#call .cico{width:48px;height:48px;image-rendering:pixelated;display:block;flex:none}
+#call .cnm{display:inline-block;line-height:1.1}
+#call ruby{ruby-position:over}#call rt{font-size:.42em;letter-spacing:.08em;color:#ffd890;font-family:inherit}
+#call .clv{display:flex;justify-content:center;gap:7px;margin-top:5px}
+#call .clv i{width:7px;height:7px;transform:rotate(45deg);box-shadow:0 0 0 1px #c99a48;background:rgba(0,0,0,.4)}
+#call .clv i.on{background:#ffe7a0;box-shadow:0 0 0 1px #8a5a14,0 0 6px #ffd060}
+.cat .grp .sp b ruby{ruby-position:over}.cat .grp .sp b rt{font-size:8px;letter-spacing:0;color:#b8a27a;font-family:inherit;white-space:nowrap}
+.cat .grp .sp{width:auto;min-width:54px}
+#call{top:max(52px,13%)}
+ruby{ruby-align:center}
+.cat .spk .tiers{gap:8px}
+.cat .grp .sp small.kn{font-size:8px;line-height:1;color:#b8a27a;white-space:nowrap;letter-spacing:-.02em;margin-top:2px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -660,9 +672,9 @@ function cast(g,ink,used){if(CHG.block){CHG.block=false;preview=null;return}if(e
  const B=curBook()[kind];
  // the more ink you laid down, the stronger (up to +60%)
  let boost=1+Math.min(0.6,ink/1200*0.6);const fat=fatigue(kind);boost*=fat;
- let name=B.names[tier];
+ let name=B.names[tier];const jpn=name;
  if(kind==='bolt'){const now=performance.now();combo=(now-lastTap<600)?Math.min(3,combo+1):1;lastTap=now;if(combo>1)name+='×'+combo}
- shout(name+'！',false,'MP −'+Math.round(used)+(fat<0.75?(L()?'  · dulled by repeats':'　同じ技で 効きが鈍っている'):''));hero.cast=0.6;
+ shout(castBanner(ELEM,kind,tier,jpn,name.slice(jpn.length)),false,'MP −'+Math.round(used)+(fat<0.75?(L()?'  · dulled by repeats':'　同じ技で 効きが鈍っている'):''));hero.cast=0.6;
  if(ELEM==='thunder')ZT[kind](A,tier,boost);else if(XBOOK[ELEM])XT[kind](ELEM,A,tier,boost);else({bolt,jet,tor,meteor,wall,arrows,pillars,ring,snake,lob,wild,mine})[kind](A,tier,boost);
 }
 const pvEl=document.getElementById('pv');function previewLabel(t,c){if(pvEl.textContent!==t)pvEl.textContent=t;pvEl.style.color=c}
@@ -1110,7 +1122,7 @@ const ZT={
 function zMineBlast(m){const t=m.tier;zstrike(m.x,m.y,t+1);for(let q=0;q<4+t*3;q++){const a=R()*Math.PI,l=m.r*(1+R()*0.8);zap(m.x,m.y,m.x+Math.cos(a)*l*(R()<.5?-1:1),m.y-Math.sin(a)*l*0.35,{life:0.2,br:0.2})}
  zspark(m.x,m.y,20+t*10,160);stopT=Math.max(stopT,FEEL[t].stop+0.02);trauma=Math.min(1,trauma+FEEL[t].trauma);
  if(!EN.down&&Math.abs(m.x-EN.x)<m.r+EN.w/2&&Math.abs(m.y-EN.y)<m.r+20){EN.zap=0.6;EN.lift=Math.min(20,EN.lift+6+t*4);damage([14,28,50][t]*m.boost,null)}
- if(Math.hypot(m.x-hero.x,m.y-(hero.y-14))<m.r*0.8)hurtHero(6+t*6);shout(TBOOK.mine.names[t]+' 発動！')}
+ if(Math.hypot(m.x-hero.x,m.y-(hero.y-14))<m.r*0.8)hurtHero(6+t*6);shout(spNameH(TBOOK.mine.names[t])+(L()?'!':' 発動！'))}
 // --- beam
 ZSTEP.jet=s=>{if(s.t>=s.dur)return false;const ca=Math.cos(s.ang),sa=Math.sin(s.ang);let ex=s.ox+ca*s.reach,ey=s.oy+sa*s.reach;
  const tx=EN.x-s.ox,ty=(EN.y-EN.h/2-EN.lift)-s.oy,along=tx*ca+ty*sa,off=Math.abs(-tx*sa+ty*ca),lock=!EN.down&&along>0&&along<s.reach+20&&off<36+s.tier*10;
@@ -1320,7 +1332,7 @@ function xMineBlast(m){const el=m.elem,t=m.tier;
  else XS.push({k:'updraft',el,t:0,x:m.x,base:m.y+2,h:[70,110,160][t],w:m.r,dur:0.9+t*0.2,tier:t});
  xburst(el,m.x,m.y,20+t*12,150);xl(m.x,m.y-20,50+t*25,0.6,0.35,el);xsnd(el,'boom',t);stopT=Math.max(stopT,FEEL[t].stop);trauma=Math.min(1,trauma+FEEL[t].trauma);
  if(!EN.down&&Math.abs(m.x-EN.x)<m.r+EN.w/2&&Math.abs(m.y-EN.y)<m.r+20){damage([14,28,50][t]*m.boost,null);xstatus(el,t+1,m.x);if(el!=='ice')EN.lift=Math.min(28,EN.lift+10+t*8)}
- if(Math.hypot(m.x-hero.x,m.y-(hero.y-14))<m.r*0.8)hurtHero(6+t*6);shout(XBOOK[el].mine.names[t]+' 発動！')}
+ if(Math.hypot(m.x-hero.x,m.y-(hero.y-14))<m.r*0.8)hurtHero(6+t*6);shout(spNameH(XBOOK[el].mine.names[t])+(L()?'!':' 発動！'))}
 // what touches a wall of this element, and what it does to a shot
 function xWallTouch(w){const el=w.elem;if(el==='ice'){EN.slow=Math.max(EN.slow||0,1);damage(3,FEEL[0]);xburst(el,EN.x-6,EN.y-12,6,60)}else if(el==='water'){EN.x+=22;damage(2,FEEL[0]);xburst(el,EN.x-8,EN.y-12,10,90)}else{EN.x+=30;EN.lift=Math.min(16,EN.lift+8);damage(2,FEEL[0]);xburst(el,EN.x-8,EN.y-14,8,120)}}
 function xBlock(el,s){if(el==='ice'){xpart(el,'shard',s.x,s.y,-20,-40,0.8,3);xburst(el,s.x,s.y,6,60)}else if(el==='water'){xburst(el,s.x,s.y,12,90)}else{for(let q=0;q<6;q++)xpart(el,'streak',s.x,s.y,-40-R()*60,-120-R()*80,0.4,1)}xsnd(el,'small')}
@@ -1836,6 +1848,66 @@ function camCast(A,tier){if(tier<1||!A||!A.g)return;const pts=A.g.flat();if(!pts
 function camBreak(){camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:0.15,hold:0.18,dur:0.6,slow:0.3,slowDur:0.28})}
 function camFinish(){const last=!RUN||!RUN.battle||RUN.battle.wave>=RUN.battle.waves;camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:last?0.22:0.12,hold:last?0.5:0.2,dur:0.8,slow:last?0.3:0.5,slowDur:last?0.6:0.3})}
 function camHit(n){camImpulse({gx:null,z:0,hold:0.05,dur:0.3,dx:-(4+Math.min(8,n||0)),dy:1})}
+// spell name readings: kanji name -> [katakana reading, English]. English is the katakana word itself.
+const SPKANA={
+'火の弾':['ファイアボール','Fireball'],'火炎放射':['フレイムジェット','Flame Jet'],'烈火放射':['ブレイズジェット','Blaze Jet'],'獄炎放射':['インフェルノジェット','Inferno Jet'],
+'炎の蛇':['フレイムスネーク','Flame Snake'],'双頭の炎蛇':['ツインフレイム','Twin Flame'],'炎の大蛇':['フレイムサーペント','Flame Serpent'],
+'放り火球':['ファイアロブ','Fire Lob'],'大放り火球':['ビッグファイアロブ','Big Fire Lob'],'劫火落とし':['ヘルファイアドロップ','Hellfire Drop'],
+'メテオ':['','Meteor'],'ギガメテオ':['','Giga Meteor'],'天墜メテオ':['スカイフォールメテオ','Skyfall Meteor'],
+'火炎竜巻':['ファイアツイスター','Fire Twister'],'紅蓮竜巻':['クリムゾンツイスター','Crimson Twister'],'炎獄の大竜巻':['インフェルノストーム','Inferno Storm'],
+'爆炎の輪':['ブラストリング','Blast Ring'],'二重爆炎':['ダブルブラスト','Double Blast'],'炎獄の環':['インフェルノサークル','Inferno Circle'],
+'火の矢の雨':['ファイアアロー','Fire Arrows'],'火の矢の豪雨':['アローストーム','Arrow Storm'],'流星の火矢':['メテオアロー','Meteor Arrows'],
+'火柱':['フレイムピラー','Flame Pillar'],'火柱の列':['ピラーライン','Pillar Line'],'噴火の大地':['ボルケーノ','Volcano'],
+'小地雷':['ミニマイン','Mini Mine'],'地雷':['フレイムマイン','Flame Mine'],'大地雷':['メガマイン','Mega Mine'],
+'炎の壁':['ファイアウォール','Firewall'],'炎の城壁':['フレイムランパート','Flame Rampart'],'業火の大防壁':['インフェルノウォール','Inferno Wall'],
+'雷撃':['サンダーボルト','Thunderbolt'],'放電':['ディスチャージ','Discharge'],'雷鳴放電':['サンダーディスチャージ','Thunder Discharge'],'轟雷放電':['ギガディスチャージ','Giga Discharge'],
+'雷の蛇':['ボルトスネーク','Bolt Snake'],'双頭の雷蛇':['ツインボルト','Twin Bolt'],'雷の大蛇':['サンダーサーペント','Thunder Serpent'],
+'球電':['ボールライトニング','Ball Lightning'],'大球電':['プラズマボール','Plasma Ball'],'雷神の玉':['ライジンオーブ','Raijin Orb'],
+'雷雲':['サンダークラウド','Thunder Cloud'],'大雷雲':['ストームクラウド','Storm Cloud'],'神鳴り':['ディバインサンダー','Divine Thunder'],
+'落雷':['ライトニング','Lightning'],'連鎖落雷':['チェインライトニング','Chain Lightning'],'天雷の柱':['ヘブンズピラー',"Heaven's Pillar"],
+'雷の檻':['ボルトケージ','Bolt Cage'],'二重の檻':['ダブルケージ','Double Cage'],'雷獄':['サンダープリズン','Thunder Prison'],
+'雷の槍':['ボルトスピア','Bolt Spear'],'雷槍の雨':['スピアレイン','Spear Rain'],'万雷の槍':['サウザンドスピア','Thousand Spears'],
+'地走り':['グラウンドボルト','Ground Bolt'],'雷の地走り':['グラウンドサージ','Ground Surge'],'大地の雷鳴':['アースサンダー','Earth Thunder'],
+'小雷陣':['ミニスパーク','Mini Spark'],'雷陣':['スパークトラップ','Spark Trap'],'大雷陣':['メガスパーク','Mega Spark'],
+'雷の結界':['ボルトバリア','Bolt Barrier'],'雷の城壁':['ボルトランパート','Bolt Rampart'],'万雷の大結界':['サンダーフォートレス','Thunder Fortress'],
+'氷のつぶて':['アイスショット','Ice Shot'],'冷気':['フロスト','Frost'],'凍てつく息':['フロストブレス','Frost Breath'],'絶対零度の息':['アブソリュートゼロ','Absolute Zero'],
+'氷の蛇':['アイススネーク','Ice Snake'],'双頭の氷蛇':['ツインアイス','Twin Ice'],'氷の大蛇':['アイスサーペント','Ice Serpent'],
+'雪玉':['スノーボール','Snowball'],'大雪玉':['ビッグスノーボール','Big Snowball'],'雪崩落とし':['アバランチ','Avalanche'],
+'氷塊':['アイスブロック','Ice Block'],'大氷塊':['メガアイスブロック','Mega Ice Block'],'氷山落とし':['アイスバーグ','Iceberg'],
+'氷柱':['アイスピラー','Ice Pillar'],'氷柱の林':['アイスフォレスト','Ice Forest'],'氷河の牙':['グレイシャーファング','Glacier Fang'],
+'凍結の輪':['フリーズリング','Freeze Ring'],'二重の凍結':['ダブルフリーズ','Double Freeze'],'氷の棺':['アイスコフィン','Ice Coffin'],
+'氷の矢':['アイスアロー','Ice Arrows'],'氷の矢の雨':['アイスレイン','Ice Rain'],'つららの嵐':['アイシクルストーム','Icicle Storm'],
+'霜走り':['フロストライン','Frost Line'],'霜の列柱':['フロストピラー','Frost Pillars'],'凍土の牙':['ツンドラファング','Tundra Fang'],
+'小氷陣':['ミニフリーズ','Mini Freeze'],'氷陣':['フリーズトラップ','Freeze Trap'],'大氷陣':['メガフリーズ','Mega Freeze'],
+'氷の壁':['アイスウォール','Ice Wall'],'氷の城壁':['アイスランパート','Ice Rampart'],'永久凍土の壁':['パーマフロスト','Permafrost'],
+'水弾':['アクアショット','Aqua Shot'],'水流':['ストリーム','Stream'],'激流':['トレント','Torrent'],'大瀑流':['カタラクト','Cataract'],
+'水の蛇':['アクアスネーク','Aqua Snake'],'双頭の水蛇':['ツインアクア','Twin Aqua'],'水竜':['アクアドラゴン','Aqua Dragon'],
+'水風船':['ウォーターバルーン','Water Balloon'],'大水風船':['ビッグバルーン','Big Balloon'],'大水瓶':['アクアジャー','Aqua Jar'],
+'水塊':['アクアブロック','Aqua Block'],'大水塊':['グランドアクア','Grand Aqua'],'大海落とし':['オーシャンドロップ','Ocean Drop'],
+'間欠泉':['ガイザー','Geyser'],'連続間欠泉':['ガイザーチェイン','Geyser Chain'],'天を衝く水柱':['スカイガイザー','Sky Geyser'],
+'渦':['ワール','Whirl'],'渦潮':['ワールプール','Whirlpool'],'大渦潮':['メイルシュトローム','Maelstrom'],
+'水の針':['アクアニードル','Aqua Needles'],'豪雨の針':['ニードルレイン','Needle Rain'],'天の大雨':['デリュージ','Deluge'],
+'小波':['リップル','Ripple'],'大波':['ビッグウェーブ','Big Wave'],'津波':['タイダルウェーブ','Tidal Wave'],
+'小水陣':['ミニスプラッシュ','Mini Splash'],'水陣':['スプラッシュトラップ','Splash Trap'],'大水陣':['メガスプラッシュ','Mega Splash'],
+'水の幕':['ウォーターカーテン','Water Curtain'],'滝の壁':['ウォーターフォール','Waterfall'],'大瀑布の壁':['グランドフォール','Grand Falls'],
+'風の刃':['ウィンドカッター','Wind Cutter'],'突風':['ガスト','Gust'],'烈風':['ゲイル','Gale'],'暴風':['テンペスト','Tempest'],
+'風の蛇':['ウィンドスネーク','Wind Snake'],'双頭の風蛇':['ツインウィンド','Twin Wind'],'風の大蛇':['ウィンドサーペント','Wind Serpent'],
+'風の玉':['ウィンドボール','Wind Ball'],'大風の玉':['ゲイルボール','Gale Ball'],'嵐の玉':['ストームボール','Storm Ball'],
+'下降気流':['ダウンバースト','Downburst'],'大下降気流':['メガダウンバースト','Mega Downburst'],'天の鉄槌':['スカイハンマー','Sky Hammer'],
+'つむじ風':['ワールウィンド','Whirlwind'],'旋風':['サイクロン','Cyclone'],'大竜巻':['トルネード','Tornado'],
+'真空の輪':['ヴァキュームリング','Vacuum Ring'],'二重真空':['ダブルヴァキューム','Double Vacuum'],'真空の檻':['ヴァキュームケージ','Vacuum Cage'],
+'かまいたち':['ウィンドブレード','Wind Blades'],'かまいたちの群れ':['ブレードスウォーム','Blade Swarm'],'千の刃':['サウザンドブレード','Thousand Blades'],
+'旋風の列':['ツイスターライン','Twister Line'],'竜巻の列':['トルネードライン','Tornado Line'],'嵐の行進':['ストームマーチ','Storm March'],
+'小風陣':['ミニガスト','Mini Gust'],'風陣':['ガストトラップ','Gust Trap'],'大風陣':['メガガスト','Mega Gust'],
+'風の壁':['ウィンドウォール','Wind Wall'],'風の城壁':['ウィンドランパート','Wind Rampart'],'嵐の大障壁':['ストームバリア','Storm Barrier'],
+'暴発':['ミスファイア','Misfire']};
+// kanji name with katakana reading on top (English mode: the English word)
+function spNameH(jp){const r=SPKANA[jp];if(!r)return jp;const isEn=typeof L==='function'&&L();if(isEn)return r[1];return r[0]?`<ruby>${jp}<rt>${r[0]}</rt></ruby>`:jp}
+// battle banner: tier icon + name + power diamonds
+function castBanner(el,kind,tier,jp,extra){const src=typeof RELIC!=='undefined'&&RELIC['sp_'+kind+'_'+el+'_'+tier];
+ const nT=(bookOf(el)[kind]||{names:[1]}).names.length;
+ return `<span class="crow">`+(src?`<img class="cico" alt="" src="${src}">`:'')+`<span class="ccol"><span class="cnm">${spNameH(jp)}${extra||''}</span>`+(nT>1?`<span class="clv">${[0,1,2].map(q=>`<i class="${q<=tier?'on':''}"></i>`).join('')}</span>`:'')+`</span></span>`}
+
 
 // ===================== INK WITCH v2.0 — the journey (title → grimoire → map → battle → spoils …) =====================
 // Screens are drawn as an open grimoire (parchment pages, ink, gold). The battle itself is the drawing battle above.
@@ -2137,7 +2209,7 @@ function catalog(){const b=LS.get('iw_book',{}),e=BKEL.find(x=>x[0]===BKTAB),col
  for(const k in b)for(const q in b[k])got+=b[k][q];
  const tabs=BKEL.map(([k,j,en,c])=>`<button class="eltab${k===BKTAB?' on':''}" data-a="booktab" data-e="${k}" style="--ec:${c}">${L()?en[0]:j}</button>`).join('');
  const rows=BKGRP.map(([g,gn,list])=>`<div class="grp">${bkScene(g)}<span class="gn">${gn[L()]}</span><span class="gl2">${list.map(([k,h])=>{let N=['?'];try{N=bookOf(BKTAB)[k].names}catch(e){}
-  return `<span class="spk"><span class="tiers">${N.map((nm,t)=>`<span class="sp"><span class="ico"><img alt="" class="spi" src="${RELIC['sp_'+k+'_'+BKTAB+'_'+t]}"><span class="lv">${[0,1,2].map(q=>`<i class="${q<=t?'on':''}"></i>`).join('')}</span></span><b>${esc(nm)}</b></span>`).join('')}</span><small class="hw">${h[L()]}</small></span>`}).join('')}</span></div>`).join('');
+  return `<span class="spk"><span class="tiers">${N.map((nm,t)=>`<span class="sp"><span class="ico"><img alt="" class="spi" src="${RELIC['sp_'+k+'_'+BKTAB+'_'+t]}"><span class="lv">${[0,1,2].map(q=>`<i class="${q<=t?'on':''}"></i>`).join('')}</span></span>${(!L()&&SPKANA[nm]&&SPKANA[nm][0])?`<small class="kn">${SPKANA[nm][0]}</small>`:''}<b>${L()?spNameH(nm):esc(nm)}</b></span>`).join('')}</span><small class="hw">${h[L()]}</small></span>`}).join('')}</span></div>`).join('');
  return `<div class="cat" style="--ec:${col}"><p class="h">${L()?'Spell Catalog':'魔法の目録'}<small>${L()?'Where you draw decides the spell':'どこに、どう描くかで魔法が決まる'}</small></p><div class="eltabs">${tabs}</div><div class="slist">${rows}</div><p class="spn">${L()?'Swipe · Draw bigger for more power':'横にスワイプ　｜　大きく描くほど強い'}</p></div>`}
 function showHub(same){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.get('iw_run',null);const has=sv&&sv.on&&sv.v===2;
  const rec=LS.get('iw_rec',{runs:0,clears:0,list:[]}),best=rec.list.reduce((m,r)=>Math.max(m,r.floor||0),0),news=LS.get('iw_news',[]);
