@@ -426,7 +426,7 @@ const HERO_HIT=sprite(WMAP.idle0,WPAL,(c,ch)=>ch==='K'?[120,20,20]:[255,120,110]
 const HERO_BURNT=sprite(WMAP.idle0,WPAL,(c,ch)=>ch==='K'?[20,10,8]:[c[0]*0.25+20,c[1]*0.2+10,c[2]*0.2+8]);
 const HERO_CAST=sprite(WMAP.cast,WPAL,WT);
 const hero={x:118,y:180,hit:0,cast:0,mp:100,maxmp:100,hp:100,maxhp:100,burn:0,down:0};
-function hurtHero(n){if(hero.down)return;hero.hp=Math.max(0,hero.hp-n);hero.hit=0.35;if(hero.hp<=0){hero.down=1;if(runOwnsBattle()){runLose();return}setTimeout(()=>shout('やられた…',true),200);setTimeout(()=>{hero.hp=hero.maxhp;hero.down=0;hero.burn=0;shout('立ち上がった')},2600)}}
+function hurtHero(n){if(hero.down)return;hero.hp=Math.max(0,hero.hp-n);hero.hit=0.35;try{camHit(n)}catch(e){}if(hero.hp<=0){hero.down=1;if(runOwnsBattle()){runLose();return}setTimeout(()=>shout('やられた…',true),200);setTimeout(()=>{hero.hp=hero.maxhp;hero.down=0;hero.burn=0;shout('立ち上がった')},2600)}}
 const EN={x:330,y:176,w:40,h:28,hit:0,squash:0,lift:0,hp:150,maxhp:150,spitT:3,char:0,down:0};
 const NUMS=[];
 
@@ -1366,7 +1366,7 @@ function xsnd(el,kind,a){
 
 let last=0,acc=0;
 function loop(now){const dt=Math.min(0.1,(now-(last||now))/1000);last=now;
- runTick(dt);if(PAUSED)acc=0;else if(stopT>0)stopT-=dt;else{acc+=dt;while(acc>=1/60){const d=1/60;stepSpells(d);stepThunder(d);stepX(d);stepParticles(d);stepEnemy(d);simFire(d);acc-=d}}
+ runTick(dt);if(PAUSED)acc=0;else if(stopT>0)stopT-=dt;else{acc+=dt*(typeof CAMT==='number'?CAMT:1);while(acc>=1/60){const d=1/60;stepSpells(d);stepThunder(d);stepX(d);stepParticles(d);stepEnemy(d);simFire(d);acc-=d}}
  shake(dt);if(BG.complete)render(now/1000);if(flash&&stopT<=0&&--flash.f<=0)flash=null;requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
@@ -1586,16 +1586,16 @@ function fxHit(n){const now=performance.now(),s=Math.min(1,n/26),fin=EN.hp<=n&&!
  if(s>0.55)FXP.rings.push({x,y,t:0,r:10+s*22,c:fxCol()});
  if(fin)fxFinish()}
 function fxShard(x,y,p){const a=R()*6.283,sp=(50+R()*120)*p;FXP.shards.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30*p,r:R()*6.283,vr:(R()-.5)*18,t:0,life:0.32+R()*0.2,dark:R()<0.4,len:2+R()*3*p,c:fxCol()})}
-function fxFinish(){const x=EN.x,y=EN.y-EN.h*0.5-EN.lift,c=fxCol();FXP.dim=Math.max(FXP.dim,0.7);
+function fxFinish(){camFinish();const x=EN.x,y=EN.y-EN.h*0.5-EN.lift,c=fxCol();FXP.dim=Math.max(FXP.dim,0.7);
  for(let i=0;i<7;i++){const a=R()*6.283,d=6+R()*EN.w*0.5;FXP.blots.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*0.6,r:3+R()*7,t:0,c})}
  FXP.rings.push({x,y,t:0,r:EN.w*0.9+20,c});FXP.rings.push({x,y,t:-0.08,r:EN.w*0.6+10,c:'#ffffff'});for(let i=0;i<22;i++)fxShard(x,y,1.6)}
 function fxCast(A,kind,tier){if(!A||!A.g)return;const g=A.g.map(s=>s.map(p=>[p[0],p[1]]));FXP.flares.push({g,t:0,tier,c:fxCol(),tap:kind==='bolt'});
- if(tier>=2)FXP.dim=Math.max(FXP.dim,0.85);else if(tier===1)FXP.dim=Math.max(FXP.dim,0.5)}
+ camCast(A,tier);if(tier>=2)FXP.dim=Math.max(FXP.dim,0.85);else if(tier===1)FXP.dim=Math.max(FXP.dim,0.5)}
 // drawn before hero/enemy: darkens only the room, so the caster, the foe and the magic stand out
 function fxDim(dt){if(FXP.dim<=0.01)return;cx.fillStyle=`rgba(6,4,12,${(Math.min(1,FXP.dim)*0.62).toFixed(3)})`;cx.fillRect(-200,-200,W+400,H+400)}
 // --- after the frame is composited ------------------------------------------
 function fxPost(){const now=performance.now()/1000,dt=Math.min(0.05,now-(FXP.lt||now));FXP.lt=now;FXP.dim=Math.max(0,FXP.dim-dt*1.6);
- chgTick(dt);fxFrozen();fxBloomLight();fxBolts();cx.save();chgDraw(dt);cx.restore();
+ chgTick(dt);camTick(dt);fxFrozen();fxBloomLight();fxBolts();cx.save();chgDraw(dt);cx.restore();
  cx.save();
  // cast flare: the line burns from start to end, then thins out into the spell
  for(let i=FXP.flares.length-1;i>=0;i--){const f=FXP.flares[i];f.t+=dt;const L=f.tap?0.16:0.42;if(f.t>L){FXP.flares.splice(i,1);continue}
@@ -1687,6 +1687,36 @@ function chgDraw(dt){const c=ELCOL[ELEM]||'#ffae35',now=performance.now()/1000;
  for(let q=0;q<6;q++){const a=now*2+q*1.047;cx.fillStyle=c;cx.fillRect(x+Math.cos(a)*r-1,y+Math.sin(a)*r*0.32-1,2,2)}
  cx.globalCompositeOperation='lighter';cx.globalAlpha=0.35+0.1*Math.sin(now*8);const gr=cx.createLinearGradient(0,y,0,y-34);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=gr;cx.fillRect(x-9,y-34,18,34);
  cx.globalCompositeOperation='source-over';cx.globalAlpha=1}
+// ===== カメラワーク: 画面全体（背景・敵・手前の柱・魔法）を寄せる・引く・スローにする =====
+// continuous: drift while idle, lean toward the stroke while drawing, push in on the witch while charging, pulse at low HP
+// impulses: big spell, guard break, finishing blow, being hit. Settings: "screen shake" scales it, reduced motion turns it off.
+var CAMT=1;const CAM={z:1,x:0,y:0,px:240,py:150,imp:[],t:0};
+function camOn(){return (SCENE==='battle'||SCENE==='practice'||SCENE==='after')&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&(SET.shake??1)>0}
+function camImpulse(o){if(!camOn())return;CAM.imp.push(Object.assign({t:0,z:0.06,hold:0.2,dur:0.6,slow:1,slowDur:0,dx:0,dy:0},o))}
+function camTick(dt){const st=document.getElementById('stage');if(!st)return;if(SCENE==='intro'||(typeof INTRO!=='undefined'&&INTRO))return;
+ if(!camOn()){if(CAM.z!==1||CAM.x||CAM.y){CAM.z=1;CAM.x=0;CAM.y=0;st.style.transform='';st.style.transformOrigin=''}CAMT=1;return}
+ CAM.t+=dt;const k=(SET.shake??1);
+ // continuous target
+ let tz=1,fx=240,fy=150,dx=Math.sin(CAM.t*0.37)*1.6,dy=Math.sin(CAM.t*0.29+1)*1.0;
+ if(typeof gesture!=='undefined'&&gesture.length&&!embMode){const pts=gesture.flat();if(pts.length){let sx=0,sy=0;for(const p of pts){sx+=p[0];sy+=p[1]}fx=sx/pts.length;fy=sy/pts.length;tz=1.025}}
+ if(typeof CHG!=='undefined'&&CHG.on){fx=hero.x;fy=hero.y-24;tz=1.07}
+ if(hero.maxhp&&hero.hp>0&&hero.hp<=hero.maxhp*0.3&&SCENE==='battle')tz+=0.008*(1+Math.sin(CAM.t*5.5));
+ // impulses (strongest wins): ease in fast, hold, ease out
+ let iz=0,ifx=fx,ify=fy,slow=1,w=0;
+ for(let i=CAM.imp.length-1;i>=0;i--){const m=CAM.imp[i];m.t+=dt;if(m.t>m.hold+m.dur){CAM.imp.splice(i,1);continue}
+  const e=m.t<0.08?m.t/0.08:m.t<0.08+m.hold?1:1-(m.t-0.08-m.hold)/(m.dur-0.08);const a=Math.max(0,Math.min(1,e))**1.4;
+  if(m.z*a>iz){iz=m.z*a;if(m.gx!=null){ifx=m.gx;ify=m.gy}w=a}dx+=m.dx*a;dy+=m.dy*a;if(m.slowDur&&m.t<m.slowDur)slow=Math.min(slow,m.slow)}
+ if(iz>0){fx=fx+(ifx-fx)*Math.min(1,w*1.2);fy=fy+(ify-fy)*Math.min(1,w*1.2);tz=Math.max(tz,1+iz*k)}
+ CAMT=slow;
+ const r=Math.min(1,dt*9);CAM.z+=(tz-CAM.z)*r;CAM.px+=(fx-CAM.px)*r;CAM.py+=(fy-CAM.py)*r;CAM.x+=(dx*k-CAM.x)*r;CAM.y+=(dy*k-CAM.y)*r;
+ // game point → screen point (offset* ignore transforms, so this does not feed back on itself)
+ const wr=document.getElementById('wrap'),s=cv.offsetWidth/VW,sx=wr.offsetLeft+cv.offsetLeft+(CAM.px-camX)*s,sy=wr.offsetTop+cv.offsetTop+(CAM.py-camY)*s;
+ st.style.transformOrigin='0 0';st.style.transform=`translate(${(sx*(1-CAM.z)+CAM.x).toFixed(2)}px,${(sy*(1-CAM.z)+CAM.y).toFixed(2)}px) scale(${CAM.z.toFixed(4)})`}
+function camCast(A,tier){if(tier<1||!A||!A.g)return;const pts=A.g.flat();if(!pts.length)return;let sx=0,sy=0;for(const p of pts){sx+=p[0];sy+=p[1]}
+ camImpulse({gx:sx/pts.length,gy:sy/pts.length,z:tier>=2?0.09:0.035,hold:tier>=2?0.3:0.12,dur:0.55})}
+function camBreak(){camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:0.15,hold:0.18,dur:0.6,slow:0.3,slowDur:0.28})}
+function camFinish(){const last=!RUN||!RUN.battle||RUN.battle.wave>=RUN.battle.waves;camImpulse({gx:EN.x,gy:EN.y-EN.h*0.5-EN.lift,z:last?0.22:0.12,hold:last?0.5:0.2,dur:0.8,slow:last?0.3:0.5,slowDur:last?0.6:0.3})}
+function camHit(n){camImpulse({gx:null,z:0,hold:0.05,dur:0.3,dx:-(4+Math.min(8,n||0)),dy:1})}
 
 // ===================== INK WITCH v2.0 — the journey (title → grimoire → map → battle → spoils …) =====================
 // Screens are drawn as an open grimoire (parchment pages, ink, gold). The battle itself is the drawing battle above.
@@ -2223,7 +2253,7 @@ function wardTick(dt){if(!wardOn()){WARD.up=false;return}WARD.br=Math.max(0,WARD
   WARD.el=k==='slime'?'fire':k==='goblin'?'thunder':u[(R()*u.length)|0];WARD.up=true;WARD.hp=2;WARD.hitN=-1;
   try{if(k==='goblin'){tone(900,700,0.06,0.07,'square');setTimeout(()=>tone(1400,1300,0.12,0.04,'triangle'),50)}else if(k==='slime'){nz(0.18,'lowpass',900,300,0.05,0.2,0.02,2);tone(220,330,0.15,0.06,'sine')}else{tone(1320,1760,0.18,0.05,'sine');nz(0.25,'bandpass',2000,4200,0.01,0.04,0.08,4)}}catch(e){}
   WARD.seenK=WARD.seenK||{};if(!WARD.seenK[k]){WARD.seenK[k]=1;const m=GTXT[k][L()?1:0];shout(m[0],false,m[1])}}}
-function wardBreak(big){WARD.up=false;if(RUN.mods.brkHeal){hero.hp=Math.min(hero.maxhp,hero.hp+RUN.mods.brkHeal)}WARD.br=big?2:1.6;const fl=RUN.floor||1;WARD.t=Math.max(5,9-fl*0.8)+R()*3;
+function wardBreak(big){WARD.up=false;camBreak();if(RUN.mods.brkHeal){hero.hp=Math.min(hero.maxhp,hero.hp+RUN.mods.brkHeal)}WARD.br=big?2:1.6;const fl=RUN.floor||1;WARD.t=Math.max(5,9-fl*0.8)+R()*3;
  stopT=Math.max(stopT,big?0.14:0.1);trauma=Math.min(1,trauma+(big?0.45:0.3));
  const cxp=WARD.kind==='goblin'?EN.x-EN.w/2-4:EN.x,cyp=EN.y-EN.h/2-EN.lift,c=WARD.kind==='goblin'?'#9aa3ad':WARD.kind==='slime'?'#e0a040':(ELCOL[WARD.el]||'#bfe8ff');
  for(let i=0;i<(big?22:14);i++){const a=R()*6.283,sp=60+R()*110;WSH.push({x:cxp+Math.cos(a)*(EN.w/2+10),y:cyp+Math.sin(a)*(EN.h/2+10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,r:R()*6.283,vr:(R()-0.5)*14,t:0,c})}
