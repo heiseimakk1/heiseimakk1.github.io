@@ -345,6 +345,30 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 #ui .gflash.g-r{background:radial-gradient(circle at 50% 50%,rgba(255,236,170,.55),rgba(255,200,90,.15) 40%,transparent 70%)}
 #ui .gflash.g-b{background:radial-gradient(circle at 50% 50%,rgba(200,40,20,.45),rgba(60,0,0,.25) 45%,transparent 75%)}
 @keyframes gfl{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.cards.gacha .card .pr{color:#ffd77a}.cards.gacha .card .pr.short{color:#ff8a6a}
+.cards.gacha .card.sel{box-shadow:inset 0 0 0 1.5px #fff3d6,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px #ffd77a,0 0 20px rgba(255,210,120,.55);transform:translateY(-4px)}
+.cards.gacha .card img{filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+/* map as a dark window laid on the book (design 1) */
+.mapwrap{background:linear-gradient(rgba(14,10,22,.9),rgba(8,6,14,.94));box-shadow:inset 0 0 0 1px #c99a48,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(227,188,102,.3);border-radius:3px;margin:4px 2px 0}
+.mapwrap:before,.mapwrap:after{content:"";position:absolute;top:-6px;width:10px;height:10px;background:#120c1a;border:1px solid #f2d488;transform:rotate(45deg);z-index:3}
+.mapwrap:before{left:-6px}.mapwrap:after{right:-6px}
+.mfade.l{background:linear-gradient(to right,rgba(10,7,16,.95),rgba(10,7,16,0))}.mfade.r{background:linear-gradient(to left,rgba(10,7,16,.95),rgba(10,7,16,0))}
+.mfade.r:after,.mfade.l:after{color:#f2d488}
+.mapnote{color:#b9a17c}
+.node.past{filter:none;opacity:.55}
+.node.next{animation:glow2 1.3s ease-in-out infinite}
+@keyframes glow2{50%{box-shadow:0 0 0 1.5px #fff3d6,0 0 0 3px #0c0812,0 0 0 4px #ffd77a,0 0 18px 6px rgba(255,200,90,.6)}}
+.node.next.rise{animation:risen .6s ease-out var(--rd,0s) backwards,glow2 1.3s ease-in-out calc(var(--rd,0s) + .6s) infinite}
+.node.here{background:radial-gradient(circle at 40% 32%,#fffaea,#ffd98a 75%);box-shadow:0 0 0 2px #fff3d6,0 0 0 4px #0c0812,0 0 0 5px #ffd77a,0 0 22px rgba(255,210,120,.7)}
+.node.boss{box-shadow:0 0 0 1.5px #e0503a,0 0 0 3px #0c0812,0 0 0 4px rgba(224,80,58,.6),0 0 16px rgba(224,80,58,.45)}
+.node.gate{color:#f3e5c7}
+.node.stairs span{color:#b9a17c}
+.pin b{background:#f2d488;color:#1a0c06;box-shadow:0 0 0 1.5px #0c0812,0 0 0 3px #f2d488,0 3px 6px rgba(0,0,0,.5)}
+.pin b:after{border-top-color:#f2d488}.pin.low b:after{border-top-color:transparent;border-bottom-color:#f2d488}
+.pin:before{border-color:rgba(255,215,122,.7)}
+
+.mapwrap .node:not(.here):not(.boss):not(.gate):not(.stairs){box-shadow:0 0 0 2px #6a4418,0 0 0 3px #e3bc66,0 0 0 4px #0c0812,0 4px 8px rgba(0,0,0,.5)}
+.mapwrap .node.next{animation:glow2 1.3s ease-in-out infinite}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -2012,17 +2036,17 @@ function showHub(){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.
 let prepPick=null,prepOffer=[];
 function showPrep(){SCENE='prep';prepPick=null;prepOffer=shuffle(CHARM.filter(c=>c.r==='s')).slice(0,3);renderPrep()}
 function renderPrep(same){const cards=prepOffer.map(c=>`<button class="card${prepPick===c.id?' sel':''}" data-a="charm" data-id="${c.id}">${RELIC[c.id]?`<img alt="" class="relic" src="${RELIC[c.id]}">`:img('charm')}<span class="nm">${nm(c)[0]}</span><span class="ef">${nm(c)[1]}</span></button>`).join('');
- show(`<div class="book"><div class="spread"><p class="h">${tr('prep')}<small>${tr('prepS')}　·　${tr('diffL')}：${tr('diffs')[SET.diff]}</small></p><div class="cards">${cards}</div>
+ show(`<div class="book"><div class="spread"><p class="h">${tr('prep')}<small>${tr('prepS')}　·　${tr('diffL')}：${tr('diffs')[SET.diff]}</small></p><div class="cards gacha">${cards}</div>
  <div class="foot" style="margin-top:12px"><button class="ib" data-a="hub">${tr('back')}</button><button class="ib" data-a="depart"${prepPick?'':' aria-disabled="true"'}>${tr('depart')}</button></div></div></div>`,{same})}
 
 // ---------- the map (left → right; the stairs at the far right lead down) ----------
-const MCW=118,MX0=70,NX=c=>MX0+c*MCW,NY=r=>[24,52,80][r];
+const MCW=118,MX0=70,NX=c=>MX0+c*MCW,NY=r=>[31,56,81][r];
 function showMap(){SCENE='map';saveRun();stage3(RUN.floor===3);stage2(RUN.floor===2);const m=RUN.map,next=reachable();
  const P=id=>{const n=nodeById(id);return [NX(n.c),NY(n.r)+((n.c*7+n.r*3)%5-2)]};const TW=NX(LAST+1)+MX0;
  const onPath=(a,b)=>{const i=m.path.indexOf(a);return i>=0&&m.path[i+1]===b},from=RUN.pos;
- const ln=(x1,y1,x2,y2,k)=>k==='done'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7a1d14" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
-  :k==='next'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a1608" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e8b04a" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
-  :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5e4630" stroke-width="2.6" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+ const ln=(x1,y1,x2,y2,k)=>k==='done'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f2d488" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+  :k==='next'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a1608" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff3d6" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+  :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(227,188,102,.5)" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
  const kind=(a,b)=>onPath(a,b)?'done':(a===from&&next.includes(b))?'next':'';
  let lines=m.edges.map(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b);return {k:kind(a,b),h:ln(x1,y1,x2,y2,kind(a,b))}});
  // draw order: faint roads, then the road travelled, then the choices on top
@@ -2034,7 +2058,7 @@ function showMap(){SCENE='map';saveRun();stage3(RUN.floor===3);stage2(RUN.floor=
  const nodes=m.nodes.map(n=>{const [x,y]=P(n.id);const cls=['node',n.t==='boss'?'boss':'',m.path.includes(n.id)&&n.id!==RUN.pos?'past':'',n.id===RUN.pos?'here':'',next.includes(n.id)?'next':''].join(' ');
   return `<button class="${cls}" style="left:${x}px;top:${y}%" data-a="node" data-id="${n.id}" aria-label="${tr('nodes')[n.t]}">${img(n.t)}</button>`}).join('');
  const hx=from?P(from)[0]:MX0-56,hy=from?P(from)[1]:52;
- const pin=`<div class="pin${hy<40?" low":""}" style="left:${hx}px;top:${hy}%"><b>${L()?'YOU':'いまここ'}</b></div>`;
+ const pin=`<div class="pin${hy<22?" low":""}" style="left:${hx}px;top:${hy}%"><b>${L()?'YOU':'いまここ'}</b></div>`;
  const stairs=`<div class="node stairs" style="left:${NX(LAST+1)}px;top:${by}%">${img('stairs')}<span>${L()?'down':'次の層へ'}</span></div>`;
  const cur=from?nodeById(from).c:-1,left=LAST-cur;
  const leg=['battle','elite','event','shop','rest','boss'].map(t=>`<span>${img(t)}${tr('nodes')[t]}</span>`).join('');
@@ -2099,7 +2123,7 @@ function afterReward(){if(RUN.battle&&RUN.battle.kind==='boss')showFloorClear();
 // ---------- campfire ----------
 function showRest(){SCENE='rest';const h=RUN.mods.norest?0:Math.min(RUN.maxhp-RUN.hp,Math.round(RUN.maxhp*0.3*RUN.mods.rest));
  show(`<div class="book"><div class="page l"><p class="h">${tr('restT')}<small>${tr('restS')}</small></p><div class="stack" style="align-items:center">${img('rest','bigic')}</div><p class="note">HP ${RUN.hp}/${RUN.maxhp}</p></div>
- <div class="page r"><div class="cards" style="flex-direction:column"><button class="card" data-a="rest-heal"><span class="nm">${tr('restHeal')}</span><span class="ef">${tr('restHealS',h)}</span></button>
+ <div class="page r"><div class="cards gacha" style="flex-direction:column"><button class="card" data-a="rest-heal"><span class="nm">${tr('restHeal')}</span><span class="ef">${tr('restHealS',h)}</span></button>
  <button class="card" data-a="rest-up"><span class="nm">${tr('restUp')}</span><span class="ef">${tr('restUpS')}</span></button></div></div></div>`);}
 
 // ---------- events ----------
@@ -2119,7 +2143,7 @@ function renderShop(same){const it=shopItems[shopSel],ph=Math.round(RUN.maxhp*0.
   return `<button class="card${cls}${shopSel===i?' sel':''}${sold?' sold':''}" data-a="shopsel" data-i="${i}">${x.potion?img('potion'):x.rel?relicImg(x.rel.id):'<span class="band"></span>'}<span class="nm">${name}</span><span class="pr${short&&!sold?' short':''}">${sold?tr('sold'):x.price+' G'}</span></button>`}).join('');
  show(`<div class="book"><div class="page l"><p class="h">${tr('shopT')}<small>${tr('shopS')}</small></p>${det}
   <div class="foot"><span class="note" style="margin-right:auto">${tr('gold')} <b class="gold">${RUN.gold}</b></span><button class="ib" data-a="leave">${tr('leave')}</button><button class="ib" data-a="buy"${it&&!it.sold?'':' aria-disabled="true"'}>${tr('buy')}</button></div></div>
-  <div class="page r"><div class="cards" style="display:grid;grid-template-columns:1fr 1fr;gap:22px 18px">${cards}</div></div></div>`,{same})}
+  <div class="page r"><div class="cards gacha" style="display:grid;grid-template-columns:1fr 1fr;gap:22px 18px">${cards}</div></div></div>`,{same})}
 
 // ---------- floor cleared → stairs ----------
 function showFloorClear(){SCENE='clear';if(RUN.floor>=3){endRun(true);return}const h=heal(0.5);
