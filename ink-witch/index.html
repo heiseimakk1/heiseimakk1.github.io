@@ -92,9 +92,25 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .spread{flex:1;position:relative;z-index:1;color:var(--inkc);padding:clamp(8px,2.4vh,16px) clamp(14px,2.4vw,24px);display:flex;flex-direction:column;overflow:hidden;border-radius:4px;
  background:linear-gradient(to right,#e4cfa6 0%,#f3e5c7 8%,#f5e8cd 40%,#e6cfa4 48.5%,#c9ab7c 50%,#e6cfa4 51.5%,#f5e8cd 60%,#f3e5c7 92%,#e4cfa6 100%);box-shadow:0 2px 0 #d9c29a,0 4px 0 #c4a77c,0 6px 0 #a98a60}
 .spread>*{position:relative;z-index:1}
-.flip{animation:flip .42s cubic-bezier(.4,.1,.3,1)}
+.turn{position:absolute;z-index:20;pointer-events:none;perspective:1700px}
+.turn .pclone{position:absolute;margin:0;box-shadow:none;border-radius:0;pointer-events:none;display:flex}
+.turn .pclone:before{display:none}
+.turn .pclone *{animation:none!important}
+.under-l{position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden}
+.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;animation:leaf .58s cubic-bezier(.45,.05,.35,1) forwards}
+.lf{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lf.back{transform:rotateY(180deg)}
+.leaf .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(60,30,10,.55),rgba(60,30,10,0) 35%,rgba(255,250,235,.25) 70%,rgba(60,30,10,.25));animation:shade .58s ease-in-out forwards;backface-visibility:hidden}
+@keyframes leaf{0%{transform:rotateY(0) skewY(0)}35%{transform:rotateY(-55deg) skewY(-2deg)}100%{transform:rotateY(-180deg) skewY(0)}}
+@keyframes shade{0%{opacity:0}45%{opacity:1}55%{opacity:0}100%{opacity:0}}
+.rise{animation:rise .7s ease-out var(--rd,0s) backwards}
+.node.rise{animation:risen .6s ease-out var(--rd,0s) backwards}
+.node.next.rise{animation:risen .6s ease-out var(--rd,0s) backwards,glow 1.3s ease-in-out calc(var(--rd,0s) + .6s) infinite}
+.pin.rise{animation:risen .6s ease-out var(--rd,0s) backwards}
+@keyframes rise{0%{opacity:0;filter:blur(3px);text-shadow:0 0 10px rgba(255,196,90,1),0 0 2px rgba(255,220,140,1);color:#c98a2a}55%{opacity:1;filter:blur(0);text-shadow:0 0 8px rgba(255,190,80,.7)}}
+@keyframes risen{0%{opacity:0;filter:blur(3px) brightness(1.8) sepia(1)}60%{opacity:1;filter:blur(0) brightness(1.3) sepia(.5)}}
 @keyframes flip{0%{transform:perspective(900px) rotateY(0)}48%{transform:perspective(900px) rotateY(-80deg);filter:brightness(.7)}52%{transform:perspective(900px) rotateY(80deg);filter:brightness(.7)}100%{transform:perspective(900px) rotateY(0)}}
-@media (prefers-reduced-motion:reduce){.flip{animation:none}}
+@media (prefers-reduced-motion:reduce){.rise,.node.rise,.pin.rise{animation:none}}
 /* headings get an engraved rule with a diamond */
 .h{font-family:"Zen Antique",serif;font-size:clamp(18px,5.4vh,28px);line-height:1.2;letter-spacing:.02em;margin:0 0 10px;color:#3a2214;font-weight:normal;position:relative;padding-bottom:12px}
 .h:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0L14 7 7 14 0 7z' fill='%239a6420'/%3E%3Cpath d='M7 3.5L10.5 7 7 10.5 3.5 7z' fill='%23f4e6c8'/%3E%3Cpath d='M7 5.5L8.5 7 7 8.5 5.5 7z' fill='%239a6420'/%3E%3C/svg%3E") left 0 center/12px 12px no-repeat,linear-gradient(to right,#9a6420,rgba(154,100,32,0) 80%) 16px center/calc(100% - 16px) 1px no-repeat}
@@ -149,8 +165,32 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 .maphead .h{margin:0;flex:1}
 .stat{display:flex;gap:14px;font-size:13px;line-height:1.3;color:var(--inkdim);padding-bottom:14px}
 .stat b{font-weight:normal;font-family:"Zen Antique",serif;font-size:16px;color:var(--inkc);font-variant-numeric:tabular-nums}
-.map{position:relative;flex:1;min-height:0;margin:4px 8px}
-.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mapwrap{position:relative;flex:1;min-height:0;margin:2px 0 0}
+.map{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.map::-webkit-scrollbar{display:none}
+.map.drag{cursor:grabbing}
+.mapin{position:relative;height:100%;min-width:100%}
+.mapin svg{position:absolute;left:0;top:0;height:100%;overflow:visible}
+.flow{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.mfade{position:absolute;top:0;bottom:0;width:34px;pointer-events:none;opacity:0;transition:opacity .25s;z-index:2}
+.mfade.l{left:0;background:linear-gradient(to right,rgba(201,171,124,.95),rgba(243,229,199,0))}
+.mfade.r{right:0;background:linear-gradient(to left,rgba(228,207,166,.95),rgba(243,229,199,0))}
+.mfade.r:after{content:"›";position:absolute;right:6px;top:50%;margin-top:-14px;font:28px/1 "Zen Antique",serif;color:#7a1d14;animation:nudge 1.2s ease-in-out infinite}
+.mfade.l:after{content:"‹";position:absolute;left:6px;top:50%;margin-top:-14px;font:28px/1 "Zen Antique",serif;color:#7a1d14}
+@keyframes nudge{50%{transform:translateX(4px)}}
+.more-l .mfade.l,.more-r .mfade.r{opacity:1}
+.mapnote{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);margin:0;font-size:12px;line-height:1.2;color:var(--inkdim);white-space:nowrap;pointer-events:none;z-index:2}
+.node.gate{width:40px;height:40px;margin:-20px 0 0 -20px;background:radial-gradient(circle at 40% 32%,#4a3a2a,#1e140c 72%);cursor:default;color:#f3e5c7;font:12px/1 "Zen Antique",serif}
+.node.stairs span{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:6px;font-size:12px;white-space:nowrap;color:var(--inkdim)}
+.node.here{z-index:3}
+.pin{position:absolute;width:0;height:0;z-index:4;pointer-events:none}
+.pin b{position:absolute;left:0;bottom:30px;transform:translateX(-50%);padding:3px 9px 4px;border-radius:3px;background:#7a1d14;color:#fff3d6;font:normal 13px/1.2 "Zen Antique",serif;white-space:nowrap;box-shadow:0 0 0 1.5px #2a0a06,0 0 0 3px #e3bc66,0 3px 6px rgba(40,10,5,.5);animation:pinbob 1.4s ease-in-out infinite}
+.pin b:after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top:8px solid #7a1d14}
+.pin:before{content:"";position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:2px solid rgba(178,40,30,.7);animation:ping 1.6s ease-out infinite}
+@keyframes pinbob{50%{transform:translate(-50%,-4px)}}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pin b,.pin:before,.flow,.mfade.r:after{animation:none}}
 .node{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;
  background:radial-gradient(circle at 40% 32%,#fffaea,#ead7ae 72%);box-shadow:0 0 0 2px #6a4418,0 0 0 4px #e3bc66,0 0 0 5px #5a3a14,0 4px 6px rgba(40,20,5,.45);transition:transform .12s}
 .node img{width:24px;height:24px;image-rendering:pixelated;display:block}
@@ -224,6 +264,11 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 #toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:11;color:#f4e6c8;font-family:"Zen Antique Soft",serif;font-size:14px;line-height:1.4;padding:0 10px;display:none;max-width:90vw;text-align:center}
 #toast.on{display:block}
 .page,.spread,.card,.p,.ib small{word-break:auto-phrase;line-break:strict}
+.node.here:after{display:none}
+.turn .under-l{z-index:1}.turn .leaf{z-index:2}
+.pin.low b{bottom:auto;top:30px;animation-name:pinbob2}
+.pin.low b:after{top:auto;bottom:100%;border-top:6px solid transparent;border-bottom:8px solid #7a1d14}
+@keyframes pinbob2{50%{transform:translate(-50%,4px)}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -1767,9 +1812,24 @@ const toastEl=document.createElement('div');toastEl.id='toast';toastEl.className
 let toastT=0;function toast(s){toastEl.textContent=s;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),2200)}
 const hudEl=document.querySelector('.hud');
 let lastBook=false;
-function show(html,{book=true,dim=true,dark=false,same=false}={}){uiEl.className='on'+(dim?' dim':'')+(dark?' dark':'');uiEl.innerHTML=html;
- const bk=uiEl.querySelector('.book');if(bk){bk.insertAdjacentHTML('beforeend','<i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><i class="rib"></i>');if(lastBook&&!same){bk.classList.add('flip');us('page')}}lastBook=!!bk;
- rhud.classList.remove('on');hudEl.style.display='none';help.classList.add('hide');enemyAtk=false}
+function show(html,{book=true,dim=true,dark=false,same=false}={}){const oldSp=(lastBook&&!same)?uiEl.querySelector('.book'):null,oldClone=oldSp?oldSp.cloneNode(true):null;
+ uiEl.className='on'+(dim?' dim':'')+(dark?' dark':'');uiEl.innerHTML=html;
+ const bk=uiEl.querySelector('.book');if(bk){bk.insertAdjacentHTML('beforeend','<i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><i class="rib"></i>');
+  const sp=bk;if(sp&&!same){if(oldClone&&!matchMedia('(prefers-reduced-motion:reduce)').matches)pageTurn(sp,oldClone);else if(oldClone)us('page');inkRise(sp,oldClone?0.32:0.05)}}
+ lastBook=!!bk;rhud.classList.remove('on');hudEl.style.display='none';help.classList.add('hide');enemyAtk=false}
+// a real page turn: the right page lifts off the spine and lands on the left, showing the new left page on its back
+function pageTurn(bk,old){const cs=getComputedStyle(bk),pl=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop),pr=parseFloat(cs.paddingRight),pb=parseFloat(cs.paddingBottom),W=bk.offsetWidth,H=bk.offsetHeight,iw=W-pl-pr,ih=H-pt-pb;
+ const fresh=bk.cloneNode(true);[old,fresh].forEach(c=>c.querySelectorAll('.cn,.rib,.turn').forEach(x=>x.remove()));
+ const mk=(cls,src,shift)=>{const d=document.createElement('div');d.className=cls;const c=src.cloneNode(true);c.classList.add('pclone');Object.assign(c.style,{width:W+'px',height:H+'px',left:(-pl-(shift?iw/2:0))+'px',top:(-pt)+'px'});d.appendChild(c);return d};
+ const wrap=document.createElement('div');wrap.className='turn';wrap.setAttribute('aria-hidden','true');Object.assign(wrap.style,{left:pl+'px',top:pt+'px',width:iw+'px',height:ih+'px'});
+ wrap.appendChild(mk('under-l',old,false));const leaf=document.createElement('div');leaf.className='leaf';
+ leaf.appendChild(mk('lf front',old,true));leaf.appendChild(mk('lf back',fresh,false));leaf.insertAdjacentHTML('beforeend','<i class="shade"></i>');wrap.appendChild(leaf);
+ wrap.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));bk.appendChild(wrap);
+ us('page');setTimeout(()=>{try{if(soundOn){DEST=UIG;nz(0.12,'bandpass',1400,700,0.03,0.12,0.01,1.2);DEST=null}}catch(e){DEST=null}},330);
+ setTimeout(()=>{const u=wrap.querySelector('.under-l');if(u)u.remove()},320);setTimeout(()=>wrap.remove(),620)}
+// text rises out of the paper like ink coming up through it: blur → gold glow → ink
+function inkRise(sp,d0){const els=sp.querySelectorAll('.h,p,.stat span,.card,.legend2 span,.ib,.b,li,.mapnote,.node,.pin');let i=0;
+ els.forEach(e=>{if(e.closest('.turn'))return;e.classList.add('rise');e.style.setProperty('--rd',(d0+Math.min(0.6,i*0.035)).toFixed(3)+'s');i++})}
 function hideUI(){uiEl.className='';uiEl.innerHTML='';lastBook=false}
 function nope(el,msg){if(el){el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}us('deny');if(msg)toast(msg)}
 
@@ -1818,20 +1878,40 @@ function renderPrep(same){const cards=prepOffer.map(c=>`<button class="card${pre
  <div class="foot" style="margin-top:12px"><button class="ib" data-a="hub">${tr('back')}</button><button class="ib" data-a="depart"${prepPick?'':' aria-disabled="true"'}>${tr('depart')}</button></div></div></div>`,{same})}
 
 // ---------- the map (left → right; the stairs at the far right lead down) ----------
-const NX=c=>5+c*8.7,NY=r=>[22,52,82][r];
+const MCW=118,MX0=70,NX=c=>MX0+c*MCW,NY=r=>[24,52,80][r];
 function showMap(){SCENE='map';saveRun();stage3(RUN.floor===3);stage2(RUN.floor===2);const m=RUN.map,next=reachable();
- const P=id=>{const n=nodeById(id);return [NX(n.c),NY(n.r)+((n.c*7+n.r*3)%5-2)]};
- const onPath=(a,b)=>{const i=m.path.indexOf(a);return i>=0&&m.path[i+1]===b};
- const lines=m.edges.map(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b),on=onPath(a,b);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${on?'#2a1a12':'#9a8466'}" stroke-width="${on?3:2}" ${on?'':'stroke-dasharray="4 6"'} vector-effect="non-scaling-stroke"/>`}).join('')
-  +(()=>{const [x,y]=P(BOSSID);return `<line x1="${x}" y1="${y}" x2="96" y2="${y}" stroke="#9a8466" stroke-width="2" stroke-dasharray="4 6" vector-effect="non-scaling-stroke"/>`})();
+ const P=id=>{const n=nodeById(id);return [NX(n.c),NY(n.r)+((n.c*7+n.r*3)%5-2)]};const TW=NX(LAST+1)+MX0;
+ const onPath=(a,b)=>{const i=m.path.indexOf(a);return i>=0&&m.path[i+1]===b},from=RUN.pos;
+ const ln=(x1,y1,x2,y2,k)=>k==='done'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#7a1d14" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+  :k==='next'?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a1608" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/><line class="flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e8b04a" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`
+  :`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5e4630" stroke-width="2.6" stroke-dasharray="1 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+ const kind=(a,b)=>onPath(a,b)?'done':(a===from&&next.includes(b))?'next':'';
+ let lines=m.edges.map(([a,b])=>{const [x1,y1]=P(a),[x2,y2]=P(b);return {k:kind(a,b),h:ln(x1,y1,x2,y2,kind(a,b))}});
+ // draw order: faint roads, then the road travelled, then the choices on top
+ lines=['','done','next'].map(k=>lines.filter(l=>l.k===k).map(l=>l.h).join('')).join('');
+ const [bx,by]=P(BOSSID);lines+=ln(bx,by,NX(LAST+1),by,'');
+ // the entrance, so "you are here" has a place before the first step
+ const ent=`<div class="node gate${from?'':' here'}" style="left:${MX0-56}px;top:52%"><span>${L()?'IN':'入口'}</span></div>`;
+ if(!from)lines+=m.nodes.filter(n=>n.c===0).map(n=>{const [x,y]=P(n.id);return ln(MX0-56,52,x,y,'next')}).join('');
  const nodes=m.nodes.map(n=>{const [x,y]=P(n.id);const cls=['node',n.t==='boss'?'boss':'',m.path.includes(n.id)&&n.id!==RUN.pos?'past':'',n.id===RUN.pos?'here':'',next.includes(n.id)?'next':''].join(' ');
-  return `<button class="${cls}" style="left:${x}%;top:${y}%" data-a="node" data-id="${n.id}" aria-label="${tr('nodes')[n.t]}">${img(n.t)}</button>`}).join('');
- const stairs=`<div class="node stairs" style="left:96%;top:${P(BOSSID)[1]}%;cursor:default">${img('stairs')}</div>`;
+  return `<button class="${cls}" style="left:${x}px;top:${y}%" data-a="node" data-id="${n.id}" aria-label="${tr('nodes')[n.t]}">${img(n.t)}</button>`}).join('');
+ const hx=from?P(from)[0]:MX0-56,hy=from?P(from)[1]:52;
+ const pin=`<div class="pin${hy<40?" low":""}" style="left:${hx}px;top:${hy}%"><b>${L()?'YOU':'いまここ'}</b></div>`;
+ const stairs=`<div class="node stairs" style="left:${NX(LAST+1)}px;top:${by}%">${img('stairs')}<span>${L()?'down':'次の層へ'}</span></div>`;
+ const cur=from?nodeById(from).c:-1,left=LAST-cur;
  const leg=['battle','elite','event','shop','rest','boss'].map(t=>`<span>${img(t)}${tr('nodes')[t]}</span>`).join('');
  show(`<div class="book"><div class="spread"><div class="maphead"><p class="h">${RUN.floor}　${tr('floors')[RUN.floor-1]}</p>
-  <div class="stat"><span>HP <b>${RUN.hp}/${RUN.maxhp}</b></span><span>${tr('gold')} <b>${RUN.gold}</b></span><span>${tr('scrolls')} <b>${RUN.scrolls.length}</b></span></div></div>
-  <div class="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${nodes}${stairs}</div>
-  <div class="legend2">${leg}<span style="margin-left:auto"><button class="ib" data-a="settings" style="margin:0;padding:4px 12px 4px 30px;min-height:44px">${tr('set')}</button></span></div></div></div>`)}
+  <div class="stat"><span>HP <b>${RUN.hp}/${RUN.maxhp}</b></span><span>${tr('gold')} <b>${RUN.gold}</b></span><span>${tr('scrolls')} <b>${RUN.scrolls.length}</b></span><span>${L()?'Boss in':'ボスまで'} <b>${left}</b>${L()?'':'マス'}</span></div></div>
+  <div class="mapwrap"><div class="map"><div class="mapin" style="width:${TW}px"><svg width="${TW}" viewBox="0 0 ${TW} 100" preserveAspectRatio="none">${lines}</svg>${ent}${nodes}${stairs}${pin}</div></div><i class="mfade l"></i><i class="mfade r"></i><p class="mapnote">${L()?'Swipe to see ahead':'← スワイプで先まで見られる →'}</p></div>
+  <div class="legend2">${leg}<span style="margin-left:auto"><button class="ib" data-a="settings" style="margin:0;padding:4px 12px 4px 30px;min-height:44px">${tr('set')}</button></span></div></div></div>`);
+ mapScroll(hx)}
+// scroll so the witch sits a third of the way in; mouse users can drag the map; edge shades show there is more
+function mapScroll(hx){const sc=uiEl.querySelector('.map');if(!sc)return;const wr=sc.parentNode;
+ const upd=()=>{wr.classList.toggle('more-l',sc.scrollLeft>4);wr.classList.toggle('more-r',sc.scrollLeft<sc.scrollWidth-sc.clientWidth-4)};
+ sc.addEventListener('scroll',upd,{passive:true});const to=Math.max(0,hx-sc.clientWidth*0.3);sc.scrollLeft=Math.max(0,to-60);upd();
+ setTimeout(()=>{try{sc.scrollTo({left:to,behavior:'smooth'})}catch(e){sc.scrollLeft=to}},380);
+ let drag=null;sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.target.closest('.node'))return;drag={x:e.clientX,l:sc.scrollLeft};sc.classList.add('drag')});
+ window.addEventListener('pointermove',e=>{if(drag)sc.scrollLeft=drag.l-(e.clientX-drag.x)});window.addEventListener('pointerup',()=>{drag=null;sc.classList.remove('drag')})}
 function enterNode(id){const n=nodeById(id);RUN.pos=id;RUN.map.path.push(id);RUN.step++;
  if(n.t==='battle'||n.t==='elite'||n.t==='boss')startBattle(n.t);else if(n.t==='event')showEvent();else if(n.t==='shop')showShop();else showRest()}
 
