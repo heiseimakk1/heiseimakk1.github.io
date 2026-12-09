@@ -953,9 +953,9 @@ function render(tt){
  const hy=EN.y-EN.h-12-EN.lift;cx.fillStyle='#000';cx.fillRect(EN.x-21,hy,42,4);cx.fillStyle='#4a1010';cx.fillRect(EN.x-20,hy+1,40,2);cx.fillStyle='#ffae35';cx.fillRect(EN.x-20,hy+1,Math.round(40*EN.hp/EN.maxhp),2);
  for(const n of NUMS){const k=n.t/0.8;digits(n.n,Math.round(n.x),Math.round(n.y-k*10),k<0.15?'#ffffff':n.el==='thunder'?'#bfe0ff':'#ffd27a',n.el==='thunder'?'#0c1640':'#3a1408')}
  cx.setTransform(1,0,0,1,SAFE.l,0);
- cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(8,VH-27,86,21);cx.fillStyle='#3a1010';cx.fillRect(26,VH-23,64,4);cx.fillStyle=hero.hp<30&&Math.floor(tt*6)%2?'#802020':'#e0483a';cx.fillRect(26,VH-23,Math.round(64*hero.hp/hero.maxhp),4);
+ if(SET.hand==='l')cx.setTransform(1,0,0,1,VW-102-SAFE.r,0);cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(8,VH-27,86,21);cx.fillStyle='#3a1010';cx.fillRect(26,VH-23,64,4);cx.fillStyle=hero.hp<30&&Math.floor(tt*6)%2?'#802020':'#e0483a';cx.fillRect(26,VH-23,Math.round(64*hero.hp/hero.maxhp),4);
  cx.fillStyle='#ff9a8a';[[0,0],[0,1],[0,2],[0,3],[0,4],[1,2],[2,2],[3,0],[3,1],[3,2],[3,3],[3,4],[5,0],[5,1],[5,2],[5,3],[5,4],[6,0],[7,0],[7,1],[6,2]].forEach(([a,b])=>cx.fillRect(12+a,VH-25+b,1,1));if(gesture.length&&embMode){previewLabel(embPv?ELNAME[embPv]+'の紋章':'紋章…',embPv?ELCOL[embPv]:'#9b8770')}else if(gesture.length&&preview){const t=preview.miss?'？':curBook()[preview.kind].names[preview.tier];previewLabel(t,preview.miss?'#9b8770':'rgb('+TIERCOL[ELEM][preview.tier].join(',')+')')}else previewLabel('','');cx.fillStyle='#1a2340';cx.fillRect(26,VH-14,64,4);cx.fillStyle=hero.mp<20&&Math.floor(tt*6)%2?'#2a4a90':'#6fa8ff';cx.fillRect(26,VH-14,Math.round(64*hero.mp/hero.maxmp),4);if(gesture.length&&spent>0){cx.fillStyle='#ffd27a';cx.fillRect(26+Math.round(64*hero.mp/hero.maxmp),VH-14,Math.max(1,Math.round(64*spent/hero.maxmp)),4)}
- cx.fillStyle='#9cc2ff';[[0,0],[0,1],[0,2],[0,3],[0,4],[1,1],[2,2],[3,1],[4,0],[4,1],[4,2],[4,3],[4,4],[6,0],[6,1],[6,2],[6,3],[6,4],[7,0],[8,0],[8,1],[7,2]].forEach(([a,b])=>cx.fillRect(12+a,VH-16+b,1,1));
+ cx.fillStyle='#9cc2ff';[[0,0],[0,1],[0,2],[0,3],[0,4],[1,1],[2,2],[3,1],[4,0],[4,1],[4,2],[4,3],[4,4],[6,0],[6,1],[6,2],[6,3],[6,4],[7,0],[8,0],[8,1],[7,2]].forEach(([a,b])=>cx.fillRect(12+a,VH-16+b,1,1));cx.setTransform(1,0,0,1,0,0);
  cx.setTransform(1,0,0,1,0,0);drawEmblem(tt);
 }
 // crisp shapes that give each spell its own look (drawn over the fire field)
@@ -1031,7 +1031,7 @@ const TBOOK={
  wall:  {names:['雷の結界','雷の城壁','万雷の大結界'],cost:[8,18,32]}};
 const curBook=()=>ELEM==='thunder'?TBOOK:(XBOOK[ELEM]||BOOK);
 // where the emblem circle sits (screen space, bottom-right)
-function embPos(){return{x:VW-60-SAFE.r,y:VH-55,r:40}}
+function embPos(){return{x:SET.hand==='l'?60+SAFE.l:VW-60-SAFE.r,y:VH-55,r:40}}
 // reading the emblem drawn inside the circle
 function readEmblem(g){const A=analyse(g);if(A.len<14)return null;const S=Math.max(A.w,A.h,1);
  const st=g.map(s=>{let L=0;for(let i=1;i<s.length;i++)L+=Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1]);const a=s[0],b=s[s.length-1],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -2203,7 +2203,7 @@ addEventListener('resize',()=>setTimeout(readSafe,60));addEventListener('orienta
 var PAUSED=false,ENSPD=1,WEAKX=1.5,DEST=null,MASTER=null,UIG=null,SCENE='title',RUN=null;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-var SET=Object.assign({vol:0.8,sfx:0.9,uiv:0.7,shake:1,lowFlash:false,diff:'normal',lang:((navigator.language||'ja').slice(0,2)==='ja'?'ja':'en')},LS.get('iw_set',{}));
+var SET=Object.assign({hand:'r',vol:0.8,sfx:0.9,uiv:0.7,shake:1,lowFlash:false,diff:'normal',lang:((navigator.language||'ja').slice(0,2)==='ja'?'ja':'en')},LS.get('iw_set',{}));
 const saveSet=()=>LS.set('iw_set',SET);
 const VERSION='v2.0';
 
@@ -2680,7 +2680,7 @@ function renderSettings(){const inRun=!!(RUN&&RUN.on);
  setEl.innerHTML=`<div class="panel win"><div class="top"><h2>${tr('sT')}</h2>${SCENE==='battle'?`<span class="paused">${tr('paused')}</span>`:''}<button class="b x" data-c="close" aria-label="close">×</button></div>
  <h3>${tr('sSound')}</h3>${row(tr('vol'),tr('volS'),slider('vol'))}${row(tr('sfx'),tr('sfxS'),slider('sfx'))}${row(tr('uiv'),tr('uivS'),slider('uiv'))}
  <h3>${tr('sScreen')}</h3>${row(tr('shk'),tr('shkS'),seg('shake',[1,0.45,0],tr('shkO')))}${row(tr('flash'),tr('flashS'),`<button class="sw" data-t="lowFlash" aria-pressed="${SET.lowFlash}"></button>`)}
- <h3>${tr('sPlay')}</h3>${row(tr('diff'),tr('diffS'),seg('diff',['easy','normal','hard'],['easy','normal','hard'].map(k=>tr('diffs')[k]),inRun))}
+ <h3>${tr('sPlay')}</h3>${row(L()?'Hand':'利き手',L()?'Puts the emblem circle on that side (HP/MP move across)':'魔法陣を置く側（HP・MPは反対側へ）',seg('hand',['r','l'],L()?['Right','Left']:['右手','左手']))}${row(tr('diff'),tr('diffS'),seg('diff',['easy','normal','hard'],['easy','normal','hard'].map(k=>tr('diffs')[k]),inRun))}
  <h3>${tr('sData')}</h3>${row(tr('lang'),'',seg('lang',['ja','en'],['日本語','English']))}
  ${row(tr('howto'),tr('howtoS'),`<button class="b" data-c="howto">›</button>`)}
  ${inRun?row(tr('giveup'),tr('giveupS'),`<button class="b red" data-c="giveup">${tr('giveup')}</button>`):''}
