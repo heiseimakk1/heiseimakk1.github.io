@@ -369,6 +369,64 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 
 .mapwrap .node:not(.here):not(.boss):not(.gate):not(.stairs){box-shadow:0 0 0 2px #6a4418,0 0 0 3px #e3bc66,0 0 0 4px #0c0812,0 4px 8px rgba(0,0,0,.5)}
 .mapwrap .node.next{animation:glow2 1.3s ease-in-out infinite}
+/* ===== hub: the grimoire spread ===== */
+.hubbook .page{min-width:0}
+.hubbook .page.r{position:relative}
+.cat{display:flex;flex-direction:column;height:100%;min-height:0;padding:10px 12px 8px;background:linear-gradient(rgba(14,10,22,.9),rgba(8,6,14,.93));box-shadow:inset 0 0 0 1px #c99a48,inset 0 0 0 3px rgba(0,0,0,.6),inset 0 0 0 4px rgba(227,188,102,.3);border-radius:3px;color:#e8d8b4}
+.cat .h{color:#f2d488;margin:0 0 4px;font-size:clamp(17px,4.4vh,22px)}.cat .h small{color:#b9a17c}
+.cat .h:after{display:none}
+.eltabs{display:flex;gap:6px;margin:2px 0 6px}
+.eltab{font:15px/1 "Zen Antique",serif;color:#bba984;background:none;border:1px solid rgba(227,188,102,.35);border-radius:3px;padding:6px 10px;min-height:32px;cursor:pointer;transition:transform .1s}
+.eltab.on{color:#120c0a;background:var(--ec);border-color:var(--ec);box-shadow:0 0 10px color-mix(in srgb,var(--ec) 60%,transparent)}
+.eltab.down{transform:scale(.94)}
+.slist{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px;overflow:hidden}
+.grp{display:grid;grid-template-columns:46px 74px 1fr;align-items:center;gap:6px;border-bottom:1px solid rgba(227,188,102,.14);padding:1px 0}
+.grp .pic{width:46px;height:23px}
+.pic .gl{stroke:#e8d8b4;opacity:.35;stroke-width:.8;fill:none}.pic .me{fill:none;stroke:#e8d8b4;stroke-width:1.2;opacity:.7}.pic .fo{fill:#e8d8b4;opacity:.45}
+.pic .g{fill:none;stroke:var(--ec);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gn{font:13px/1.2 "Zen Antique",serif;color:#d8c8a4}
+.gl2{display:flex;flex-wrap:wrap;gap:0 12px;min-width:0}
+.grp .sp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}
+.grp .sp b{font:normal 13px/1.35 "Zen Antique",serif;color:var(--ec)}.grp .sp.lock b{color:#6a5a48}
+.grp .sp small{font-size:10.5px;color:#9a8664}
+.grp .sp .tr{display:inline-flex;gap:3px;margin-left:1px}
+.grp .sp .tr i{width:5px;height:5px;transform:rotate(45deg);box-shadow:0 0 0 1px #8a6a3a;display:block}
+.grp .sp .tr i.on{background:var(--ec);box-shadow:0 0 4px var(--ec)}
+.spn{margin:4px 0 0;font-size:11.5px;color:#9a8664}
+.cont{padding:10px 12px;border:1px solid rgba(201,154,72,.7);background:linear-gradient(rgba(20,14,30,.92),rgba(10,7,16,.95));border-radius:3px;color:#e8d8b4;display:flex;flex-direction:column;gap:6px}
+.cont .ct{margin:0;font:16px/1.2 "Zen Antique",serif;color:#f2d488}
+.cont .cnote{margin:0;font-size:13px;line-height:1.6;color:#c8b890}
+.cl1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.cl1 b{font:normal 17px/1.2 "Zen Antique",serif;color:#fff3d6}.cl1 span{font-size:12px;color:#b9a17c}
+.trail{display:flex;gap:5px;align-items:center}.trail i{width:9px;height:9px;transform:rotate(45deg);border:1px solid rgba(227,188,102,.55)}
+.trail i.done{background:rgba(227,188,102,.6)}.trail i.cur{background:#ffe7a8;box-shadow:0 0 8px #ffd77a;width:12px;height:12px}.trail i.boss{border-color:#e05a40;background:rgba(224,90,64,.35)}
+.cl2{display:flex;gap:12px;align-items:center;font-size:12px;color:#c8b890;flex-wrap:wrap}.cl2 b{font-weight:normal;color:#fff3d6;font-size:13px}
+.hp{display:inline-flex;align-items:center;gap:5px}.hp .bar{width:56px;height:6px;background:#2a1010;box-shadow:0 0 0 1px #6a4a2a;display:inline-block}.hp .bar i{display:block;height:100%;background:linear-gradient(#ff8a6a,#c0392b)}
+.cl3{display:flex;align-items:center;gap:8px}.cl3 .rl{display:flex;gap:3px}.cl3 .rl img{width:22px;height:22px;image-rendering:pixelated}
+.els2{display:flex;gap:4px;margin-left:auto}.els2 i{font:normal 11px/18px "Zen Antique",serif;width:20px;height:20px;text-align:center;border:1px solid;border-radius:50%;font-style:normal}.els2 i.off{color:#5a4a36;border-color:#3a2e22}
+.btns{display:flex;gap:10px;align-items:center;margin-top:2px}
+.go{font:17px/1 "Zen Antique",serif;color:#1a0c06;background:linear-gradient(#f6d98e,#c9943e);border:0;border-radius:2px;padding:11px 22px;min-height:44px;cursor:pointer;box-shadow:0 0 0 1px #5a3a14,0 0 0 3px #e3bc66,0 0 14px rgba(255,200,90,.35);transition:transform .1s}
+.go2{font:13px/1 "Zen Antique",serif;color:#b9a17c;background:none;border:1px solid rgba(185,161,124,.45);border-radius:2px;padding:9px 12px;min-height:40px;cursor:pointer;transition:transform .1s}
+.go.down,.go2.down,.row.down{transform:scale(.96)}
+.rows{display:flex;flex-direction:column;margin-top:8px}
+.row{display:flex;align-items:baseline;gap:12px;background:none;border:0;border-bottom:1px solid rgba(122,98,72,.35);padding:9px 4px;min-height:44px;cursor:pointer;text-align:left;font-family:inherit;color:#2a1a12;transition:transform .1s}
+.row b{font:normal 17px/1.2 "Zen Antique",serif;width:5.2em;flex:none}.row small{font-size:12px;color:#7a6248}
+.news{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12px;color:#5a4028;line-height:1.5}
+.news em{font:normal 10px/1 "Zen Antique",serif;color:#1a0c06;background:#e3bc66;padding:2px 5px;margin-right:6px;border-radius:2px;font-style:normal}
+.news .dim{color:#9a8664}
+.gearb{position:absolute;right:6px;top:2px;width:40px;height:40px;border:0;background:none;color:#7a5a2a;cursor:pointer;padding:6px}.gearb svg{width:100%;height:100%}
+.gearb.down{transform:scale(.9)}
+.slist{overflow-y:auto;touch-action:pan-y;justify-content:flex-start;-webkit-mask:linear-gradient(#000 85%,transparent);mask:linear-gradient(#000 85%,transparent);padding-bottom:14px;scrollbar-width:none}
+.slist::-webkit-scrollbar{display:none}
+.grp{grid-template-columns:40px 1fr;grid-template-areas:"pic gn" "pic gl";row-gap:0;padding:3px 0}
+.grp .pic{grid-area:pic;width:40px;height:20px;align-self:center}.grp .gn{grid-area:gn;font-size:11.5px;color:#9a8664}.grp .gl2{grid-area:gl}
+.cat .h{font-size:clamp(16px,4vh,20px)}.cat .h small{font-size:11px}
+.eltab{padding:4px 9px;min-height:30px;font-size:14px}
+.hubbook .page.r{padding-top:30px}
+.gearb{right:2px;top:-2px;width:34px;height:34px;padding:4px}
+.cont{gap:4px;padding:8px 10px}
+.go{padding:9px 18px;min-height:42px;font-size:16px}
+.row{padding:6px 4px;min-height:40px}.row b{font-size:15px}
+.rows{margin-top:4px}.news{margin-top:6px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 </head>
@@ -1613,7 +1671,7 @@ function fxShard(x,y,p){const a=R()*6.283,sp=(50+R()*120)*p;FXP.shards.push({x,y
 function fxFinish(){camFinish();const x=EN.x,y=EN.y-EN.h*0.5-EN.lift,c=fxCol();FXP.dim=Math.max(FXP.dim,0.7);
  for(let i=0;i<7;i++){const a=R()*6.283,d=6+R()*EN.w*0.5;FXP.blots.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*0.6,r:3+R()*7,t:0,c})}
  FXP.rings.push({x,y,t:0,r:EN.w*0.9+20,c});FXP.rings.push({x,y,t:-0.08,r:EN.w*0.6+10,c:'#ffffff'});for(let i=0;i<22;i++)fxShard(x,y,1.6)}
-function fxCast(A,kind,tier){if(!A||!A.g)return;const g=A.g.map(s=>s.map(p=>[p[0],p[1]]));FXP.flares.push({g,t:0,tier,c:fxCol(),tap:kind==='bolt'});
+function fxCast(A,kind,tier){try{bookNote(ELEM,kind,tier)}catch(e){}if(!A||!A.g)return;const g=A.g.map(s=>s.map(p=>[p[0],p[1]]));FXP.flares.push({g,t:0,tier,c:fxCol(),tap:kind==='bolt'});
  camCast(A,tier);if(tier>=2)FXP.dim=Math.max(FXP.dim,0.85);else if(tier===1)FXP.dim=Math.max(FXP.dim,0.5)}
 // drawn before hero/enemy: darkens only the room, so the caster, the foe and the magic stand out
 function fxDim(dt){if(FXP.dim<=0.01)return;cx.fillStyle=`rgba(6,4,12,${(Math.min(1,FXP.dim)*0.62).toFixed(3)})`;cx.fillRect(-200,-200,W+400,H+400)}
@@ -2012,7 +2070,7 @@ function us(kind){if(!soundOn)return;const a=ac();if(!a)return;const now=perform
  }finally{DEST=null}}
 
 // press feedback for every button (touch starts it at once; iPhone Safari ignores :active)
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b,.ib,.card,.node,.ow,#set button');if(b)b.classList.add('down')},true);
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.b,.ib,.card,.node,.ow,.row,.go,.go2,.eltab,.gearb,#set button');if(b)b.classList.add('down')},true);
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('.down').forEach(b=>b.classList.remove('down')),true));
 document.addEventListener('pointerleave',e=>{if(e.target&&e.target.classList)e.target.classList.remove('down')},true);
 
@@ -2022,15 +2080,43 @@ function showTitle(){stage3(false);stage2(false);SCENE='title';RUN=null;PAUSED=f
  <div class="corner l"><button class="b" data-a="records">${tr('rec')}</button></div><div class="corner r"><button class="b" data-a="settings">${tr('set')}</button></div>`,{book:false})}
 
 // ---------- the grimoire (hub) ----------
-function showHub(){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.get('iw_run',null);const has=sv&&sv.on&&sv.v===2;
- const left=has?`<button class="ib big" data-a="continue">${tr('cont')}<small>${tr('contS',sv.floor,sv.step,sv.hp+'/'+sv.maxhp)}</small></button>
-  <button class="ib" data-a="newrun">${tr('newrun')}<small>${tr('newrunS')}</small></button>`
- :`<button class="ib big" data-a="newrun">${tr('journey')}<small>${tr('journeyS')}</small></button>`;
- show(`<div class="book"><div class="page l"><p class="h">INK WITCH<small>${tr('where')}</small></p><div class="stack">${left}</div></div>
- <div class="page r"><div class="stack"><button class="ib" data-a="practice">${tr('practice')}<small>${tr('practiceS')}</small></button>
- <button class="ib locked" data-a="bestiary">${tr('bestiary')}<small>${tr('bestiaryS')}</small></button>
- <button class="ib" data-a="records">${tr('records')}<small>${tr('recordsS')}</small></button></div>
- <div class="foot"><button class="ib" data-a="settings">${tr('set')}</button></div></div></div>`)}
+// ===== 拠点：魔導書の見開き。左＝魔法の目録（どこに描くかで分類・属性の色）、右＝旅の続き・練習場・記録・最近の発見 =====
+const BKEL=[['fire','火','Fire','#ffae35'],['thunder','雷','Thunder','#8fd0ff'],['ice','氷','Ice','#c8f6ff'],['water','水','Water','#5aa8ff'],['wind','風','Wind','#9ff0b0']];
+const BKGRP=[['tap',['敵をタップ','Tap the foe'],[['bolt',['タップ','tap']]]],
+ ['toward',['自分から敵へ','From you to the foe'],[['jet',['横に往復','back and forth']],['snake',['ジグザグ','zigzag']],['lob',['山なりの弧','an arc']]]],
+ ['over',['敵の上に','On the foe'],[['meteor',['塗りつぶす','scribble over']],['tor',['縦に往復','up and down']],['ring',['ぐるっと囲む','circle it']]]],
+ ['sky',['空から','From the sky'],[['arrows',['斜めの線','slanted lines']]]],
+ ['ground',['地面に','On the ground'],[['pillars',['足元に横線','a line at its feet']],['mine',['足元に円（罠）','a ring on the floor (trap)']]]],
+ ['self',['自分の前に','In front of you'],[['wall',['縦の線','a vertical line']]]]];
+const BKPIC={tap:'<circle cx="31" cy="11" r="2.4" class="g"/><path d="M36 4l-3 5" class="g"/>',toward:'<path d="M9 12l4-3 3 5 3-5 3 5 3-5 3 3" class="g"/>',over:'<ellipse cx="31" cy="12" rx="7" ry="5.5" class="g"/>',
+ sky:'<path d="M25 1l3 5M29 1l3 5M33 1l3 5" class="g"/>',ground:'<path d="M23 18.5h16" class="g"/>',self:'<path d="M12 6v12" class="g"/>'};
+const bkScene=k=>`<svg class="pic" viewBox="0 0 40 20"><path d="M0 18h40" class="gl"/><circle cx="5" cy="11" r="2" class="me"/><path d="M5 13v5M3 15h4" class="me"/><path d="M26 18q5-10 10 0z" class="fo"/>${BKPIC[k]}</svg>`;
+const bookOf=el=>el==='thunder'?TBOOK:(XBOOK[el]||BOOK);
+let BKTAB='fire';const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function bookNote(el,kind,tier){if(!el||!kind||kind==='wild')return;const b=LS.get('iw_book',{});b[el]=b[el]||{};const was=b[el][kind]||0;
+ if(tier+1>was){b[el][kind]=tier+1;LS.set('iw_book',b);let n='';try{const N=bookOf(el)[kind].names;n=N[Math.min(tier,N.length-1)]}catch(e){}if(n)newsAdd(L()?`Learned ${n} (power ${tier+1})`:`${n}を覚えた（強さ ${tier+1}）`)}}
+function newsAdd(t){const a=LS.get('iw_news',[]);a.unshift(t);LS.set('iw_news',a.slice(0,3))}
+function catalog(){const b=LS.get('iw_book',{}),e=BKEL.find(x=>x[0]===BKTAB),col=e[3];let got=0;
+ for(const k in b)for(const q in b[k])got+=b[k][q];
+ const tabs=BKEL.map(([k,j,en,c])=>`<button class="eltab${k===BKTAB?' on':''}" data-a="booktab" data-e="${k}" style="--ec:${c}">${L()?en[0]:j}</button>`).join('');
+ const rows=BKGRP.map(([g,gn,list])=>`<div class="grp">${bkScene(g)}<span class="gn">${gn[L()]}</span><span class="gl2">${list.map(([k,h])=>{const t=(b[BKTAB]||{})[k]||0;let n='？？？';if(t){try{const N=bookOf(BKTAB)[k].names;n=N[Math.min(t-1,N.length-1)]}catch(e){}}
+  return `<span class="sp${t?'':' lock'}"><b>${n}</b><small>${h[L()]}</small><span class="tr">${[0,1,2].map(q=>`<i class="${q<t?'on':''}"></i>`).join('')}</span></span>`}).join('')}</span></div>`).join('');
+ return `<div class="cat" style="--ec:${col}"><p class="h">${L()?'Spell Catalog':'魔法の目録'}<small>${L()?'Where you draw decides the spell':'どこに、どう描くかで魔法が決まる'}</small></p><div class="eltabs">${tabs}</div><div class="slist">${rows}</div><p class="spn">${L()?`Learned ${got} / 99`:`覚えた魔法の段階　${got} / 99`}</p></div>`}
+function showHub(same){stage3(false);stage2(false);SCENE='hub';RUN=null;const sv=LS.get('iw_run',null);const has=sv&&sv.on&&sv.v===2;
+ const rec=LS.get('iw_rec',{runs:0,clears:0,list:[]}),best=rec.list.reduce((m,r)=>Math.max(m,r.floor||0),0),news=LS.get('iw_news',[]);
+ let top;
+ if(has){const rel=(sv.relics||[sv.charm]).filter(Boolean),un=sv.unlock||['fire'];
+  top=`<div class="cont"><p class="ct">${L()?'Your journey':'旅の続き'}</p><div class="cl1"><b>${sv.floor}${L()?'F':'層'}　${tr('floors')[sv.floor-1]||''}</b><span>${L()?`step ${sv.step}`:`${sv.step}マス目`}</span></div>
+   <div class="trail">${Array.from({length:11},(_,i)=>`<i class="${i<sv.step?'done':i===sv.step?'cur':i===10?'boss':''}"></i>`).join('')}</div>
+   <div class="cl2"><span class="hp">HP <span class="bar"><i style="width:${Math.round(sv.hp/sv.maxhp*100)}%"></i></span><b>${sv.hp}/${sv.maxhp}</b></span><span>${tr('gold')} <b>${sv.gold}</b></span><span>${tr('scrolls')} <b>${(sv.scrolls||[]).length}</b></span></div>
+   <div class="cl3"><span class="rl">${rel.slice(0,6).map(id=>relicImg(id,'')).join('')}</span><span class="els2">${BKEL.map(([k,j,en,c])=>`<i class="${un.includes(k)?'':'off'}" style="${un.includes(k)?`color:${c};border-color:${c}`:''}">${L()?en[0]:j}</i>`).join('')}</span></div>
+   <div class="btns"><button class="go" data-a="continue">${tr('cont')}</button><button class="go2" data-a="newrun">${L()?'Start over':'はじめから'}</button></div></div>`}
+ else top=`<div class="cont"><p class="ct">${L()?'A new journey':'新しい旅'}</p><p class="cnote">${L()?'Pick a charm, then into the dungeon. Elements are learned as you win.':'お守りを1つ選んで地下へ。属性は勝つたびに増えていく'}</p><div class="btns"><button class="go" data-a="newrun">${L()?'Set out':'旅に出る'}</button></div></div>`;
+ show(`<div class="book hubbook"><div class="page l">${catalog()}</div>
+ <div class="page r">${top}
+ <div class="rows"><button class="row" data-a="practice"><b>${tr('practice')}</b><small>${L()?'Try strokes, pick a foe to test on':'描き方をためす・敵を選んで試し撃ち'}</small></button><button class="row" data-a="records"><b>${tr('records')}</b><small>${L()?`Deepest ${best}F · ${rec.runs} journeys`:`最深 ${best}層　旅 ${rec.runs}回`}</small></button></div>
+ <div class="news">${news.length?news.map(t=>`<span><em>NEW</em>${esc(t)}</span>`).join(''):`<span class="dim">${L()?'Discoveries will appear here':'新しく覚えた魔法や発見がここに出ます'}</span>`}</div>
+ <button class="gearb" data-a="settings" aria-label="${tr('set')}"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.5 5.5l2-1.5-2-3.5-2.4 1a7 7 0 00-1.7-1L16 6h-4l-.4 2.5a7 7 0 00-1.7 1l-2.4-1-2 3.5 2 1.5a7 7 0 000 2l-2 1.5 2 3.5 2.4-1a7 7 0 001.7 1L12 22h4l.4-2.5a7 7 0 001.7-1l2.4 1 2-3.5-2-1.5a7 7 0 000-2z" transform="translate(-2 -2)" fill="currentColor"/></svg></button></div></div>`,{same})}
 
 // ---------- preparing: pick a charm ----------
 let prepPick=null,prepOffer=[];
@@ -2227,7 +2313,8 @@ uiEl.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)ret
  case 'depart':newRun(prepPick);us('ok');showMap();break;
  case 'node':{const id=a.dataset.id;if(!reachable().includes(id)){nope(a,id===RUN.pos?null:tr('notyet'));break}us('ok');enterNode(id);break}
  case 'take':addScroll(a.dataset.id);us('gift');afterReward();break;
- case 'relic':addRelic(a.dataset.id);us('gift');toast((L()?'Got: ':'手に入れた：')+nm(CHB[a.dataset.id])[0]);afterReward();break;
+ case 'booktab':BKTAB=a.dataset.e;us('page');showHub(true);break;
+ case 'relic':{const seen=LS.get('iw_relseen',[]);if(!seen.includes(a.dataset.id)){seen.push(a.dataset.id);LS.set('iw_relseen',seen);newsAdd((L()?'New charm: ':'新しいお守り「')+nm(CHB[a.dataset.id])[0]+(L()?'':'」を見つけた'))}}addRelic(a.dataset.id);us('gift');toast((L()?'Got: ':'手に入れた：')+nm(CHB[a.dataset.id])[0]);afterReward();break;
  case 'relic-info':{const c=CHB[a.dataset.id];us('tap');toast(nm(c)[0]+'　'+nm(c)[1]+(nm(c)[2]?'　'+nm(c)[2]:''));break}
  case 'skip':RUN.gold+=10;us('back');afterReward();break;
  case 'rest-heal':if(RUN.mods.norest){nope(a,L()?'The Cursed Crown forbids rest':'呪われた王冠のせいで休めない');break}heal(0.3*RUN.mods.rest);us('gift');showMap();break;
