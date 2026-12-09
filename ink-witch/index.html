@@ -723,7 +723,7 @@ function miss(text,A){SPX.penReset();shout(text,true);for(let i=0;i<4;i++)smoke(
 
 const SP=[];let stopT=0,trauma=0,shakeT=0,flash=null;
 const FEEL=[{stop:0.03,trauma:0.2},{stop:0.07,trauma:0.5},{stop:0.12,trauma:0.9}];
-function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()*comboMul()*kindMul()));runHit(n);fxHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
+function damage(n,feel){if(EN.down)return;n=Math.max(1,Math.round(n*weakMul()*dmgMul()*wardMul()*comboMul()));runHit(n);fxHit(n);EN.hit=0.08;if(ENTYPE!=='slime')gobHurt();EN.squash=Math.min(1,EN.squash+0.45);EN.hp=Math.max(0,EN.hp-n);EN.char=Math.min(0.8,EN.char+0.05);
  NUMS.push({n,x:EN.x+(R()-.5)*20,y:EN.y-EN.h-EN.lift-6,t:0,el:ELEM});
  if(feel){stopT=Math.max(stopT,feel.stop);trauma=Math.min(1,trauma+feel.trauma)}
  if(EN.hp<=0&&!EN.down){EN.down=1;if(runOwnsBattle()){runWin();return}setTimeout(()=>shout('やっつけた！'),300);winSnd();setTimeout(()=>{EN.hp=EN.maxhp;EN.down=0;EN.char=0;shout(ENNAME()+'が 起き上がった')},3000)}}
@@ -757,7 +757,7 @@ const MINES=[];
 function mine(A,t,boost){const x=A.cxm,y=Math.max(150,Math.min(232,A.cym));MINES.push({x,y,tier:t,r:[14,22,32][t],size:[3,4,6][t],boost,t:0,armed:false});mineSnd()}
 function explodeMine(m){const i=MINES.indexOf(m);if(i<0)return;MINES.splice(i,1);if(m.elem==='thunder'){zMineBlast(m);return}if(m.elem&&XPAL[m.elem]){xMineBlast(m);return}explode(m.x,m.y,m.tier,[14,28,50][m.tier],m.boost);shout(['小地雷','地雷','大地雷'][m.tier]+' 爆発！')}
 function stepMines(dt){for(let i=CRATERS.length-1;i>=0;i--){CRATERS[i].t+=dt;if(CRATERS[i].t>9)CRATERS.splice(i,1)}for(const m of [...MINES]){m.t+=dt;if(!m.armed&&m.t>0.6)m.armed=true;if(!m.armed)continue;
-  if(!EN.down&&Math.abs(EN.x-m.x)<m.r+EN.w/2-6&&Math.abs((EN.y-EN.lift)-m.y)<m.r+24){explodeMine(m);continue}
+  if(!EN.down&&!(ENTYPE==='imp'&&EN.y<GOB.fly+30)&&Math.abs(EN.x-m.x)<m.r+EN.w/2-6&&Math.abs((EN.y-EN.lift)-m.y)<m.r+24){explodeMine(m);continue}
   for(let k=SHOTS.length-1;k>=0;k--){const s=SHOTS[k];if(Math.hypot(s.x-m.x,s.y-m.y)<m.r){SHOTS.splice(k,1);explodeMine(m);break}}}
  for(let i=RINGS.length-1;i>=0;i--){RINGS[i].t+=dt;if(RINGS[i].t>RINGS[i].dur)RINGS.splice(i,1)}}
 // arc from you toward the enemy: a fireball follows the arc, then drops onto the target; higher arc = heavier ball
@@ -2855,7 +2855,7 @@ function battleIntro(kind,quick){if(!quick)SPX.flow(kind==='boss'?'boss':'intro'
  const tag=kind==='boss'?(L()?'BOSS':'ボス'):kind==='elite'?(L()?'ELITE':'強敵'):(L()?'ENCOUNTER':'遭遇');
  const ros=b.roster&&b.roster.length>1?`<div class="ros">${b.roster.map((t,i)=>`<span class="${i===b.wave-1?'cur':i<b.wave-1?'done':''}">${FOE[t][L()]}</span>`).join('<i>›</i>')}</div>`:'';
  const sub=b.waves>1?(L()?`${b.waves} foes — ${b.wave} of ${b.waves}`:`${b.waves}体の群れ　${b.wave}体目`):'';
- introEl.className='on '+kind+(quick?' quick':'');introEl.innerHTML=`<i class="ibar it"></i><i class="ibar ib2"></i><div class="icard"><small>${tag}</small><b>${b.name}</b>${sub?`<em>${sub}</em>`:''}${ros}${kindHint()}</div>`;
+ introEl.className='on '+kind+(quick?' quick':'');introEl.innerHTML=`<i class="ibar it"></i><i class="ibar ib2"></i><div class="icard"><small>${tag}</small><b>${b.name}</b>${sub?`<em>${sub}</em>`:''}${ros}</div>`;
   INTRO={st,rm,t:setTimeout(()=>introOut(false),hold)}}
 function introOut(fast){if(!INTRO)return;SPX.flow('fight');clearTimeout(INTRO.t);const {st,rm}=INTRO;INTRO=null;const d=fast?0.25:0.75;
  if(!rm){st.style.transition=`transform ${d}s cubic-bezier(.6,0,.2,1)`;st.style.transform='scale(1)'}
