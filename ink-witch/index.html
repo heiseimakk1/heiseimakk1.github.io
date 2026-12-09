@@ -2018,15 +2018,22 @@ if(location.hash==='#f3'||location.hash==='#dawn'){newRun('cloak');RUN.floor=3;R
 var CASTK='',CASTN=0,WARD={up:false,t:4,seen:false,br:0,el:'fire',hp:2,hitN:-1,shk:0},WSH=[];
 const WGLY={fire:['火','F'],thunder:['雷','T'],ice:['氷','I'],water:['水','~'],wind:['風','W']};
 function wardOn(){return runOwnsBattle()&&SCENE==='battle'&&!EN.down}
+// ガード: each foe guards in its own way — the slime hardens its body (fire melts it), the goblin raises an iron shield
+// (thunder knocks it away), the imp throws up a magic barrier (its colour names the element). Taps barely get through;
+// the named element breaks it in one hit, any other drawn spell in two.
+const GTXT={slime:[['体を固めてガード！','火で溶かせば一撃　ほかの描いた魔法なら2回'],['Hardened guard!','Fire melts it in one hit · other drawn spells take two']],
+ goblin:[['盾でガード！','雷で一撃　ほかの描いた魔法なら2回'],['Shield guard!','Thunder knocks it away in one hit · other drawn spells take two']],
+ imp:[['障壁でガード！','同じ色の魔法なら一撃　タップはほぼ効かない'],['Barrier guard!','Same-colour spell breaks it in one hit · taps barely get through']]};
 function wardTick(dt){if(!wardOn()){WARD.up=false;return}WARD.br=Math.max(0,WARD.br-dt);WARD.shk=Math.max(0,WARD.shk-dt);if(WARD.up)return;WARD.t-=dt;
- if(WARD.t<=0){const u=(RUN.unlock&&RUN.unlock.length)?RUN.unlock:['fire'];WARD.el=u[(R()*u.length)|0];WARD.up=true;WARD.hp=2;WARD.hitN=-1;
-  try{tone(1320,1760,0.18,0.05,'sine');nz(0.25,'bandpass',2000,4200,0.01,0.04,0.08,4)}catch(e){}
-  if(!WARD.seen){WARD.seen=true;shout(L()?'A ward!':'障壁！',false,L()?'Same-colour spell breaks it in one hit · taps barely scratch it':'同じ色の魔法なら一撃で割れる　タップはほぼ効かない')}}}
+ if(WARD.t<=0){const u=(RUN.unlock&&RUN.unlock.length)?RUN.unlock:['fire'],k=GTXT[ENTYPE]?ENTYPE:'imp';WARD.kind=k;
+  WARD.el=k==='slime'?'fire':k==='goblin'?'thunder':u[(R()*u.length)|0];WARD.up=true;WARD.hp=2;WARD.hitN=-1;
+  try{if(k==='goblin'){tone(900,700,0.06,0.07,'square');setTimeout(()=>tone(1400,1300,0.12,0.04,'triangle'),50)}else if(k==='slime'){nz(0.18,'lowpass',900,300,0.05,0.2,0.02,2);tone(220,330,0.15,0.06,'sine')}else{tone(1320,1760,0.18,0.05,'sine');nz(0.25,'bandpass',2000,4200,0.01,0.04,0.08,4)}}catch(e){}
+  WARD.seenK=WARD.seenK||{};if(!WARD.seenK[k]){WARD.seenK[k]=1;const m=GTXT[k][L()?1:0];shout(m[0],false,m[1])}}}
 function wardBreak(big){WARD.up=false;WARD.br=big?2:1.6;const fl=RUN.floor||1;WARD.t=Math.max(5,9-fl*0.8)+R()*3;
  stopT=Math.max(stopT,big?0.14:0.1);trauma=Math.min(1,trauma+(big?0.45:0.3));
- const cxp=EN.x,cyp=EN.y-EN.h/2-EN.lift,c=ELCOL[WARD.el]||'#bfe8ff';
+ const cxp=WARD.kind==='goblin'?EN.x-EN.w/2-4:EN.x,cyp=EN.y-EN.h/2-EN.lift,c=WARD.kind==='goblin'?'#9aa3ad':WARD.kind==='slime'?'#e0a040':(ELCOL[WARD.el]||'#bfe8ff');
  for(let i=0;i<(big?22:14);i++){const a=R()*6.283,sp=60+R()*110;WSH.push({x:cxp+Math.cos(a)*(EN.w/2+10),y:cyp+Math.sin(a)*(EN.h/2+10),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,r:R()*6.283,vr:(R()-0.5)*14,t:0,c})}
- WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-24,t:0,txt:L()?'BREAK!':'ブレイク！'});sfxBreak(big)}
+ WTXT.push({x:EN.x,y:EN.y-EN.h-EN.lift-24,t:0,txt:L()?'GUARD BREAK!':'ガードブレイク！'});sfxBreak(big)}
 function wardMul(){if(!WARD||!wardOn()||!WARD.up)return WARD&&WARD.br>0?(WARD.br>1.6?1.5:1.25):1;
  if(CASTK==="bolt"){WARD.shk=0.12;return 0.3}
  if(ELEM===WARD.el){wardBreak(true);return 1.5}
@@ -2034,12 +2041,12 @@ function wardMul(){if(!WARD||!wardOn()||!WARD.up)return WARD&&WARD.br>0?(WARD.br
  if(WARD.hp<=0){wardBreak(false);return 1.25}
  WARD.shk=0.25;try{nz(0.12,'highpass',2500,5000,0.05,0.12,0.004,1);tone(2200,1900,0.08,0.04,'triangle')}catch(e){}return 0.5}
 // glass: a sharp noise crack, then falling high tinkles
-function sfxBreak(big){try{nz(big?0.5:0.35,'highpass',5000,1800,0.02,big?0.4:0.28,0.004,0.7);tone(big?180:220,60,0.22,big?0.2:0.14,'triangle');
+function sfxBreak(big){try{if(WARD.kind==='goblin'){tone(1500,1350,0.35,0.07,'square');tone(2350,2200,0.3,0.04,'triangle');nz(0.2,'bandpass',3000,1500,0.05,0.25,0.004,2);return}if(WARD.kind==='slime'){tone(160,60,0.25,0.18,'sine');nz(0.3,'lowpass',2500,400,0.05,0.3,0.005,1)}nz(big?0.5:0.35,'highpass',5000,1800,0.02,big?0.4:0.28,0.004,0.7);tone(big?180:220,60,0.22,big?0.2:0.14,'triangle');
  const ns=[2637,3136,2349,3520,2794,3951];for(let i=0;i<(big?6:4);i++)setTimeout(()=>tone(ns[i]*(0.97+R()*0.06),ns[i]*0.9,0.14,0.05,'sine'),40+i*45+R()*20)}catch(e){}}
 function drawWard(){if(!WARD)return;
  for(let i=WSH.length-1;i>=0;i--){const s=WSH[i];s.t+=1/60;if(s.t>0.7){WSH.splice(i,1);continue}s.vy+=260/60;s.x+=s.vx/60;s.y+=s.vy/60;s.r+=s.vr/60;
   cx.save();cx.globalAlpha=1-s.t/0.7;cx.translate(s.x,s.y);cx.rotate(s.r);cx.fillStyle=s.c;cx.fillRect(-3,-1,6,2);cx.fillStyle='#ffffff';cx.fillRect(-1,-1,2,1);cx.restore()}
- if(!WARD.up||!wardOn())return;const t=performance.now()/1000,jx=WARD.shk>0?Math.round((R()-0.5)*4):0,cxp=Math.round(EN.x)+jx,cyp=Math.round(EN.y-EN.h/2-EN.lift),rx=Math.round(EN.w/2+12),ry=Math.round(EN.h/2+12),c=ELCOL[WARD.el]||'#bfe8ff';
+ if(!WARD.up||!wardOn())return;if(WARD.kind==='goblin'||WARD.kind==='slime'){guardDraw();return}const t=performance.now()/1000,jx=WARD.shk>0?Math.round((R()-0.5)*4):0,cxp=Math.round(EN.x)+jx,cyp=Math.round(EN.y-EN.h/2-EN.lift),rx=Math.round(EN.w/2+12),ry=Math.round(EN.h/2+12),c=ELCOL[WARD.el]||'#bfe8ff';
  cx.save();cx.globalAlpha=0.6+0.2*Math.sin(t*4);cx.strokeStyle=c;cx.lineWidth=2;cx.setLineDash([5,4]);cx.lineDashOffset=-t*20;
  cx.beginPath();cx.ellipse(cxp,cyp,rx,ry,0,0,Math.PI*2);cx.stroke();cx.setLineDash([]);cx.globalAlpha=0.14;cx.fillStyle=c;cx.fill();
  if(WARD.hp<2){cx.globalAlpha=0.9;cx.strokeStyle='#ffffff';cx.lineWidth=1;cx.beginPath();cx.moveTo(cxp-rx*0.6,cyp-ry*0.5);cx.lineTo(cxp-rx*0.15,cyp-ry*0.05);cx.lineTo(cxp-rx*0.3,cyp+ry*0.35);cx.moveTo(cxp-rx*0.15,cyp-ry*0.05);cx.lineTo(cxp+rx*0.45,cyp+ry*0.1);cx.lineTo(cxp+rx*0.6,cyp-ry*0.4);cx.stroke()}
@@ -2047,6 +2054,29 @@ function drawWard(){if(!WARD)return;
  const gy=cyp-ry-9,g=WGLY[WARD.el][L()?1:0];cx.globalAlpha=1;cx.fillStyle='#120a06';cx.beginPath();cx.arc(cxp,gy,7,0,6.283);cx.fill();cx.strokeStyle=c;cx.lineWidth=1.5;cx.stroke();
  cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=c;cx.fillText(g,cxp,gy+1);cx.textAlign='left';cx.textBaseline='alphabetic';cx.restore()}
 
+function guardBadge(x,y){const c=ELCOL[WARD.el],g=WGLY[WARD.el][L()?1:0];cx.globalAlpha=1;cx.fillStyle='#120a06';cx.beginPath();cx.arc(x,y,7,0,6.283);cx.fill();cx.strokeStyle=c;cx.lineWidth=1.5;cx.stroke();
+ cx.font='10px "DotGothic16",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=c;cx.fillText(g,x,y+1);cx.textAlign='left';cx.textBaseline='alphabetic'}
+function guardDraw(){const t=performance.now()/1000,jx=WARD.shk>0?Math.round((R()-0.5)*4):0;cx.save();
+ if(WARD.kind==='goblin'){// a round iron shield held in front, towards the witch
+  const r=Math.round(EN.h*0.34),x=Math.round(EN.x-EN.w/2-r*0.35)+jx,y=Math.round(EN.y-EN.h*0.5-EN.lift);
+  cx.fillStyle='#120a06';cx.beginPath();cx.ellipse(x,y,r*0.62+1.5,r+1.5,0,0,6.283);cx.fill();
+  const gr=cx.createLinearGradient(x-r,y-r,x+r,y+r);gr.addColorStop(0,'#c9d0d8');gr.addColorStop(0.45,'#6b7682');gr.addColorStop(1,'#2a3038');cx.fillStyle=gr;cx.beginPath();cx.ellipse(x,y,r*0.62,r,0,0,6.283);cx.fill();
+  cx.strokeStyle='#3a424c';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(x,y,r*0.46,r*0.78,0,0,6.283);cx.stroke();
+  cx.fillStyle='#e6ebf0';for(let q=0;q<6;q++){const a=q*1.047+0.3;cx.fillRect(Math.round(x+Math.cos(a)*r*0.52)-1,Math.round(y+Math.sin(a)*r*0.86)-1,2,2)}
+  cx.fillStyle='#8d97a2';cx.beginPath();cx.arc(x,y,r*0.2,0,6.283);cx.fill();cx.fillStyle='#fff';cx.fillRect(x-1,y-2,1,2);
+  // a sharp glint now and then
+  const gp=(t*0.8)%1;if(gp<0.2){cx.globalCompositeOperation='lighter';cx.fillStyle=`rgba(255,255,255,${(0.2-gp)*3})`;cx.beginPath();cx.ellipse(x-r*0.2,y-r*0.45,r*0.12,r*0.3,-0.4,0,6.283);cx.fill();cx.globalCompositeOperation='source-over'}
+  if(WARD.hp<2){cx.strokeStyle='#120a06';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x-r*0.3,y-r*0.7);cx.lineTo(x,y-r*0.1);cx.lineTo(x-r*0.15,y+r*0.4);cx.moveTo(x,y-r*0.1);cx.lineTo(x+r*0.4,y+r*0.2);cx.stroke()}
+  guardBadge(Math.round(EN.x),Math.round(EN.y-EN.h-EN.lift-24))}
+ else{// slime: the body sets into a hard amber shell, glossy, with a sharp highlight
+  const w=EN.w/2+3,h=EN.h+3,x=Math.round(EN.x)+jx,b=Math.round(EN.y+1-EN.lift);
+  cx.beginPath();cx.moveTo(x-w,b);for(let i=0;i<=24;i++){const a=Math.PI*(1-i/24),yy=Math.pow(Math.sin(a),0.7);cx.lineTo(x+Math.cos(a)*w,b-yy*h)}cx.closePath();
+  const gr=cx.createLinearGradient(0,b-h,0,b);gr.addColorStop(0,'rgba(255,214,140,0.55)');gr.addColorStop(0.6,'rgba(196,120,40,0.45)');gr.addColorStop(1,'rgba(110,56,18,0.6)');cx.fillStyle=gr;cx.fill();
+  cx.lineWidth=2;cx.strokeStyle='#3a1e0a';cx.stroke();cx.lineWidth=1;cx.strokeStyle='#ffd88a';cx.stroke();
+  cx.fillStyle='rgba(255,250,230,0.8)';cx.beginPath();cx.ellipse(x-w*0.4,b-h*0.7,w*0.12,h*0.16,-0.6,0,6.283);cx.fill();cx.fillRect(x-w*0.15,b-h*0.88,w*0.25,1.5);
+  if(WARD.hp<2){cx.strokeStyle='#3a1e0a';cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x-w*0.5,b-h*0.6);cx.lineTo(x-w*0.1,b-h*0.35);cx.lineTo(x-w*0.25,b-h*0.05);cx.moveTo(x-w*0.1,b-h*0.35);cx.lineTo(x+w*0.4,b-h*0.5);cx.stroke()}
+  guardBadge(x,b-h-24)}
+ cx.restore()}
 </script>
 </body>
 </html>
