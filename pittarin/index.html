@@ -127,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <div id="ask" hidden><div><p data-t="askdel"></p><button class="main" id="yes" data-t="yes"></button><button class="text" id="nope" data-t="nope"></button></div></div>
 <script>
 {
-const $=i=>document.getElementById(i),VER='v0.58';
+const $=i=>document.getElementById(i),VER='v0.59';
 /* ---------- ことば ---------- */
 const T={name:['PITTARIN','PITTARIN'],kana:['ピッタリン',''],lead:['足して、ぴったり、もぐれ。','Add up. Go down.'],go:['はじめる','Start'],again:['もう一度','Again'],home:['タイトルへ','Title'],skip:['とばす','Skip'],share:['記録を見る','See your record'],saveimg:['画像を保存','Save image'],post:['Xに投稿','Post on X'],hold:['画像の長押しでも保存できます','You can also press and hold the image'],deep:['B{0}階まで、もぐった。','Down to B{0}.'],deep2:['残った秒は次の階へ。光っているのは、自分が通った道。','Leftover seconds carry on. The light is the path I took.'],ptxt:['『PITTARIN』でB{0}階（{1}）までもぐった。\n#ピッタリン','I reached B{0} ({1}) in PITTARIN.\n#PITTARIN'],saved:['保存しました','Saved'],wait:['少し待って、もう一度押してください','Wait a moment and try again'],nosave:['ここでは保存できません。画像を長押ししてください','Saving is off here. Press and hold the image'],set:['設定','Settings'],pz:['一時停止中','Paused'],
 back:['ゲームにもどる','Back to game'],close:['とじる','Close'],restart:['変えた設定で最初から','Restart with changes'],
@@ -328,7 +328,7 @@ function make(no,dn=no%2===0,col=-1,st=-1){if(S.ctl===3){dn=false;col=-1} // 上
   const over=(x,s)=>{const got=new Set();let r=0;for(const c of cellsOf(x))if(m.num[c]>0&&!got.has(c)){got.add(c);r+=m.num[c];if(r>s)return true}return false};
   const dmask=[...dset].reduce((z,c)=>z|1<<ids[c],0),tb=tc>=0?1<<ids[tc]:0,negm=Object.keys(ids).reduce((z,c)=>m.num[c]<0?z|1<<ids[c]:z,0),win={},Wm={};
   const ok=Object.keys(by).map(Number).filter(s=>{if(s<2||(s===direct&&!(no<2&&!S.size)))return false;
-   const W=by[s].slice(0,60).filter(x=>walk(x,s));let A=W.filter(x=>x.n>=(loose?1:L.lo)&&x.n<=L.hi&&(!neg||x.k&negm));if(!A.length)return false;
+   const W=by[s].slice(0,60).filter(x=>walk(x,s));if(!loose&&W.some(x=>x.k&&!(x.k&x.k-1)))return false;/* 数字1個だけで解ける目標は出さない（目標と同じ数字を取るだけ、をなくす） */let A=W.filter(x=>x.n>=(loose?1:L.lo)&&x.n<=L.hi&&(!neg||x.k&negm));if(!A.length)return false;
    if(P==='detour'&&!W.every(x=>x.k&dmask))return false;
    if(P==='trap'){if(W.some(x=>x.k&tb)||val[ids[tc]]>=s)return false;const cs=cellsOf(A[0]),i=cs.indexOf(tj);if(i<1)return false;if(a<200&&tj-cs[i-1]!==td-tj)return false}
    if(TH){A=A.filter(x=>{const cs=cellsOf(x);return cs.indexOf(m.goal)<cs.length-1});if(!A.length)return false}
