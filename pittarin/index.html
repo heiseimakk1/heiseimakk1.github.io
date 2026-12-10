@@ -29,7 +29,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 #hud>*{position:absolute}
 #no{left:24px;top:20px;color:var(--sub);font-size:16px;line-height:1.3}
 #sum{left:0;right:0;top:12px;text-align:center;font-weight:700;line-height:1;font-size:28px;color:var(--sub)}
-#sum b{display:inline-block;font-size:64px;color:var(--ink);letter-spacing:-.02em}
+#sum b{display:inline-block;font-size:64px;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}#sum span{font-family:var(--n);font-size:26px;margin-left:3px;color:var(--tc,#63e6cc);opacity:.8}#sum.low b{color:#ff9a86!important}#sum.up b{color:#8ff5d6!important;transform:scale(1.1);text-shadow:0 0 18px #63e6cc88}#sum b{transition:transform .15s}
 #sum b.pop{animation:pop .7s linear}
 #bar{left:24px;right:24px;top:100px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 #bar i{display:block;height:100%;border-radius:3px;background:var(--acc);transform-origin:0 50%}
@@ -87,12 +87,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 #fl.hit{opacity:.85;transition:opacity .05s}#fl .b{font-size:.40em;margin-right:.10em;color:var(--tc,#63e6cc);transition:color 1s}
 #why.run{color:#cfeee8;font-weight:500;letter-spacing:.08em}
 #score b{font-size:84px!important;color:#63e6cc;margin:0 4px!important}#score small{font-size:24px;font-weight:700;color:#63e6cc}#score small:first-child{font-family:var(--n)}
-#sum .dlt{position:absolute;left:50%;top:6px;margin-left:44px;font-style:normal;font-family:var(--n);font-weight:700;font-size:22px;color:#cfeee8;pointer-events:none;animation:dlt .9s linear forwards}#sum .dlt.up{color:#ff9a86}
+#sum .dlt{position:absolute;left:50%;top:6px;margin-left:58px;color:#63e6cc!important;font-style:normal;font-family:var(--n);font-weight:700;font-size:22px;color:#cfeee8;pointer-events:none;animation:dlt .9s linear forwards}#sum .dlt.up{color:#ff9a86}
 
+#rs{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:24px;border:1px solid #2c3e42;background:#0d1218cc;color:#cfeee8;display:flex;align-items:center;justify-content:center;padding:0;z-index:40;pointer-events:auto;transition:transform .1s,background .1s}#rs[hidden]{display:none}#rs svg{width:22px;height:22px}
 #score .tier{display:block;font-style:normal;font-size:15px;font-weight:700;letter-spacing:.2em;margin-top:6px;font-family:'Zen Kaku Gothic New',sans-serif}
 #fl .k{font-size:.40em;margin-left:.06em;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700;color:var(--tc,#63e6cc);transition:color 1s}#fl .k:empty{display:none}
-#fl .c{position:relative;display:inline-block}#fl .d{display:block}#fl .d.out{position:absolute;left:0;top:0;animation:flOut .38s cubic-bezier(.5,0,.8,.4) forwards}#fl .d.in{animation:flIn .7s linear both}
-@keyframes flOut{to{transform:translateY(-80%);opacity:0}}
+#fl .c{position:relative;display:inline-block;clip-path:inset(-.02em -.3em -.12em -.3em)}#fl .d{display:block}#fl .d.out{position:absolute;left:0;top:0;animation:flOut .16s cubic-bezier(.5,0,1,.6) forwards}#fl .d.in{animation:flIn .7s linear .12s both}
+@keyframes flOut{to{transform:translateY(-105%);opacity:0}}
 @media (prefers-reduced-motion:reduce){#fl .d.in,#fl .d.out{animation-duration:.01s}}
 #result .two{display:flex;justify-content:center;gap:8px;max-width:320px;margin:4px auto 0}#result .two .text{flex:1;padding:0}#share{color:var(--acc);font-weight:700}
 #shot{position:absolute;inset:0;z-index:6;background:#0a0e13;display:flex;flex-direction:column;align-items:center}#shot[hidden]{display:none!important}#shot .hd{height:52px;width:100%;max-width:520px;display:flex;justify-content:flex-end;padding:4px 12px 0}
@@ -112,7 +113,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <body>
 <canvas id="gl"></canvas>
 <canvas id="cv"></canvas>
-<div id="hud" hidden><div id="no"></div><div id="fl" aria-live="polite"><span class="b">B</span><span class="ds"></span><span class="k" data-t="kai"></span></div><div id="sum"><b>0</b><span hidden></span></div><div id="bar"><i></i></div>
+<button id="rs" aria-label="やりなおす"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 4.5v4h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="hud" hidden><div id="no"></div><div id="fl" aria-live="polite"><span class="b">B</span><span class="ds"></span><span class="k" data-t="kai"></span></div><div id="sum"><b>0</b><span></span></div><div id="bar"><i></i></div>
 <button class="ic" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
 <div id="tip" hidden></div><button class="text" id="skip" hidden data-t="skip"></button>
 <div id="title"><h1 id="logo" aria-label="PITTARIN"><span aria-hidden="true">p<span class="li">ı<i class="rg r1"></i></span>tta<span>r</span><span class="li">ı<i class="rg r2"></i></span>n</span><span id="kana" data-t="kana"></span></h1><p data-t="lead"></p>
@@ -126,19 +127,20 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:0;border-radiu
 <div id="ask" hidden><div><p data-t="askdel"></p><button class="main" id="yes" data-t="yes"></button><button class="text" id="nope" data-t="nope"></button></div></div>
 <script>
 {
-const $=i=>document.getElementById(i),VER='v0.39';
+const $=i=>document.getElementById(i),VER='v0.56';
 /* ---------- ことば ---------- */
-const T={name:['PITTARIN','PITTARIN'],kana:['ピッタリン',''],lead:['足して、ぴったり、もぐれ。','Add up. Go down.'],go:['はじめる','Start'],again:['もう一度','Again'],home:['タイトルへ','Title'],skip:['とばす','Skip'],share:['塔を見る・シェア','Your tower'],saveimg:['画像を保存','Save image'],post:['Xに投稿','Post on X'],hold:['画像の長押しでも保存できます','You can also press and hold the image'],deep:['B{0}階まで、もぐった。','Down to B{0}.'],deep2:['1階5秒。光っているのは、自分が通った道。','Five seconds a floor. The light is the path I took.'],ptxt:['『PITTARIN』でB{0}階（{1}）までもぐった。\n#ピッタリン','I reached B{0} ({1}) in PITTARIN.\n#PITTARIN'],saved:['保存しました','Saved'],wait:['少し待って、もう一度押してください','Wait a moment and try again'],nosave:['ここでは保存できません。画像を長押ししてください','Saving is off here. Press and hold the image'],set:['設定','Settings'],pz:['一時停止中','Paused'],
+const T={name:['PITTARIN','PITTARIN'],kana:['ピッタリン',''],lead:['足して、ぴったり、もぐれ。','Add up. Go down.'],go:['はじめる','Start'],again:['もう一度','Again'],home:['タイトルへ','Title'],skip:['とばす','Skip'],share:['記録を見る','See your record'],saveimg:['画像を保存','Save image'],post:['Xに投稿','Post on X'],hold:['画像の長押しでも保存できます','You can also press and hold the image'],deep:['B{0}階まで、もぐった。','Down to B{0}.'],deep2:['残った秒は次の階へ。光っているのは、自分が通った道。','Leftover seconds carry on. The light is the path I took.'],ptxt:['『PITTARIN』でB{0}階（{1}）までもぐった。\n#ピッタリン','I reached B{0} ({1}) in PITTARIN.\n#PITTARIN'],saved:['保存しました','Saved'],wait:['少し待って、もう一度押してください','Wait a moment and try again'],nosave:['ここでは保存できません。画像を長押ししてください','Saving is off here. Press and hold the image'],set:['設定','Settings'],pz:['一時停止中','Paused'],
 back:['ゲームにもどる','Back to game'],close:['とじる','Close'],restart:['変えた設定で最初から','Restart with changes'],
-late:['時間、足りん。','Not enough time.'],over:['あふれた。{0}で、{1}オーバー','Overflow. {0}: over by {1}'],cleared:['階','floors'],newb:['自己ベスト更新','New best'],best:['{0}秒のベスト B{1}階','Best at {0}s: B{1}'],kai:['階',''],run:['今回の結果','This run'],prac:['練習中は記録が残りません','Practice runs are not recorded'],nth:['B{0}','B{0}'],
-tip3:['どこに触れても、指の動きどおりに進む。\n通った数字だけ、ゴールが減ります。','Touch anywhere and slide. The dot follows.\nEach number you pass is taken off the goal.'],tip0:['下で親指をすべらせた分だけ動く。\n指を止めれば、光も止まります。','Slide your thumb down here to move the light.\nStop your thumb and it stops.'],tip1:['下のほうで、親指を小さくはじく。\n曲がり角か分かれ道で止まります。','Flick your thumb, just a little, down here.\nYou stop at every corner and junction.'],tip2:['全部は集めなくていい。\nぴったり0にして、ゴールへ。','You won\'t need them all.\nMake it exactly 0, then go in.'],
-h1:['ためす','Tuning'],time:['制限時間','Time limit'],timeD:['1問ごとの秒数。記録は秒数ごとに分かれます','Seconds per maze. Bests are kept per time'],spd:['走る速さ','Run speed'],spdD:['「はじく」とキーボードの速さ','For Flick and the keyboard'],size:['迷路の大きさ','Maze size'],sizeD:['「だんだん」は、進むほど広く、数字も増えます','Auto grows as you go'],sizes:[['だんだん','小','中','大'],['Auto','S','M','L']],
+late:['時間、足りん。','Not enough time.'],over:['あふれた。{0}で、{1}オーバー','Overflow. {0}: over by {1}'],cleared:['階','floors'],newb:['自己ベスト更新','New best'],best:['ベスト B{1}階','Best: B{1}'],kai:['階',''],run:['今回の結果','This run'],prac:['練習中は記録が残りません','Practice runs are not recorded'],nth:['B{0}','B{0}'],
+tip3:['どこに触れても、指の動きどおりに進む。\n通った数字だけ、ゴールの数字が減ります。','Touch anywhere and slide. The dot follows.\nEach number you pass is taken off the goal.'],tip0:['下で親指をすべらせた分だけ動く。\n指を止めれば、光も止まります。','Slide your thumb down here to move the light.\nStop your thumb and it stops.'],tip1:['下のほうで、親指を小さくはじく。\n曲がり角か分かれ道で止まります。','Flick your thumb, just a little, down here.\nYou stop at every corner and junction.'],tip2:['通った数字だけ、ゴールの数字が減る。\n0をこえたらアウト。ぴったり0でゴールへ。','Each number you pass comes off the goal.\nGo past 0 and you\'re out. Hit exactly 0, then go in.'],tipOver:['0をこえた！\nもう一度。大きい数字は、取らない勇気も。','Past 0!\nTry again. Sometimes the big one is a trap.'],tip4:['マイナスはゴールの数字を戻す。\n先に取っておくと、大きい数字も取れる。','A minus gives some back to the goal.\nTake it first, and the big number will fit.'],tipPass:['まだ0じゃない。\nゴールは通り過ぎてもいい。','Not 0 yet.\nYou can pass through the goal.'],tipNeg0:['まだ戻せない。\n先に何か取ってから。','Nothing to give back yet.\nTake something first.'],
+h1:['操作','Controls'],hhow:['遊び方','How to play'],howm:['マイナスの練習','Minus practice'],howmD:['マイナスの使い方だけ。時間制限なし','Just the minus numbers. Untimed'],hdev:['開発用','Developer'],time:['制限時間','Time limit'],timeD:['1問ごとの秒数。記録は秒数ごとに分かれます','Seconds per maze. Bests are kept per time'],spd:['走る速さ','Run speed'],spdD:['「はじく」とキーボードの速さ','For Flick and the keyboard'],size:['迷路の大きさ','Maze size'],sizeD:['「だんだん」は、進むほど広く、数字も増えます','Auto grows as you go'],sizes:[['だんだん','小','中','大'],['Auto','S','M','L']],
 ctl:['操作のしかた','Controls'],ctlD:['「なぞる」は、迷路の上でも、離れた所でも動かせます','Trace works on the maze or anywhere else'],ctls:[['なぞる','下で動かす','はじく'],['Trace','Slide','Flick']],sens:['指の動きの大きさ','Flick length'],sensD:['小さいほど少しの動きで進み、大きいほど細かく止めやすい','Smaller moves further per slide. Larger is easier to place'],cell:['指の動きの大きさ','Slide length'],cellD:['1マス進むのに必要な長さ。小さいほど少しの動きで進み、大きいほど細かく止めやすい','Length per cell. Smaller moves further, larger is easier to place'],mv:['止まる場所','Where you stop'],mvD:['1回のスワイプでどこまで進むか','How far one swipe takes you'],mvs:[['曲がり角','分かれ道','1マス'],['Corners','Junctions','Each cell']],prc:['失敗しても続ける','Keep going after a miss'],prcD:['練習用。記録は残りません','For practice. Not recorded'],
 h2:['音','Sound'],fx:['効果音','Effects'],fxD:['走る音、数字をひろう音','Running and pickups'],bgm:['音楽','Music'],bgmD:['木琴と低い音がぽつぽつ。前に鳴らした音も返ってきます','Sparse mallets and bass, with echoes of what you played'],ui:['画面の操作音','Interface'],uiD:['ボタンやスライダーの音','Buttons and sliders'],h3:['画面','Display'],hl:['レイアウト','Layout'],pos:['迷路の位置','Maze position'],posD:['上にすると、下が親指の場所になります','Top leaves room for your thumb below'],poss:[['上','中央','下'],['Top','Middle','Bottom']],gap:['下の空き','Space below'],gapD:['大きくすると、迷路は小さくなります','More space makes the maze smaller'],num:['上の数字','Number at the top'],numD:['消しても、ゴールに同じ数字が出ています','The goal shows the same number'],sen:['感度','Sensitivity'],senD:['離れた所で動かす時、指の動きの何倍進むか','How far the dot moves when you steer from elsewhere'],ht:['軌跡','Trail'],tw:['太さ','Width'],twD:['光の幅','How wide the light is'],td:['濃さ','Strength'],tdD:['光の強さ','How bright it is'],tk:['残り方','Persistence'],tkD:['小さいほど早く消えます','Lower fades sooner'],yr:['ゆれ','Sway'],yrD:['動いた直後のゆれと、丸ののび縮み','Swing of fresh light and stretch of the dot'],soft:['光をひかえめにする','Softer light'],softD:['壁に当たった時とクリアの光、ゆれを弱くします','Dims impacts and clears, and reduces sway'],
-h4:['データ・その他','Data'],how:['遊び方','How to play'],howD:['時間制限なしの練習を2問','Two untimed mazes'],see:['見る','Show'],init:['初期設定にもどす','Reset settings'],initD:['記録は消えません','Bests are kept'],doit:['もどす','Reset'],del:['記録を消す','Erase bests'],delD:['すべての秒数のベストが消えます','Erases every best'],era:['消す','Erase'],askdel:['すべてのベスト記録を消します。元にもどせません。','Erase all best scores? This cannot be undone.'],yes:['消す','Erase'],nope:['やめる','Cancel']};
+h4:['データ・その他','Data'],how:['操作と数字のルール','Controls and the rule'],howD:['チュートリアルをもう一度。時間制限なしの練習を3問','Replay the tutorial. Three untimed mazes'],see:['見る','Show'],init:['初期設定にもどす','Reset settings'],initD:['記録は消えません','Bests are kept'],doit:['もどす','Reset'],del:['記録を消す','Erase bests'],delD:['これまでの記録が消えます','Your records will be erased'],era:['消す','Erase'],askdel:['すべてのベスト記録を消します。元にもどせません。','Erase all best scores? This cannot be undone.'],yes:['消す','Erase'],nope:['やめる','Cancel']};
 const DEF={pos:0,gap:27,num:1,sen:1.3,tw:50,td:50,tk:45,yr:35,time:5,spd:16,size:0,mv:0,sens:8,cell:16,thr:.7,dia:.5,asst:.45,chase:26,acc:0,rad:24,lspd:9.6,late:1.3,fturn:1.8,lim:0,reach:2,snapr:.46,ctl:3,prc:0,fx:80,bgm:60,ui:60,soft:0,lang:/^ja/.test(navigator.language||'ja')?0:1};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const DEV=!!window.DEV,SK=DEV?'shoto_dev_set':'shoto_set';const S={...DEF,...load(SK,{})},free=()=>DEV&&!S.lim;if(load('shoto_v'+(DEV?'d':''),0)<6){S.ctl=3;save('shoto_v'+(DEV?'d':''),6)}let B=load('shoto_best',{});
+const DEV=!!window.DEV,SK=DEV?'shoto_dev_set':'shoto_set';const S={...DEF,...load(SK,{})};S.time=5;if(!DEV){S.size=0;S.prc=0;S.num=1} // 開発用の項目は、遊ぶ人の画面では標準に固定
+const free=()=>DEV&&!S.lim;if(load('shoto_v'+(DEV?'d':''),0)<6){S.ctl=3;save('shoto_v'+(DEV?'d':''),6)}let B=load('shoto_best',{});
 const t=(k,...a)=>{let s=T[k][S.lang];return typeof s==='string'?s.replace(/\{(\d)\}/g,(_,i)=>a[i]):s};
 /* ---------- 音：シール・電気のスイッチ・ガラスの粒 ---------- */
 let AC=null,nb,lastUi=0;
@@ -179,16 +181,24 @@ const SPR={w:22,d:4.5},sSin=t=>t<=0?0:Math.exp(-SPR.d*t)*Math.sin(SPR.w*t),sCos=
 function landS(){if(!G)return 1;if(mode==='clear')return phase<.55?1:fallS(phase-.55);if(!G.from)return 1;const b=clock-birth;if(b<.30)return fallS(.11+b);const a=b-.30;return a>1.5?1:1-.1*sCos(a)+.6*sSin(a)}
 function fallS(u){if(u<.20)return 1-.7*(u/.20)**1.8;const k=Math.min(1,(u-.20)/.21);return .3+.6*(1-(1-k)**3)}
 // 足りないままゴールに来た：かたいものに弾かれる音
-let denyT=-9;function deny(){if(clock-denyT<.35||!AC)return;denyT=clock;const v=S.fx/100,n=AC.currentTime;tone(1480,.07,v*.10,0,'triangle',1180);tone(2230,.05,v*.05,0,'sine');hiss(4200,.03,v*.16,0,3);tone(1180,.06,v*.06,.075,'triangle',990);hiss(3600,.025,v*.09,.075,3);try{navigator.vibrate&&navigator.vibrate([8,30,8])}catch{}}
+let denyT=-9;let gpT=-9,gpP=0;
+// ゴールを通り過ぎた時：軽く上がる「すり抜け」の音（止まった時だけ deny の硬い音）
+function passSound(){if(!AC)return;const v=S.fx/100;tone(520,.09,v*.05,0,'sine',800);hiss(1800,.10,v*.06,0,1,4200)}
+function deny(){if(clock-denyT<.35||!AC)return;denyT=clock;const v=S.fx/100,n=AC.currentTime;tone(1480,.07,v*.10,0,'triangle',1180);tone(2230,.05,v*.05,0,'sine');hiss(4200,.03,v*.16,0,3);tone(1180,.06,v*.06,.075,'triangle',990);hiss(3600,.025,v*.09,.075,3);try{navigator.vibrate&&navigator.vibrate([8,30,8])}catch{}}
 // 階の大きな数字：変わった桁だけ、古い数字が上へ流れ、新しい数字が下からぽよんと入る
 let flN=-1,tcC=[.50,1,.80],tcL=[.22,.42,.46],tcT=0;function flr(n){const e=$('fl'),ds=e.querySelector('.ds');e.style.display=n?'':'none';if(!n||n===flN)return;const a=String(n),o=flN>0?String(flN):'',anim=flN>0;flN=n;
  while(ds.children.length<a.length)ds.prepend(Object.assign(document.createElement('span'),{className:'c'}));while(ds.children.length>a.length)ds.firstChild.remove();
  [...ds.children].forEach((c,i)=>{const nd=a[i],od=o.length===a.length?o[i]:(i-(a.length-o.length)>=0?o[i-(a.length-o.length)]:'');const cur=c.querySelector('.d:not(.out)');if(cur&&cur.textContent===nd)return;
-  if(cur&&anim){cur.className='d out';setTimeout(()=>cur.remove(),420)}else if(cur)cur.remove();const d=document.createElement('span');d.className=anim?'d in':'d';d.textContent=nd;c.appendChild(d)});
+  if(cur&&anim){cur.className='d out';setTimeout(()=>cur.remove(),200)}else if(cur)cur.remove();const d=document.createElement('span');d.className=anim?'d in':'d';d.textContent=nd;c.appendChild(d)});
  if(anim){e.classList.add('hit');setTimeout(()=>e.classList.remove('hit'),260)}}
 function flPos(mb){const e=$('fl');if(e.style.display==='none')return;const h=e.offsetHeight||100,y=Math.round((mb+H)/2-h/2);if(e._y!==y){e._y=y;e.style.top=y+'px'}}
 // マイナス：巻きもどるように、すべり下がって、ふわっと浮く
 function negSound(){if(!AC)return;const v=S.fx/100;tone(1240,.16,v*.10,0,'triangle',520);tone(1860,.12,v*.05,.01,'sine',760);hiss(3000,.14,v*.10,0,5,700);tone(520,.22,v*.07,.13,'sine',780);pluck(hz(2),v*.10,.16,.3,null,.4)}
+// 本番の始まり：ポン・ピン（短く2音、上がる）
+// 秒が足される音：カタコト…と、数字が増えるのに合わせて鳴り、音が少しずつ上がっていく（カウントアップの速さと同じ曲線）
+function countSound(a){if(!AC)return;const v=S.fx/100,n=Math.max(3,Math.round(a*2)),k=key()>=1.999?key()/2:key();for(let i=1;i<=n;i++){const p=i/n,x=1-Math.pow(1-p,1/3),at=x*.45,f=deg(4+i)*k*1.5,last=i===n;
+ tone(f,last?.09:.035,v*(last?.07:.045)*(i%2?1:.8),at,'triangle',f*.96);hiss(i%2?5200:3800,.012,v*(last?.07:.05),at,3)}}
+function startSound(){if(!AC)return;const v=S.fx/100;tone(784,.10,v*.13,.02,'triangle');tone(1175,.20,v*.12,.12,'triangle');hiss(5200,.02,v*.08,.02,2)}
 function landSound(){if(!AC)return;const v=S.fx/100,k=key();bells(392,v*.10,0,.9,0,.6,.6);bells(587.33,v*.06,.05,.8,.3,.7,.5);tone(196*Math.min(k,1.5),.25,v*.18,0,'sine',150);tone(150,.16,v*.12,0,'sine',96);tone(170,.13,v*.07,.14,'sine',120);tone(160,.10,v*.035,.27,'sine',125)}
 const tone=(f,len,v,at=0,type='sine',to=0)=>{if(!AC||v<=0)return;const n=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+len);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(v,n+.004);g.gain.exponentialRampToValueAtTime(.0001,n+len);o.connect(g).connect(bus().i);o.start(n);o.stop(n+len+.02)};
 const hiss=(f,len,v,at=0,q=1.2,to=0)=>{if(!AC||v<=0)return;const n=AC.currentTime+at,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;b.type='bandpass';b.frequency.setValueAtTime(f,n);if(to)b.frequency.exponentialRampToValueAtTime(to,n+len);b.Q.value=q;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+len);s.connect(b).connect(g).connect(bus().i);s.loop=true;s.start(n,Math.random()*.1);s.stop(n+len+.02)};
@@ -226,7 +236,7 @@ const DOTS=[null,
  [{l:[0,6,12],m:[[4,9],[8,11],[14,12]],w:[]},{l:[0,10],m:[[12,13],[16,12],[19,11],[26,9]],w:[28]},{l:[0,6],m:[[2,7],[22,12],[24,13]],w:[12]},{l:[0,8],m:[[18,11],[21,12],[24,13],[28,15]],w:[8,11]}],
  [{l:[0,6,12,22],m:[[0,10],[6,12],[12,13],[20,15]],w:[]},{l:[0,10],m:[[12,12],[16,13],[19,15],[28,16]],w:[28]},{l:[0,6,16],m:[[2,10],[22,13],[26,15]],w:[12]},{l:[0,8],m:[[18,12],[21,13],[24,15],[28,16]],w:[8,11]}]];
 const DOT=[{l:[0,6],m:[[14,6]],w:[]},{l:[0],m:[[12,7],[14,8],[19,5]],w:[28]},{l:[0,6],m:[[22,9]],w:[12]},{l:[0],m:[[18,6],[21,7],[24,10]],w:[8,11]}];
-function beat(i,t){const s=i%32;if(s===0)M.bar++;if(mode==='fail')return;const n=tut||demo?0:score,at=t-AC.currentTime,ti=mode==='title'||demo,D_=(ti||tut?DOT:DOTS[tierOf(no)]||DOT)[M.bar%4];
+function beat(i,t){const s=i%32;if(s===0)M.bar++;if(mode==='fail'||mode==='result'){if(s%2===0)water((M.bar%4)*16+s/2,t,t-AC.currentTime);return}const n=tut||demo?0:score,at=t-AC.currentTime,ti=mode==='title'||demo,D_=(ti||tut?DOT:DOTS[tierOf(no)]||DOT)[M.bar%4];
  if(D_.l.includes(s))low(t,s?.17:.25,s?7:0);for(const[q,d]of D_.m)if(q===s)pluck(deg(d)*(key()>=1.999?key()/2:key()),ti?.075:.060,at,.35,M.f,.34);if(!ti&&n>=2&&D_.w.includes(s))drum('rim',t,.085);if(!ti&&n>=6&&s===16&&M.bar%2===0)low(t,.12,12);
  // 進んだ階数で、鳴りものが1つずつ増えていく（ミニマルのまま、だんだんリズムに）
  if(!ti&&(mode==='play'||mode==='clear')){const kk=key()>=1.999?key()/2:key(),c=CH[(M.bar>>1)%4],fr=st=>196*2**(st/12)*kk/(kk>1.5?2:1);
@@ -240,7 +250,14 @@ function beat(i,t){const s=i%32;if(s===0)M.bar++;if(mode==='fail')return;const n
   if(n>=14&&s%4===0&&s!==0&&s!==16)pluck(fr(c[(s>>2)%5])*2,.028,at,(s%8?-.3:.3),M.f,.28)}
  if(sw&&!ti&&(mode==='play'||mode==='clear')&&S.ctl===3&&s%2===0){const a=ARP[s>>1];if(a>=0){const[x,y]=xy(P.L);pluck(deg(G.h-1-y+x+a)*(key()>=1.999?key()/2:key()),.030,at,Math.sin(s)*.5,M.f,.45)}}
  if(!ti)M.lay.forEach((l,a)=>{if(mode!=='result'&&(M.bar+a)%2)return;const v=mode==='result'?.12:.055;for(const q of l)if(q.s===s)q.k?drum('rim',t,v*.8):pluck(deg(q.d+(a?5:0))*key(),v,at,a?.5:-.5,M.f,.36)})}
-function conduct(){if(!AC||AC.state!=='running'||document.hidden)return;band();const now=AC.currentTime,vol=S.bgm/100*(paused?0:mode==='fail'?.35:mode==='title'?.55:1),n=tut||demo?0:score;M.g.gain.setTargetAtTime(vol*1.15,now,.12);M.f.frequency.setTargetAtTime(mode==='fail'?260:mode==='title'?3200:Math.min(6500,3400+n*200),now,mode==='fail'?.10:.3);
+// 失敗したあとの音楽「水の底」：ゲームのリズムが水の中のようにこもる。ゆっくりの心音と、ときどき上がる泡（4小節＝64歩でくり返し）
+const WDOT={2:7,6:9,10:12,18:10,26:7,34:9,42:12,46:14,50:12,58:9};
+function water(w,t,at){const kk=key()>=1.999?key()/2:key();
+ if(w%16===0){drum('kick',t,.20);drum('kick',t+.18,.12)}
+ if(WDOT[w]!=null)pluck(deg(WDOT[w])*kk,.075,at,Math.sin(w)*.4,M.f,1.4);
+ if(w===0||w===32){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=98*kk/(kk>1.5?2:1);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.06,t+2.4);g.gain.exponentialRampToValueAtTime(.0001,t+7.6);o.connect(g).connect(M.f);o.start(t);o.stop(t+7.7)}
+ if(Math.random()<.07){const o=AC.createOscillator(),g=AC.createGain(),f=500+Math.random()*700;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.8,t+.12);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.022,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.13);o.connect(g).connect(M.g);o.start(t);o.stop(t+.15)}}
+function conduct(){if(!AC||AC.state!=='running'||document.hidden)return;band();const now=AC.currentTime,vol=S.bgm/100*(paused?0:mode==='fail'?.8:mode==='title'?.55:1),n=tut||demo?0:score;M.g.gain.setTargetAtTime(vol*1.15,now,.12);const wet_=mode==='fail'||mode==='result';M.f.frequency.setTargetAtTime(wet_?520:mode==='title'?3200:Math.min(6500,3400+n*200),now,wet_?.10:.3);
  if(M.t0+M.n*SIX<now-.25)M.n=Math.ceil((now-M.t0)/SIX);while(M.t0+M.n*SIX<now+.13){beat(M.n,Math.max(now,M.t0+M.n*SIX));M.n++}}
 const musicNew=()=>{if(AC){band();M.lay=[];M.rec=[]}},musicWin=()=>{if(!AC)return;band();const m=M.rec.filter(q=>!q.k),k=Math.min(4,m.length);if(k>1){const o=[];for(let i=0;i<k;i++)o.push(m[Math.round(i*(m.length-1)/(k-1))]);const h=M.rec.find(q=>q.k);if(h)o.push(h);M.lay.push(o);if(M.lay.length>2)M.lay.shift()}M.rec=[]};
 setInterval(conduct,25);
@@ -257,27 +274,85 @@ function carve(w,h,loops){
  for(let k=0,g=0;k<loops&&g<60;g++){const c=R(w*h),o=nbr(c).filter(d=>!(open[c]>>d&1));if(o.length){join(c,o[R(o.length)]);k++}}
  return m}
 function edges(m){const E={};for(let c=0;c<m.w*m.h;c++)if(trueNode(m,c)){E[c]=[];for(let d=0;d<4;d++)if(m.open[c]>>d&1){let p=c,k=d,cells=[],g=0;do{p=go(m,p,k);cells.push(p);if(trueNode(m,p))break;k=turn(m,p,k)}while(g++<99);E[c].push({d,to:p,cells})}}return E}
-function solve(m,E,ids){const key=(c,k)=>c*1024+k,seen=new Map([[key(m.start,0),null]]),q=[[m.start,0,0]],at=[];for(let i=0;i<q.length;i++){const[c,k,n]=q[i];if(c===m.goal){at.push({k,n,s:key(c,k)})}if(n>9)continue;for(const e of E[c]){let z=k;for(const x of e.cells)if(ids[x]!==undefined)z|=1<<ids[x];const s=key(e.to,z);if(!seen.has(s)){seen.set(s,{p:key(c,k),e});q.push([e.to,z,n+1])}}}return{at,seen}}
-const LV=[{w:3,h:4,n:3,max:4,lo:2,hi:4,l:1},{w:4,h:5,n:5,max:6,lo:3,hi:5,l:1},{w:5,h:6,n:6,max:8,lo:3,hi:6,l:2},{w:5,h:7,n:8,max:9,lo:4,hi:7,l:3}];
-const lv=no=>LV[S.size?S.size:no<3?0:no<7?1:no<13?2:3];
+function solve(m,E,ids,lim=9){const key=(c,k)=>c*1048576+k,seen=new Map([[key(m.start,0),null]]),q=[[m.start,0,0]],at=[];for(let i=0;i<q.length;i++){const[c,k,n]=q[i];if(c===m.goal){at.push({k,n,s:key(c,k)})}if(n>lim)continue;for(const e of E[c]){let z=k;for(const x of e.cells)if(ids[x]!==undefined)z|=1<<ids[x];const s=key(e.to,z);if(!seen.has(s)){seen.set(s,{p:key(c,k),e});q.push([e.to,z,n+1])}}}return{at,seen}}
+// 迷路は広げすぎない（最大6×7）。深い階は「輪っか＝遠回りの道」を増やして、どの道を通るかの選択を増やす
+const LV=[{w:3,h:4,cap:4,e:1,max:4,lo:2,hi:4,l:1},{w:4,h:5,cap:6,e:2,max:6,lo:2,hi:5,l:1},{w:5,h:6,cap:7,e:2,max:8,lo:3,hi:6,l:2},{w:5,h:7,cap:8,e:2,max:9,lo:3,hi:7,l:3},{w:5,h:7,cap:9,e:2,max:9,lo:3,hi:7,l:4},{w:6,h:7,cap:9,e:3,max:9,lo:4,hi:8,l:5},{w:6,h:7,cap:10,e:3,max:9,lo:4,hi:8,l:6}];
+const lv=no=>LV[S.size?Math.min(6,S.size):no<3?0:no<7?1:no<13?2:no<25?3:no<50?4:no<100?5:6];
+// 満遍なく：最近出た配置・型は選ばれにくく、しばらく出ていないものは選ばれやすく
+const VAR={fk:0,self:0,frc:0,twin2:0,nopath:0,back:0};let lastPat='',lastThru=false,BAG=[];
+// 主役の配置：6種類を袋に入れて順番に引く。その階は主役の配置が入った迷路を強く選ぶ（どれも同じくらい出る）
+const FEATS=['fk','self','frc','twin2','nopath','back'],nextFeat=()=>{if(!BAG.length)BAG=[...FEATS].sort(()=>Math.random()-.5);return BAG[0]};
 function make(no,dn=no%2===0,col=-1,st=-1){if(S.ctl===3){dn=false;col=-1} // 上をなぞる時は必ず下から上へ（手が隠すのは通った後の側）
   // dn：下へ向かう問題。上下を交互にして、親指の位置がずれていかないようにする
- const L=lv(no);if(st>=0)dn=(st/L.w|0)<L.h/2;const tr=tut||demo?0:tierOf(no),negF=tr&&Math.random()<NEGP[tr];
- for(let a=0;a<900;a++){
-  const loose=a>600,m=carve(L.w,L.h,L.l),N=L.w*L.h;m.start=st>=0?st:(dn?0:N-L.w)+(col<0?R(L.w):Math.min(L.w-1,Math.round(col*(L.w-1))));
-  const tops=[...Array(L.w*(L.h>>1)).keys()].map(c=>dn?N-1-c:c).filter(c=>c!==m.start&&(bits(m.open[c])===1||loose)&&(st<0||Math.abs(c%L.w-st%L.w)+Math.abs((c/L.w|0)-(st/L.w|0))>=Math.max(2,(L.w+L.h)/2-2)));if(!tops.length)continue;m.goal=tops[R(tops.length)];
+ const rest=!tut&&!demo&&!FP&&no>=5&&no%5===0,L0=lv(no),L=rest?{...L0,cap:Math.min(4,L0.cap),e:1,lo:2,hi:Math.min(5,L0.hi)}:L0;
+ // 問題の型（毎回ちがう遊び方に）：free＝ふつう／detour＝行き止まりの数字が必要／trap＝取ると超えるハズレがある／twin＝答えが2通り
+ // 型の割合［ふつう,寄り道,ハズレ,答え2通り,順番］。深いほどハズレと寄り道が増える。順番（マイナス）はB10から
+ const PW=no<10?[.4,.25,.15,.2,0]:no<25?[.25,.2,.2,.15,.2]:no<50?[.15,.25,.25,.15,.2]:[.1,.25,.25,.15,.25],PN=['free','detour','trap','twin','order'];
+ const thru=FP==='trap'&&tut===2||!rest&&!FP&&!tut&&!demo&&no>=4&&Math.random()<(no<10?.25:.35)*(lastThru?.4:1);
+ const feat=!tut&&!demo&&!FP&&!rest&&no>=3?nextFeat():'';
+ const pk=()=>(r=>{for(let i=0;i<5;i++){r-=PW[i];if(r<0)return PN[i]}return'free'})(Math.random());let pat=FP?FP:tut||demo||rest||no<3?'free':pk();if(!FP&&!tut&&!demo&&!rest&&no>=3&&pat===lastPat)pat=pk(); // 同じ型が続きにくく
+ if(st>=0)dn=(st/L.w|0)<L.h/2;const tr=tut||demo?0:tierOf(no),negF=tr&&Math.random()<NEGP[tr];
+ // 候補を何個か作って採点し、いちばん面白いものを出す（時間は1階あたり約25ミリ秒まで）
+ const cands=[],T0=performance.now(),KC=tut||demo?1:6;
+ for(let a=0;a<900;a++){if(cands.length&&(a>=350||cands.length>=KC||performance.now()-T0>25))break;
+  const loose=a>600,P=FP?FP:a<350?pat:'free',TH=thru&&(a<350||!!FP),m=carve(L.w,L.h,L.l),N=L.w*L.h;m.start=st>=0?st:(dn?0:N-L.w)+(col<0?R(L.w):Math.min(L.w-1,Math.round(col*(L.w-1))));
+  const tops=[...Array(L.w*(L.h>>1)).keys()].map(c=>dn?N-1-c:c).filter(c=>c!==m.start&&(TH?bits(m.open[c])>=2:bits(m.open[c])===1||loose)&&(st<0||Math.abs(c%L.w-st%L.w)+Math.abs((c/L.w|0)-(st/L.w|0))>=Math.max(2,(L.w+L.h)/2-2)));if(!tops.length)continue;m.goal=tops[R(tops.length)];
   const E=edges(m),done=new Set(),slots=[];
   for(const c in E)for(const e of E[c]){const k=[+c,...e.cells],id=[k.join(),[...k].reverse().join()].sort()[0];if(done.has(id))continue;done.add(id);const o=k.filter(x=>x!==m.start&&x!==m.goal&&bits(m.open[x])<3);if(o.length)slots.push(o)}
-  if(slots.length<Math.min(L.n,3))continue;
-  slots.sort(()=>Math.random()-.5);m.num={};const ids={};slots.slice(0,L.n).forEach((o,i)=>{const dead=o.filter(x=>bits(m.open[x])===1),c=dead[0]??o[o.length>>1];m.num[c]=1+R(L.max);ids[c]=i});
-  const neg=negF&&a<600;if(neg){const cs=Object.keys(ids).sort(()=>Math.random()-.5).slice(0,tr>=3&&Math.random()<.5?2:1);for(const c of cs)m.num[c]=-(1+R(Math.min(5,L.max)))}
+  if(slots.length<3)continue;
+  // 行き止まり：数字があることも、空っぽのこともある（長い袋小路ほど置かれやすい）
+  const blen=c=>{let p=c,d=[0,1,2,3].find(k=>m.open[c]>>k&1),n=1;for(let g=0;g<99;g++){const q=go(m,p,d);if(bits(m.open[q])!==2||q===m.start||q===m.goal)break;n++;d=[0,1,2,3].find(k=>m.open[q]>>k&1&&k!==(d+2)%4);p=q}return n};
+  const deads=[];for(let c=0;c<N;c++)if(c!==m.start&&c!==m.goal&&bits(m.open[c])===1){const b=blen(c);if(Math.random()<(b>=3?.7:b===2?.55:.3))deads.push(c)}
+  deads.sort(()=>Math.random()-.5);m.num={};const ids={},dset=new Set();let ni=0;
+  // ハズレ：いちばん長い行き止まりの奥に大きめの数字
+  // 置き場所：行き止まりの入口（分かれ道）が答えの道の上にあり、序盤は道の正面に見える所だけ（あとで確かめる）
+  let tc=-1,tj=-1,td=-1;if(P==='trap'||P==='order'){const cand=[];for(let c=0;c<N;c++)if(c!==m.start&&c!==m.goal&&bits(m.open[c])===1)cand.push(c);const jn=c=>{let p=c,d=[0,1,2,3].find(k=>m.open[c]>>k&1);for(let g=0;g<99;g++){const q=go(m,p,d);if(bits(m.open[q])!==2||q===m.start||q===m.goal)return q;d=[0,1,2,3].find(k=>m.open[q]>>k&1&&k!==(d+2)%4);p=q}return -1};
+   const pr=new Map([[m.start,-1]]),bq=[m.start];for(let i=0;i<bq.length;i++){const c=bq[i];for(let k=0;k<4;k++)if(m.open[c]>>k&1){const q=go(m,c,k);if(!pr.has(q)){pr.set(q,c);bq.push(q)}}}const route=new Set();for(let c=m.goal;c>=0;c=pr.get(c))route.add(c);
+   const near=cand.filter(c=>route.has(jn(c))),lg=near.filter(c=>blen(c)>=2);const pool=lg.length?lg:near.length?near:cand;if(!pool.length)continue;tc=pool[R(pool.length)];
+   let p=tc,d=[0,1,2,3].find(k=>m.open[tc]>>k&1);for(let g=0;g<99;g++){const q=go(m,p,d);if(bits(m.open[q])!==2||q===m.start||q===m.goal){tj=q;td=p;break}d=[0,1,2,3].find(k=>m.open[q]>>k&1&&k!==(d+2)%4);p=q}if(tj<0||bits(m.open[tj])<3)continue;if(!deads.includes(tc))deads.unshift(tc);else{deads.splice(deads.indexOf(tc),1);deads.unshift(tc)}}
+  for(const c of deads.slice(0,L.cap-L.e)){m.num[c]=c===tc?Math.max(1,L.max-2)+R(3):1+R(L.max);if(m.num[c]>L.max)m.num[c]=L.max;ids[c]=ni++;dset.add(c)}
+  slots.sort(()=>Math.random()-.5);for(const o of slots){if(ni>=Math.min(L.cap,dset.size+L.e))break;if(o.some(x=>dset.has(x)||m.num[x]))continue;const c=o[o.length>>1];if(bits(m.open[c])!==2)continue;m.num[c]=1+R(L.max);ids[c]=ni++}
+  if(ni<Math.min(3,L.cap))continue;
+  const neg=P==='order';if(neg){const cs=Object.keys(ids).filter(c=>+c!==tc).sort((p,q)=>(dset.has(+q)-dset.has(+p))||Math.random()-.5).slice(0,tr>=3&&Math.random()<.5?2:1);for(const c of cs)m.num[c]=-(1+R(Math.min(5,L.max)))}
+  // 分かれ道の両側に近い数字（4と5など）を置いて迷わせる
+  let fk=0;if(!rest){const js=Object.keys(E).map(Number).filter(c=>E[c].length>=3).sort(()=>Math.random()-.5);
+   for(const c of js){const fs=E[c].map(e=>e.cells.find(x=>m.num[x]>0&&x!==tc)).filter(x=>x!==undefined);if(fs.length<2)continue;const v0=m.num[fs[0]];
+    if(Math.random()<.7){let v1=v0+(Math.random()<.5?-1:1);if(v1<1||v1>L.max)v1=v0>1?v0-1:v0+1;m.num[fs[1]]=v1}fk=Math.abs(m.num[fs[1]]-v0)<=1?1:0;break}}
   const val=[];for(const c in ids)val[ids[c]]=m.num[c];const sum=k=>val.reduce((s,v,i)=>s+(k>>i&1?v:0),0);
-  const{at,seen}=solve(m,E,ids);if(!at.length)continue;const direct=sum(at[0].k),by={};
+  const{at,seen}=solve(m,E,ids,8+(L.w+L.h>>1));if(!at.length)continue;const direct=sum(at[0].k),by={};
   for(const x of at){const s=sum(x.k);(by[s]=by[s]||[]).push(x)}
-  const walk=s=>{const pa=[];let q=by[s][0].s,v;while(v=seen.get(q)){pa.unshift(v);q=v.p}const cells=[m.start,...pa.flatMap(v=>v.e.cells)],got=new Set();let r=0,mx=0,ng=false;for(const c of cells)if(m.num[c]&&!got.has(c)){got.add(c);r+=m.num[c];mx=Math.max(mx,r);if(m.num[c]<0)ng=true}return mx<=s&&(!neg||ng)};
-  const ok=Object.keys(by).map(Number).filter(s=>s>1&&(s!==direct||(no<2&&!S.size))&&by[s][0].n>=(loose?1:L.lo)&&by[s][0].n<=L.hi&&walk(s));if(!ok.length)continue;
-  m.target=ok[R(ok.length)];const path=[];let s=by[m.target][0].s,v;while(v=seen.get(s)){path.unshift(v);s=v.p}
-  m.dirs=path.map(v=>v.e.d);m.sol=[m.start,...path.flatMap(v=>v.e.cells)];if(m.sol.length>9+L.w+L.h&&!loose)continue;return m}
+  // その合計で、超えずにゴールできる取り方（途中で超えると負け）
+  const cellsOf=x=>{const pa=[];let q=x.s,v;while(v=seen.get(q)){pa.unshift(v);q=v.p}return[m.start,...pa.flatMap(v=>v.e.cells)]};
+  const walk=(x,s)=>{const cells=cellsOf(x),got=new Set();let r=0,mx=0,mn=0;for(const c of cells)if(m.num[c]&&!got.has(c)){got.add(c);r+=m.num[c];mx=Math.max(mx,r);mn=Math.min(mn,r)}return mx<=s&&mn>=0};
+  const over=(x,s)=>{const got=new Set();let r=0;for(const c of cellsOf(x))if(m.num[c]>0&&!got.has(c)){got.add(c);r+=m.num[c];if(r>s)return true}return false};
+  const dmask=[...dset].reduce((z,c)=>z|1<<ids[c],0),tb=tc>=0?1<<ids[tc]:0,negm=Object.keys(ids).reduce((z,c)=>m.num[c]<0?z|1<<ids[c]:z,0),win={},Wm={};
+  const ok=Object.keys(by).map(Number).filter(s=>{if(s<2||(s===direct&&!(no<2&&!S.size)))return false;
+   const W=by[s].slice(0,60).filter(x=>walk(x,s));let A=W.filter(x=>x.n>=(loose?1:L.lo)&&x.n<=L.hi&&(!neg||x.k&negm));if(!A.length)return false;
+   if(P==='detour'&&!W.every(x=>x.k&dmask))return false;
+   if(P==='trap'){if(W.some(x=>x.k&tb)||val[ids[tc]]>=s)return false;const cs=cellsOf(A[0]),i=cs.indexOf(tj);if(i<1)return false;if(a<200&&tj-cs[i-1]!==td-tj)return false}
+   if(TH){A=A.filter(x=>{const cs=cellsOf(x);return cs.indexOf(m.goal)<cs.length-1});if(!A.length)return false}
+   if(P==='twin'&&A.length<2)return false;
+   if(P==='order'){A=A.filter(x=>over(x,s));if(!A.length)return false}
+   win[s]=A[0];Wm[s]=W;return true});if(!ok.length)continue;
+  // 目標の数は、候補の中でいちばん面白くなるものを選ぶ（ランダムに決めない）
+  const F_=k=>Math.max(.15,1.5-.7*VAR[k]);
+  const pc=k=>{let n=0;for(;k;k&=k-1)n++;return n},short=at.slice(0,8),B=rest?0:1;
+  const forced=[];for(let i=0;i<ni;i++)if(val[i]>0&&at.every(x=>x.k>>i&1))forced.push(i); // どの道でも必ず踏む数字
+  const scoreT=T=>{const path=[];let q=win[T].s,v;while(v=seen.get(q)){path.unshift(v);q=v.p}const sol=[m.start,...path.flatMap(v=>v.e.cells)];if(sol.length>9+L.w+L.h&&!loose)return null;
+   const Wt=Wm[T],ak=win[T].k;let near=0;const used=new Set();
+   for(const x of short){const d=sum(x.k)-T;if(d&&Math.abs(d)<=2){near++;for(let i=0;i<ni;i++)if(x.k>>i&1)used.add(i)}}
+   for(const x of Wt)for(let i=0;i<ni;i++)if(x.k>>i&1)used.add(i);if(tc>=0)used.add(ids[tc]);
+   const cnt=Wt.length,nA=pc(ak),useless=ni-used.size;
+   // 面白い配置：①そのものの罠（目標と同じ数字があるのに、それでは解けない）②踏まされる数字 ③同じ数字が2つ（片方だけ正解）④足し算は合うのに道がつながらない組 ⑤取って戻る
+   let self=0,twin2=0,nopath=0;for(let i=0;i<ni;i++){if(val[i]===T&&!Wt.some(x=>x.k>>i&1))self=1;for(let j=i+1;j<ni;j++){if(val[i]>0&&val[i]===val[j]&&(ak>>i&1)!==(ak>>j&1))twin2=1;if(val[i]>0&&val[j]>0&&val[i]+val[j]===T&&!Wt.some(x=>x.k>>i&1&&x.k>>j&1))nopath=1}}
+   for(const x of Wt)for(let i=0;i<ni;i++)if(x.k>>i&1)used.add(i);
+   const frc=forced.some(i=>ak>>i&1)?1:0,back=sol.some((c,i)=>i>0&&i<sol.length-1&&m.num[c]&&bits(m.open[c])===1)?1:0;
+   const sc=2*Math.min(near,2)+(P==="twin"?(cnt===2?4:0):cnt===1?4.5:cnt===2?1:-cnt)-.7*useless-Math.max(0,nA-4)-(nA<2&&!rest?2.5:0)-Math.max(0,(T-20)/5)+Math.min(1,sol.length/N*1.5)+.5*Math.min(4,new Set(at.slice(0,12).map(x=>sum(x.k))).size-1)
+    +B*(2.5*self*F_('self')+1.5*frc*F_('frc')+twin2*F_('twin2')+2*nopath*F_('nopath')+back*F_('back')+1.5*fk*F_('fk'))+(feat&&{fk,self,frc,twin2,nopath,back}[feat]?4:0)+Math.random()*.8;
+   return{sc,path,sol,st:{near,cnt,nA,useless,self,frc,twin2,nopath,back,fk}}};
+  let best=null,bT=0;for(const T of ok){const r=scoreT(T);if(r&&(!best||r.sc>best.sc)){best=r;bT=T}}if(!best)continue;
+  m.target=bT;m.pat=P;m.thru=TH;m.rest=rest;m.dirs=best.path.map(v=>v.e.d);m.sol=best.sol;m.sc=best.sc;m.st=best.st;cands.push(m)}
+ if(cands.length){const b=cands.reduce((b,c)=>c.sc>b.sc?c:b);if(!tut&&!demo&&!FP){for(const k in VAR)VAR[k]=VAR[k]*.6+(b.st&&b.st[k]?1:0);lastPat=b.pat;lastThru=b.thru;if(feat)BAG.shift();b.feat=feat}return b}
  const k=S.size;S.size=1;const m=make(1);S.size=k;return m}
 /* ---------- 状態 ---------- */
 let GEO=[1,0,0],hold=-1,hold2=-1,sw=null,keys=[],mode='title',G,P,no=1,score=0,left=5,sum=0,trail=[],fxs=[],clock=0,phase=0,lit=0,litTo=0,birth=0,tut=0,tutNext='title',why='',paused=false,dirty='',raf=0,last=0,demo=null,view=0,shake=0,tick=9,W,H,D;
@@ -286,14 +361,16 @@ const place=(w,h)=>{const pl=!view,top=view===2?176:view===1?24:tut?142:S.num?92
 // 次の迷路：今のゴールと同じ場所（大きさが変わる時はいちばん近いマス）から始まる
 function onward(n){const[u,ox,oy]=GEO,[gx,gy]=xy(G.goal),X=ox+gx*u,Y=oy+gy*u,L=lv(n),[v,qx,qy]=place(L.w,L.h),c=(a,m)=>Math.max(0,Math.min(m-1,Math.round(a))),m=make(n,false,-1,c((X-qx)/v,L.w)+c((Y-qy)/v,L.h)*L.w);m.from=[X,Y];return m}
 let J=null;function just(x,y){const e=$('sum').firstElementChild,q=e.getBoundingClientRect();J={t:clock,x,y,n:0,hx:q.left+q.width/2,hy:q.top+q.height/2,hs:q.height>8?56:0};e.classList.remove('pop');$('hud').classList.remove('just','bad','won');void e.offsetWidth;$('hud').classList.add('just');if(!S.soft&&!demo)for(const c of['gl','cv'])try{$(c).animate([{transform:'scale(1)'},{transform:'scale(1.026)',offset:.16},{transform:'scale(1)'}],{duration:300,easing:'ease-out'})}catch{}if(!demo)try{navigator.vibrate&&navigator.vibrate([14,24,30])}catch{}}
-function put(m){J=null;opn=0;$('hud').classList.remove('just','bad','won');hold=hold2=-1;keys=[];if(sw){sw.on=false;sw.a=[0,0];if(S.ctl===2){sw.x=sw.px;sw.y=sw.py}}G=m;G.got=new Set();const[x,y]=xy(m.start);P={c:m.start,x,y,d:0,mv:false,g:0,q:-1,run:0,path:[],L:m.start};trail=[{x,y,t:clock}];fxs=[];sum=0;birth=clock;left=tut||free()?1e9:S.time;m.steps=0;m.t0=0;tick=Math.ceil(left*4);if(M&&AC&&!demo&&M.c===AC){M.t0=AC.currentTime+.01;M.n=0}hud();if(sw&&S.ctl===3&&!demo)grab(sw.px,sw.py,m.start,place(m.w,m.h))}
-function hud(){$('no').textContent=tut?'':t('nth',no);flr(tut||demo?0:no);$('sum').firstElementChild.textContent=(sum>G.target?'−':'')+Math.abs(G.target-sum);$('sum').lastElementChild.textContent=G.target}
-function screen(m){mode=m;m==='title'?LOGO.play():LOGO.stop();view=m==='result'?1:m==='title'?2:0;$('hud').classList.toggle('nonum',!S.num&&!tut);$('title').hidden=m!=='title';$('result').hidden=m!=='result';$('hud').hidden=m==='title'||m==='result';$('tip').hidden=$('skip').hidden=!tut||m!=='play';$('bar').hidden=!!tut||free();run()}
+function put(m){J=null;opn=0;$('hud').classList.remove('just','bad','won');hold=hold2=-1;keys=[];if(sw){sw.on=false;sw.a=[0,0];if(S.ctl===2){sw.x=sw.px;sw.y=sw.py}}G=m;G.got=new Set();const[x,y]=xy(m.start);P={c:m.start,x,y,d:0,mv:false,g:0,q:-1,run:0,path:[],L:m.start};trail=[{x,y,t:clock}];fxs=[];sum=0;birth=clock;{const c0=carry;left=tut||free()?1e9:Math.min(TMAX,S.time+carry);carry=0;barMax=Math.max(S.time,left);addA=!tut&&!demo&&G&&no>1?left-c0:0;addT=clock;if(addA>0){const d=document.createElement('i');d.className='dlt';d.textContent='+'+addA.toFixed(1);$('sum').appendChild(d);setTimeout(()=>d.remove(),900);countSound(addA)}}m.steps=0;m.t0=0;tick=Math.ceil(left*4);if(M&&AC&&!demo&&M.c===AC){M.t0=AC.currentTime+.01;M.n=0}hud();if(sw&&S.ctl===3&&!demo)grab(sw.px,sw.py,m.start,place(m.w,m.h))}
+function hud(){$('no').textContent=tut?'':t('nth',no);flr(tut||demo?0:no);if(tut){$('sum').firstElementChild.textContent=(sum>G.target?'−':'')+Math.abs(G.target-sum);$('sum').querySelector('span').textContent=''}else secs(true)}
+// 上の数字：残り時間（4.5s）。0.1秒ごとに減っていく
+let secT='',carry=0,barMax=5,addA=0,addT=-9;const TMAX=20;function secs(f){if(tut||!G)return;const ka=Math.min(1,(clock-addT)/.45),v=Math.max(0,(mode==='play'||mode==='clear'?left:0)-(addA>0&&ka<1?addA*(1-(1-(1-ka)**3)):0)),tx=v.toFixed(1);if(tx===secT&&!f)return;secT=tx;$('sum').firstElementChild.textContent=tx;$('sum').querySelector('span').textContent='s';$('sum').classList.toggle('low',v<1&&mode==='play');$('sum').classList.toggle('up',addA>0&&ka<1)}
+function screen(m){mode=m;m==='title'?LOGO.play():LOGO.stop();view=m==='result'?1:m==='title'?2:0;$('hud').classList.toggle('nonum',!S.num&&!tut);$('title').hidden=m!=='title';$('result').hidden=m!=='result';$('hud').hidden=m==='title'||m==='result';$('tip').hidden=$('skip').hidden=!tut||m!=='play';$('rs').hidden=!!tut||m!=='play'&&m!=='clear';$('bar').hidden=!!tut||free();run()}
 const light=()=>{};
 function title(){tut=0;light(1);no=3;put(make(3));demo={i:0,w:.6};const b=B[S.time];$('bt').textContent=b?t('best',S.time,b+1):'';screen('title')}
-function start(){demo=null;tut=0;no=1;score=0;hist=[];musicNew();light(0);sfx('off');put(make(1));screen('play')}
-function lesson(n,next){demo=null;tut=n;if(next)tutNext=next;light(0);if(n===1)sfx('off');const k=S.size;S.size=0;put(n===2&&G&&mode==='clear'?onward(3):make(n===1?1:3,false));S.size=k;$('tip').innerText=n===1?t(['tip0','tip1','tip0','tip3'][S.ctl]):t('tip2',G.target);screen('play')}
-function endLesson(){save('shoto_tut',1);const n=tutNext;tut=0;n==='play'?start():title()}
+function start(){carry=0;demo=null;tut=0;no=1;score=0;hist=[];musicNew();light(0);sfx('off');put(make(1));screen('play');startSound()}
+function lesson(n,next){demo=null;tut=n;if(next)tutNext=next;light(0);if(n===1)sfx('off');const k=S.size;S.size=0;FP=n===2?'trap':n===3?'order':'';put(n===3?(G&&mode==='clear'?onward(10):make(10,false)):n===2&&G&&mode==='clear'?onward(3):make(n===1?1:3,false));FP='';S.size=k;$('tip').innerText=n===1?t(['tip0','tip1','tip0','tip3'][S.ctl]):n===3?t('tip4'):t('tip2',G.target);screen('play')}
+let tutDone=false,FP='';function endLesson(){save('shoto_tut',1);tutDone=true;const n=tutNext;tut=0;n==='play'?start():title()}
 let hist=[];const floorOf=x=>{const c=[];for(const q of trail)if(Number.isInteger(q.x)&&Number.isInteger(q.y)){const l=c[c.length-1];if(!l||l[0]!==q.x||l[1]!==q.y)c.push([q.x,q.y])}const[u,ox,oy]=GEO,e=xy(P.c),l=c[c.length-1];if(l[0]!==e[0]||l[1]!==e[1])c.push(e);return{w:G.w,h:G.h,open:G.open,s:xy(G.start),g:xy(G.goal),c,u,ox:ox-W/2,oy,x}};
 function win(){$('hud').classList.add('won');if(!tut&&!demo)hist.push(floorOf(0));P.path=[];P.L=P.c;if(DEV)devWin();P.mv=false;phase=0;sfx('win');try{navigator.vibrate&&navigator.vibrate(18)}catch{}if(!tut&&!demo){score++;musicWin()}else if(tut)musicWin();mode='clear';const[x,y]=xy(G.goal);fxs.push({k:'ray',x,y,t:clock})}
 function lose(w){if(!tut&&!demo)hist.push(floorOf(1));J=null;$('hud').classList.remove('just');$('hud').classList.toggle('bad',w==='over');P.mv=false;P.path=[];P.L=P.c;P.q=-1;why=w;phase=0;mode='fail';light(1);if(M)M.rec=[];failSound(w)}
@@ -321,7 +398,9 @@ function trace(x,y,first){if(paused||mode!=='play'||hold>=0)return;const[u,ox,oy
   if(!best)continue;for(const d of best[0]){P.path.push(d);P.L=go(G,P.L,d)}if(!P.mv){P.d=P.path[0];P.g=0;P.mv=true}if(clock-(sw.k||0)>.05){sw.k=clock;sfx('step')}}
  sw.fx=fx;sw.fy=fy}
 let hp=0,tap={x:0,y:0,t:-9,up:-9,rel:false,v:0};
-function press(on){if(mode!=='play'&&mode!=='clear')return;tap.x=sw.px;tap.y=sw.py;tap.rel=!!sw.rel;if(on)tap.t=clock;else tap.up=clock;if(!AC)return;const[x,y]=xy(P.L),d=G.h-1-y+x,v=S.fx/100;on?(pluck(deg(d)*key(),v*.10,0,0,null,.5),pluck(deg(d+2)*key(),v*.06,.05,0,null,.5),hiss(2400,.012,v*.12)):pluck(deg(d)*key()/2,v*.05,0,0,null,.3)}
+function press(on){if(mode!=='play'&&mode!=='clear')return;tap.x=sw.px;tap.y=sw.py;tap.rel=!!sw.rel;if(on)tap.t=clock;else tap.up=clock;if(!AC)return;const[x,y]=xy(P.L),d=G.h-1-y+x,v=S.fx/100;if(on){if(clock-tapT>1.6)tapI=0;tapT=clock;const n=TAPM[tapI%TAPM.length];tapI++;pluck(deg(n)*key(),v*.11,0,(tapI%2?-.15:.15),null,.55);pluck(deg(n)*key()*2,v*.025,.01,0,null,.4);hiss(2400,.012,v*.10)}else pluck(deg(d)*key()/2,v*.05,0,0,null,.3)}
+// タップのメロディ（ゲームの5音の音階。続けてタップすると先へ進み、1.6秒あくと最初から）
+const TAPM=[4,5,6,5,7,6,8,7,6,5,6,7,8,9,8,10];let tapI=0,tapT=-9;
 // 指の光。丸の上をなぞる時は線を出さず、にじむ光だけ
 function glowTap(u){if(S.ctl!==3||demo||mode==='result')return;const on=!!sw&&(mode==='play'||mode==='clear');if(on){tap.v+=(Math.min(1,Math.hypot(sw.px-tap.x,sw.py-tap.y)/14)-tap.v)*.2;tap.x=sw.px;tap.y=sw.py}
  hp+=((on?1:0)-hp)*(on?.3:.14);if(hp<.004)hp=0;x2.save();x2.globalCompositeOperation='lighter';
@@ -345,11 +424,12 @@ function lean(a,b=-1){if(a===hold&&b===hold2)return;const was=hold;hold=a;hold2=
   let c=nx,da=1-P.g,f=true;while(!(G.open[c]>>a&1)){if(!(G.open[c]>>P.d&1)){f=false;break}c=go(G,c,P.d);da++}
   const bk=(P.d+2)%4,db=G.open[P.c]>>a&1?P.g:P.run>0&&P.pd===P.d&&G.open[go(G,P.c,bk)]>>a&1?1+P.g:9;if(db<=S.late&&(!f||db<da))flip()}}
 function arrive(){P.c=go(G,P.c,P.d);const[x,y]=xy(P.c);stepNote(x,y);trail.push({x,y,t:clock});const v=G.num[P.c];
- if(v&&!G.got.has(P.c)){G.got.add(P.c);sum+=v;fxs.push({k:'num',v,x,y,t:clock});hud();if(v<0&&!demo)negSound();if(!demo){const d=document.createElement('i');d.className='dlt'+(v<0?' up':'');d.textContent=(v>0?'−':'+')+Math.abs(v);$('sum').appendChild(d);setTimeout(()=>d.remove(),900)}const b=$('sum').firstElementChild;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+ if(v<0&&!G.got.has(P.c)&&sum+v<0&&!demo){sfx('wall');fxs.push({k:'no',x,y,t:clock});if(tut===3)$('tip').innerText=t('tipNeg0')}
+ else if(v&&!G.got.has(P.c)){G.got.add(P.c);sum+=v;fxs.push({k:'num',v,x,y,t:clock});hud();if(v<0&&!demo)negSound();const b=$('sum').firstElementChild;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
   if(!demo){if(sum===G.target)justSound();else if(sum<G.target&&v>0){const f=hz(Math.min(6,Math.round(sum/G.target*7))),v=S.fx/100;bells(f,v*.19,0,.55,0,.22,.8);hiss(5200,.008,v*.16)}}if(sum===G.target)just(x,y);
   if(sum>G.target&&!tut&&!free())return lose('over');
-  if(sum>G.target&&(tut||free())){if(DEV)devMiss();sfx('wall');put(G);return}}
- if(P.c===G.goal&&sum===G.target)return win();if(P.c===G.goal&&sum<G.target&&!demo&&!tut)deny();
+  if(sum>G.target&&(tut||free())){if(DEV)devMiss();if(tut>1)$('tip').innerText=t('tipOver');sfx('wall');put(G);return}}
+ if(P.c===G.goal&&sum===G.target)return win();if(P.c===G.goal&&sum<G.target&&!demo){gpT=clock;gpP=1;if(tut>1)$('tip').innerText=t('tipPass')}
  P.run++;P.pd=P.d;G.steps=(G.steps||0)+1;if(!demo&&S.ctl!==1){if(P.path.length&&P.path[0]===P.d)P.path.shift();if(P.path.length){P.d=P.path[0];return}P.L=P.c;const n=pick(true);if(n<0)P.mv=false;else{if(n!==P.d)sfx('run');P.d=n}return}
  if(isNode(G,P.c)){const q=P.q;P.q=-1;if(q>=0&&G.open[P.c]>>q&1){P.d=q;if(!demo)sfx('run')}else P.mv=false}
  else{P.d=turn(G,P.c,P.d);if(P.d===P.q)P.q=-1}}
@@ -359,10 +439,11 @@ function step(dt){
  if(mode==='play'||mode==='title'){
   if(mode==='play'&&!tut){if(!J||clock-J.t>.375)left-=dt;const s=Math.ceil(left*4);if(s<tick){tick=s;const ok=left>=2?s%4===0:left>=1?s%2===0:true;if(s>0&&ok)sfx('tick',s/4)}if(left<=0){left=0;return lose('late')}}
   let go_=dt*(demo?6.5:P.path.length?(S.ctl===3?44:S.chase)*(1+P.path.length*.38):S.ctl===2?S.lspd:S.spd*(S.ctl?1:.6)),g=0;while(P.mv&&go_>0&&g++<40&&(mode==='play'||mode==='title')){const r=1-P.g;if(go_>=r){go_-=r;P.g=0;arrive()}else{P.g+=go_;go_=0}}
+  if(gpP&&mode==='play'){if(!P.mv&&P.c===G.goal){gpP=0;deny()}else if(P.c!==G.goal||P.g>.05){gpP=0;passSound()}}
   const[x,y]=xy(P.c);P.x=x+(P.mv?DX[P.d]*P.g:0);P.y=y+(P.mv?DY[P.d]*P.g:0);
   const l=trail[trail.length-1];if(P.mv&&Math.hypot(l.x-P.x,l.y-P.y)>.2)trail.push({x:P.x,y:P.y,t:clock});if(trail.length>900)trail.splice(0,200);
   if(demo&&!P.mv&&mode==='title'){demo.w-=dt;if(demo.w<0){demo.w=.03;if(demo.i<G.dirs.length)push(G.dirs[demo.i++])}}
- }else if(mode==='clear'){const q0=phase;phase+=dt;if(!demo&&q0<.48&&phase>=.48){const v=S.fx/100;hiss(2600,.34,v*.20,0,.8,240);tone(420,.30,v*.10,0,'sine',105)}if(phase>.66){if(demo){put(onward(3));demo={i:0,w:.6};mode='title'}else if(tut===1)lesson(2);else if(tut)endLesson();else{no++;put(onward(no));mode='play'}}}
+ }else if(mode==='clear'){const q0=phase;phase+=dt;if(!demo&&q0<.48&&phase>=.48){const v=S.fx/100;hiss(2600,.34,v*.20,0,.8,240);tone(420,.30,v*.10,0,'sine',105)}if(phase>.66){if(demo){put(onward(3));demo={i:0,w:.6};mode='title'}else if(tut===1)lesson(2);else if(tut===2)lesson(3);else if(tut)endLesson();else{no++;carry=left;put(onward(no));mode='play'}}}
  else if(mode==='fail'){phase+=dt;if(phase>1.25){if(S.prc||DEV){light(0);sfx('off');put(make(no));mode='play'}else result()}}
  else if(mode==='result')phase+=dt}
 /* ---------- 絵 ---------- */
@@ -401,8 +482,9 @@ function draw2(){
  if(S.ctl!==3&&(mode==='play'||win_)){const tx=sw?(S.ctl===1?sw.sx:S.ctl?sw.x:sw.px):W/2,ty=sw?(S.ctl===1?sw.sy:S.ctl?sw.y:sw.py):H-Math.max(152,Math.min(220,H*.24))/2+4,on=sw?1:.55,pd=S.ctl===1?(sw?sw.d:-1):hold,q=S.ctl===1?(sw&&sw.d>=0?Math.max(0,1-(clock-sw.k)/.18):0):hold>=0?1:0;x2.strokeStyle=css(mix(C.n,C.g,.3*on));x2.lineWidth=2;x2.beginPath();x2.arc(tx,ty,26,0,7);x2.stroke();for(let i=0;i<4;i++){const h=q&&i===pd?q:0,o=15+h*8,c=tx+DX[i]*o,e=ty+DY[i]*o;x2.strokeStyle=css(mix(mix(C.n,C.g,.45*on),C.w,h));x2.lineWidth=2.5;x2.beginPath();x2.moveTo(c-DX[i]*4-DY[i]*4,e-DY[i]*4-DX[i]*4);x2.lineTo(c,e);x2.lineTo(c-DX[i]*4+DY[i]*4,e-DY[i]*4+DX[i]*4);x2.stroke()}}
  // 演出
  fxs=fxs.filter(f=>clock-f.t<.6);for(const f of fxs){const k=(clock-f.t)/.6,e=1-(1-k)**3;if(f.k==='num'){x2.fillStyle=css(mix(C.w,C.ink,lit),(1-k)**1.5);x2.font=`800 ${Math.round(u*(.46+e*.34))}px "M PLUS Rounded 1c",sans-serif`;x2.fillText('+'+f.v,px(f.x),py(f.y)-(S.ctl===3&&!demo?Math.max(56,u*.7):0)-e*u*.55)}
+  else if(f.k==='no'){x2.strokeStyle=css(mix(C.n,C.w,.35),(1-k)*.9);x2.lineWidth=2;x2.beginPath();x2.arc(px(f.x)+Math.sin(k*38)*u*.07*(1-k),py(f.y),u*.4,0,7);x2.stroke()} // 取れないマイナス：輪が横にぷるっと揺れる
   else{x2.strokeStyle=css(mix(C.w,C.ink,lit),1-k);x2.lineWidth=u*.07*(1-k)+.5;for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r0=u*(.35+e*.7),r1=u*(.45+e*(i%2?.95:1.35));x2.beginPath();x2.moveTo(px(f.x)+Math.cos(a)*r0,py(f.y)+Math.sin(a)*r0);x2.lineTo(px(f.x)+Math.cos(a)*r1,py(f.y)+Math.sin(a)*r1);x2.stroke()}}}
- if(!tut){$('bar').firstElementChild.style.transform=`scaleX(${Math.max(0,left/S.time)})`;$('bar').classList.toggle('low',left<S.time*.3)}}
+ if(!tut){$('bar').firstElementChild.style.transform=`scaleX(${Math.max(0,Math.min(1,left/barMax))})`;secs();$('bar').classList.toggle('low',left<1.5)}}
 let GD=1,slow=0,seen=0,lastT=0,opn=0,gm=null,dgKey='',gl,Q={};const FT=[.44,'700','Comfortaa,"Helvetica Neue",Arial,sans-serif'];
 const devOpen=()=>0,devWin=()=>{},devMiss=()=>{};
 const VS=`#version 300 es
@@ -420,7 +502,7 @@ void main(){vec2 d=B.xy-A.xy,q=p-A.xy;float l=dot(d,d),h=l>0.?clamp(dot(q,d)/l,0
  vec3 body=mix(mix(vec3(.14,.86,.66),vec3(1.25,.50,.10),exp(-age*9.)),hue,split*.92);float pf=exp(-x*x*1.5)*smoothstep(2.2,1.2,x),I=tune.y*kp*smoothstep(.0,.35,len);
  o=vec4((body*pf*1.05*(1.-.45*fr)+vec3(.95,1.15,1.08)*co*(.95+.55*fr))*I*.4,I*exp(-max(dist-R,0.)*8.)*smoothstep(.8,.25,dist)*.6);}`,FS=`#version 300 es
 precision highp float;
-uniform sampler2D uD,uT,uN,uK;uniform vec2 res,MZ,P,V,GO,GV;uniform vec3 TC,LB;uniform vec3 geo;uniform float time,win,inn,op;uniform vec3 tune;uniform vec4 hit[6];uniform vec2 hn[6],str;uniform vec2 zc;uniform float zm,vl,neg,hp,sway,sft,dead,jt,ct,ba,BS;uniform vec2 JP,SP;uniform vec4 pu[6];
+uniform sampler2D uD,uT,uN,uK;uniform vec2 res,MZ,P,V,GO,GV;uniform vec3 TC,LB;uniform vec3 geo;uniform float time,win,inn,op;uniform vec3 tune;uniform vec4 hit[6];uniform vec2 hn[6],str;uniform vec2 zc;uniform float zm,vl,neg,hp,sway,sft,dead,jt,ct,ba,BS,GD;uniform vec2 JP,SP;uniform vec4 pu[6];
 out vec4 o;
 #define sat(x) clamp(x,0.,1.)
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -460,7 +542,7 @@ void main(){fc=gl_FragCoord.xy;vec2 p=(vec2(fc.x,res.y-fc.y)-geo.yz)/geo.x;px=.7
  float lw=.013;float ln=smoothstep(lw+px,lw-px,abs(ld));c+=ln*((LB*.16+mix(LB,vec3(.62,.36,.16),.55)*.6*exp(-pl*1.2)*me)+MT*near*.62+MT*hl*sft*1.5)*iv;c+=ad;
  c=mix(c,mix(vec3(.80,.97,.92),vec3(1.,.56,.50),dn),dg*(1.-dead*.66)*(1.-.78*ps*(1.-dead)));
  // ゴール：目標の数字が入る輪。ちょうどになると白く満ちる
- float q0=fract(time*.9),GR=.355;float gw=win<0.?1.:1.-smoothstep(.92,.97,win);float cl=win<0.?0.:smoothstep(.78,.94,win),bu=0.,an=0.;float wb=win<0.?0.:smoothstep(.0,.10,win);c+=ln0(ld)*smoothstep(.62,.46,gl)*mix(MT,vec3(1.,.55,.20),wb)*.55*iv*gw;{vec2 bq=(p-GO)/GR;float bz=sqrt(max(0.,1.-dot(bq,bq)));float li=.5+.5*dot(vec3(bq,bz),normalize(vec3(-.45,-.65,.75)));vec3 lamp=mix(vec3(.62,.17,.012),vec3(1.5,.62,.07),li);vec3 ball=mix(mix(vec3(.004,.085,.080),vec3(.016,.33,.29),li),mix(vec3(.16,.006,.010),vec3(.62,.030,.045),li),neg);float wa=max(win,0.),we=win<0.?0.:exp(-wa*2.647)*cos(wa*12.94);vec2 gs=vec2(1.-.16*we,1.+.45*we)*(1.-(win<0.?0.:.10*exp(-wa*2.647)*sin(wa*12.94)));vec2 gof=GV*GR*.62*exp(-wa*2.647)*sin(wa*12.94);float gk=win<0.?gl:length((p-GO-gof)*gs);float GW=GR*mix(1.,.43,cl*cl*(3.-2.*cl)),RI=wb*GR*.52*(1.+.30*an*an)*(1.-cl);{float rt=clamp((gk-RI)/max(GW-RI,.001),0.,1.);vec3 rc=mix(vec3(.95,.36,.03),vec3(1.9,.92,.22),1.-abs(rt*2.-1.));ball=mix(ball,rc,wb);ball=mix(ball,mix(vec3(2.4,1.6,.8),vec3(1.6,.62,.07),smoothstep(.1,.95,gk/GW)),cl);}ball+=mix(vec3(.10,.55,.46),vec3(.9,.42,.08),wb)*smoothstep(.72,1.,length(bq))*.28*(1.-neg);c=mix(c,ball,aa(gk-GW)*(1.-aa(gk-RI)*step(.001,RI))*iv*gw);if(win>=0.){float ro=wb*(1.-cl)*iv*gw;c+=vec3(1.,.55,.18)*exp(-max(RI-gk,0.)*6.)*step(gk,RI)*.5*ro;c+=vec3(1.,.48,.10)*exp(-max(gk-GW,0.)*5.)*step(GW,gk)*.55*ro+vec3(1.,.62,.25)*exp(-max(gk-GW,0.)*2.4)*.10*ro;c+=vec3(1.6,1.2,.7)*((1.-smoothstep(0.,.022+px,abs(gk-GW)))+(1.-smoothstep(0.,.022+px,abs(gk-RI)))*.8)*.45*ro;c+=vec3(1.,.6,.2)*exp(-sq((gl-GR-wa*1.3)*7.))*exp(-wa*2.6)*.30*ro;c+=WH*exp(-gl*gl*9.)*bu*.9*iv*gw+vec3(1.,.5,.12)*exp(-gl*2.2)*bu*.35*iv*gw;}c+=mix(mix(MT*vec3(.20,.8,.75),vec3(1.,.42,.07)*(1.+7.*exp(-max(win,0.)*3.)),wb),vec3(1.,.08,.08),neg)*exp(-max(gl-GR,0.)*9.)*step(GR,gl)*.085*iv*gw;}c=mix(c,WH*1.15,aa(gl-mix(.14,GR*min(1.,op*1.35),gw))*step(.02,op)*(1.-wb));c+=op*(exp(-max(gl-.46,0.)*8.)*MT*.16*step(.46,gl)+WH*smoothstep(.011+px,.011-px,abs(gl-.47-.26*q0))*(1.-q0)*.6*step(win,0.));
+ float q0=fract(time*.9),GR=.355*(1.-GD);float gw=win<0.?1.:1.-smoothstep(.92,.97,win);float cl=win<0.?0.:smoothstep(.78,.94,win),bu=0.,an=0.;float wb=win<0.?0.:smoothstep(.0,.10,win);c+=ln0(ld)*smoothstep(.62,.46,gl)*mix(MT,vec3(1.,.55,.20),wb)*.55*iv*gw;{vec2 bq=(p-GO)/GR;float bz=sqrt(max(0.,1.-dot(bq,bq)));float li=.5+.5*dot(vec3(bq,bz),normalize(vec3(-.45,-.65,.75)));vec3 lamp=mix(vec3(.62,.17,.012),vec3(1.5,.62,.07),li);vec3 ball=mix(mix(vec3(.004,.085,.080),vec3(.016,.33,.29),li),mix(vec3(.16,.006,.010),vec3(.62,.030,.045),li),neg);float wa=max(win,0.),we=win<0.?0.:exp(-wa*2.647)*cos(wa*12.94);vec2 gs=vec2(1.-.16*we,1.+.45*we)*(1.-(win<0.?0.:.10*exp(-wa*2.647)*sin(wa*12.94)));vec2 gof=GV*GR*.62*exp(-wa*2.647)*sin(wa*12.94);float gk=win<0.?gl:length((p-GO-gof)*gs);float GW=GR*mix(1.,.43,cl*cl*(3.-2.*cl)),RI=wb*GR*.52*(1.+.30*an*an)*(1.-cl);{float rt=clamp((gk-RI)/max(GW-RI,.001),0.,1.);vec3 rc=mix(vec3(.95,.36,.03),vec3(1.9,.92,.22),1.-abs(rt*2.-1.));ball=mix(ball,rc,wb);ball=mix(ball,mix(vec3(2.4,1.6,.8),vec3(1.6,.62,.07),smoothstep(.1,.95,gk/GW)),cl);}ball+=mix(vec3(.10,.55,.46),vec3(.9,.42,.08),wb)*smoothstep(.72,1.,length(bq))*.28*(1.-neg);c=mix(c,ball,aa(gk-GW)*(1.-aa(gk-RI)*step(.001,RI))*iv*gw);if(win>=0.){float ro=wb*(1.-cl)*iv*gw;c+=vec3(1.,.55,.18)*exp(-max(RI-gk,0.)*6.)*step(gk,RI)*.5*ro;c+=vec3(1.,.48,.10)*exp(-max(gk-GW,0.)*5.)*step(GW,gk)*.55*ro+vec3(1.,.62,.25)*exp(-max(gk-GW,0.)*2.4)*.10*ro;c+=vec3(1.6,1.2,.7)*((1.-smoothstep(0.,.022+px,abs(gk-GW)))+(1.-smoothstep(0.,.022+px,abs(gk-RI)))*.8)*.45*ro;c+=vec3(1.,.6,.2)*exp(-sq((gl-GR-wa*1.3)*7.))*exp(-wa*2.6)*.30*ro;c+=WH*exp(-gl*gl*9.)*bu*.9*iv*gw+vec3(1.,.5,.12)*exp(-gl*2.2)*bu*.35*iv*gw;}c+=mix(mix(MT*vec3(.20,.8,.75),vec3(1.,.42,.07)*(1.+7.*exp(-max(win,0.)*3.)),wb),vec3(1.,.08,.08),neg)*exp(-max(gl-GR,0.)*9.)*step(GR,gl)*.085*iv*gw;}c=mix(c,WH*1.15,aa(gl-mix(.14,GR*min(1.,op*1.35),gw))*step(.02,op)*(1.-wb));c+=op*(exp(-max(gl-.46,0.)*8.)*MT*.16*step(.46,gl)+WH*smoothstep(.011+px,.011-px,abs(gl-.47-.26*q0))*(1.-q0)*.6*step(win,0.));
  c=mix(vec3(.0016,.0028,.0050)+vec3(.30,.11,.02)*exp(-length(p0-zc)*1.6)*(1.-vl)*.10,c,vl);
  {float mw=win<0.?1.:max(1.-smoothstep(.0,.10,win),smoothstep(.90,.96,win));float pr_=(.145+.016*hp)*mix(inn,1.,ct)*BS;vec3 lamp=mix(vec3(2.6,1.75,.85),vec3(1.75,.62,.065),smoothstep(.15,.95,pe/pr_));c=mix(c,lamp*(1.-dead*.72),aa(pe-pr_)*me*mw);c+=exp(-max(pe-.145*BS,0.)*mix(7.,4.4,hp))*vec3(.36,.125,.018)*(1.+.8*hp)*me*mw*(1.-dead);}
  c=max(c,0.);c=c*(1.+c*.18)/(1.+c*.62);c=pow(c,vec3(1./2.2));c+=(h21(fc+fract(time))-.5)/255.;o=vec4(c,1.);}
@@ -535,7 +617,8 @@ function draw(){if(!gl)return draw2();if(!G||paused)return;x2.setTransform(D,0,0
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,Q.w,Q.h);gl.useProgram(Q.m.p);const U=Q.m.u;[[Q.D,'uD'],[Q.T,'uT'],[Q.N,'uN'],[Q.K,'uK']].forEach(([x,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x);gl.uniform1i(U[n],i)});gl.activeTexture(gl.TEXTURE0);
  const END=.66,k1=win_?Math.max(0,Math.min(1,(phase-(END-.14))/.14)):0,k2=G.from&&!win_?Math.max(0,Math.min(1,(clock-birth)/.34)):1,e2=1-(1-k2)**3,zo=S.soft?1:win_?1+.22*k1**2:.50+.50*e2,vl=win_?1-k1**1.5:Math.min(1,k2*1.7),zc=xy(win_?G.goal:G.start);
  const dead=mode==='fail'?Math.min(1,phase*2.5):mode==='result'?1:0,so=S.soft?.4:1;
- gl.uniform2f(U.res,Q.w,Q.h);gl.uniform3f(U.geo,...geo);gl.uniform2f(U.MZ,G.w,G.h);const sh=clock-shake<.14?Math.sin((clock-shake)/.14*Math.PI)*.09:0;gl.uniform2f(U.P,Z.x+(sh?DX[P.sd]*sh:0),Z.y+(sh?DY[P.sd]*sh:0));gl.uniform2f(U.GO,...xy(G.goal));gl.uniform2fv(U.GV,win_?(G.gv||(G.gv=(()=>{const[gx,gy]=xy(G.goal);for(let i=trail.length-1;i>=0;i--){const dx=gx-trail[i].x,dy=gy-trail[i].y,l=Math.hypot(dx,dy);if(l>.35)return[dx/l,dy/l]}return[0,0]})())):[0,0]);gl.uniform1f(U.time,clock%600);gl.uniform1f(U.win,win_?phase*1.7:-1);gl.uniform1f(U.inn,Math.min(1,(clock-birth)*(demo?3:7)));gl.uniform1f(U.op,opn);gl.uniform1f(U.dead,dead);gl.uniform1f(U.hp,Math.max(hp,G.lit&&!demo?1.6*Math.exp(-(clock-G.lit)*2.6)*Math.min(1,(clock-G.lit)*20):0));gl.uniform1f(U.zm,zo);gl.uniform1f(U.vl,vl);gl.uniform2f(U.zc,...zc);gl.uniform1f(U.neg,mode==='fail'&&sum>G.target?1:0);gl.uniform1f(U.ct,G.from?1:0);gl.uniform1f(U.ba,clock-birth);gl.uniform2f(U.SP,...xy(G.start));gl.uniform1f(U.jt,J&&!dead?clock-J.t:-1);gl.uniform2f(U.JP,J?J.x:0,J?J.y:0);gl.uniform1f(U.sft,so);gl.uniform1f(U.sway,S.yr/100*.16*so);gl.uniform2f(U.str,...Z.q);gl.uniform1f(U.BS,landS());{const T=TIER[demo||tut?0:tierOf(no)],k=Math.min(1,.04+(clock-(tcT||0))*.9);tcC=tcC.map((v,i)=>v+(T.c[i]-v)*k*.06);tcL=tcL.map((v,i)=>v+(T.l[i]-v)*k*.06);gl.uniform3f(U.TC,...tcC);gl.uniform3f(U.LB,...tcL);document.documentElement.style.setProperty('--tc',T.css)};gl.uniform3f(U.tune,.04+S.tw/100*.17,.06+S.td/100*.94,S.tk/100);
+ gl.uniform2f(U.res,Q.w,Q.h);gl.uniform3f(U.geo,...geo);gl.uniform2f(U.MZ,G.w,G.h);const sh=clock-shake<.14?Math.sin((clock-shake)/.14*Math.PI)*.09:0;gl.uniform2f(U.P,Z.x+(sh?DX[P.sd]*sh:0),Z.y+(sh?DY[P.sd]*sh:0));gl.uniform2f(U.GO,...xy(G.goal));gl.uniform2fv(U.GV,win_?(G.gv||(G.gv=(()=>{const[gx,gy]=xy(G.goal);for(let i=trail.length-1;i>=0;i--){const dx=gx-trail[i].x,dy=gy-trail[i].y,l=Math.hypot(dx,dy);if(l>.35)return[dx/l,dy/l]}return[0,0]})())):[0,0]);gl.uniform1f(U.time,clock%600);gl.uniform1f(U.win,win_?phase*1.7:-1);gl.uniform1f(U.inn,Math.min(1,(clock-birth)*(demo?3:7)));gl.uniform1f(U.op,opn);gl.uniform1f(U.dead,dead);gl.uniform1f(U.hp,Math.max(hp,G.lit&&!demo?1.6*Math.exp(-(clock-G.lit)*2.6)*Math.min(1,(clock-G.lit)*20):0));gl.uniform1f(U.zm,zo);gl.uniform1f(U.vl,vl);gl.uniform2f(U.zc,...zc);gl.uniform1f(U.neg,mode==='fail'&&sum>G.target?1:0);gl.uniform1f(U.ct,G.from?1:0);gl.uniform1f(U.ba,clock-birth);gl.uniform2f(U.SP,...xy(G.start));gl.uniform1f(U.jt,J&&!dead?clock-J.t:-1);gl.uniform2f(U.JP,J?J.x:0,J?J.y:0);gl.uniform1f(U.sft,so);gl.uniform1f(U.sway,S.yr/100*.16*so);gl.uniform2f(U.str,...Z.q);gl.uniform1f(U.BS,landS());{const k=clock-gpT;gl.uniform1f(U.GD,k>=0&&k<1.2&&!win_?.2*Math.exp(-SPR.d*k)*Math.sin(SPR.w*k):0)} // ゴールの玉：足りないまま触れると、へこんでぷるん
+ {const T=TIER[demo||tut?0:tierOf(no)],k=Math.min(1,.04+(clock-(tcT||0))*.9);tcC=tcC.map((v,i)=>v+(T.c[i]-v)*k*.06);tcL=tcL.map((v,i)=>v+(T.l[i]-v)*k*.06);gl.uniform3f(U.TC,...tcC);gl.uniform3f(U.LB,...tcL);document.documentElement.style.setProperty('--tc',T.css)};gl.uniform3f(U.tune,.04+S.tw/100*.17,.06+S.td/100*.94,S.tk/100);
  fxs=fxs.filter(f=>clock-f.t<2);const pu=new Float32Array(24).fill(9);fxs.filter(f=>f.k==='num').slice(-6).forEach((f,i)=>pu.set([f.x,f.y,clock-f.t,1],i*4));gl.uniform4fv(U.pu,pu);
  hits=hits.filter(h=>clock-h.t<1.2);const h4=new Float32Array(24).fill(9),h2=new Float32Array(12);hits.slice(-6).forEach((h,i)=>{h4.set([h.x,h.y,clock-h.t,h.s],i*4);h2.set([h.nx,h.ny],i*2)});gl.uniform4fv(U.hit,h4);gl.uniform2fv(U.hn,h2);gl.bindVertexArray(Q.e);gl.drawArrays(gl.TRIANGLES,0,3);
  if((mode==='fail'||mode==='result')&&phase>.35)answer(u,px,py);
@@ -553,7 +636,7 @@ function draw(){if(!gl)return draw2();if(!G||paused)return;x2.setTransform(D,0,0
  const FLY=.26,[ga,ge]=xy(G.goal);{let rem=mode==='result'?G.target:G.target-sum,hitT=-9;if(mode==='result'||mode==='fail'&&phase>.35){x2.fillStyle=rem<0?'#b3262e':'#127a6d';x2.beginPath();x2.arc(px(ga),py(ge),u*.355,0,7);x2.fill()}if(!J&&mode!=='result'&&mode!=='fail')for(const f of fxs)if(f.k==='num'){if(clock-f.t<FLY)rem+=f.v;else hitT=Math.max(hitT,f.t+FLY)}const s=(rem<0?'−':'')+Math.abs(rem),al=win_?Math.max(0,1-phase*7):Math.min(1,Math.max(0,(clock-birth-(G.from?.12:0))*6)),k=J?clock-J.t:clock-hitT,pop=1+(J?.5:.26)*Math.exp(-k*(J?7:11));
   if(al>0){x2.save();x2.globalAlpha=al*vl;x2.textAlign='center';x2.textBaseline='alphabetic';x2.font=`700 ${u*(s.length>1?.40:.50)*pop}px ${FT[2]}`;x2.fillStyle=opn>.5&&mode!=='fail'&&mode!=='result'?'#0b1a18':'#ffffff';const m=x2.measureText(s);x2.fillText(s,px(ga),py(ge)+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);x2.restore()}}
  for(const f of fxs)if(f.k==='num'){if(J&&f.t===J.t||mode==='fail')continue;const k=(clock-f.t)/FLY;if(k>=1)continue;const e=k*k*(3-2*k),dx=ga-f.x,dy=ge-f.y,l=Math.hypot(dx,dy)||1,bow=Math.sin(k*Math.PI)*Math.min(.5,l*.18);x2.textAlign='center';x2.textBaseline='middle';for(let z=2;z>=0;z--){const q=Math.max(0,e-z*.07);x2.globalAlpha=(z?.22/z:1)*(1-.25*k);x2.fillStyle='#eafff6';x2.font=`${FT[1]} ${u*(.44+.10*Math.sin(k*Math.PI))}px ${FT[2]}`;x2.fillText(f.v,px(f.x+dx*q-dy/l*bow),py(f.y+dy*q+dx/l*bow))}}x2.globalAlpha=1;x2.restore();
- if(!tut){$('bar').firstElementChild.style.transform=`scaleX(${Math.max(0,left/S.time)})`;$('bar').classList.toggle('low',left<S.time*.3)}}
+ if(!tut){$('bar').firstElementChild.style.transform=`scaleX(${Math.max(0,Math.min(1,left/barMax))})`;secs();$('bar').classList.toggle('low',left<1.5)}}
 
 function loop(n){raf=0;const dt=Math.max(0,Math.min(.05,(n-last)/1000||0));last=n;if(!paused)step(dt);draw();const rest=paused||document.hidden||(mode==='result'&&phase>25&&lit===litTo);if(!rest)raf=requestAnimationFrame(loop)}
 function run(){if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
@@ -673,7 +756,14 @@ function words(){document.documentElement.lang=S.lang?'en':'ja';document.querySe
 function build(){
  const row=(k,ctl,wide,out)=>`<div class="row"><div><p>${t(k)}</p><small>${t(k+'D')}</small></div>${out?`<output id="o_${k}"></output>`:wide?'':ctl}${wide?`<div class="wide">${ctl}</div>`:''}</div>`;
  const rg=(k,a,b,s)=>row(k,`<input type="range" id="r_${k}" aria-label="${t(k)}" min="${a}" max="${b}" step="${s}" value="${S[k]}">`,1,1),sg=(k,o,v)=>row(k,`<div class="seg">${o.map((x,j)=>{const i=v?v[j]:j;return`<button data-k="${k}" data-v="${i}" class="${S[k]===i?'sel':''}">${x}</button>`}).join('')}</div>`,1),sv=k=>row(k,`<button class="sw ${S[k]?'sel':''}" role="switch" aria-checked="${!!S[k]}" aria-label="${t(k)}" data-s="${k}"></button>`),ac=(k,l,c='')=>row(k,`<button class="act ${c}" data-a="${k}">${t(l)}</button>`);
- const y=$('list').scrollTop;$('list').firstElementChild.innerHTML=`<h3>${t('h1')}</h3>${rg('time',2,15,.5)}${sg('ctl',t('ctls'),[3,0,1])}${S.ctl===3?rg('sen',.5,2.5,.1):S.ctl===1?rg('sens',4,30,1):S.ctl===0?rg('cell',8,36,1):''}${rg('spd',6,30,1)}${sg('size',t('sizes'))}${S.ctl===1?sg('mv',t('mvs')):''}${sv('prc')}<h3>${t('hl')}</h3><div class="row"><div class="pv wide"><i></i><b></b><u></u></div></div>${sg('pos',t('poss'))}${rg('gap',2,45,1)}${sv('num')}<h3>${t('ht')}</h3>${rg('tw',0,100,5)}${rg('td',0,100,5)}${rg('tk',0,100,5)}${rg('yr',0,100,5)}<h3>${t('h2')}</h3>${rg('fx',0,100,10)}${rg('bgm',0,100,10)}${rg('ui',0,100,10)}<h3>${t('h3')}</h3>${sv('soft')}<h3>${t('h4')}</h3><div class="row"><p>言語 / Language</p><div class="wide seg"><button data-k="lang" data-v="0" class="${S.lang?'':'sel'}">日本語</button><button data-k="lang" data-v="1" class="${S.lang?'sel':''}">English</button></div></div>${ac('how','see')}${ac('init','doit')}${ac('del','era','bad')}<div class="row" style="border:0"><small>${VER}</small></div>`;
+ const y=$('list').scrollTop;$('list').firstElementChild.innerHTML=
+  // 遊ぶ人に見せる項目：操作・レイアウト・音・画面・遊び方・データ。迷路の大きさや軌跡の見た目などは開発用ページだけ
+  `<h3>${t('h1')}</h3>${sg('ctl',t('ctls'),[3,0,1])}${S.ctl===3?rg('sen',.5,2.5,.1):S.ctl===1?rg('sens',4,30,1):S.ctl===0?rg('cell',8,36,1):''}${S.ctl===1?rg('spd',6,30,1):''}`+
+  `<h3>${t('hl')}</h3><div class="row"><div class="pv wide"><i></i><b></b><u></u></div></div>${sg('pos',t('poss'))}`+
+  `<h3>${t('h2')}</h3>${rg('fx',0,100,10)}${rg('bgm',0,100,10)}${rg('ui',0,100,10)}<h3>${t('h3')}</h3>${sv('soft')}`+
+  `<h3>${t('hhow')}</h3>${ac('how','see')}${ac('howm','see')}`+
+  (DEV?`<h3>${t('hdev')}</h3>${S.ctl!==1?rg('spd',6,30,1):''}${sg('size',t('sizes'))}${S.ctl===1?sg('mv',t('mvs')):''}${sv('prc')}${rg('gap',2,45,1)}${sv('num')}<h3>${t('ht')}</h3>${rg('tw',0,100,5)}${rg('td',0,100,5)}${rg('tk',0,100,5)}${rg('yr',0,100,5)}`:'')+
+  `<h3>${t('h4')}</h3><div class="row"><p>言語 / Language</p><div class="wide seg"><button data-k="lang" data-v="0" class="${S.lang?'':'sel'}">日本語</button><button data-k="lang" data-v="1" class="${S.lang?'sel':''}">English</button></div></div>${ac('init','doit')}${ac('del','era','bad')}<div class="row" style="border:0"><small>${VER}</small></div>`;
  $('list').scrollTop=y;outs()}
 const tune=()=>[S.time,S.spd,S.size,S.mv,S.ctl,S.prc].join();
 function outs(){const pv=document.querySelector('.pv');if(pv){const v=view,tt=tut;view=0;tut=0;const[u,ox,oy]=place(5,6),k=150/H;view=v;tut=tt;pv.style.width=W*k+'px';pv.style.height='150px';const q=(e,l,t_,w,h)=>{e.style.cssText=`left:${l*k}px;top:${t_*k}px;width:${w*k}px;height:${h*k}px`};q(pv.children[0],ox-u*.32,oy-u*.32,u*4.64,u*5.64);q(pv.children[1],W/2-26,18,52,44);pv.children[1].hidden=!S.num;const by=oy+u*5.32,g=H-by;q(pv.children[2],W/2-30,by+g/2-30,60,60);pv.children[2].hidden=g<90}for(const k of['sen','gap','time','cell','sens','spd','fx','bgm','ui','tw','td','tk','yr']){const o=$('o_'+k);if(o)o.textContent=k==='time'?(+S.time).toFixed(1)+(S.lang?' s':'秒'):k==='sens'||k==='cell'?S[k]+(S.lang?' px':'px'):k==='sen'?'×'+(+S.sen).toFixed(1):k==='spd'?'×'+(S.spd/16).toFixed(2):S[k]+'%'}const inGame=!demo&&!tut;$('back').textContent=t(inGame?(tune()!==dirty?'restart':'back'):'close')}
@@ -681,11 +771,11 @@ function settings(){if(mode!=='play'&&mode!=='title'&&!demo)return;paused=true;d
 function shut(){$('hud').classList.toggle('nonum',!S.num&&!tut);$('set').hidden=true;ui('close');paused=false;if(demo)title();else if(!tut&&tune()!==dirty)start();else run()}
 const keep=()=>save(SK,S);
 $('list').addEventListener('input',e=>{const k=e.target.id.slice(2);S[k]=+e.target.value;keep();outs();if(k==='fx'){wake();glass(hz(3),S.fx/100*.15)}else ui('tap')});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k){S[d.k]=+d.v;ui('page');keep();words();build()}else if(d.s){S[d.s]=S[d.s]?0:1;ui('tap');keep();build()}else if(d.a==='how'){$('set').hidden=true;paused=false;ui('ok');lesson(1,'title')}else if(d.a==='init'){Object.assign(S,DEF,{lang:S.lang});ui('back');keep();build()}else if(d.a==='del'){ui('open');$('ask').hidden=false}});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k){S[d.k]=+d.v;ui('page');keep();words();build()}else if(d.s){S[d.s]=S[d.s]?0:1;ui('tap');keep();build()}else if(d.a==='how'||d.a==='howm'){$('set').hidden=true;paused=false;ui('ok');lesson(d.a==='how'?1:3,'title')}else if(d.a==='init'){Object.assign(S,DEF,{lang:S.lang});ui('back');keep();build()}else if(d.a==='del'){ui('open');$('ask').hidden=false}});
 $('yes').onclick=()=>{B={};save('shoto_best',B);ui('back');$('ask').hidden=true};$('nope').onclick=()=>{ui('back');$('ask').hidden=true};
 $('x').onclick=$('back').onclick=shut;$('quit').onclick=()=>{$('set').hidden=true;paused=false;ui('back');title()};
 $('gear').onclick=$('pause').onclick=settings;
-$('go').onclick=()=>{wake();load('shoto_tut',0)?start():lesson(1,'play')};$('again').onclick=()=>{wake();start()};$('home').onclick=()=>{ui('back');title()};$('skip').onclick=()=>{ui('back');endLesson()};
+$('go').onclick=()=>{wake();load('shoto_tut',0)||tutDone?start():lesson(2,'play')};$('again').onclick=()=>{wake();start()};$('rs').addEventListener('pointerdown',e=>e.stopPropagation());$('rs').onclick=e=>{e.stopPropagation();wake();ui('back');if(sw){try{cv.releasePointerCapture(sw.id)}catch{}sw=null}start()};$('home').onclick=()=>{ui('back');title()};$('skip').onclick=()=>{ui('back');endLesson()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode==='play'&&!paused&&!tut&&!DEV)settings()}else run()});
 addEventListener('resize',size);
 try{initGL()}catch(e){gl=null;console.error(e)}$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});if(document.fonts)Promise.all(['700 20px Comfortaa','500 20px Comfortaa','700 20px Jura'].map(f=>document.fonts.load(f))).finally(()=>{Q.ver=1;LOGO.ready();run()});
