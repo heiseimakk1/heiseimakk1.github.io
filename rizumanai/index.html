@@ -452,7 +452,7 @@ function press(){
  else if(reg)caught('sR');
  else{stones++;{const hk=Math.min(1,Math.max(0,(now-lastHeal)/(beat*.5)));gauge=Math.min(1,gauge+.35*hk*hk);lastHeal=now}STG===2?sAchichi():STG===3?sHai():sStone();lastSafe=performance.now();hud()}
 }
-function caught(k){shockAt=performance.now();if(STG===3&&ac){const p=Math.floor(((ac.currentTime-lat()-S.off/1000-t0)/beat)/8);EX3.add(p+1)}if(STG===1&&stones-tBase>0){collapse();sTopple()}sins++;sinB[k==='s5'?1:(k==='sR'||k==='sM')?2:0]++;S.sinsT++;save();sCaught();lock=ac.currentTime+1.1;lastTaps=[];mood='angry';setTimeout(()=>{if(mode==='play')mood='happy'},1100);
+function caught(k){shockAt=performance.now();if(STG===3&&ac){const p=Math.floor(((ac.currentTime-lat()-S.off/1000-t0)/beat)/8);EX3.add(p+1)}if(STG===1&&stones-tBase>0){collapse();sTopple()}sins++;sinB[k==='s5'?1:(k==='sR'||k==='sM')?2:0]++;S.sinsT++;save();sCaught();lock=ac.currentTime+.45;lastTaps=[];mood='angry';setTimeout(()=>{if(mode==='play')mood='happy'},1100);
  gauge=Math.max(0,gauge-(k==='s5'?.12:k==='sM'?.35:.18));if(k==='sM')lastHeal=lock;
  if(!S.calm){shake=1;flash=1}
  shout(t(k),t('gDown'),1100,k==='s5'?'off':(k==='sR'||k==='sM')?'zuru':'on');hud();
