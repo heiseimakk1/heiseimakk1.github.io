@@ -249,6 +249,7 @@ body.m-ps .card.live .tilt{transform:scale(1.04)}
 <script>
 {
 const G=[
+ {id:'rizumanai',url:'https://heiseimakk1.github.io/rizumanai/',t:['リズまない地獄','Don\'t Groove in Hell'],d:['リズムにノったら負け。拍をズラして押し続け、地獄の鬼たちから逃げ切るリズムゲーム。','Groove and you lose. Tap off the beat to survive the dancing demons of Hell.'],k:[['リズムゲーム','Rhythm'],['1ボタン','One button'],['バカゲー','Absurd'],['レトロ','Retro']]},
  {id:'sea',url:'https://heiseimakk1.github.io/sea-you-again/',t:['SEA YOU AGAIN','SEA YOU AGAIN'],d:['魂になって魚に乗り移りながら、光の届かない未知の海底へ潜っていく。光と影の織りなす美麗な探索ゲーム。','As a soul, possess fish after fish and dive toward an unknown, lightless seabed. A beautiful exploration game woven from light and shadow.'],k:[['2D探索','2D exploration'],['2Dアクション','2D action'],['ストーリー','Story'],['ドット絵','Pixel art'],['雰囲気ゲー','Atmospheric']]},
  {id:'manekoto',url:'https://heiseimakk1.github.io/mane-koto/',t:['まねして！小鳥ちゃん','Copy Me Little Bird'],d:['小鳥たちにマイクで何度も話しかけると、言葉をまねして覚える。お迎えガチャで出会った子を育てる育成ゲーム。（マイクを使います）','Talk to your birds through the mic again and again, and they learn to copy your words. Meet your bird through a gacha and raise it. (Uses your microphone)'],k:[['育成ゲーム','Raising sim'],['マイク対応','Mic support'],['ガチャ','Gacha'],['3D','3D']]},
  {id:'gyakusou',url:'https://heiseimakk1.github.io/gyakusou-highway/',t:['逆走ハイウェイ','Wrong Way Highway'],d:['おじいちゃんの原付で高速道路を逆走。対向車をギリギリでかわして、どこまで走れるか。','Grandpa rides his scooter the wrong way down the highway. Dodge traffic by a hair and see how far he gets.'],k:[['3Dアクション','3D action'],['よけゲー','Dodge'],['エンドレス','Endless'],['バカゲー','Absurd']]},
@@ -261,14 +262,14 @@ const G=[
  {id:'shiji',url:'https://heiseimakk1.github.io/shiji-kome/',t:['指示コメと戦うゲーム','Spoiler Comments'],d:['配信のコメントに、この先の展開をネタバレされながら進む。時間を止めて戦う2Dアクション。','Stream comments keep spoiling what comes next. A 2D action game where you stop time and fight back.'],k:[['2Dアクション','Platformer'],['高難度','Hard'],['ストーリー','Story'],['時間操作','Time control'],['ドット絵','Pixel art'],['メタ','Meta']]},
  {id:'kiai',url:'https://heiseimakk1.github.io/kiai-jumbo/',t:['気合いジャンボ','Guts Jumbo'],d:['ボタン連打で宝くじを買い続け、1等を気合いで当てるゲーム。','Mash the button to keep buying lottery tickets and hit the jackpot through sheer guts.'],k:[['連打','Button mash'],['確率','Odds'],['バカゲー','Absurd']]},
  {id:'tairyou',url:'https://heiseimakk1.github.io/tairyou-seisan/',t:['大量生産メーカー','Mass Production Maker'],d:['写真1枚が工場で量産されて、商品になってジャラジャラあふれ出す。','One photo goes into the factory and pours out as a flood of merchandise.'],k:[['写真で遊ぶ','Your photo'],['3D','3D'],['眺めて楽しむ','Watch & enjoy'],['バカゲー','Absurd']]}];
-const SS={hum:3,manekoto:4,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3};
+const SS={rizumanai:3,hum:3,manekoto:4,shasou:3,ari:3,niku:3,gyakusou:3,yutuber:3,nebo:3,sea:3,shiji:2,kiai:3,tairyou:3};
 const T={lead:['さわると広がる、遊べる作品の棚。','A shelf of games. Tap one to open it up.'],foot:['遊んだ作品には「遊」のハンコが押されます（この端末だけの記録です）。','Games you have played get a red "played" stamp (saved on this device only).'],play:['あそぶ','Play'],list:['ゲーム一覧','Games'],close:['閉じる','Close'],prev:['前へ','Previous'],next:['次へ','Next']};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let L=store.get('hm_lang2',null);if(L==null)L=/^ja/i.test(navigator.language||'ja')?0:1;
 const played=store.get('hm_played',{}); // id -> 'new'（次に来た時に押す） | 'done'
 const SP=matchMedia('(max-width:640px)');const src=id=>`img/${SP.matches?'sp':'pc'}/${id}.webp`;
-const L3=new Set(['sea','hum','niku','yutuber']);const FG=new Set(['hum','sea','shasou','manekoto','ari','niku','gyakusou','yutuber','nebo','shiji','kiai']);const lay=(id,k)=>`img/${SP.matches?'sp':'pc'}-${k}/${id}.webp`;
+const L3=new Set(['sea','hum','niku','yutuber']);const FG=new Set(['rizumanai','hum','sea','shasou','manekoto','ari','niku','gyakusou','yutuber','nebo','shiji','kiai']);const lay=(id,k)=>`img/${SP.matches?'sp':'pc'}-${k}/${id}.webp`;
 const stampSVG='<svg viewBox="0 0 100 100"><use href="#hanko"/></svg>';
 
 /* ---- 画面の操作音（シンプル系・ガラス）。ひらく／めくる／とじる／ことば切替 ---- */
