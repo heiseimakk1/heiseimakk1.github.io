@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>リズまない地獄</title>
 <meta name="claude:search" content="地獄に落ちた「あなた」が賽の河原で石を積むリズムゲームの試作。ノリノリで太鼓を叩く鬼の拍に合わせて押すと「楽しんだな」と咎められ、石の塔を蹴り崩される。拍からズラして押し、25個積めばクリア。リズム天国の逆をいく、リズムに乗ったら負けのバカゲー。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -164,6 +165,7 @@ body.dotui #bubble,body.dotui #shout b,body.dotui #shout small{font-family:"DotG
 #dbg{position:fixed;z-index:5;left:max(10px,env(safe-area-inset-left,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 168px);width:min(46vw,210px);padding:8px 8px 6px;background:rgba(14,8,6,.82);border:1px solid rgba(239,228,207,.35);border-radius:8px;color:var(--washi);font:700 11px/1.45 "Zen Maru Gothic",sans-serif;pointer-events:none}
 #dbg .dr{position:relative;height:16px;background:rgba(239,228,207,.12);border-radius:3px;overflow:hidden}#dbg .dz{position:absolute;top:0;bottom:0;display:block}#dbg .dz.on{background:rgba(255,74,46,.45)}#dbg .dz.off{background:rgba(255,154,46,.35)}#dbg .dc{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff;display:block}#dbg .dr b{position:absolute;top:3px;width:8px;height:10px;margin-left:-4px;border-radius:2px;border:1px solid #1a1210}
 #dbg .dl{display:flex;justify-content:space-between;font-size:10px;opacity:.75;margin:2px 0 4px}#dbg .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dbg .dt.dim{opacity:.7;font-size:10px}
+body.retro #cv{image-rendering:pixelated}
 </style>
 
 <div id="frame">
@@ -496,13 +498,13 @@ function retroFx(){if(LDN){LDN=0;return}if(!RETRO.on)return;const sw=RETRO.w,sh=
  g.restore();g.imageSmoothingEnabled=true}
 let RA=null;function retroAudio(){if(!ac||!master||!LIM)return;if(!RA){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;lp.Q.value=.5;const cr=ac.createWaveShaper(),N=4096,c=new Float32Array(N),L=Math.pow(2,9);for(let i=0;i<N;i++){const v=i/(N-1)*2-1;c[i]=Math.round(v*L)/L}cr.curve=c;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=60;lp.connect(cr);cr.connect(hp);hp.connect(LIM);RA={lp}}
  try{master.disconnect()}catch(e){}master.connect(RETRO.snd&&RETRO.on?RA.lp:LIM)}
-function retroSave(){try{localStorage.setItem('retroDS',JSON.stringify(RETRO))}catch(e){}document.body.classList.toggle('dotui',!!(RETRO.on&&RETRO.dot));retroAudio()}
+function retroSave(){try{rs()}catch(e){}try{localStorage.setItem('retroDS',JSON.stringify(RETRO))}catch(e){}document.body.classList.toggle('dotui',!!(RETRO.on&&RETRO.dot));retroAudio()}
 function retroPanel(){let p=document.getElementById('retroP');if(p){p.remove();return}p=document.createElement('div');p.id='retroP';
  const R=[['on','レトロ表示',[[1,'オン'],[0,'オフ']]],['w','画面の細かさ',[[256,'細かめ'],[192,'DSくらい'],[144,'粗め'],[112,'かなり粗め']]],['bits','色の数',[[5,'DS（3万色）'],[4,'4千色'],[3,'512色']]],['dither','ざらざら（色の混ぜ方）',[[1,'あり'],[0,'なし']]],['grid','液晶のマス目',[[0,'なし'],[.18,'うすく'],[.34,'くっきり']]],['ghost','液晶の残像',[[0,'なし'],[.22,'少し'],[.45,'多め']]],['tint','液晶の色味',[[1,'あり'],[0,'なし']]],['snd','音もレトロに',[[1,'あり'],[0,'なし']]],['dot','文字もドット風',[[1,'あり'],[0,'なし']]]];
  p.innerHTML='<h3>レトロ画質</h3><p>ニンテンドーDSくらいの画面を目安にしています。設定はこの端末に保存されます。</p>'+R.map(([k,lb,ops])=>'<div class="rw">'+lb+'</div><div class="sg" data-k="'+k+'">'+ops.map(([v,t2])=>'<button data-v="'+v+'" class="'+(RETRO[k]==v?'on':'')+'">'+t2+'</button>').join('')+'</div>').join('')+'<button class="cl">閉じる</button>';
  p.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;e.preventDefault();if(b.classList.contains('cl')){ui('close');p.remove();return}const sg=b.closest('.sg');RETRO[sg.dataset.k]=+b.dataset.v;sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));ui('tap');retroSave()});
  document.getElementById('frame')?document.getElementById('frame').appendChild(p):document.body.appendChild(p)}
-function rs(){DPR=Math.min(2,devicePixelRatio||1);const fr=document.getElementById('frame');W=fr?fr.clientWidth:innerWidth;H=fr?fr.clientHeight:innerHeight;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0)}
+function rs(){DPR=Math.min(2,devicePixelRatio||1);try{if(RETRO.on){const fr0=document.getElementById('frame'),w0=fr0?fr0.clientWidth:innerWidth;DPR=Math.min(DPR,Math.max(1,RETRO.w*2/w0))}document.body.classList.toggle('retro',!!RETRO.on)}catch(e){}const fr=document.getElementById('frame');W=fr?fr.clientWidth:innerWidth;H=fr?fr.clientHeight:innerHeight;cv.style.width=W+'px';cv.style.height=H+'px';cv.width=W*DPR;cv.height=H*DPR;g.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',rs);rs();
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const ROCKS=[];seed=11;for(let i=0;i<40;i++)ROCKS.push([rnd(),rnd(),.4+rnd()*.8,rnd()]);
@@ -869,8 +871,10 @@ function rainbowFloor(b){const rows=12,cols=8,y0=346,y1=900,lx=y=>y<560?190-(190
  const t=b*Math.PI/2;[[-1,'rgba(255,120,220,.16)'],[1,'rgba(120,220,255,.16)']].forEach(([sd,col],i)=>{const ang=Math.sin(t+i*1.3)*.5,ox2=360+sd*300,oy2=60;g.save();g.translate(X3(ox2),Y3(oy2));g.rotate(ang-sd*.35);const gr=g.createLinearGradient(0,0,0,900*ST3.u);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.moveTo(-8*ST3.u,0);g.lineTo(8*ST3.u,0);g.lineTo(120*ST3.u,900*ST3.u);g.lineTo(-120*ST3.u,900*ST3.u);g.fill();g.restore()});
  g.restore()}
 // ネオン看板「リズまない地獄」：最高潮で上から降りてくる
-function neonSign(b,now){const u=ST3.u,ent=Math.min(1,(b-80)/1.2),e=ent<1?1-Math.pow(1-ent,3)*Math.cos(ent*9)*(1-ent):1,y=-260+(252+260)*e,sw=Math.sin(b*Math.PI)*.025,on=((b%1)+1)%1<.5,fl=.85+.15*Math.sin(now*.05)*Math.sin(now*.031);
- const cx=X3(360),cy=Y3(y),w=440*u,h=96*u;g.save();g.translate(cx,cy-h*1.6);g.rotate(sw);g.translate(0,h*1.6);
+function neonSign(b,now){const u=ST3.u,ent=Math.min(1,(b-80)/1.2),e=ent<1?1-Math.pow(1-ent,3)*Math.cos(ent*9)*(1-ent):1,sw=Math.sin(b*Math.PI)*.025,on=((b%1)+1)%1<.5,fl=.85+.15*Math.sin(now*.05)*Math.sin(now*.031);
+ const w=440*u,h=96*u;let hb=Math.round(H*.13);try{const gw=$('gwrap'),fr=$('frame');if(gw&&!gw.hidden)hb=gw.getBoundingClientRect().bottom-(fr?fr.getBoundingClientRect().top:0)}catch(err){}
+ /* 看板は魂ゲージの下〜閻魔の顔の上（冠までは重なってよい）のすき間に収める（入らない時は縮める）。画面の形が変わっても閻魔に重ならない */
+ const room=Y3(K3L.head[1]+62)-hb-10,sf=Math.max(.6,Math.min(1,room/(h+10*u),(W-16)/w)),ty=hb+6+(h/2+5*u)*sf,cx=X3(360),cy=-h+(ty+h)*e;g.save();g.translate(cx,cy-h*1.6*sf);g.rotate(sw);g.translate(0,h*1.6*sf);g.scale(sf,sf);
  g.strokeStyle='#2a1a1a';g.lineWidth=3*u;g.beginPath();g.moveTo(-w*.38,-h/2);g.lineTo(-w*.3,-h*1.6-300*u);g.moveTo(w*.38,-h/2);g.lineTo(w*.3,-h*1.6-300*u);g.stroke();
  g.fillStyle='rgba(20,6,18,.92)';g.strokeStyle='#5a2040';g.lineWidth=5*u;g.beginPath();g.roundRect(-w/2,-h/2,w,h,16*u);g.fill();g.stroke();
  const glow=(txt,font,col,x0,a)=>{g.font=font;g.textAlign='left';g.textBaseline='middle';g.shadowColor=col;g.globalAlpha=a;g.shadowBlur=22*u;g.fillStyle=col;g.fillText(txt,x0,0);g.shadowBlur=6*u;g.fillStyle='#fff';g.globalAlpha=a*.85;g.fillText(txt,x0,0);g.globalAlpha=1;g.shadowBlur=0};
@@ -961,10 +965,11 @@ function schedule3(s,tt){const st=beat/4,bar=s>>4,e=s&15,q=e%4===0;
  if(L==='build'){const b2=bar-14;if(b2===0?e%4===0:e%2===0||e>=8)m3rsnare(tt,.5+e*.03);if(q)m3rkick(tt);if(e%2===0)m3pc(tt,S3N(S3ROOT[2+b2],m)/2,st*1.8,true,.45+b2*.1,(e%4?.6:-.6));if(b2===0&&e===0){riser(tt,beat*8);kane(tt)}if(b2===1&&e===12)playAt('oni_ha_b',Math.max(ac.currentTime,tt-.025),1)}
  else{
   // ドラム：盛り上がるほど細かく
-  if(e===0||e===6||e===8||(lvl>=4&&(e===10||e===14))||(lvl>=5&&e%2===0))m3rkick(tt,e===0?1:.8);
-  if(e===4||e===12)m3rsnare(tt);if(lvl>=5&&e===15)m3rsnare(tt,.4);
+  if(e===0||e===6||e===8||(lvl>=4&&(e===3||e===10||e===11||e===14))||(lvl>=5&&e%2===0))m3rkick(tt,e===0?1.1:lvl>=4?.9:.8);
+  if(e===4||e===12){m3rsnare(tt,lvl>=4?1.15:1);if(lvl>=4)noise(tt,.09,.32,bK,'bandpass',1500,.9)}if(lvl>=4&&(e===7||e===13))m3rsnare(tt,.22);if(lvl>=5&&e===15)m3rsnare(tt,.4);
+  if(lvl>=4&&sb===3&&e>=12){m3rsnare(tt,.42+(e-12)*.2);taiko(tt,.5+(e-12)*.12)}if(lvl>=4&&e%2===1)hat(tt,.04);
   if(lvl>=4){if(e%2===0)m3ride(tt);if(e%4===2)hat(tt,.08,true)}else if(e%2===0)hat(tt,e%4===2?.1:.06);
-  if(e===0&&(bar%4===0||lvl>=5))crash(tt);if(q)taiko(tt,lvl>=4?.7:.5);if(e===0&&bar%4===0)kane(tt);
+  if(e===0&&(bar%4===0||lvl>=4))crash(tt);if(q)taiko(tt,lvl>=4?.7:.5);if(e===0&&bar%4===0)kane(tt);
   // ベースとギター
   if(lvl>=5?true:e%2===0)m3gbass(tt,rf*((e===6||e===14)?2:1),st*(lvl>=5?.95:1.8),lvl>=4?.7:.6);
   if(e===0){m3pc(tt,rf,beat*(lvl>=4?.9:1.8),false,.5,-.65);m3pc(tt+.008,rf,beat*(lvl>=4?.9:1.8),false,.5,.65)}
@@ -972,8 +977,8 @@ function schedule3(s,tt){const st=beat/4,bar=s>>4,e=s&15,q=e%4===0;
   if(lvl>=4&&e===8){m3pc(tt,rf*(sb===3?1.335:1.189),beat*.9,false,.45,-.65);m3pc(tt+.008,rf*(sb===3?1.335:1.189),beat*.9,false,.45,.65)}
   // 箏・笛・ギターソロ
   if(L!=='solo'&&lvl<=4&&e%2===0)m3koto(tt,S3deg(S3KOTO[sb][e]+5,m),.13,(e%4?.4:-.4));
-  if(L==='solo'){const ph=S3SOLO[bar-20];ph.forEach(([p2,n,l,bd])=>{if(e===p2)m3lead(tt,st*l*.98,S3pen(n,m),bd,.3)})}
-  else if(sb===3){S3FL.forEach(([p2,d,l])=>{if(e===p2)(lvl>=4?m3lead(tt,st*l*.95,S3deg(d+5,m),p2===0?2:0,.24):m3shaku(tt,st*l*.95,S3deg(d+5,m),.16))})}
+  if(L==='solo'){const ph=S3SOLO[bar-20];ph.forEach(([p2,n,l,bd])=>{if(e===p2)m3lead(tt,st*l*.98,S3pen(n,m),bd,.19)})}
+  else if(sb===3){S3FL.forEach(([p2,d,l])=>{if(e===p2)(lvl>=4?m3lead(tt,st*l*.95,S3deg(d+5,m),p2===0?2:0,.18):m3shaku(tt,st*l*.95,S3deg(d+5,m),.16))})}
   if(lvl>=4&&sb===3&&(e===10||e===12))clapS(tt);if(lvl>=4&&sb===3&&e===8)playAt(p%2?'oni_soiya_b':'oni_soiya_a',Math.max(ac.currentTime,tt-.085),.8)}
  // 掛け合い：0拍目に閻魔の質問、1〜3拍目におばけの「はい」、4拍目はあなた、5・6・7拍目にハンコ
  {const qk=p<=12?'q'+p:'e9';if(pb===0)enmaSay(qk,sub,tt,st,K);if(pb===7&&sub>=2){const nk=p+1<=12?'q'+(p+1):'e9';enmaSay(nk,sub-4,tt,st,p+1>=8?Math.pow(2,1/12):K)}}
