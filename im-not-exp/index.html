@@ -1938,7 +1938,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 /* ---------- 大きさ（遊ぶ所は画面の上2/3に収める） ---------- */
 function fit(){
   const touch=matchMedia('(pointer:coarse)').matches;const vw=innerWidth,vh=innerHeight;
-  const availH=touch?vh*0.66-4:vh-170;/* 画面の実際の点（デバイスピクセル）で整数倍にする：iPhone(3倍)なら 1.67倍・2倍・2.33倍…と細かく選べ、ドットはにじまない */const dpr=Math.max(1,Math.round(devicePixelRatio||1));let s=Math.floor(Math.min((vw-8)/W,availH/H)*dpr)/dpr;s=Math.max(1,s);
+  /* スマホ：SNSで下が隠れても見えるよう、端末の画面（screen）の上2/3に収める。Xのように、隠れる部分がページの外にあるブラウザでは、ページの高さいっぱいまで使える */const st=parseFloat(getComputedStyle($('app')).paddingTop)||0,sh=Math.max(vh,(screen&&screen.height)||vh);const availH=touch?Math.min(vh-st-8,sh*0.66-st):vh-170;/* 画面の実際の点（デバイスピクセル）で整数倍にする：iPhone(3倍)なら 1.67倍・2倍・2.33倍…と細かく選べ、ドットはにじまない */const dpr=Math.max(1,Math.round(devicePixelRatio||1));let s=Math.floor(Math.min((vw-8)/W,availH/H)*dpr)/dpr;/* 3倍の細かい画面のスマホは、横幅いっぱいまで広げる（ドット1つの大きさの差は画面の点1つ分＝ほぼ見えない） */if(touch&&dpr>=3)s=Math.max(s,Math.floor(Math.min((vw-4)/W,availH/H)*100)/100);s=Math.max(1,s);
   cv.style.width=W*s+'px';cv.style.height=H*s+'px';$('stageWrap').style.width=W*s+'px';document.body.classList.toggle('nhud',W*s<340);
 }
 addEventListener('resize',fit);
