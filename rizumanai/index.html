@@ -72,10 +72,10 @@ body{font:500 16px/1.7 "Zen Maru Gothic",sans-serif;background:#0d0807}
 @keyframes shoutIn{from{transform:rotate(-2deg) scale(1.6);opacity:0}to{transform:rotate(-2deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#shout>div{animation:none}#shout .tg{animation:none;transform:rotate(12deg)}}
 #title{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 0;pointer-events:none;container-type:size}
-#title h1{-webkit-text-stroke:13px var(--sumi);paint-order:stroke fill;margin:0;white-space:nowrap;font:min(62px,calc((100cqw - 36px)/8.2))/1.15 "Darumadrop One","Zen Maru Gothic",sans-serif;letter-spacing:-.01em;color:var(--washi)}
+#title h1{text-shadow:0.100em 0.000em 0 var(--sumi),0.097em 0.026em 0 var(--sumi),0.087em 0.050em 0 var(--sumi),0.071em 0.071em 0 var(--sumi),0.050em 0.087em 0 var(--sumi),0.026em 0.097em 0 var(--sumi),0.000em 0.100em 0 var(--sumi),-0.026em 0.097em 0 var(--sumi),-0.050em 0.087em 0 var(--sumi),-0.071em 0.071em 0 var(--sumi),-0.087em 0.050em 0 var(--sumi),-0.097em 0.026em 0 var(--sumi),-0.100em 0.000em 0 var(--sumi),-0.097em -0.026em 0 var(--sumi),-0.087em -0.050em 0 var(--sumi),-0.071em -0.071em 0 var(--sumi),-0.050em -0.087em 0 var(--sumi),-0.026em -0.097em 0 var(--sumi),-0.000em -0.100em 0 var(--sumi),0.026em -0.097em 0 var(--sumi),0.050em -0.087em 0 var(--sumi),0.071em -0.071em 0 var(--sumi),0.087em -0.050em 0 var(--sumi),0.097em -0.026em 0 var(--sumi),0.050em 0.000em 0 var(--sumi),0.043em 0.025em 0 var(--sumi),0.025em 0.043em 0 var(--sumi),0.000em 0.050em 0 var(--sumi),-0.025em 0.043em 0 var(--sumi),-0.043em 0.025em 0 var(--sumi),-0.050em 0.000em 0 var(--sumi),-0.043em -0.025em 0 var(--sumi),-0.025em -0.043em 0 var(--sumi),-0.000em -0.050em 0 var(--sumi),0.025em -0.043em 0 var(--sumi),0.043em -0.025em 0 var(--sumi);margin:0;white-space:nowrap;font:min(62px,calc((100cqw - 36px)/8.2))/1.15 "Darumadrop One","Zen Maru Gothic",sans-serif;letter-spacing:-.01em;color:var(--washi)}
 html[lang=en] #title h1{font-size:min(50px,calc((100cqw - 36px)/11.2))}
 #title h1 span{display:inline;font-family:"Reggae One","Zen Maru Gothic",sans-serif;letter-spacing:-.03em;color:var(--shu);font-size:1.25em}
-#title h1 span.ly{font-family:"Darumadrop One","Zen Maru Gothic",sans-serif;color:#ffd21f;letter-spacing:-.01em}
+#title h1 span.ly{font-family:"Darumadrop One","Zen Maru Gothic",sans-serif;color:#ffd21f;letter-spacing:-.01em;font-size:1.58em;line-height:.8;position:relative;top:.05em}
 #title h1 span.lb{font-family:inherit;font-size:1em;letter-spacing:inherit;color:#3d8bff}
 #stsel{position:absolute;left:12px;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:auto}
 #stsel .sb{font:15px/1.25 "Reggae One","Zen Maru Gothic",sans-serif;color:var(--washi);background:rgba(26,18,16,.82);border:2px solid var(--washi);border-radius:10px;padding:8px 4px 9px;min-height:62px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -194,7 +194,7 @@ body.retro #cv{image-rendering:pixelated}
 const VER='v0.18';
 const BPM=120, BARS=28, COUNTIN=2;
 const T={
- sub:['リズムに乗ったら負け。','Catch the beat, and you lose.'],
+ sub:['リズムにノったら負け。','Catch the beat, and you lose.'],
  start:['タップで はじめる','TAP TO START'],
  tap:['タップ','TAP'],
  tapK:['で積む','to stack'],
@@ -1280,7 +1280,7 @@ function makeCard(r,o={bg:1,rank:1,seal:1}){const c=document.createElement('canv
   const vg=x.createRadialGradient(540,640,200,540,640,900);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,1080,1350);
   x.textBaseline='alphabetic';x.textAlign='center';
   x.fillStyle='#efe4cf';let tf=ja?104:80;x.font='400 '+tf+'px '+DG;const TT=ja?'リズまない地獄':"Don't Groove in Hell";
-  if(ja){const P=[['リズ',z=>'400 '+Math.round(z*1.2)+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#ffd21f'],['まない',z=>'400 '+z+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#3d8bff'],['地獄',z=>'400 '+Math.round(z*1.2)+'px "Reggae One","Zen Maru Gothic",sans-serif','#e0503a']],wd=()=>P.map(([s2,fn])=>{x.font=fn(tf);return x.measureText(s2).width});let ws=wd();while(ws[0]+ws[1]+ws[2]>920&&tf>50){tf-=4;ws=wd()}let xx=540-(ws[0]+ws[1]+ws[2])/2;x.save();x.textAlign='left';x.lineJoin='round';x.strokeStyle='#1a0a08';x.lineWidth=14;P.forEach(([s2,fn,c],i)=>{x.font=fn(tf);x.strokeText(s2,xx,196);x.fillStyle=c;x.fillText(s2,xx,196);xx+=ws[i]});x.restore()}
+  if(ja){const P=[['リズ',z=>'400 '+Math.round(z*1.52)+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#ffd21f'],['まない',z=>'400 '+z+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#3d8bff'],['地獄',z=>'400 '+Math.round(z*1.2)+'px "Reggae One","Zen Maru Gothic",sans-serif','#e0503a']],wd=()=>P.map(([s2,fn])=>{x.font=fn(tf);return x.measureText(s2).width});let ws=wd();while(ws[0]+ws[1]+ws[2]>920&&tf>50){tf-=4;ws=wd()}let xx=540-(ws[0]+ws[1]+ws[2])/2;x.save();x.textAlign='left';x.lineJoin='round';x.strokeStyle='#1a0a08';x.lineWidth=14;P.forEach(([s2,fn,c],i)=>{x.font=fn(tf);x.strokeText(s2,xx,196);x.fillStyle=c;x.fillText(s2,xx,196);xx+=ws[i]});x.restore()}
   else{while(x.measureText(TT).width>920&&tf>50){tf-=4;x.font='400 '+tf+'px '+DG}x.fillText(TT,540,196)}
   const U=t('cTimes'),bk=r.sb||[r.sins,0,0];x.font='700 54px '+MG;x.fillStyle='#efe4cf';x.font='700 38px '+MG;x.fillStyle='#d9a441';x.fillText(t('st'+STG),540,262);x.font='700 54px '+MG;x.fillStyle='#efe4cf';x.fillText(t('cNo')+' '+r.stones+U+'　'+t('cYes')+' '+r.sins+U,540,328);
   if(r.sins>0){const parts=[[t('cOn'),bk[0]],[t('cOff'),bk[1]]];if(bk[2])parts.push([t('cReg'),bk[2]]);x.font='700 40px '+MG;x.fillStyle='#d9c6a8';x.fillText('（'+parts.map(([a,b])=>a+' '+b+U).join('・')+'）',540,382)}
