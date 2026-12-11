@@ -1,8 +1,6 @@
 <meta charset="utf-8">
 <title>リズまない地獄</title>
-<meta name="claude:search" content="地獄に落ちた「あなた」が賽の河原で石を積むリズムゲームの試作。ノリノリで太鼓を叩く鬼の拍に合わせて押すと「楽しんだな」と咎められ、石の塔を蹴り崩される。拍からズラして押し、25個積めばクリア。リズム天国の逆をいく、リズムに乗ったら負けのバカゲー。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reggae+One&family=DotGothic16&family=Darumadrop+One&family=Potta+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -445,7 +443,7 @@ setInterval(schedule,25);
 function songBeat(){return ac?(ac.currentTime-lat()-t0)/beat:0}
 
 function startGame(){initAudio();restoreMusic();ui('ok');beat=60/(STG===2?132:STG===3?112:120);if(STG===3)EX3=new Set();if(STG===2)buildTEV();mode='play';stones=0;tBase=0;DEB=[];sins=0;sinB=[0,0,0];tapLog=[];lastTaps=[];lastHeal=-9;mashT=[];DBG.list=[];setTimeout(dbgShow,0);lock=0;fired={};parts=[];mood='happy';result=null;
- t0=ac.currentTime+.35;nextStep=0;{const m=/at(\d+)/.exec(location.hash);if(m){const k=Math.min(+m[1],BARS*4-4);t0-=k*beat;nextStep=k*4}}songEnd=t0+TOTAL*beat/4+.2;gauge=1;if(STG===2)startBed(Math.max(ac.currentTime,t0-.3));else stopBed();S.plays++;save();
+ t0=ac.currentTime+.35;nextStep=0;{const m=null;if(m){const k=Math.min(+m[1],BARS*4-4);t0-=k*beat;nextStep=k*4}}songEnd=t0+TOTAL*beat/4+.2;gauge=1;if(STG===2)startBed(Math.max(ac.currentTime,t0-.3));else stopBed();S.plays++;save();
  $('title').hidden=true;$('start').hidden=true;$('tap').hidden=false;$('gwrap').hidden=false;$('bRec').style.display='none';$('ptitle').hidden=false;setIcons();hud()}
 function hud(){$('cnt').textContent=t('stoneN')+' '+stones}
 function say(k,ms=2200){const b=$('bubble');b.textContent=t(k);b.hidden=false;b.dataset.until=performance.now()+ms}
@@ -1309,7 +1307,6 @@ function showSet(){ui('open');const pl=mode==='play';if(pl)pause(true);
  (pl?'':'<button class="lk calbtn" data-a="cal"><span>'+esc(t('calN'))+'<em class="rec">'+esc(t('calRec'))+'</em></span><span>›</span></button>')+
  '<div class="sec">'+esc(t('secSnd'))+'</div>'+[['vAll','all'],['vBgm','bgm'],['vSfx','sfx'],['vUi','ui']].map(([k,key])=>'<div class="row"><div><div class="nm">'+esc(t(k))+'</div><div class="ds">'+esc(t(k+'D'))+'</div></div><div class="sl"><input type="range" id="sl_'+key+'" min="0" max="1" step=".05" value="'+S.v[key]+'"><b id="sv_'+key+'">'+pct(S.v[key])+'</b></div></div>').join('')+
  '<div class="sec">'+esc(t('secScr'))+'</div><div class="row"><div><div class="nm">'+esc(t('calmN'))+'</div><div class="ds">'+esc(t('calmD'))+'</div></div><button class="sw'+(S.calm?' sel':'')+'" data-a="calm" aria-label="toggle"></button></div>'+
- '<div class="row"><div><div class="nm">'+esc(t('dbgN'))+'</div><div class="ds">'+esc(t('dbgD'))+'</div></div><button class="sw'+(S.dbg?' sel':'')+'" data-a="dbg" aria-label="toggle"></button></div>'+
  '<div class="sec">'+esc(t('secEtc'))+'</div><div class="row"><div class="nm">'+esc(t('langN'))+'</div><div class="seg"><button data-a="ja" class="'+(S.lang==='ja'?'sel':'')+'">日本語</button><button data-a="en" class="'+(S.lang==='en'?'sel':'')+'">English</button></div></div>'+
  '<button class="lk" data-a="how"><span>'+esc(t('howN'))+'</span><span>›</span></button>'+
  (pl?'':'<div class="danger"><button class="lk" data-a="reset" style="padding:0"><span>'+esc(t('resetN'))+'</span><span>›</span></button><div class="ds" style="font-size:12px;color:var(--ash)">'+esc(t('resetD'))+'</div><div id="rq"></div></div>')+
@@ -1367,7 +1364,7 @@ function drawNoru(now){const sb=(ac.currentTime-lat()-S.off/1000-t0)/beat,lim=CO
 /* 判定の見える化（テスト用）：押した位置を「1拍の物差し」に点で残し、結果・前回からの間隔・端末の音の遅れを出す */
 const DBG={list:[],win:.03,offW:0};
 const DBGL={ok:['セーフ','safe','#7fd36b'],on:['表拍でバレ','on-beat','#ff4a2e'],off:['裏拍でバレ','off-beat','#ff9a2e'],reg:['ズル拍でバレ','steady','#d98cff'],mash:['連打でバレ','mash','#ff5fa2']};
-function dbgShow(){const el=$('dbg');if(!el)return;el.hidden=!(S.dbg&&mode==='play');if(!el.hidden)dbgDraw()}
+function dbgShow(){S.dbg=false;const el=$('dbg');if(!el)return;el.hidden=!(S.dbg&&mode==='play');if(!el.hidden)dbgDraw()}
 function dbgAdd(sb,res,iv,mc,win,offW){if(!S.dbg)return;const fb=((sb%1)+1)%1;DBG.list.push({fb,res,ms:Math.round((fb>.5?fb-1:fb)*beat*1000),iv,mc});if(DBG.list.length>8)DBG.list.shift();if(win!==undefined){DBG.win=win;DBG.offW=offW}dbgDraw()}
 function dbgDraw(){const el=$('dbg');if(!el||el.hidden)return;const L=DBG.list,last=L[L.length-1],ja=S.lang==='ja',bt=beat*1000;
  const pct=ms=>(50+ms/bt*100).toFixed(1)+'%',wz=DBG.win*1000,oz=DBG.offW*1000;
