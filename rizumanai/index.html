@@ -1339,7 +1339,7 @@ setInterval(titleTick,25);
 /* ステージ開始の「リズムにノるな！」：押せるようになる瞬間まで画面中央に大きく（キャンバスに描くのでDS加工もかかる） */
 function drawNoru(now){const sb=(ac.currentTime-lat()-S.off/1000-t0)/beat,lim=COUNTIN*4-.3;if(sb>=lim)return;const ph=((sb%1)+1)%1;
  const [a,b]=t('noru').split('|'),ja=S.lang==='ja',fs=Math.round(Math.min(W*(ja?.15:.16),72)),pop=Math.min(1,Math.max(0,(sb+.75)/.35)),sc=pop<1?.6+.4*(1-Math.pow(1-pop,3))+.12*Math.sin(pop*Math.PI):1,pulse=1+.04*Math.exp(-ph*6),cy=H*.52;
- g.save();g.translate(W/2,cy);g.scale(sc*pulse,sc*pulse);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ g.fillStyle='rgba(10,5,4,'+(.38*pop)+')';g.fillRect(0,0,W,H);g.save();g.translate(W/2,cy);g.scale(sc*pulse,sc*pulse);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
  const font=z=>'400 '+z+'px '+(ja?'"Reggae One","Zen Maru Gothic",sans-serif':'"Reggae One","Potta One",sans-serif');
  [[a,-fs*.62,fs*.78,'#fff2d6'],[b,fs*.42,fs*1.12,'#ff4a2e']].forEach(([tx,y,z,c])=>{g.font=font(z);g.lineWidth=Math.round(z*.2);g.strokeStyle='#1a1210';g.strokeText(tx,0,y);g.fillStyle=c;g.fillText(tx,0,y)});
  g.restore()}
