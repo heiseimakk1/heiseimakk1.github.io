@@ -238,7 +238,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 {
 const COLS=11,ROWS=13,T=16,OY=5,W=176,H=OY+ROWS*T;
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+const GAME_URL='https://heiseimakk1.github.io/im-not-exp/';const cv=$('cv'),ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
 
 /* ---------- ことば ---------- */
 const L={
@@ -1886,7 +1886,7 @@ function openShare(){
   {const st=tx('stats')(stats.parties,stats.knocks);let fz=16;g.font=fz+'px DotGothic16, monospace';while(fz>10&&g.measureText(st).width>340){fz--;g.font=fz+'px DotGothic16, monospace'}g.fillText(st,180,430)}
   g.fillStyle='#f5c542';g.fillText(lang==='ja'?'#スライムは経験値になりたくない':'#ImNotEXP',180,560);
   const url=c.toDataURL('image/png');$('shareImg').src=url;$('shSave').href=url;
-  $('shPost').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx('shareText')(T1,X1,stats.knocks));
+  /* 投稿文の最後にゲームの住所（GitHub版）。どこで遊んでいても公開版の住所を付ける */$('shPost').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(tx('shareText')(T1,X1,stats.knocks))+'&url='+encodeURIComponent(GAME_URL);
   $('sharer').hidden=false;ui('open');
 }
 $('shX').onclick=()=>{$('sharer').hidden=true;ui('close')};
