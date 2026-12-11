@@ -84,7 +84,7 @@ html[lang=en] #title h1{font-size:min(50px,calc((100cqw - 36px)/11.2))}
 #stsel .sb.no{animation:brr .36s linear}
 @keyframes brr{0%,100%{transform:translateX(0)}12%{transform:translateX(-6px) rotate(-2deg)}25%{transform:translateX(6px) rotate(2deg)}37%{transform:translateX(-5px)}50%{transform:translateX(5px)}62%{transform:translateX(-3px)}75%{transform:translateX(3px)}87%{transform:translateX(-1px)}}
 #title p{-webkit-text-stroke:6px var(--sumi);paint-order:stroke fill;color:var(--washi)!important;margin:6px 0 0;font:900 18px/1.5 "Zen Maru Gothic",sans-serif;letter-spacing:.06em}
-#start{margin-top:14px;text-align:center;font:20px/1.3 "Reggae One","Zen Maru Gothic",sans-serif;color:#ffe9b8;-webkit-text-stroke:6px var(--sumi);paint-order:stroke fill;pointer-events:none;animation:blink 1.4s ease-in-out infinite}
+#start{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);margin:0;text-align:center;font:20px/1.3 "Reggae One","Zen Maru Gothic",sans-serif;color:#ffe9b8;-webkit-text-stroke:6px var(--sumi);paint-order:stroke fill;pointer-events:none;animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.5}}
 .sheet{position:fixed;inset:0;z-index:10;background:rgba(26,18,16,.97);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 56px) max(16px,env(safe-area-inset-left,0px));touch-action:pan-y}
 .sheet .in{max-width:520px;margin:0 auto}
@@ -155,6 +155,12 @@ body.dotui #bubble,body.dotui #shout b,body.dotui #shout small{font-family:"DotG
 .calpad.hit{animation:calhit .18s ease-out}
 @keyframes calhit{from{transform:scale(.92)}to{transform:scale(1)}}
 .cald{display:flex;justify-content:center;gap:6px;margin:16px 0 4px}.cald i{width:12px;height:12px;border-radius:50%;background:rgba(239,228,207,.2)}.cald i.on{background:var(--kin)}
+.tg{display:flex;align-items:center;gap:8px;margin:6px 0 4px}.tg svg{width:22px;height:22px;flex:none}.tgb{flex:1;height:14px;border:2px solid var(--washi);background:var(--sumi);position:relative;overflow:hidden}.tgf{position:absolute;left:0;top:0;bottom:0;background:#4aa8ff;width:100%;animation:tgdrain 4.5s linear infinite}
+@keyframes tgdrain{0%{width:100%}70%{width:6%;background:#4aa8ff}85%{width:0;background:#d8402a}100%{width:0;background:#d8402a}}
+.tgc{margin:6px 0 16px;font:700 15px/1.6 "Zen Maru Gothic",sans-serif;word-break:auto-phrase}.tgc b{color:var(--shu)}
+@media(prefers-reduced-motion:reduce){.tgf{animation:none;width:40%}}
+.tut h2{word-break:keep-all;overflow-wrap:anywhere;padding-right:52px}
+@media (max-height:740px){.tut h2{font-size:22px;line-height:1.3}.tut ol{margin:10px 0 4px}.tut li{font-size:14px;line-height:1.55;margin:0 0 8px}.tgc{font-size:14px;margin:4px 0 10px}.tut .big{padding:9px 6px}}
 </style>
 
 <div id="frame">
@@ -184,11 +190,15 @@ const T={
  tapK:['で積む','to stack'],
  tapK2:['で跳ねる','to hop'],
  ptS:['絶対にリズムに乗ってはいけない。','Whatever you do, don\'t groove.'],
- tutT:['賽の河原の掟','Rules of the Riverbank'],
- tut1:['タップで石を積め。上の<b>魂</b>は減り続け、積むと回復する。<b>曲の最後まで</b>魂を残せば合格。','Tap to pile stones. Your <b>soul</b> keeps draining and refills when you stack. Keep it alive <b>to the end of the song</b> to pass.'],
+ tutT:['リズまない地獄のオキテ','The Rules of Don\'t Groove in Hell'],
+ tut1:['タップで<b>石を積む・跳ねる・答える</b>。上の<b>魂ゲージ</b>は減り続け、タップすると回復する。<b>曲の最後まで</b>魂を残せば合格。','Tap to <b>stack, hop or answer</b>. Your <b>soul gauge</b> keeps draining and refills when you tap. Keep it alive <b>to the end of the song</b> to pass.'],
  stoneN:['石','Stones'],
- tut2:['鬼の太鼓「ドン」に合わせて押すと、<b>楽しんだ</b>とバレる。拍からズラして押せ。','Press on the drum beat and the demon knows you <b>enjoyed</b> it. Press off the beat.'],
- tut3:['同じ間隔で押し続けるのもバレる。バレると<b>魂がごっそり減る</b>。','Keeping your own steady rhythm counts too. Get caught and your <b>soul drains hard</b>.'],
+ tut2:['太鼓の「ドン」（<b>表拍</b>）に合わせて押すと、<b>楽しんだ</b>とバレる。','Tap on the drum hit (<b>on-beat</b>) and they know you <b>enjoyed</b> it.'],
+ tut4:['ドンとドンのまん中（<b>裏拍</b>）もバレる。<br>其の一は途中から、其の二・其の三は最初から。','Tapping right between hits (<b>off-beat</b>) counts too. From mid-song in Stage I, from the start in II and III.'],
+ tut5:['同じ間隔で押し続けるのは、自分でリズムを刻む<b>ズル拍</b>。<b>連打</b>も落ち着きがないとバレる。','Tapping at a steady interval is a <b>sneaky groove</b>. <b>Button mashing</b> gets you caught too.'],
+ tut3:['バレると<b>魂がごっそり減る</b>。黙っていても減るので、拍から<b>ズラして</b>押し続けろ。','Get caught and your <b>soul drains hard</b>. Silence drains it too, so keep tapping <b>off the groove</b>.'],
+ tutG:['↑ゲージが<b>0</b>にならないように<b>リズムにノるな！</b>','↑Don\'t let it hit <b>0</b>. <b>Don\'t groove!</b>'],
+ noru:['リズムに|ノるな！','DON\'T|GROOVE!'],
  go:['はじめる','START'],
  l0:['いくぞォ！','Here we go!'],
  k0:['グツグツいくぞォ！','Let\'s get boiling!'],
@@ -295,7 +305,7 @@ const T={
  calmD:['オンにすると、咎められた時の赤い光と画面のゆれが出ません','Turns off the red flash and screen shake when caught'],
  secEtc:['データ・その他','Data & more'],
  langN:['言語 / Language','言語 / Language'],
- howN:['遊び方を見る','How to play'],
+ howN:['リズまない地獄のオキテ','The Rules'],
  resetN:['閻魔帳を燃やす','Burn the records'],
  resetD:['（記録をすべて消します。元に戻せません）','(Deletes all records. Cannot be undone.)'],
  resetQ:['本当に燃やしますか？','Really burn them?'],
@@ -1178,6 +1188,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const
  heatFx(sb,now,mode==='play'&&ac?Math.exp(-(sb-Math.floor(sb))*9):0);
  if(flash>0){g.fillStyle='rgba(216,64,42,'+flash*.35+')';g.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*2.5)}
  if(mode==='ending'&&ENMA)drawEnding(now);
+ if(mode==='play'&&ac)drawNoru(now);
  retroFx();
  const b=$('bubble');if(b.hidden)$('bubIcon').hidden=true;if(!b.hidden){if(now>+b.dataset.until||mode!=='play'){b.hidden=true;$('bubIcon').hidden=true}else{/* 赤鬼の頭の真上に置き、しっぽを頭へ向ける（ステージ2は太鼓の鬼の右に置く） */const ic=$('bubIcon');if(STG===3){ic.hidden=true;const sgn=sb>=80&&sb<104;b.classList.remove(sgn?'lt':'rt');b.classList.add(sgn?'rt':'lt');const l=sgn?Math.max(12,Math.min(X3(250)-b.offsetWidth,W-16-b.offsetWidth)):Math.max(16,Math.min(W-16-b.offsetWidth,X3(472)));b.style.left=l+'px';b.style.top=(sgn?Math.max(150,Y3(360)-b.offsetHeight/2):Math.max(108,Y3(262)-b.offsetHeight/2))+'px'}else if(STG===2){/* 赤鬼の顔を丸い枠で出し、吹き出しはその右から */ic.hidden=true;b.classList.remove('rt');b.classList.add('lt');const l=Math.max(16,Math.min(W-16-b.offsetWidth,X2(250)));b.style.left=l+'px';b.style.top=Math.max(108,Y2(285)-b.offsetHeight/2)+'px'}else{ic.hidden=true;b.classList.remove('rt','lt');const hx=STG===2?X2(158):ST.u?ST.ox+548*ST.u:W*.7,hy=STG===2?Y2(222):ST.u?ST.oy+770*ST.u:LYc.mid,bw=b.offsetWidth,l=Math.max(16,Math.min(W-16-bw,hx-bw/2));b.style.left=l+'px';b.style.top=Math.max(110,hy-14-b.offsetHeight)+'px';b.style.setProperty('--tx',Math.max(22,Math.min(bw-22,hx-l))+'px')}}}
 }
@@ -1190,7 +1201,7 @@ function setIcons(){$('icGear').style.display='';$('icPause').style.display='non
 function openSheet(kind,html,noX){sheetKind=kind;$('sheetIn').innerHTML=html;$('sheet').hidden=false;$('sheet').scrollTop=0;$('bX').style.display=noX?'none':''}
 function closeSheet(){$('sheet').hidden=true;$('sheet').classList.remove('resv');sheetKind=null}
 function startOrTut(){if(!NA.ready)return;initAudio();if(!S.tut)showTut(true);else startGame()}
-function showTut(thenPlay){ui('open');openSheet('tut','<div class="tut"><h2>'+esc(t('tutT'))+'</h2><ol><li>'+t('tut1')+'</li><li>'+t('tut2')+'</li><li>'+t('tut3')+'</li></ol><button class="big red btn" data-a="'+(thenPlay?'tutGo':'close')+'">'+esc(thenPlay?t('go'):t('back'))+'</button></div>')}
+function showTut(thenPlay){ui('open');const sv=(document.querySelector('#gwrap svg.soul')||{outerHTML:''}).outerHTML;openSheet('tut','<div class="tut"><h2>'+esc(t('tutT'))+'</h2><ol><li>'+t('tut1')+'</li><li>'+t('tut2')+'</li><li>'+t('tut4')+'</li><li>'+t('tut5')+'</li><li>'+t('tut3')+'</li></ol><div class="tg">'+sv+'<div class="tgb"><div class="tgf"></div></div></div><p class="tgc">'+t('tutG')+'</p><button class="big red btn" data-a="'+(thenPlay?'tutGo':'close')+'">'+esc(thenPlay?t('go'):t('back'))+'</button></div>')}
 function showRec(){ui('open');openSheet('rec','<h2>'+esc(t('recT'))+'</h2>'+[['rBest',S.best],['rClear',S.clears],['rPlay',S.plays],['rSin',S.sinsT]].map(([k,v])=>'<div class="stat"><span>'+esc(t(k))+'</span><span>'+v+'</span></div>').join('')+'<button class="big btn" data-a="close">'+esc(t('back'))+'</button>')}
 /* 結果カード（シェア用の画像）：かわいい舞台の絵を背景に「あなたのリズム感のなさ ◯点」 */
 /* 成功・失敗のハンコ（赤＝成功、青＝失敗）。二重の丸枠＋縦書き2文字、朱肉のかすれ入り */
@@ -1325,6 +1336,13 @@ function titleTick(){if(!ac||ac.state!=='running'||mode!=='title'||sheetKind==='
   if(bar===6&&e===8)voice(tt,st*14,tFreq(-12),'u',.07,bB,tFreq(-13));
   TB.next++}}
 setInterval(titleTick,25);
+/* ステージ開始の「リズムにノるな！」：押せるようになる瞬間まで画面中央に大きく（キャンバスに描くのでDS加工もかかる） */
+function drawNoru(now){const sb=(ac.currentTime-lat()-S.off/1000-t0)/beat,lim=COUNTIN*4-.3;if(sb>=lim)return;const ph=((sb%1)+1)%1;
+ const [a,b]=t('noru').split('|'),ja=S.lang==='ja',fs=Math.round(Math.min(W*(ja?.15:.16),72)),pop=Math.min(1,Math.max(0,(sb+.75)/.35)),sc=pop<1?.6+.4*(1-Math.pow(1-pop,3))+.12*Math.sin(pop*Math.PI):1,pulse=1+.04*Math.exp(-ph*6),cy=H*.52;
+ g.save();g.translate(W/2,cy);g.scale(sc*pulse,sc*pulse);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ const font=z=>'400 '+z+'px '+(ja?'"Reggae One","Zen Maru Gothic",sans-serif':'"Reggae One","Potta One",sans-serif');
+ [[a,-fs*.62,fs*.78,'#fff2d6'],[b,fs*.42,fs*1.12,'#ff4a2e']].forEach(([tx,y,z,c])=>{g.font=font(z);g.lineWidth=Math.round(z*.2);g.strokeStyle='#1a1210';g.strokeText(tx,0,y);g.fillStyle=c;g.fillText(tx,0,y)});
+ g.restore()}
 function pause(on){paused=on;if(!ac)return;if(on)ac.suspend();else ac.resume()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!paused)showSet()});
 
