@@ -72,9 +72,11 @@ body{font:500 16px/1.7 "Zen Maru Gothic",sans-serif;background:#0d0807}
 @keyframes shoutIn{from{transform:rotate(-2deg) scale(1.6);opacity:0}to{transform:rotate(-2deg) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){#shout>div{animation:none}#shout .tg{animation:none;transform:rotate(12deg)}}
 #title{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 64px) 16px 0;pointer-events:none;container-type:size}
-#title h1{-webkit-text-stroke:13px var(--sumi);paint-order:stroke fill;margin:0;white-space:nowrap;font:min(66px,calc((100cqw - 36px)/7.6))/1.15 "Darumadrop One","Zen Maru Gothic",sans-serif;letter-spacing:-.01em;color:var(--washi)}
+#title h1{-webkit-text-stroke:13px var(--sumi);paint-order:stroke fill;margin:0;white-space:nowrap;font:min(62px,calc((100cqw - 36px)/8.2))/1.15 "Darumadrop One","Zen Maru Gothic",sans-serif;letter-spacing:-.01em;color:var(--washi)}
 html[lang=en] #title h1{font-size:min(50px,calc((100cqw - 36px)/11.2))}
 #title h1 span{display:inline;font-family:"Reggae One","Zen Maru Gothic",sans-serif;letter-spacing:-.03em;color:var(--shu);font-size:1.25em}
+#title h1 span.ly{font-family:"Darumadrop One","Zen Maru Gothic",sans-serif;color:#ffd21f;letter-spacing:-.01em}
+#title h1 span.lb{font-family:inherit;font-size:1em;letter-spacing:inherit;color:#3d8bff}
 #stsel{position:absolute;left:12px;right:12px;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:auto}
 #stsel .sb{font:15px/1.25 "Reggae One","Zen Maru Gothic",sans-serif;color:var(--washi);background:rgba(26,18,16,.82);border:2px solid var(--washi);border-radius:10px;padding:8px 4px 9px;min-height:62px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;-webkit-user-select:none;user-select:none}
 #stsel .sb.sel{background:var(--shu);border-color:var(--washi)}
@@ -179,7 +181,7 @@ body.retro #cv{image-rendering:pixelated}
   <div class="icons"><button class="ic btn" id="bRec" aria-label="記録"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5"/></svg></button>  <button class="ic btn" id="bSet" aria-label="設定"><svg id="icGear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><svg id="icPause" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg></button></div>
 </div>
 
-<div id="title"><h1 id="tLogo">リズまない<span>地獄</span></h1><p id="tSub"></p><div id="start"></div><div id="stsel"><button class="sb btn" data-st="1"></button><button class="sb btn" data-st="2"></button><button class="sb btn" data-st="3"></button></div></div>
+<div id="title"><h1 id="tLogo"><span class="ly">リズ</span><span class="lb">まない</span><span>地獄</span></h1><p id="tSub"></p><div id="start"></div><div id="stsel"><button class="sb btn" data-st="1"></button><button class="sb btn" data-st="2"></button><button class="sb btn" data-st="3"></button></div></div>
 <div id="dbg" hidden></div><div id="gwrap" hidden><span id="cnt" hidden>0</span><svg class="soul" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22c-4.4 0-7-2.9-7-6.4 0-3.8 3.3-5.2 4.6-8.7.6 1.6 1.7 2.4 2.6 2.4-.4-2.2.6-5.3 3.3-7.3-.5 3.3 3.5 6.2 3.5 11.2 0 4.2-2.7 8.8-7 8.8z" fill="#4aa8ff" stroke="#1a1210" stroke-width="1.6"/><path d="M12 19.5c-2.3 0-3.6-1.5-3.6-3.3 0-1.9 1.4-2.8 2.2-4.3.4 1 1.2 1.6 2 1.6-.2-1.2.3-2.6 1.4-3.5.1 1.8 1.6 3.2 1.6 5.5 0 2.3-1.4 4-3.6 4z" fill="#bfe3ff"/><circle cx="10.4" cy="16" r="1" fill="#1a1210"/><circle cx="13.6" cy="16" r="1" fill="#1a1210"/></svg><span id="gl"></span><div id="gbar"><i id="gfill"></i></div><small id="gn"></small></div>
 <button id="tap" class="btn" hidden></button>
 <div id="bubble" hidden></div><div id="bubIcon" hidden></div>
@@ -863,12 +865,23 @@ function drawStage3(sb,now){
  // 前景の赤鬼（盛り上がりで下から入る）
  if(play&&b>=64){const ent=Math.max(0,Math.min(1,(b-64)/.83)),land=(1-ent)**3*365,sp=((beat%2)+2)%2,fi=sp<.2?'hit':sp<.54?'return':'ready';k3('F_red_foreground_'+fi,L.fg[0],L.fg[1]+land)}
  if(final)embers(now,10,peak?3:1);
+ if(peak)clubLights(b);
  if(play&&b>=80)neonSign(b,now);
  procession3(b,play,now);
 }
 // 踊る鬼：建物の床（奥の手すりより手前）に3列で並べる。閻魔と重なってよい
 const DANCE3=(()=>{const a=[];const rows=[[372,.62,[205,262,318,402,458,515]],[408,.74,[168,232,488,552]],[452,.86,[128,196,524,592]],[505,1,[92,628]]];let i=0;rows.forEach(([y,sc,xs])=>xs.forEach(x=>{a.push([x,y,sc,i%4,x>360,((i*37)%10)/10*.5]);i++}));return a})();
 // 虹色のダンスフロア（最高潮）：床の台形にマス目を敷き、拍ごとに色が流れる
+/* クラブのライト：一番の盛り上がり（ピーク）で、色付きの光の筋が8分ごとにパッパッと切り替わる。重なった所は加算で明るく光る */
+const CLUBC=['255,40,220','30,230,255','90,255,80','255,235,60','70,110,255','190,80,255'];
+function clubLights(b){const u=ST3.u,st=Math.floor(b*2),ph=((b*2)%1+1)%1,fade=Math.pow(1-ph,1.6)*.55+.45,k=S.calm?.45:1,src=[60,200,360,520,660],topY=Y3(-30);
+ g.save();g.globalCompositeOperation='lighter';
+ for(let i=0;i<5;i++){const h=(st*7+i*13)%11;if(h<3)continue;const c=CLUBC[(st*3+i*5)%CLUBC.length],sx=X3(src[i]),ang=Math.sin(st*1.7+i*2.3)*.55,len=Y3(900)-topY,tx=sx+Math.tan(ang)*len,w=85*u,a=(.62*fade)*k;
+  const gr=g.createLinearGradient(sx,topY,tx,topY+len);gr.addColorStop(0,'rgba('+c+','+a+')');gr.addColorStop(.75,'rgba('+c+','+(a*.6)+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;
+  g.beginPath();g.moveTo(sx-6*u,topY);g.lineTo(sx+6*u,topY);g.lineTo(tx+w,topY+len);g.lineTo(tx-w,topY+len);g.closePath();g.fill();
+  const fy=Y3(720),fx=sx+Math.tan(ang)*(fy-topY),rg=g.createRadialGradient(fx,fy,0,fx,fy,95*u);rg.addColorStop(0,'rgba('+c+','+Math.min(1,a*1.4)+')');rg.addColorStop(1,'rgba('+c+',0)');g.fillStyle=rg;g.beginPath();g.ellipse(fx,fy,95*u,38*u,0,0,7);g.fill()}
+ if(ph<.18){g.fillStyle='rgba('+CLUBC[st%CLUBC.length]+','+(.08*(1-ph/.18)*k)+')';g.fillRect(0,0,W,H)}
+ g.restore()}
 function rainbowFloor(b){const rows=12,cols=8,y0=346,y1=900,lx=y=>y<560?190-(190+40)*(y-346)/(560-346):-40,rx=y=>720-lx(y),bi=Math.floor(b),pulse=Math.exp(-((b%1+1)%1)*4);
  g.save();g.globalCompositeOperation='lighter';
  for(let r=0;r<rows;r++){const t0=r/rows,t1=(r+1)/rows,ya=y0+(y1-y0)*t0*t0,yb=y0+(y1-y0)*t1*t1;for(let c=0;c<cols;c++){const xa0=lx(ya)+(rx(ya)-lx(ya))*c/cols,xa1=lx(ya)+(rx(ya)-lx(ya))*(c+1)/cols,xb0=lx(yb)+(rx(yb)-lx(yb))*c/cols,xb1=lx(yb)+(rx(yb)-lx(yb))*(c+1)/cols;
@@ -1214,7 +1227,7 @@ requestAnimationFrame(frame);
 
 /* ---------- 画面 ---------- */
 function setStg(n){STG=n;txt();document.querySelectorAll('#stsel .sb').forEach(b=>b.classList.toggle('sel',+b.dataset.st===n));if(n===2){loadK2();if(!K2.ready)$('start').style.visibility='hidden'}else if(n===3){loadK3();if(!K3.ready)$('start').style.visibility='hidden';else $('start').style.visibility=''}else if(NA.ready)$('start').style.visibility=''}
-function txt(){document.querySelectorAll('#stsel .sb').forEach(b=>{const v=t('st'+b.dataset.st),m=S.lang==='ja'?v.split('　'):v.split(/\.\s/);b.innerHTML='<small>'+esc(m[0])+'</small>'+esc(m[1]||'')});$('gl').textContent=t('gauge');$('gn').textContent=t('gNote');document.documentElement.lang=S.lang;$('tLogo').innerHTML=S.lang==='ja'?'リズまない<span>地獄</span>':'Don\'t Groove <span>in Hell</span>';$('tSub').textContent=t('sub');$('start').textContent=t('start');$('tap').innerHTML=esc(t('tap'))+'<small>'+esc(t(STG===2?'tapK2':STG===3?'tapK3':'tapK'))+'</small>';$('ptT').innerHTML=S.lang==='ja'?'リズまない<span>地獄</span>':'Don\'t Groove <span>in Hell</span>';$('ptS').textContent=t('ptS');hud()}
+function txt(){document.querySelectorAll('#stsel .sb').forEach(b=>{const v=t('st'+b.dataset.st),m=S.lang==='ja'?v.split('　'):v.split(/\.\s/);b.innerHTML='<small>'+esc(m[0])+'</small>'+esc(m[1]||'')});$('gl').textContent=t('gauge');$('gn').textContent=t('gNote');document.documentElement.lang=S.lang;$('tLogo').innerHTML=S.lang==='ja'?'<span class="ly">リズ</span><span class="lb">まない</span><span>地獄</span>':'Don\'t Groove <span>in Hell</span>';$('tSub').textContent=t('sub');$('start').textContent=t('start');$('tap').innerHTML=esc(t('tap'))+'<small>'+esc(t(STG===2?'tapK2':STG===3?'tapK3':'tapK'))+'</small>';$('ptT').innerHTML=S.lang==='ja'?'リズまない<span>地獄</span>':'Don\'t Groove <span>in Hell</span>';$('ptS').textContent=t('ptS');hud()}
 function setIcons(){$('icGear').style.display='';$('icPause').style.display='none';$('bSet').setAttribute('aria-label',t('setT'))}
 function openSheet(kind,html,noX){sheetKind=kind;$('sheetIn').innerHTML=html;$('sheet').hidden=false;$('sheet').scrollTop=0;$('bX').style.display=noX?'none':''}
 function closeSheet(){$('sheet').hidden=true;$('sheet').classList.remove('resv');sheetKind=null}
@@ -1267,7 +1280,7 @@ function makeCard(r,o={bg:1,rank:1,seal:1}){const c=document.createElement('canv
   const vg=x.createRadialGradient(540,640,200,540,640,900);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.45)');x.fillStyle=vg;x.fillRect(0,0,1080,1350);
   x.textBaseline='alphabetic';x.textAlign='center';
   x.fillStyle='#efe4cf';let tf=ja?104:80;x.font='400 '+tf+'px '+DG;const TT=ja?'リズまない地獄':"Don't Groove in Hell";
-  if(ja){const A='リズまない',Bk='地獄',fa=z=>'400 '+z+'px "Darumadrop One","Zen Maru Gothic",sans-serif',fb=z=>'400 '+Math.round(z*1.2)+'px "Reggae One","Zen Maru Gothic",sans-serif',wd=()=>{x.font=fa(tf);const wa=x.measureText(A).width;x.font=fb(tf);return [wa,x.measureText(Bk).width]};let [wa,wb]=wd();while(wa+wb>920&&tf>50){tf-=4;[wa,wb]=wd()}const x0=540-(wa+wb)/2;x.save();x.textAlign='left';x.lineJoin='round';x.strokeStyle='#1a0a08';x.lineWidth=14;x.font=fa(tf);x.strokeText(A,x0,196);x.fillStyle='#efe4cf';x.fillText(A,x0,196);x.font=fb(tf);x.strokeText(Bk,x0+wa,196);x.fillStyle='#e0503a';x.fillText(Bk,x0+wa,196);x.restore()}
+  if(ja){const P=[['リズ',z=>'400 '+Math.round(z*1.2)+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#ffd21f'],['まない',z=>'400 '+z+'px "Darumadrop One","Zen Maru Gothic",sans-serif','#3d8bff'],['地獄',z=>'400 '+Math.round(z*1.2)+'px "Reggae One","Zen Maru Gothic",sans-serif','#e0503a']],wd=()=>P.map(([s2,fn])=>{x.font=fn(tf);return x.measureText(s2).width});let ws=wd();while(ws[0]+ws[1]+ws[2]>920&&tf>50){tf-=4;ws=wd()}let xx=540-(ws[0]+ws[1]+ws[2])/2;x.save();x.textAlign='left';x.lineJoin='round';x.strokeStyle='#1a0a08';x.lineWidth=14;P.forEach(([s2,fn,c],i)=>{x.font=fn(tf);x.strokeText(s2,xx,196);x.fillStyle=c;x.fillText(s2,xx,196);xx+=ws[i]});x.restore()}
   else{while(x.measureText(TT).width>920&&tf>50){tf-=4;x.font='400 '+tf+'px '+DG}x.fillText(TT,540,196)}
   const U=t('cTimes'),bk=r.sb||[r.sins,0,0];x.font='700 54px '+MG;x.fillStyle='#efe4cf';x.font='700 38px '+MG;x.fillStyle='#d9a441';x.fillText(t('st'+STG),540,262);x.font='700 54px '+MG;x.fillStyle='#efe4cf';x.fillText(t('cNo')+' '+r.stones+U+'　'+t('cYes')+' '+r.sins+U,540,328);
   if(r.sins>0){const parts=[[t('cOn'),bk[0]],[t('cOff'),bk[1]]];if(bk[2])parts.push([t('cReg'),bk[2]]);x.font='700 40px '+MG;x.fillStyle='#d9c6a8';x.fillText('（'+parts.map(([a,b])=>a+' '+b+U).join('・')+'）',540,382)}
