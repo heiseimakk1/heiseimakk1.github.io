@@ -166,6 +166,11 @@ body.dotui #bubble,body.dotui #shout b,body.dotui #shout small{font-family:"DotG
 #dbg .dr{position:relative;height:16px;background:rgba(239,228,207,.12);border-radius:3px;overflow:hidden}#dbg .dz{position:absolute;top:0;bottom:0;display:block}#dbg .dz.on{background:rgba(255,74,46,.45)}#dbg .dz.off{background:rgba(255,154,46,.35)}#dbg .dc{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#fff;display:block}#dbg .dr b{position:absolute;top:3px;width:8px;height:10px;margin-left:-4px;border-radius:2px;border:1px solid #1a1210}
 #dbg .dl{display:flex;justify-content:space-between;font-size:10px;opacity:.75;margin:2px 0 4px}#dbg .dt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dbg .dt.dim{opacity:.7;font-size:10px}
 body.retro #cv{image-rendering:pixelated}
+.tut li h3{margin:0 0 2px;font:400 19px/1.35 "Reggae One","Zen Maru Gothic",sans-serif;color:var(--washi);letter-spacing:.02em}
+.tut li p{margin:0;font:700 14px/1.6 "Zen Maru Gothic",sans-serif;opacity:.92;word-break:auto-phrase}
+.tut li::marker{font:400 19px "Reggae One",sans-serif;color:var(--shu)}
+.tut li .tg{margin-top:8px}.tut li .tgc{margin:4px 0 0}
+@media (max-height:740px){.tut li h3{font-size:17px}.tut li p{font-size:13px;line-height:1.5}}
 </style>
 
 <div id="frame">
@@ -196,13 +201,16 @@ const T={
  tapK2:['で跳ねる','to hop'],
  ptS:['絶対にリズムに乗ってはいけない。','Whatever you do, don\'t groove.'],
  tutT:['リズまない地獄のオキテ','The Rules of Don\'t Groove in Hell'],
- tut1:['タップで<b>石を積む・跳ねる・答える</b>。上の<b>魂ゲージ</b>は減り続け、タップすると回復する。<b>曲の最後まで</b>魂を残せば合格。','Tap to <b>stack, hop or answer</b>. Your <b>soul gauge</b> keeps draining and refills when you tap. Keep it alive <b>to the end of the song</b> to pass.'],
- stoneN:['石','Stones'],
- tut2:['太鼓の「ドン」（<b>表拍</b>）に合わせて押すと、<b>楽しんだ</b>とバレる。','Tap on the drum hit (<b>on-beat</b>) and they know you <b>enjoyed</b> it.'],
- tut4:['ドンとドンのまん中（<b>裏拍</b>）もバレる。<br>其の一は途中から、其の二・其の三は最初から。','Tapping right between hits (<b>off-beat</b>) counts too. From mid-song in Stage I, from the start in II and III.'],
- tut5:['同じ間隔で押し続けるのは、自分でリズムを刻む<b>ズル拍</b>。<b>連打</b>も落ち着きがないとバレる。','Tapping at a steady interval is a <b>sneaky groove</b>. <b>Button mashing</b> gets you caught too.'],
- tut3:['バレると<b>魂がごっそり減る</b>。黙っていても減るので、拍から<b>ズラして</b>押し続けろ。','Get caught and your <b>soul drains hard</b>. Silence drains it too, so keep tapping <b>off the groove</b>.'],
+ tutH1:['魂ゲージを0にするな','Don\'t let your soul hit 0'],
+ tutB1:['上の<b>魂ゲージ</b>は時間で減り続け、リズムにノらずにタップすると回復する。<b>曲の最後まで</b>0にならなければ成功。','The <b>soul gauge</b> at the top drains over time and refills when you tap without grooving. Keep it above 0 <b>to the end of the song</b> to win.'],
  tutG:['↑ゲージが<b>0</b>にならないように<b>リズムにノるな！</b>','↑Don\'t let it hit <b>0</b>. <b>Don\'t groove!</b>'],
+ tutH2:['リズムにノるな','Don\'t groove'],
+ tutB2:['リズムにノると魂ゲージが<b>ごっそり減る</b>。黙っていても減るので、拍から<b>ズラして</b>押し続けろ。','Grooving <b>drains your soul hard</b>. Silence drains it too, so keep tapping <b>off the beat</b>.'],
+ tutH3:['表拍と裏拍はダメ','No on-beats, no off-beats'],
+ tutB3:['太鼓の「ドン」のタイミング（<b>表拍</b>）と、2つの「ドン」のちょうどまん中（<b>裏拍</b>）でタップすると、ノった判定で魂ゲージが減る。','Tapping on the drum hit (<b>on-beat</b>) or exactly halfway between two hits (<b>off-beat</b>) counts as grooving and drains your soul.'],
+ tutH4:['ズルもダメ','No cheating'],
+ tutB4:['ノっていなくても、同じ間隔でタップし続けると<b>ズル拍</b>でアウト。<b>連打</b>のしすぎもアウト。バレると魂がごっそり減る。','Even off the beat, tapping at a steady interval is a <b>sneaky groove</b>. <b>Mashing</b> is out too. Get caught and your soul drains hard.'],
+ stoneN:['石','Stones'],
  noru:['リズムに|ノるな！','DON\'T|GROOVE!'],
  go:['はじめる','START'],
  l0:['いくぞォ！','Here we go!'],
@@ -1213,7 +1221,7 @@ function setIcons(){$('icGear').style.display='';$('icPause').style.display='non
 function openSheet(kind,html,noX){sheetKind=kind;$('sheetIn').innerHTML=html;$('sheet').hidden=false;$('sheet').scrollTop=0;$('bX').style.display=noX?'none':''}
 function closeSheet(){$('sheet').hidden=true;$('sheet').classList.remove('resv');sheetKind=null}
 function startOrTut(){if(!NA.ready)return;initAudio();if(!S.tut)showTut(true);else startGame()}
-function showTut(thenPlay){ui('open');const sv=(document.querySelector('#gwrap svg.soul')||{outerHTML:''}).outerHTML;openSheet('tut','<div class="tut"><h2>'+esc(t('tutT'))+'</h2><ol><li>'+t('tut1')+'</li><li>'+t('tut2')+'</li><li>'+t('tut4')+'</li><li>'+t('tut5')+'</li><li>'+t('tut3')+'</li></ol><div class="tg">'+sv+'<div class="tgb"><div class="tgf"></div></div></div><p class="tgc">'+t('tutG')+'</p><button class="big red btn" data-a="'+(thenPlay?'tutGo':'close')+'">'+esc(thenPlay?t('go'):t('back'))+'</button></div>')}
+function showTut(thenPlay){ui('open');const sv=(document.querySelector('#gwrap svg.soul')||{outerHTML:''}).outerHTML;openSheet('tut','<div class="tut"><h2>'+esc(t('tutT'))+'</h2><ol>'+[1,2,3,4].map(i=>'<li><h3>'+esc(t('tutH'+i))+'</h3><p>'+t('tutB'+i)+'</p>'+(i===1?'<div class="tg">'+sv+'<div class="tgb"><div class="tgf"></div></div></div><p class="tgc">'+t('tutG')+'</p>':'')+'</li>').join('')+'</ol><button class="big red btn" data-a="'+(thenPlay?'tutGo':'close')+'">'+esc(thenPlay?t('go'):t('back'))+'</button></div>')}
 function showRec(){ui('open');openSheet('rec','<h2>'+esc(t('recT'))+'</h2>'+[['rBest',S.best],['rClear',S.clears],['rPlay',S.plays],['rSin',S.sinsT]].map(([k,v])=>'<div class="stat"><span>'+esc(t(k))+'</span><span>'+v+'</span></div>').join('')+'<button class="big btn" data-a="close">'+esc(t('back'))+'</button>')}
 /* 結果カード（シェア用の画像）：かわいい舞台の絵を背景に「あなたのリズム感のなさ ◯点」 */
 /* 成功・失敗のハンコ（赤＝成功、青＝失敗）。二重の丸枠＋縦書き2文字、朱肉のかすれ入り */
