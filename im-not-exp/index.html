@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .stats{margin:12px 0 0;font-size:14px;line-height:1.7;opacity:.9}
 .pop.gd{font:12px/1 "DotGothic16",monospace;color:#ffffff;padding:2px 4px;background:#1a1420e6;border:1px solid #ffe060;text-shadow:none;letter-spacing:0}.pop.hl{font:12px/1 "DotGothic16",monospace;color:#fff;padding:2px 4px;background:#8a1010e6;border:1px solid #ff9a8a;letter-spacing:0}.pop{position:absolute;transform:translate(-50%,-100%);font:14px/1 "Press Start 2P",monospace;color:var(--gold);text-shadow:2px 2px 0 #2a1806;pointer-events:none;white-space:nowrap;z-index:4}
 #banner{position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none;z-index:4}
-#banner div{display:inline-block;padding:8px 16px;background:#0e0a14e6;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);font-size:16px;line-height:1.4}
+#banner div{display:inline-block;padding:8px 16px;word-break:keep-all;overflow-wrap:anywhere;background:#0e0a14e6;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);font-size:16px;line-height:1.4}
 #banner div.sp{border-color:#e0453a;background:#1a0a12f0}
 #banner small{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:#ffd060}
 #banner b{display:block;font:12px "Press Start 2P",monospace;color:var(--gold);font-weight:normal;margin-bottom:4px}
@@ -1938,7 +1938,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 /* ---------- 大きさ（遊ぶ所は画面の上2/3に収める） ---------- */
 function fit(){
   const touch=matchMedia('(pointer:coarse)').matches;const vw=innerWidth,vh=innerHeight;
-  const availH=touch?vh*0.66-4:vh-170;let s=Math.floor(Math.min((vw-8)/W,availH/H));s=Math.max(1,s);
+  const availH=touch?vh*0.66-4:vh-170;/* 画面の実際の点（デバイスピクセル）で整数倍にする：iPhone(3倍)なら 1.67倍・2倍・2.33倍…と細かく選べ、ドットはにじまない */const dpr=Math.max(1,Math.round(devicePixelRatio||1));let s=Math.floor(Math.min((vw-8)/W,availH/H)*dpr)/dpr;s=Math.max(1,s);
   cv.style.width=W*s+'px';cv.style.height=H*s+'px';$('stageWrap').style.width=W*s+'px';document.body.classList.toggle('nhud',W*s<340);
 }
 addEventListener('resize',fit);
