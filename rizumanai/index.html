@@ -234,7 +234,7 @@ const T={
  k4:['ノってけ！\n亡者クンはダーメ！♡','Groove on!\nNot you, dead boy!♡'],
  k5:['茹で上がりまで\nあと少し♡','Almost done boiling♡'],
  st1:['ステージ1　賽の河原','Stage 1. River of Souls'],
- st2:['ステージ2　釜ゆで地獄','Stage 2. Boiling Cauldron']
+ st2:['ステージ2　釜茹でライブ','Stage 2. Boiling Live']
 ,st3:['ステージ3　閻魔大王','Stage 3. King Enma'],
  l1:['さあ積め積め。\n楽しむなよ？','Stack away. Just don\'t enjoy it.'],
  l2:['ほら、乗っていいんだぜ？','Go on, feel the beat~'],
@@ -286,7 +286,7 @@ const T={
  rkC:['ノリすぎ','Too Groovy'],
  rkS:['サボり亡者','Slacker Ghost'],
  rkD:['ダメ亡者','Hopeless Ghost'],
- idolNm:['アイドル','Idol'],
+ idolNm:['鬼アイドル ヘルル','Oni Idol Heruru'],
  cmDf:['魂が尽きたな。\nダメ亡者め、積み直しだ。','Your soul ran dry.\nHopeless. Stack it all again.'],cm2Df:['のぼせちゃったね♡\nダメ亡者クンは煮込み直し〜！','You got dizzy♡\nHopeless boy, back in the pot~!'],cm3Df:['魂が尽きては裁けぬ。\nダメ亡者よ、出直してまいれ。','A soul run dry cannot be judged.\nHopeless one, come back again.'],
  cmS:['石ひとつ積めんのか。\nサボりは楽しむより重罪だ。','Can\'t even stack a stone?\nSlacking is worse than fun.'],
  cmSf:['石ひとつ積めんのか。\nサボりは楽しむより重罪だ。','Can\'t even stack a stone?\nSlacking is worse than fun.'],
@@ -1047,7 +1047,7 @@ function drawCard3(x,r){const I=K3.im,k=1.5,oy=-180;const D=(n,px,py,w,h)=>{cons
 const IDR={"s":0.4,"pivot":[276.0,211.6],"wire":[278.0,202.8],"z":["wing_screen_left","wing_screen_right","leg_screen_left","leg_screen_right","torso","head","mic_arm","fist_arm"],"L":{"wing_screen_left":[30.0,197.6,228.8,246.4],"wing_screen_right":[296.4,205.2,325.6,247.6],"leg_screen_left":[149.2,326.4,235.2,340.0],"leg_screen_right":[253.6,351.6,277.2,367.2],"torso":[163.6,183.2,275.6,226.4],"head":[191.2,24.0,280.4,183.6],"mic_arm":[160.8,137.6,230.4,218.0],"fist_arm":[311.6,160.4,319.6,219.6]},"M":{"open":[244.8,128.0],"mid":[244.8,127.6],"round":[244.8,127.6],"smile":[244.8,127.6]},"F":[[5.2,-6.1,-4.0,2.9,0,0.0,0.0,-8.3,0.0,-0.3,-0.68],[4.0,-5.1,-4.1,2.7,0,1.1,1.0,-3.6,0.7,-2.4,-0.46],[2.2,-3.4,-3.8,2.3,0,2.1,1.9,1.5,1.3,-4.2,-0.23],[0.1,-1.1,-3.2,1.6,0,3.0,2.7,6.5,2.0,-5.5,0.0],[-1.9,1.4,-2.3,0.6,0,3.6,3.2,10.3,2.6,-6.0,0.23],[-3.5,3.7,-1.3,-0.5,0,3.9,3.4,12.6,3.2,-5.7,0.46],[-4.5,5.5,-0.3,-1.6,0,3.9,3.3,12.8,3.8,-4.6,0.68],[-4.9,6.5,0.6,-2.6,0,3.5,2.9,11.2,4.3,-2.9,0.89],[-4.5,6.6,1.3,-3.3,0,2.9,2.3,7.9,4.8,-0.9,1.1],[-3.5,5.8,1.7,-3.8,0,2.1,1.6,3.7,5.2,1.1,1.29],[-2.2,4.2,1.9,-4.0,0,1.3,0.9,-0.8,5.5,2.8,1.47],[-0.6,2.2,1.9,-3.8,0,0.4,0.2,-4.8,5.8,3.9,1.63],[0.7,0.0,1.7,-3.2,0,-0.3,-0.3,-7.6,6.1,4.2,1.78],[1.7,-1.9,1.4,-2.5,0,-0.8,-0.6,-8.7,6.3,3.8,1.91],[2.2,-3.3,1.2,-1.7,0,-1.1,-0.8,-8.0,6.4,2.8,2.01],[2.0,-3.9,1.1,-0.8,0,-1.3,-0.8,-5.7,6.4,1.4,2.09],[1.3,-3.7,1.1,-0.1,0,-1.3,-0.8,-2.3,6.4,-0.2,2.15],[0.2,-2.8,1.3,0.5,0,-1.2,-0.7,1.7,6.3,-1.5,2.19],[-1.1,-1.4,1.5,0.9,0,-1.2,-0.7,5.3,6.1,-2.5,2.2],[-2.3,0.3,1.9,1.1,0,-1.2,-0.7,8.0,5.8,-2.8,2.19],[-3.1,1.8,2.1,1.1,0,-1.3,-0.9,9.1,5.5,-2.5,2.15],[-3.3,2.9,2.2,1.0,0,-1.5,-1.3,8.5,5.2,-1.5,2.09],[-2.9,3.4,2.1,1.0,0,-1.8,-1.7,6.1,4.8,-0.0,2.01],[-1.8,3.0,1.7,1.0,0,-2.2,-2.1,2.3,4.3,1.6,1.91],[-0.3,1.9,1.1,1.1,0,-2.4,-2.4,-2.3,3.8,3.1,1.78],[1.5,0.2,0.2,1.3,0,-2.6,-2.6,-6.8,3.2,4.2,1.63],[3.3,-1.8,-0.8,1.6,0,-2.6,-2.5,-10.6,2.6,4.7,1.47],[4.7,-3.7,-1.9,2.1,0,-2.3,-2.2,-12.9,2.0,4.4,1.29],[5.6,-5.2,-2.8,2.5,0,-1.7,-1.7,-13.3,1.3,3.4,1.1],[5.8,-6.1,-3.6,2.8,0,-0.9,-0.9,-11.7,0.7,1.7,0.89],[5.2,-6.1,-4.0,2.9,0,0.0,0.0,-8.3,0.0,-0.3,0.68],[4.0,-5.1,-4.1,2.7,0,1.1,1.0,-3.6,-0.7,-2.4,0.46],[2.2,-3.4,-3.8,2.3,0,2.1,1.9,1.5,-1.3,-4.2,0.23],[0.1,-1.1,-3.2,1.6,0,3.0,2.7,6.5,-2.0,-5.5,0.0],[-1.9,1.4,-2.3,0.6,0,3.6,3.2,10.3,-2.6,-6.0,-0.23],[-3.5,3.7,-1.3,-0.5,0,3.9,3.4,12.6,-3.2,-5.7,-0.46],[-4.5,5.5,-0.3,-1.6,0,3.9,3.3,12.8,-3.8,-4.6,-0.68],[-4.9,6.5,0.6,-2.6,0,3.5,2.9,11.2,-4.3,-2.9,-0.89],[-4.5,6.6,1.3,-3.3,0,2.9,2.3,7.9,-4.8,-0.9,-1.1],[-3.5,5.8,1.7,-3.8,0,2.1,1.6,3.7,-5.2,1.1,-1.29],[-2.2,4.2,1.9,-4.0,0,1.3,0.9,-0.8,-5.5,2.8,-1.47],[-0.6,2.2,1.9,-3.8,0,0.4,0.2,-4.8,-5.8,3.9,-1.63],[0.7,0.0,1.7,-3.2,0,-0.3,-0.3,-7.6,-6.1,4.2,-1.78],[1.7,-1.9,1.4,-2.5,0,-0.8,-0.6,-8.7,-6.3,3.8,-1.91],[2.2,-3.3,1.2,-1.7,0,-1.1,-0.8,-8.0,-6.4,2.8,-2.01],[2.0,-3.9,1.1,-0.8,0,-1.3,-0.8,-5.7,-6.4,1.4,-2.09],[1.3,-3.7,1.1,-0.1,0,-1.3,-0.8,-2.3,-6.4,-0.2,-2.15],[0.2,-2.8,1.3,0.5,0,-1.2,-0.7,1.7,-6.3,-1.5,-2.19],[-1.1,-1.4,1.5,0.9,0,-1.2,-0.7,5.3,-6.1,-2.5,-2.2],[-2.3,0.3,1.9,1.1,0,-1.2,-0.7,8.0,-5.8,-2.8,-2.19],[-3.1,1.8,2.1,1.1,0,-1.3,-0.9,9.1,-5.5,-2.5,-2.15],[-3.3,2.9,2.2,1.0,0,-1.5,-1.3,8.5,-5.2,-1.5,-2.09],[-2.9,3.4,2.1,1.0,0,-1.8,-1.7,6.1,-4.8,-0.0,-2.01],[-1.8,3.0,1.7,1.0,0,-2.2,-2.1,2.3,-4.3,1.6,-1.91],[-0.3,1.9,1.1,1.1,0,-2.4,-2.4,-2.3,-3.8,3.1,-1.78],[1.5,0.2,0.2,1.3,0,-2.6,-2.6,-6.8,-3.2,4.2,-1.63],[3.3,-1.8,-0.8,1.6,0,-2.6,-2.5,-10.6,-2.6,4.7,-1.47],[4.7,-3.7,-1.9,2.1,0,-2.3,-2.2,-12.9,-2.0,4.4,-1.29],[5.6,-5.2,-2.8,2.5,0,-1.7,-1.7,-13.3,-1.3,3.4,-1.1],[5.8,-6.1,-3.6,2.8,0,-0.9,-0.9,-11.7,-0.7,1.7,-0.89]]},FTIP={"sway_blue": [[[50.7, 42.5], [160.6, 47.0]], [[68.2, 36.9], [170.3, 48.6]], [[82.9, 34.6], [182.1, 52.6]], [[87.7, 34.5], [192.8, 58.6]], [[81.7, 35.1], [198.0, 63.6]], [[70.6, 36.5], [195.9, 63.2]], [[59.7, 38.3], [186.9, 57.7]], [[50.6, 39.4], [173.7, 51.0]], [[42.5, 41.4], [161.2, 46.9]], [[35.8, 45.1], [153.3, 45.1]], [[33.4, 48.9], [151.3, 45.1]], [[38.0, 48.0], [154.2, 45.9]]], "sway_red": [[[29.6, 59.9], [150.3, 43.5]], [[42.2, 52.8], [158.0, 44.9]], [[57.9, 46.0], [169.0, 47.9]], [[69.3, 43.4], [181.3, 53.5]], [[70.7, 43.4], [191.2, 60.2]], [[63.3, 45.4], [194.4, 64.3]], [[52.8, 48.0], [190.1, 61.7]], [[43.7, 50.4], [179.1, 54.6]], [[36.0, 52.4], [165.2, 47.5]], [[29.3, 55.4], [153.1, 43.4]], [[24.3, 59.7], [146.7, 42.1]], [[23.8, 62.6], [146.2, 42.5]]], "sway_green": [[[26.1, 64.3], [140.2, 51.1]], [[34.2, 61.1], [145.0, 51.5]], [[48.4, 54.5], [153.4, 51.6]], [[63.5, 50.0], [164.7, 53.0]], [[72.4, 48.6], [177.3, 56.5]], [[70.9, 49.1], [186.1, 61.6]], [[62.2, 50.6], [187.3, 63.4]], [[52.0, 52.2], [180.5, 60.9]], [[43.1, 53.6], [167.8, 55.9]], [[35.6, 55.2], [154.0, 52.1]], [[29.1, 58.9], [143.8, 51.0]], [[25.0, 62.7], [139.4, 50.8]]], "pump_blue": [[[68.6, 34.9], [168.1, 52.9]], [[72.5, 29.4], [162.8, 40.9]], [[66.3, 38.4], [167.0, 46.0]], [[66.6, 40.5], [170.7, 55.0]], [[66.4, 40.5], [170.8, 54.9]], [[65.7, 41.0], [170.1, 54.7]], [[69.3, 34.4], [168.8, 53.5]], [[70.5, 29.9], [160.8, 40.5]], [[62.6, 39.9], [163.4, 44.6]], [[61.8, 42.5], [166.8, 53.1]], [[62.1, 42.6], [166.7, 53.0]], [[62.8, 42.1], [167.3, 53.2]]], "pump_red": [[[50.8, 51.0], [163.7, 51.5]], [[58.6, 39.4], [161.0, 44.8]], [[54.2, 45.0], [158.6, 38.0]], [[52.2, 50.9], [165.8, 51.5]], [[52.1, 51.4], [166.0, 52.9]], [[51.3, 51.9], [165.4, 52.5]], [[51.4, 50.4], [164.4, 52.0]], [[56.9, 40.0], [159.3, 44.0]], [[50.7, 46.4], [155.0, 36.9]], [[47.8, 52.9], [161.5, 49.4]], [[48.2, 53.5], [162.0, 50.6]], [[48.7, 53.4], [162.6, 50.9]]], "pump_green": [[[51.4, 57.0], [156.2, 57.2]], [[57.9, 48.0], [156.8, 56.5]], [[59.8, 44.4], [151.0, 44.6]], [[53.9, 53.5], [155.9, 51.6]], [[53.8, 55.7], [158.7, 58.5]], [[53.4, 56.0], [158.0, 58.1]], [[52.4, 56.5], [157.0, 57.7]], [[56.1, 48.5], [155.1, 56.0]], [[56.2, 46.0], [147.3, 43.5]], [[49.9, 55.7], [151.6, 50.1]], [[49.8, 57.5], [154.6, 56.6]], [[50.4, 57.5], [155.1, 57.0]]]};
 const IDI={},FANI={},GLOW={};let IDHEAD=null;
 function loadIdol(){if(IDI.head)return;[...IDR.z,'mouth_mid','mouth_round','mouth_smile'].forEach(n=>{const im=new Image();im.src='k2/idol/'+n+'.webp';IDI[n]=im});
- ['blue','red','green'].forEach(c=>['body','larm','rarm'].forEach(n=>{const im=new Image();im.src='k2/fan2/'+c+'_'+n+'.webp';FANI[c+'_'+n]=im}));
+ ['sway','pump'].forEach(mo=>['blue','red','green'].forEach(c=>{for(let k=0;k<12;k++){const im=new Image();im.src='k2/fan3/'+mo+'_'+c+'_'+k+'.webp';FANI[mo+'_'+c+'_'+k]=im}}));
  [['blue','120,235,235'],['red','255,190,40'],['green','255,220,110']].forEach(([c,rgb])=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba('+rgb+',.95)');gr.addColorStop(.5,'rgba('+rgb+',.35)');gr.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=gr;x.fillRect(0,0,64,64);GLOW[c]=cv})}
 // 歌っている時間（拍）：曲の歌の譜面から作る
 let SING_=null;const singList=()=>SING_||(SING_=(()=>{const a=[],add=(base,ph)=>ph.forEach(([b,l])=>a.push([base+b,base+b+l]));M2VP.forEach((p,i)=>add(8+8*i,p));add(56,[[0,1.5],[2,1.5],[4,1],[5,1],[6,1]]);M2HP.forEach((p,i)=>add(64+8*i,p));add(104,[[0,.5],[.5,.5],[1,1],[2,2]]);return a})());
@@ -1089,24 +1089,18 @@ function drawIdolX(g,W,H,X2,Y2,sb,now,pulse,o){const im=IDI.head;if(!im||!im.com
  g.restore()}
 // 手前のファン（背中・ぼかし・ペンライトが光る）
 function drawFans(sb,now,pulse){drawFansX(g,W,H,sb,now,pulse)}
-/* ファンは「胴体＋左右の腕」の部品から組み立てる（腕は肩を軸に回すだけなので取れない）。胴体の下は画面の下まで服を伸ばして、跳ねても切れ目が見えない */
-const FPD={"red":{"ls":[142,245],"rs":[283,245],"bp":[214,239],"tl":[89,103],"tr":[339.5,101],"ext":[113,310],"col":"#22454e"},"blue":{"ls":[154,242],"rs":[303,242],"bp":[225,242],"tl":[116.5,77],"tr":[348.5,104],"ext":[119,327],"col":"#393f64"},"green":{"ls":[132,253],"rs":[300,253],"bp":[223,248],"tl":[92,110],"tr":[323.5,110],"ext":[132,309],"col":"#634650"}};
+/* ファン（全身の連番 v6）：2拍で12コマ。毎拍はずみ、アチチの拍は大ジャンプ（足まで見える）。ペンライトの先が光る */
+const FT3={"sway_red":[[[59,124],[300,92]],[[84,110],[316,94]],[[116,96],[338,100]],[[140,90],[364,112]],[[143,90],[384,126]],[[128,96],[390,134]],[[106,100],[381,128]],[[87,106],[359,114]],[[71,110],[330,100]],[[57,116],[306,92]],[[47,124],[293,88]],[[46,130],[291,90]]],"sway_blue":[[[101,90],[320,98]],[[138,78],[340,102]],[[167,74],[365,110]],[[177,74],[387,122]],[[165,74],[398,134]],[[142,78],[393,132]],[[120,82],[374,120]],[[100,84],[348,106]],[[84,88],[322,98]],[[71,96],[306,94]],[[66,102],[301,94]],[[75,102],[307,96]]],"sway_green":[[[99,132],[278,106]],[[79,126],[289,106]],[[97,114],[306,108]],[[129,104],[330,110]],[[146,100],[356,120]],[[143,102],[343,130]],[[125,104],[325,132]],[[104,108],[340,128]],[[86,112],[336,116]],[[70,116],[307,108]],[[57,122],[286,104]],[[78,130],[276,104]]],"pump_red":[[[102,106],[327,108]],[[118,84],[321,94]],[[109,94],[317,80]],[[105,106],[332,108]],[[104,108],[332,110]],[[103,108],[330,110]],[[103,106],[329,108]],[[114,84],[318,92]],[[102,98],[310,78]],[[96,110],[323,104]],[[96,112],[324,106]],[[98,112],[325,106]]],"pump_blue":[[[138,74],[336,110]],[[146,64],[324,86]],[[133,82],[334,96]],[[134,86],[342,114]],[[134,86],[342,114]],[[132,86],[340,114]],[[139,74],[337,112]],[[142,64],[322,84]],[[126,84],[326,94]],[[124,90],[333,110]],[[124,90],[333,110]],[[126,90],[334,110]]],"pump_green":[[[104,118],[312,118]],[[116,100],[313,116]],[[120,92],[301,92]],[[108,112],[310,106]],[[108,116],[316,120]],[[107,116],[315,120]],[[105,116],[312,120]],[[113,102],[309,116]],[[113,96],[293,90]],[[100,116],[302,104]],[[100,120],[308,118]],[[102,118],[310,118]]]};
 function drawFansX(g,W,H,sb,now,pulse){const play=mode==='play',bar=Math.floor(sb/4),drop=play&&bar>=16&&bar<26,build=play&&(bar===14||bar===15),gap=play&&bar===15&&sb-60>=3;
- const mo=drop||build||(play&&bar>=26)?'pump':'sway',hf=Math.min(H*.27,W*.62*191/212),wf=hf*212/191,n=Math.max(3,Math.ceil(W/(wf*.78))),cols=['red','blue','green'],sp=W/n,s=wf/423,D=Math.PI/180;
- const rot=(x,y,cx,cy,a)=>{const c=Math.cos(a),sn=Math.sin(a),dx=x-cx,dy=y-cy;return [cx+dx*c-dy*sn,cy+dx*sn+dy*c]};
- for(let i=0;i<n;i++){const c=cols[(i+1)%3],P=FPD[c],B=FANI[c+'_body'],LA=FANI[c+'_larm'],RA=FANI[c+'_rarm'];if(!B||!B.complete||!B.width||!LA.complete||!RA.complete)continue;
-  const off=i*.11+(i%2)*.5;let aL,aR,tilt;
-  if(gap){aL=-6;aR=6;tilt=0}else if(mo==='sway'){const sw=Math.sin(Math.PI*(sb+off));aL=-8+sw*13;aR=8+sw*13;tilt=sw*2.2}
-  else{const b2=((sb+off*.2)%1+1)%1,e=1-Math.exp(-b2*5),amp=drop?26:18;aL=-(2+amp*e);aR=2+amp*e;tilt=Math.sin(Math.PI*(sb+off))*1.6}
-  const bp=((sb-i*.04)%1+1)%1,lb=((sb%4)+4)%4,achi=play&&bar>=2&&bar<26&&!build&&bar%2===1&&lb<3,hop=gap?0:(achi?hf*.16:hf*(drop?.07:.045))*(bp<.5?Math.sin(Math.PI*bp/.5):0);
-  if(achi&&bp<.5){const k2=Math.sin(Math.PI*bp/.5);aL-=10*k2;aR+=10*k2}
-  const x0=sp*(i+.5)-wf/2+Math.sin(sb*Math.PI+i)*(build?3:0),y0=H-hf*.86-hop+(i%2)*hf*.05,ext=(H-y0)/s+60;
-  g.save();g.translate(x0,y0);g.scale(s,s);g.translate(P.bp[0],P.bp[1]);g.rotate(tilt*D);g.translate(-P.bp[0],-P.bp[1]);
-  g.fillStyle=P.col;g.fillRect(P.ext[0],328,P.ext[1]-P.ext[0],ext);g.fillStyle='#1a1210';g.fillRect(P.ext[0]-2,328,6,ext);g.fillRect(P.ext[1]-4,328,6,ext);
-  [[LA,P.ls,aL],[RA,P.rs,aR]].forEach(([im,sh,a])=>{g.save();g.translate(sh[0],sh[1]);g.rotate(a*D);g.translate(-sh[0],-sh[1]);g.drawImage(im,0,0);g.restore()});
-  g.drawImage(B,0,0);g.restore();
-  const gs=hf*(drop?.36:.3)*(1+.25*pulse);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75+.25*pulse;
-  [[P.tl,P.ls,aL],[P.tr,P.rs,aR]].forEach(([tp,sh,a])=>{let [tx,ty]=rot(tp[0],tp[1],sh[0],sh[1],a*D);[tx,ty]=rot(tx,ty,P.bp[0],P.bp[1],tilt*D);g.drawImage(GLOW[c],x0+tx*s-gs/2,y0+ty*s-gs/2,gs,gs)});g.restore()}}
+ const mo=drop||build||(play&&bar>=26)?'pump':'sway',hf=Math.min(H*.27,W*.62*191/212),s=hf/382,fw=423*s,fh=463*s,FY=434*s,n=Math.max(3,Math.ceil(W/(fw*.78))),cols=['red','blue','green'],sp=W/n;
+ for(let i=0;i<n;i++){const c=cols[(i+1)%3],off=i*.11+(i%2)*.5,ph=gap?.5:((sb+off)%2+2)%2/2,f=Math.floor(ph*12)%12,im=FANI[mo+'_'+c+'_'+f];if(!im||!im.complete||!im.width)continue;
+  const bp=((sb-i*.04)%1+1)%1,lb=((sb%4)+4)%4,achi=play&&bar>=2&&bar<26&&!build&&bar%2===1&&lb<3;
+  let hop=0,sx=1,sy=1;if(!gap){if(achi){const k=bp<.62?Math.sin(Math.PI*bp/.62):0;hop=hf*.36*k;sy=1+.07*k;sx=1-.05*k;if(bp>=.62&&bp<.78){const q=Math.sin(Math.PI*(bp-.62)/.16);sy=1-.08*q;sx=1+.06*q}}
+   else{const k=bp<.5?Math.sin(Math.PI*bp/.5):0;hop=hf*(drop?.13:build?.09:.06)*k;sy=1+.03*k;sx=1-.02*k}}
+  const lean=mo==='sway'?Math.sin(Math.PI*(sb+off))*hf*.05:drop?Math.sin(Math.PI*(sb+off)*.5)*hf*.03:0,x=sp*(i+.5)+lean+Math.sin(sb*Math.PI+i)*(build?3:0),fy=H-hf*.86+FY-hop+(i%2)*hf*.05,tilt=(mo==='sway'?Math.sin(Math.PI*(sb+off))*.05:0);
+  g.save();g.translate(x,fy);g.rotate(tilt);g.scale(sx,sy);g.drawImage(im,-fw/2,-FY,fw,fh);g.restore();
+  const tp=FT3[mo+'_'+c][f],gs=hf*(drop?.36:.3)*(1+.25*pulse),ct=Math.cos(tilt),st=Math.sin(tilt);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.75+.25*pulse;
+  tp.forEach(([tx,ty])=>{const lx=(tx-211.5)*s*sx,ly=(ty-434)*s*sy;g.drawImage(GLOW[c],x+lx*ct-ly*st-gs/2,fy+lx*st+ly*ct-gs/2,gs,gs)});g.restore()}}
 function drawStage2(sb,now,pulse,ph,active){
  // 背景の絵は横幅いっぱい以上の大きさ（反転してつながない）。釜の下（基準y=860）を「積む」ボタンの上に合わせ、絵の下は地面と同じ色で塗る
  const L=K2L,front=LYc.front,u=Math.max(W/720,Math.min((front-100)/630,W/640)),ox=(W-720*u)/2,oy=front+30-860*u-TUP;ST2={u,ox,oy};TUPT=Math.max(-130,front-K2UP*u-H/3-40);LYc.mid=Y2(560);
@@ -1165,7 +1159,6 @@ function drawStage2(sb,now,pulse,ph,active){
  // 紙吹雪（盛り上がり）
  if(drop&&phB&&b4===0&&bp<.6)k2('confetti',359,489-49*bp,245,105,.5,.5,0,.55*(1-bp));
  // あなたの目印
- const [mx,my,mw,mh]=L.heroMarker;if(S.lang==='ja')k2('marker_ja',mx,my-heroRise+4,120,120,.5,.72);else{const im=NA.im.marker_en;if(im&&im.width){const sz=120*u*im.height/im.width;g.drawImage(im,X2(mx)-60*u,Y2(my-heroRise+4)-sz*.72,120*u,sz)}}
  // 盛り上がりの濃い湯気：画面に湯気がかかって見えにくくなる
  if(play){const fog=drop?Math.min(1,(sb-64)/8):S2.build(bar)?0:0;if(fog>0){const k=fog*(S.calm?.4:1);for(let j=0;j<7;j++){const pp=(now/1000*(.06+j*.011)+j*.37)%1,x=(j*137+now*.01*(j%2?1:-1))%820-50,y=640-560*pp,s=(220+j*40)*(1+pp*.8);k2('steam_2',x,y,s*.69,s,.5,.5,0,k*(.32+.25*boilP)*Math.sin(Math.PI*pp))}
   g.save();const fg2=g.createLinearGradient(0,Y2(200),0,Y2(700));fg2.addColorStop(0,'rgba(255,235,225,0)');fg2.addColorStop(.6,'rgba(255,225,215,'+(.12*k+.1*k*boilP)+')');fg2.addColorStop(1,'rgba(255,225,215,0)');g.fillStyle=fg2;g.fillRect(0,Y2(200),W,500*u);g.restore()}}
@@ -1178,6 +1171,8 @@ function drawStage2(sb,now,pulse,ph,active){
  drawFans(sb,now,pulse);
  // アイドル（いちばん手前の層）
  drawIdol(sb,now,pulse);
+ // 「あなた▼」はアイドルより手前
+ const [mx,my,mw,mh]=L.heroMarker;if(S.lang==='ja')k2('marker_ja',mx,my-heroRise+4,120,120,.5,.72);else{const im=NA.im.marker_en;if(im&&im.width){const sz=120*u*im.height/im.width;g.drawImage(im,X2(mx)-60*u,Y2(my-heroRise+4)-sz*.72,120*u,sz)}}
  // 青鬼：盛り上がりの奇数小節で、画面の下から上半身を出して手拍子（3拍目の裏と4拍目）
  if(drop&&bar%2===1){const lb=sb-bar*4,p2=Math.min(1,lb/.5)*(1-Math.max(0,Math.min(1,(lb-3.4)/.5))),e2=1-Math.pow(1-p2,3),cn=(lb>=2.5&&lb<2.7)||(lb>=3&&lb<3.2),im=NA.im[cn?'blue_clap':'blue_open'];
   if(im&&im.width){const R2=((bar-17)>>1)%2===0,bh=Math.min(H*.6,W*1.25),bw=bh*im.width/im.height,yb=H+bh*(1-.78*e2)-pulse*12;g.save();g.translate(R2?W*.9:W*.1,yb);if(R2)g.scale(-1,1);g.rotate(.06+.04*pulse);g.drawImage(im,-bw/2,-bh,bw,bh);g.restore()}}
@@ -1273,7 +1268,7 @@ function schedule2(s,tt){const st=beat/4,bar=s>>4,e=s&15,ph=bar%2,nA=x=>440*Math
  if(s===0||!M2||M2.ac!==ac||M2.B!==beat){if(M2)M2.stop();M2=m2make();M2.ac=ac}
  const M=M2,B=beat,c=M2PR[bar],build=bar===14||bar===15,drop=bar>=16&&bar<26,out=bar>=26;
  // 前奏
- if(bar===0){if(e===0){M.bell(tt,62,.14);M.taiko(tt,1)}if(M2SH[e])M.shami(tt,M2SH[e]+12,.11);return}
+ if(bar===0){if(e===0){M.bell(tt,62,.14);M.taiko(tt,1)}if(M2SH[e])M.shami(tt,M2SH[e]+12,.3);return}
  if(bar===1){if(e%4===0)M.kick(tt,.85);if(e%2===1)M.wood(tt,1000,.18);if(e>=12)M.snare(tt,.5);if(e===12)playAt('oni_ha_a',Math.max(ac.currentTime,tt-.025),1);return}
  // Aメロ
  if(bar>=2&&bar<14){if(e===0){M.doPump(tt,.3);if(bar%2===0)M.taiko(tt,.55);if(bar>=6)M.strings(tt,M2CH[c].map(m=>m+12),B*4,.028,2400);if(bar%2===0)M.vocal(tt,M2VP[(bar-2)/2],{v:.21,vd:.035})}
@@ -1293,7 +1288,8 @@ function schedule2(s,tt){const st=beat/4,bar=s>>4,e=s&15,ph=bar%2,nA=x=>440*Math
   if(bar%2===0&&[0,3,6,8,11,14].includes(e))M.shami(tt,M2CH[c][(e/3|0)%3]+12,.055,.35)}
  // 締め
  if(out){if(bar===26){if(e===0){M.strings(tt,M2CH.D.map(m=>m+12),B*4,.05,3200);M.vocal(tt,[[0,.5,74,'ra'],[.5,.5,76,'ra'],[1,1,78,'ra'],[2,2,81,'a']],{v:.23,vd:.05})}if(e%4===0)M.kick(tt,1);if(e===4||e===12)M.clap(tt,1);if(e%4===2){M.hat(tt,.13,true);M.growl(tt,M2RT.D+12,st*1.8,.16)}}
-  if(bar===27&&e===0){M.taiko(tt,1.2);M.kick(tt,1.1);M.bell(tt,62,.16);M.supersaw(tt,[62,66,69,74],B*3.6,.05,3500);M.shami(tt,74,.12);M.downsweep(tt,B*4)}}
+  if(bar===26&&e>=8){const SH=[81,0,78,81,0,83,81,0];const m=SH[e-8];if(m)M.shami(tt,m,.26,(e%2?.2:-.2))}
+  if(bar===27){if(e===0){M.taiko(tt,1.2);M.kick(tt,1.1);M.bell(tt,62,.16);M.supersaw(tt,[62,66,69,74],B*3.6,.05,3500);M.shami(tt,74,.34,-.15);M.shami(tt+.012,86,.2,.15);M.downsweep(tt,B*4)}if(e===2)M.shami(tt,74,.24,.15);if(e===3)M.shami(tt,78,.24,-.15);if(e===4){M.shami(tt,86,.32,0);M.shami(tt+.012,74,.22,0);M.taiko(tt,.9)}}}
  // 遊びの合図：薪・グツグツ・アチチ（タイミングは今までと同じ）
  if(!build&&!out){if(ph===0){const wd=SE.wood_a?.6:1.1,ch=M2CH[c]||M2CH.D,wn={4:ch[1]+12,8:ch[0]+12,12:ch[2]+12};if(wn[e]){duckAt(tt,drop?.5:.6);karan(tt,mf(wn[e]),.75*wd);karan(tt,mf(wn[e]+12),.22*wd);playAt(e===8?'wood_b':'wood_a',tt,1.3,e===12?1.04:1,e===4?-.15:e===8?.1:.15,bK)}if(drop&&(e===6||e===10||e===14)){karan(tt,mf(ch[2]+24),.25*wd);playAt('wood_c',tt,.25,.95+Math.random()*.1,(Math.random()-.5)*.6,bK)}if(bar>=20&&(e===5||e===9||e===13))karan(tt,mf(ch[0]+24),.18)}
   else{if(e===0){gutsu(tt,st,SE.boil_acc?.45:.7);playAt('boil_acc',Math.max(ac.currentTime,tt-.11),drop?.9:.7,1,0,bK);if(drop){gutsu(tt+st*2,st,.6);if(bar>=20)gutsu(tt+st*3,st*.5,.5)}}
@@ -1379,7 +1375,7 @@ let lastF=performance.now();
 var TUP=0,TUPT=0,K2UP=396;
 function frame(now){requestAnimationFrame(frame);if(document.hidden)return;const dt=Math.min(.05,(now-lastF)/1000);lastF=now;TUP+=((mode==='title'?TUPT:0)-TUP)*Math.min(1,dt*7);demoTick(now);
  let sb;if(mode==='play'&&ac)sb=songBeat();else sb=now/1000/(60/96);
- if(mode==='play'&&!paused&&ac){(STG===2?LINES2:STG===3?LINES3:LINES).forEach(([b,k])=>{if(!fired[k]&&sb>=b){fired[k]=1;if(!(NORUK==='noru1'&&b<COUNTIN*4))say(k,2400)}});if(sb>=COUNTIN*4&&ac.currentTime>=lock){gauge-=dt/(4*beat)*(sb>=64?1:.6+.25*Math.min(1,Math.max(0,(sb-COUNTIN*4)/(64-COUNTIN*4))));if(gauge<=0)lazy()}
+ if(mode==='play'&&!paused&&ac){(STG===2?LINES2:STG===3?LINES3:LINES).forEach(([b,k])=>{if(!fired[k]&&sb>=b){fired[k]=1;if(!(NORUK==='noru1'&&b<COUNTIN*4))say(k,2400)}});if(sb>=COUNTIN*4&&ac.currentTime>=lock){/* ゲージの減る速さは一定（だんだん早くはしない）。ステージ3だけ少し早い */gauge-=dt/(4*beat)*(STG===3?.9:.75);if(gauge<=0)lazy()}
   if(ac.currentTime>songEnd){const ok=rhythmless()>=PASS[STG];finish(ok,ok?'':'failScore')}}
  const gf=$('gfill');gf.style.width=(gauge*100).toFixed(1)+'%';gf.classList.toggle('low',gauge<.3);
  parts.forEach(p=>{p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=H*.0009*dt*60;p.r+=.2});parts=parts.filter(p=>p.y<H+50);
