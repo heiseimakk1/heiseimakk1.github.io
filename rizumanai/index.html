@@ -473,15 +473,16 @@ let NORUK='noru';function startGame(fromIntro){NORUK=fromIntro?'noru1':'noru';in
  $('title').hidden=true;$('start').hidden=true;$('tap').hidden=false;$('gwrap').hidden=false;$('bRec').style.display='none';$('ptitle').hidden=false;setIcons();hud()}
 function hud(){$('cnt').textContent=t('stoneN')+' '+stones}
 function say(k,ms=2200){const b=$('bubble');b.textContent=t(k);b.hidden=false;b.dataset.until=performance.now()+ms}
-let shoutTO,_face2='',_face3='';function sayFace(){if(STG===2){if(_face2)return _face2;const im=IDI.head;if(!im||!im.width)return '';const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#f7b6cf';x.fillRect(0,0,160,160);const sc=170/153;x.drawImage(im,80-75*sc,80-92*sc,153*sc,172*sc);const mi=IDI.mouth_smile;if(mi&&mi.width)x.drawImage(mi,80-75*sc+(IDR.M.smile[0]-191.2)*sc,80-92*sc+(IDR.M.smile[1]-24)*sc,mi.width*sc,mi.height*sc);return _face2=c.toDataURL()}
+let shoutTO,_face2='',_face3='';const PF={el:null,src:''};function sayFace(){if(STG===2){if(_face2)return _face2;const im=IDI.head;if(!im||!im.width)return '';const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#f7b6cf';x.fillRect(0,0,160,160);const sc=170/153;x.drawImage(im,80-75*sc,80-92*sc,153*sc,172*sc);const mi=IDI.mouth_smile;if(mi&&mi.width)x.drawImage(mi,80-75*sc+(IDR.M.smile[0]-191.2)*sc,80-92*sc+(IDR.M.smile[1]-24)*sc,mi.width*sc,mi.height*sc);return _face2=c.toDataURL()}
  if(STG===3){if(_face3)return _face3;const fi=K3.im.A00_head_only;if(!fi||!fi.width)return '';const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d');x.fillStyle='#7a1a14';x.fillRect(0,0,160,160);x.drawImage(fi,80-84,80-88,168,168*fi.height/fi.width);return _face3=c.toDataURL()}return oniFace()}
-function shout(txt,sub,ms=1100,tag){$('bubble').hidden=true;$('bubIcon').hidden=true;const s=$('shout'),fc=mode==='play'?sayFace():'';s.innerHTML='<div class="pop'+(fc?' hasf':'')+'">'+(fc?'<span class="pf" style="background-image:url('+fc+')"></span>':'')+(tag?'<i class="tg tg-'+tag+'">'+esc(t('tg_'+tag))+'</i>':'')+'<b>'+esc(txt)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';s.hidden=false;clearTimeout(shoutTO);shoutTO=setTimeout(()=>s.hidden=true,ms)}
+function shout(txt,sub,ms=1100,tag){$('bubble').hidden=true;$('bubIcon').hidden=true;const s=$('shout'),fc=mode==='play'?sayFace():'';s.innerHTML='<div class="pop'+(fc?' hasf':'')+'">'+(tag?'<i class="tg tg-'+tag+'">'+esc(t('tg_'+tag))+'</i>':'')+'<b>'+esc(txt)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';if(fc){if(!PF.el){PF.el=document.createElement('span');PF.el.className='pf'}if(PF.src!==fc){PF.el.style.backgroundImage='url('+fc+')';PF.src=fc}s.firstChild.prepend(PF.el)}s.hidden=false;clearTimeout(shoutTO);shoutTO=setTimeout(()=>s.hidden=true,ms)}
 
-function press(){
+function press(ev){
  if(mode==='title'){startOrTut();return}
  if(mode==='intro'){introNext();return}
  if(mode!=='play'||paused)return;
- const now=ac.currentTime;if(now<lock){return}
+ let lagS=0;if(ev&&ev.timeStamp){const d=performance.now()-ev.timeStamp;if(d>0&&d<300)lagS=d/1000}
+ const now=ac.currentTime-lagS;if(now<lock){return}
  const sb=(now-lat()-S.off/1000-t0)/beat;
  if(sb<COUNTIN*4-.3){ui('deny');$('tap').classList.add('no');setTimeout(()=>$('tap').classList.remove('no'),300);return}
  tapLog.push([sb,now]);
@@ -1444,7 +1445,7 @@ function drawCard2(x,r){const k=1.5,oy=-110,I=K2.im,M=K2M,L=K2L;const D=(n,xr,yr
  D('fire_mid',L.fire[0],L.fire[1]+14,L.fire[2]*1.8,L.fire[3]*1.7);L.firewoodBed.forEach(([a,b,w,h],j)=>D('log_'+(j%2),360+(a-360)*1.7,b+4,w*1.75,h*1.75,.5,.5));
  L.ghostSlots.forEach((gx,i)=>BD(i===3?(r.ok?'hero_relief':'hero_shock'):'bath_'+i+'_wait',gx,L.waterline,L.ghostWidth[i]));
  PL('wood_0_windup',L.tenders[0][0],L.tenders[0][1],L.tenderScales[0]*1.12);
- const Y=v=>v*k+oy,X=v=>v*k;try{drawIdolX(x,1080,1350,X,Y,8.5,0,0,{top:0,k:.8,dy:230,cx:905});drawFansX(x,1080,1350,8.5,0,0)}catch(e){}}
+ const Y=v=>v*k+oy,X=v=>v*k;try{drawIdolX(x,1080,1350,X,Y,8.5,0,0,{top:0,k:1.3,dy:250,cx:925});drawFansX(x,1080,1350,8.5,0,0)}catch(e){}}
 function makeCard(r,o={bg:1,rank:1,seal:1}){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),k=1.5,oy=-430,im=NA.im,L=cardLayout(r);
  const ja=S.lang==='ja',MG='"Zen Maru Gothic",sans-serif',DG='"Reggae One","Zen Maru Gothic",sans-serif';
  if(o.bg){const P=(n,px,py,sc,ay=1,fx=1)=>{const m=im[n];if(!m||!m.width)return;const w=m.width*sc*k,h=m.height*sc*k;x.save();x.translate(px*k,(py+oy/k)*k);x.scale(fx,1);x.drawImage(m,-w/2,-h*ay,w,h);x.restore()};
@@ -1601,8 +1602,8 @@ $('bSet').addEventListener('click',()=>{initAudio();showSet()});
 $('bRec').addEventListener('click',()=>{initAudio();showRec()});
 if($('bRetro'))$('bRetro').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ui('open');retroPanel()});document.body.classList.toggle('dotui',!!(RETRO.on&&RETRO.dot));
 function toTitle(){stopBed();restoreMusic();$('dbg').hidden=true;mode='title';tBase=0;DEB=[];demoLeft=5;demoNext=performance.now()+800;paused=false;if(ac&&ac.state==='suspended')ac.resume();nextStep=TOTAL;$('title').hidden=false;txt();$('start').hidden=false;$('tap').hidden=true;$('gwrap').hidden=true;$('ptitle').hidden=true;$('bubble').hidden=true;$('bRec').style.display='';parts=[];stones=0;setIcons()}
-$('tap').addEventListener('pointerdown',e=>{e.preventDefault();press()});
-cv.addEventListener('pointerdown',e=>{if(mode==='play'&&$('sheet').hidden){e.preventDefault();$('tap').classList.add('on');setTimeout(()=>$('tap').classList.remove('on'),90);press()}else if(mode==='title'&&$('sheet').hidden)press();else if(mode==='intro'&&$('sheet').hidden)introNext();else if(mode==='ending'){mode='result';showResult()}});
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();press(e)});
+cv.addEventListener('pointerdown',e=>{if(mode==='play'&&$('sheet').hidden){e.preventDefault();$('tap').classList.add('on');setTimeout(()=>$('tap').classList.remove('on'),90);press(e)}else if(mode==='title'&&$('sheet').hidden)press();else if(mode==='intro'&&$('sheet').hidden)introNext();else if(mode==='ending'){mode='result';showResult()}});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if(!$('sheet').hidden)return;if(mode==='ending'){mode='result';showResult()}else press()}else if((e.code==='Escape'||e.code==='KeyP')&&mode==='play'){if($('sheet').hidden)showSet();else{closeSheet();pause(false)}}});
 document.fonts&&document.fonts.ready.then(()=>{});
 try{const AT=Object.values(T).map(v=>v.join('')).join('');['500 40px "Zen Maru Gothic"','700 40px "Zen Maru Gothic"','900 40px "Zen Maru Gothic"','400 40px "Potta One"'].forEach(f=>document.fonts.load(f,AT));['400 40px "Potta One"','400 40px "Reggae One"','400 40px "Darumadrop One"'].forEach(f=>document.fonts.load(f,'完全なる無リズム隠れノリノリ亡者サボりハイレベル亡者平凡ノリすぎ内訳乗るなよHigh-Level Ghost Average Too Groovy Totally Rhythmless Secret Groover Party Ghost Slacker0123456789コラァ！成功失敗合格リズまない地獄釜ゆで賽の河原其の一二三？'))}catch(e){}
