@@ -313,9 +313,11 @@ const VOICES={
  itet:(AC,d,k=1)=>{voxSeg(AC,d,0,0.08,640,720,V_I,0.5*k);voxT(AC,d,0.095,0.25*k);voxSeg(AC,d,0.11,0.12,900,640,V_E,0.55*k,true)},
  itete:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,640,700,V_I,0.5*k);voxT(AC,d,0.08,0.22*k);voxSeg(AC,d,0.095,0.08,860,720,V_E,0.5*k);voxT(AC,d,0.19,0.2*k);voxSeg(AC,d,0.205,0.12,760,560,V_E,0.45*k,true)},
  aitat:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,700,760,V_A,0.5*k);voxSeg(AC,d,0.07,0.06,760,820,V_I,0.45*k);voxT(AC,d,0.14,0.25*k);voxSeg(AC,d,0.155,0.11,920,660,V_A,0.55*k,true)},
+ ei:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,700,780,V_E,0.5*k);voxSeg(AC,d,0.07,0.07,800,980,V_I,0.5*k,true)},
+ yatta:(AC,d,k=1)=>{voxSeg(AC,d,0,0.035,700,760,V_I,0.35*k);voxSeg(AC,d,0.035,0.08,760,880,V_A,0.55*k,true);voxT(AC,d,0.18,0.25*k);voxSeg(AC,d,0.195,0.14,980,700,V_A,0.55*k,true)},
  pyu:(AC,d,k=1)=>{voxSeg(AC,d,0,0.06,700,760,V_I,0.45*k);voxT(AC,d,0.07,0.22*k);voxSeg(AC,d,0.085,0.16,1000,520,V_E,0.5*k,true)}
 };
-const HURT_VOICE='itet',VOICE_K={itet:0.6,itete:0.37,aitat:0.31,pyu:0.33};
+const HURT_VOICE='itet',VOICE_K={itet:0.6,itete:0.37,aitat:0.31,pyu:0.33,ei:0.45,yatta:0.35};
 function tn(dst,type,f0,f1,dur,vol,w=0){const n=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,n);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,n+dur);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);o.connect(g);g.connect(dst);o.start(n);o.stop(n+dur+0.03)}
 function nz(dst,dur,vol,ft,f0,f1,q=1,w=0){const n=AC.currentTime+w,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,n);if(f1)f.frequency.exponentialRampToValueAtTime(f1,n+dur);f.Q.value=q;g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(n,Math.random()*0.5);s.stop(n+dur+0.03)}
 // 余韻用のこだま（短い反響を数回くり返す）
@@ -433,7 +435,11 @@ const SFX={
   slowOut(){if(quiet())return;if(smp('slowmo_out',0.7))return;tn(sG,'sawtooth',70,260,0.35,0.05);nz(sG,0.25,0.2,'bandpass',600,3000,1)},
   pile(i,n){if(!AC)return;const PENT=[0,2,4,7,9];const st=Math.floor(i/Math.max(1,n-1)*14);const semi=12*Math.floor(st/5)+PENT[st%5];const f=1047*Math.pow(2,semi/12);tn(sG,'square',f,0,0.045,0.035);tn(sG,'triangle',f*2,f*2*0.99,0.08,0.035,0.008);nz(sG,0.02,0.12,'highpass',4000,0,1)},
   pileEnd(){if(!AC)return;[1047,1319,1568,2093,2637,3136].forEach((f,i)=>{tn(sG,'square',f,0,0.18,0.03,i*0.035);tn(sG,'triangle',f*2,0,0.45,0.03,0.04+i*0.035)});tn(sG,'sine',4186,0,0.6,0.03,0.25)},
-  hurt(){if(quiet())return;VOICES[HURT_VOICE](AC,sG,VOICE_K[HURT_VOICE]);tn(sG,'sine',140,45,0.22,0.16);nz(sG,0.08,0.14,'lowpass',900,200,1)},
+  hurt(v){if(quiet())return;SFX.dogusha();SFX.say(v||HURT_VOICE,0.12)},
+  /* 当たった音「ドグシャッ！」：重い低音のドン＋つぶれる音（下がるノイズ）＋ガリッ（四角い波）＋短い高いヒビ */
+  dogusha(){if(quiet())return;tn(sG,'sine',170,38,0.32,0.42);tn(sG,'triangle',110,40,0.22,0.25);nz(sG,0.22,0.5,'lowpass',3200,260,1);tn(sG,'square',230,55,0.12,0.14);nz(sG,0.05,0.3,'bandpass',2600,1800,3)},
+  /* 声だけを少し遅らせて鳴らす */
+  say(n,w=0){if(quiet())return;setTimeout(()=>{if(AC)VOICES[n](AC,sG,VOICE_K[n])},w*1000)},
   /* ひんしの警告音「ぴぴぴぴぴ」（n回）。高く細い電子音 */
   pinch(n){if(quiet())return;for(let i=0;i<n;i++)tn(sG,'square',1760,1760,0.06,0.11,i*0.1)},
   // ドカーン（候補9）：小さな爆発。倒した時は1.6倍の長さ
@@ -607,7 +613,7 @@ function slimeXY(){if(!slime)return[0,0];if(!slime.moving)return[slime.c,slime.r
 /* ボス（魔王・大魔法使い・孤高の勇者）を倒すとハートを1個落とす。拾うと1つ回復（満タンなら変化なし） */
 function dropHeart(c,r){const x=c*T+8,fl=OY+r*T+11;hdrops.push({c:Math.round(c),r:Math.round(r),x,y:fl-6,vy:-90,fl,t:0,life:15})}
 function updHearts(dt){const[sc,sr]=slimeXY();for(const h of hdrops){h.t+=dt;h.life-=dt;if(h.y<h.fl||h.vy<0){h.vy+=380*dt;h.y+=h.vy*dt;if(h.y>=h.fl){h.y=h.fl;h.vy=h.vy>60?-h.vy*0.35:0}}
-  if(h.t>0.35&&Math.abs(sc-h.c)<0.6&&Math.abs(sr-h.r)<0.6){h.life=0;const mx=HEARTS[gameDiff]||2;if(hearts<mx){hearts++;renderHearts();const hs=$('hearts').children[hearts-1];if(hs)hs.classList.add('hg');popup(h.c,h.r-0.6,tx('heartUp'),'gd');SFX.heal()}else{const gain=200;stats.exp+=gain;popup(h.c,h.r-0.9,tx('heartFull'));setTimeout(()=>popup(h.c,h.r-0.2,tx('expPop')(gain)),200);spawnKillOrbs(h.c,h.r,gain,6);SFX.expGet()}/* 満タンなら回復の代わりに経験値 */for(let i=0;i<8;i++){const a=i/8*Math.PI*2;parts.push(P(h.x,h.y-3,Math.cos(a)*50,Math.sin(a)*50,0.4,i%2?'#ff9a8a':'#ffffff',2,2))}}}
+  if(h.t>0.35&&Math.abs(sc-h.c)<0.6&&Math.abs(sr-h.r)<0.6){h.life=0;const mx=HEARTS[gameDiff]||2;if(hearts<mx){hearts++;renderHearts();SFX.say('yatta',0.05);const hs=$('hearts').children[hearts-1];if(hs)hs.classList.add('hg');popup(h.c,h.r-0.6,tx('heartUp'),'gd');SFX.heal()}else{const gain=200;stats.exp+=gain;popup(h.c,h.r-0.9,tx('heartFull'));setTimeout(()=>popup(h.c,h.r-0.2,tx('expPop')(gain)),200);spawnKillOrbs(h.c,h.r,gain,6);SFX.expGet()}/* 満タンなら回復の代わりに経験値 */for(let i=0;i<8;i++){const a=i/8*Math.PI*2;parts.push(P(h.x,h.y-3,Math.cos(a)*50,Math.sin(a)*50,0.4,i%2?'#ff9a8a':'#ffffff',2,2))}}}
   hdrops=hdrops.filter(h=>h.life>0)}
 const HPIX=['.KK...KK.','KRRK.KRRK','KRWRKRRRK','KRRRRRRRK','.KRRRRRK.','..KRRRK..','...KRK...','....K....'],HCOL={K:'#120d18',R:'#e0453a',W:'#ffd0c8'};
 function drawHDrops(){for(const h of hdrops){if(h.life<3&&Math.floor(h.life*8)%2)continue;const bob=h.vy===0&&h.y>=h.fl?Math.round(Math.sin(h.t*4)*1.5):0;const x=Math.round(h.x)-4,y=Math.round(h.y)-8+bob;
@@ -977,7 +983,7 @@ function stopSlime(){
   if(slime.combo>=2)popup(slime.c,slime.r,tx('combo')(slime.combo));
   if(queued){const q=queued;queued=null;tryMove(q[0],q[1])}
 }
-let pinchT=0;function updateSlime(dt){if(slime.inv>0)slime.inv-=dt;if(state==='play'){updHearts(dt);if(hearts===1&&(HEARTS[gameDiff]||2)>1&&!demo){pinchT-=dt;if(pinchT<=0){pinchT=3.5;SFX.pinch(2)}}}skinFx(dt);if(state==='play')stats.maxCombo=Math.max(stats.maxCombo||0,slime.combo||0);
+let pinchT=0;function updateSlime(dt){if(slime.inv>0)slime.inv-=dt;if(slime.hurtT>0)slime.hurtT-=dt;if(state==='play'){updHearts(dt);if(hearts===1&&(HEARTS[gameDiff]||2)>1&&!demo){pinchT-=dt;if(pinchT<=0){pinchT=3.5;SFX.pinch(2)}}}skinFx(dt);if(state==='play')stats.maxCombo=Math.max(stats.maxCombo||0,slime.combo||0);
   // ぷるぷる（ばね）
   const[dx,dy]=DIRS[slime.dir];let tx_=0,ty_=0;
   if(slime.moving){const k=Math.min(1,slime.v/24);if(dx){tx_=0.55*k;ty_=-0.32*k}else{ty_=0.45*k;tx_=-0.3*k}}
@@ -1045,7 +1051,7 @@ function knock(e,dir,chain){
   if(e.kind==='king'&&e.party&&e.party===party&&!party.retreating){party.retreating=true;retreatF=null;let said=false;for(const m of party.members){if(m===e||m.state==='fly'||m.state==='gone')continue;m.state='retreat';m.t=0;if(!said){say(m,tx('kingDown'),2);said=true}}if(!demo)SFX.retreat();escBonus(party.members.filter(m=>m!==e&&m.state==='retreat'))}
   const[ex,ey]=epos(e);e.state='fly';e.fx=ex;e.fy=ey;const[dx,dy]=DIRS[dir];e.vx=dx*20;e.vy=dy*20;e.spin=0;
   slime.combo=(slime.combo||0)+1;stats.knocks++;if(!demo){const dkk=dexKeyOf(e);if(!rec.dex[dkk]){rec.dexNew=true;(rec.dexNewK=rec.dexNewK||[]).push(dkk);updBadge()}rec.dex[dkk]=(rec.dex[dkk]||0)+1;if(!rec.crown&&DEX_ORDER.every(k=>rec.dex[k]>0)){rec.crown=true;saveRec();const b=$('banner');b.innerHTML=`<div class="sp"><b>${tx('dexDone')}</b>${tx('crownGet')}</div>`;clearTimeout(b._t);b._t=setTimeout(()=>b.innerHTML='',3200);setTimeout(()=>SFX.best(),200)}}
-  if(!demo){const base=expBase(e);const kb=e.kind==='king'||e.kind==='princess'?2:1;const gain=Math.round(base*(back?2:1)*Math.max(1,slime.combo)*kb);stats.exp+=gain;popup(ex,ey-0.4,tx('expPop')(gain));spawnKillOrbs(ex,ey,gain);if(e.kind==='maou'||e.kind==='archmage'||e.lone)dropHeart(ex,ey);if(kb>1){setTimeout(()=>popup(ex,ey-1.1,tx(e.kind==='princess'?'princessBonus':'kingBonus')),180);setTimeout(()=>SFX.coin(),150)}}
+  if(!demo){const base=expBase(e);const kb=e.kind==='king'||e.kind==='princess'?2:1;const gain=Math.round(base*(back?2:1)*Math.max(1,slime.combo)*kb);stats.exp+=gain;popup(ex,ey-0.4,tx('expPop')(gain));spawnKillOrbs(ex,ey,gain);if(!chain&&!demo&&now-(window.__eiT||-9)>0.6){window.__eiT=now;SFX.say('ei',0.03)}if(e.kind==='maou'||e.kind==='archmage'||e.lone)dropHeart(ex,ey);if(kb>1){setTimeout(()=>popup(ex,ey-1.1,tx(e.kind==='princess'?'princessBonus':'kingBonus')),180);setTimeout(()=>SFX.coin(),150)}}
   freeze=chain?0.05:0.08;shake=Math.max(shake,4);if(!cfg.calm)flash=0.06;
   SFX.knock(slime.combo);if(!back&&!chain&&!demo)SFX.don();
   if(back){bstreak=now-lastBack<4?bstreak+1:0;lastBack=now;kakiin(ex*T+8,OY+ey*T+2)}
@@ -1064,7 +1070,7 @@ function caught(e){if(state==='play'&&!demo&&!window.__G)window.__cause=window._
   if(state!=='play'||demo||window.__G)return;
   if(slime.inv>0)return;if(hearts>1){loseHeart(e);return}hearts=0;renderHearts(true);hurtVig();parts.push({hsplit:true,follow:true,real:true,x:slime.c*T+8,y:OY+slime.r*T-8,life:2.0,max:2.0});
   {const sx=slime.c*T+8,sy=OY+slime.r*T+6;let cx=sx,cy=sy;if(e){const[ex,ey]=epos(e);cx=(sx+ex*T+8)/2;cy=(sy+OY+ey*T+2)/2}cam2={x:cx,y:cy,t0:now}}
-  state='dying';catcher=e;if(e)killer=e;startExpBurst();dieT=Math.max(1.3,expFx.endT+1.5);BGM.play(null);slime.moving=false;tscale=0.3;shake=6;SFX.caught();
+  state='dying';catcher=e;if(e)killer=e;startExpBurst();dieT=Math.max(1.3,expFx.endT+1.5);BGM.play(null);slime.moving=false;tscale=0.3;shake=6;SFX.caught();if(!demo){SFX.dogusha();SFX.say(e&&(e.kind==='maou'||e.kind==='archmage'||e.lone)?'itete':'itet',0.12)}
   if(e){say(e,tx('exp'),3);if(e.state!=='attack'){e.state='attack';e.akind='slash';e.at=PM[e.kind].hit*0.7;e.hit=true;for(let i=0;i<4;i++)if(DIRS[i][0]===Math.sign(slime.c-e.c)&&DIRS[i][1]===Math.sign(slime.r-e.r))e.dir=i}}
 }
 
@@ -1521,6 +1527,7 @@ function render(){
     const dead=state==='dying'||state==='result';
     if(dead){const k=Math.min(1,(slime.deadT||0)/0.25),p=slime.pulse>0?slime.pulse:0;const pal=skinPal().map((c,i)=>mixHex(c,DL[i],Math.min(1,(slime.drain||0)*0.95+(state==='result'?0.05:0))));
       ctx.drawImage(renderSlime(0.35*k+p*1.2,-0.45*k+p*1.5,[0,0],null,false,pal,true),spx-20,spy-26)}
+    else if(slime.hurtT>0){const k=1-slime.hurtT/0.5,hop=Math.round(Math.sin(k*Math.PI)*11);slime.hopY=hop;const rot=(slime.hdir||1)*k*Math.PI*2;ctx.save();ctx.translate(spx,spy-8-hop);ctx.rotate(rot);ctx.drawImage(renderSlime(0,0,[0,0],null,true,Math.floor(now*14)%2?SLR:undefined),-20,-18);ctx.restore()}
     else ctx.drawImage(renderSlime(slime.sx,slime.sy,slime.look,null,slime.blinkT<0,slime.inv>0&&Math.floor(now*14)%2?SLR:undefined),spx-20,spy-26);
     {const ac=rec.skin.acc;if(ac!=='none'&&skinOK('acc',ac))drawAcc(ctx,ac,spx,spy-13-Math.round(slime.sy*6),slime.sy);else if(rec.crown&&!demo)drawCrown(spx,spy-13-Math.round(slime.sy*6),dead)}
     if(slime.slowT>0&&!dead){ctx.fillStyle='#3ab040';for(let i=0;i<3;i++){const yy=spy-2+((now*20+i*5)%8|0);ctx.fillRect(spx-6+i*5,yy,2,2)}}
@@ -1864,7 +1871,7 @@ function checkAch(){if(demo)return;let any=false;for(const a of ACH){if(rec.ach[
 /* 実績解除の通知：右上からニョキッと */
 let achQ=[],achBusy=false;
 function achToast(a){achQ.push(a);if(!achBusy)nextAch()}
-function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;const el=$('achToast');el.querySelector('img').src=skinIcon(a.k,a.v).toDataURL();el.querySelector('b').textContent=tx('achGet');el.querySelector('span').textContent=tx('achN')[a.id];
+function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;if(state!=='dress')SFX.say('yatta',0.2);const el=$('achToast');el.querySelector('img').src=skinIcon(a.k,a.v).toDataURL();el.querySelector('b').textContent=tx('achGet');el.querySelector('span').textContent=tx('achN')[a.id];
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');if(AC)ui('joy');setTimeout(()=>{el.classList.remove('go');setTimeout(()=>{el.hidden=true;nextAch()},300)},2600)}
 /* かざりとエフェクトの絵（アイコンとゲーム画面で共通）。x,y はスライムの頭のてっぺん中央 */
 function drawAcc(g,id,x,y,sq){x=Math.round(x);y=Math.round(y);if(id==='sprout'||id==='flower')y+=4;/* 双葉と花は頭にめりこませて「生えている」ように */const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};const K='#120d18';if(id==='sprout'||id==='flower'){R(-2,0,4,1,'rgba(0,0,0,0.35)');R(-1,1,2,1,'rgba(0,0,0,0.25)')}
@@ -1902,7 +1909,7 @@ const HEART15=(()=>{const W=15,H=13,c=document.createElement('canvas');c.width=W
   g.fillStyle='#ffb0a0';g.fillRect(3,2,2,1);g.fillRect(2,3,1,2);g.fillStyle='#a52a22';for(let x=4;x<11;x++)if(inH(x,H-4)&&inH(x,H-3)&&inH(x+1,H-4)&&inH(x-1,H-4))g.fillRect(x,H-4,1,1);return c})();
 function drawHeartSplit(p){const t=p.max-p.life;ctx.imageSmoothingEnabled=false;
   if(!demo){if(!p.s1&&t>0.5){p.s1=1;SFX.crack()}if(!p.s2&&t>0.85){p.s2=1;SFX.heartBreak()}}
-  if(p.follow&&slime){const[sc,sr]=slimeXY();p.x=sc*T+8;p.y=OY+sr*T-8}
+  if(p.follow&&slime){const[sc,sr]=slimeXY();p.x=sc*T+8;p.y=OY+sr*T-8-(slime.hurtT>0?(slime.hopY||0):0)}
   const W=15,H=13,x=Math.round(p.x),pop=Math.min(1,t/0.12),y=Math.round(p.y)-Math.round(pop*8+(t<0.75?Math.sin(t*9)*1.2:0));
   if(t<0.12){const sc=0.5+pop*0.5;ctx.drawImage(HEART15,0,0,W,H,Math.round(x-W*sc/2),Math.round(y-H*sc/2),Math.round(W*sc),Math.round(H*sc));return}
   if(t<0.85){const sx=t>0.55?(Math.floor(t*40)%2?1:-1):0,L=x-7+sx,T0=y-6;ctx.drawImage(HEART15,L,T0);
@@ -1912,7 +1919,7 @@ function drawHeartSplit(p){const t=p.max-p.life;ctx.imageSmoothingEnabled=false;
   if(k<0.25){ctx.fillStyle='#ff9a8a';for(let i=0;i<6;i++){const an=i/6*Math.PI*2;ctx.fillRect(Math.round(x+Math.cos(an)*k*48),Math.round(y+Math.sin(an)*k*32),2,2)}}
   ctx.globalAlpha=1}
 function hurtVig(){const v=$('hurtVig');if(!v||demo)return;v.classList.toggle('calm',!!cfg.calm);v.classList.remove('on2');void v.offsetWidth;v.classList.add('on2')}
-function loseHeart(e){hearts--;hurtVig();slime.inv=2.0;heartFx=2.0;renderHearts(true);parts.push({hsplit:true,follow:true,x:slime.c*T+8,y:OY+slime.r*T-8,life:2.0,max:2.0});
+function loseHeart(e){hearts--;hurtVig();slime.hurtT=0.5;slime.hdir=e?(epos(e)[0]>slime.c?-1:1):1;slime.inv=2.0;heartFx=2.0;renderHearts(true);parts.push({hsplit:true,follow:true,x:slime.c*T+8,y:OY+slime.r*T-8,life:2.0,max:2.0});
   const x=slime.c*T+8,y=OY+slime.r*T+6;for(let i=0;i<12;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*60;parts.push(P(x,y,Math.cos(a)*sp,Math.sin(a)*sp-20,0.4,i%2?'#e0453a':'#ff9a8a',2,2,120))}
   parts.push({ring:true,x,y,r:3,vr:120,life:0.25,max:0.25,col:'#e0453a'});shake=Math.max(shake,cfg.shake?6:0);freeze=Math.max(freeze,0.1);if(!cfg.calm)flash=0.06;
   {const pc=slime.c,pr=slime.r;setTimeout(()=>{if(state==='play'||state==='dying')popup(pc,pr-2.7,tx('heartLost')(hearts),'hl')},950)}if(e)say(e,tx('hitYou'),1.2);SFX.hurt();if(hearts===1&&!demo){pinchT=3.5;setTimeout(()=>{if(state==='play')SFX.pinch(5)},450)}}
