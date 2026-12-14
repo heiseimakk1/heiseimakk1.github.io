@@ -983,7 +983,7 @@ function stopSlime(){
   if(slime.combo>=2)popup(slime.c,slime.r,tx('combo')(slime.combo));
   if(queued){const q=queued;queued=null;tryMove(q[0],q[1])}
 }
-let pinchT=0;function updateSlime(dt){if(slime.inv>0)slime.inv-=dt;if(slime.hurtT>0)slime.hurtT-=dt;if(state==='play'){updHearts(dt);if(hearts===1&&(HEARTS[gameDiff]||2)>1&&!demo){pinchT-=dt;if(pinchT<=0){pinchT=3.5;SFX.pinch(2)}}}skinFx(dt);if(state==='play')stats.maxCombo=Math.max(stats.maxCombo||0,slime.combo||0);
+let pinchT=0;function updateSlime(dt){if(slime.inv>0)slime.inv-=dt;if(slime.hurtT>0)slime.hurtT-=dt;if(slime.joyT>0)slime.joyT-=dt;if(state==='play'){updHearts(dt);if(hearts===1&&(HEARTS[gameDiff]||2)>1&&!demo){pinchT-=dt;if(pinchT<=0){pinchT=3.5;SFX.pinch(2)}}}skinFx(dt);if(state==='play')stats.maxCombo=Math.max(stats.maxCombo||0,slime.combo||0);
   // ぷるぷる（ばね）
   const[dx,dy]=DIRS[slime.dir];let tx_=0,ty_=0;
   if(slime.moving){const k=Math.min(1,slime.v/24);if(dx){tx_=0.55*k;ty_=-0.32*k}else{ty_=0.45*k;tx_=-0.3*k}}
@@ -1367,7 +1367,7 @@ function updateParty(dt){
   if(!party.queue.length&&!party.retreating&&party.type!=='twins'&&party.spawned>=party.total&&alive.length<=Math.floor((party.total-1)/2)){
     party.retreating=true;retreatF=null;for(const m of alive){if(m.state==='attack'&&m.akind==='fire'&&!m.hit){}m.state='retreat';m.t=0;say(m,pickLine('retreat'),1.8)}if(alive.length)SFX.retreat();escBonus(alive);
   }
-  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){/* パーティを1人も逃がさず全滅させた時だけ「やった！」 */if(!demo&&state==='play'&&party.members.length&&party.members.every(m=>m.killed))SFX.say('yatta',0.1);stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
+  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){/* パーティを1人も逃がさず全滅させた時だけ「やった！」 */if(!demo&&state==='play'&&party.members.length&&party.members.every(m=>m.killed)){SFX.say('yatta',0.1);if(!(slime.hurtT>0))slime.joyT=0.55;const jx=slime.c*T+8,jy=OY+slime.r*T;for(let i=0;i<10;i++){const a=-Math.PI/2+(Math.random()-0.5)*2.2,sp=50+Math.random()*50;parts.push(P(jx,jy,Math.cos(a)*sp,Math.sin(a)*sp,0.6,i%2?'#ffe27a':'#ffffff',2,2,160))}}stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
 }
 function updateLobs(dt){
   // 山なりの矢：放った瞬間のスライムの場所に落ちてくる（落ちる所に予告の印）
@@ -1527,6 +1527,7 @@ function render(){
     const dead=state==='dying'||state==='result';
     if(dead){const k=Math.min(1,(slime.deadT||0)/0.25),p=slime.pulse>0?slime.pulse:0;const pal=skinPal().map((c,i)=>mixHex(c,DL[i],Math.min(1,(slime.drain||0)*0.95+(state==='result'?0.05:0))));
       ctx.drawImage(renderSlime(0.35*k+p*1.2,-0.45*k+p*1.5,[0,0],null,false,pal,true),spx-20,spy-26)}
+    else if(slime.joyT>0&&!(slime.hurtT>0)){/* 全滅させた時：うれしくて、くるっと1回転しながらぴょん */const k=1-slime.joyT/0.55,hop=Math.round(Math.sin(k*Math.PI)*12),rot=k*Math.PI*2;ctx.save();ctx.translate(spx,spy-8-hop);ctx.rotate(rot);ctx.drawImage(renderSlime(k<0.15?-0.25:0,k<0.15?0.3:0,[0,-1],null,false),-20,-18);ctx.restore()}
     else if(slime.hurtT>0){const k=1-slime.hurtT/0.5,hop=Math.round(Math.sin(k*Math.PI)*11);slime.hopY=hop;const rot=(slime.hdir||1)*k*Math.PI*2;ctx.save();ctx.translate(spx,spy-8-hop);ctx.rotate(rot);ctx.drawImage(renderSlime(0,0,[0,0],null,true,Math.floor(now*14)%2?SLR:undefined),-20,-18);ctx.restore()}
     else ctx.drawImage(renderSlime(slime.sx,slime.sy,slime.look,null,slime.blinkT<0,slime.inv>0&&Math.floor(now*14)%2?SLR:undefined),spx-20,spy-26);
     {const ac=rec.skin.acc;if(ac!=='none'&&skinOK('acc',ac))drawAcc(ctx,ac,spx,spy-13-Math.round(slime.sy*6),slime.sy);else if(rec.crown&&!demo)drawCrown(spx,spy-13-Math.round(slime.sy*6),dead)}
