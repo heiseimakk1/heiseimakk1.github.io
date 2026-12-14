@@ -439,7 +439,7 @@ const SFX={
   /* 当たった音「ドグシャッ！」：重い低音のドン＋つぶれる音（下がるノイズ）＋ガリッ（四角い波）＋短い高いヒビ */
   dogusha(){if(quiet())return;tn(sG,'sine',170,38,0.32,0.42);tn(sG,'triangle',110,40,0.22,0.25);nz(sG,0.22,0.5,'lowpass',3200,260,1);tn(sG,'square',230,55,0.12,0.14);nz(sG,0.05,0.3,'bandpass',2600,1800,3)},
   /* 声だけを少し遅らせて鳴らす */
-  say(n,w=0){if(quiet())return;setTimeout(()=>{if(AC)VOICES[n](AC,sG,VOICE_K[n])},w*1000)},
+  say(n,w=0){if(window.__sayLog)window.__sayLog.push(n);if(quiet())return;setTimeout(()=>{if(AC)VOICES[n](AC,sG,VOICE_K[n])},w*1000)},
   /* ひんしの警告音「ぴぴぴぴぴ」（n回）。高く細い電子音 */
   pinch(n){if(quiet())return;for(let i=0;i<n;i++)tn(sG,'square',1760,1760,0.06,0.11,i*0.1)},
   // ドカーン（候補9）：小さな爆発。倒した時は1.6倍の長さ
@@ -613,7 +613,7 @@ function slimeXY(){if(!slime)return[0,0];if(!slime.moving)return[slime.c,slime.r
 /* ボス（魔王・大魔法使い・孤高の勇者）を倒すとハートを1個落とす。拾うと1つ回復（満タンなら変化なし） */
 function dropHeart(c,r){const x=c*T+8,fl=OY+r*T+11;hdrops.push({c:Math.round(c),r:Math.round(r),x,y:fl-6,vy:-90,fl,t:0,life:15})}
 function updHearts(dt){const[sc,sr]=slimeXY();for(const h of hdrops){h.t+=dt;h.life-=dt;if(h.y<h.fl||h.vy<0){h.vy+=380*dt;h.y+=h.vy*dt;if(h.y>=h.fl){h.y=h.fl;h.vy=h.vy>60?-h.vy*0.35:0}}
-  if(h.t>0.35&&Math.abs(sc-h.c)<0.6&&Math.abs(sr-h.r)<0.6){h.life=0;const mx=HEARTS[gameDiff]||2;if(hearts<mx){hearts++;renderHearts();SFX.say('yatta',0.05);const hs=$('hearts').children[hearts-1];if(hs)hs.classList.add('hg');popup(h.c,h.r-0.6,tx('heartUp'),'gd');SFX.heal()}else{const gain=200;stats.exp+=gain;popup(h.c,h.r-0.9,tx('heartFull'));setTimeout(()=>popup(h.c,h.r-0.2,tx('expPop')(gain)),200);spawnKillOrbs(h.c,h.r,gain,6);SFX.expGet()}/* 満タンなら回復の代わりに経験値 */for(let i=0;i<8;i++){const a=i/8*Math.PI*2;parts.push(P(h.x,h.y-3,Math.cos(a)*50,Math.sin(a)*50,0.4,i%2?'#ff9a8a':'#ffffff',2,2))}}}
+  if(h.t>0.35&&Math.abs(sc-h.c)<0.6&&Math.abs(sr-h.r)<0.6){h.life=0;const mx=HEARTS[gameDiff]||2;if(hearts<mx){hearts++;renderHearts();const hs=$('hearts').children[hearts-1];if(hs)hs.classList.add('hg');popup(h.c,h.r-0.6,tx('heartUp'),'gd');SFX.heal()}else{const gain=200;stats.exp+=gain;popup(h.c,h.r-0.9,tx('heartFull'));setTimeout(()=>popup(h.c,h.r-0.2,tx('expPop')(gain)),200);spawnKillOrbs(h.c,h.r,gain,6);SFX.expGet()}/* 満タンなら回復の代わりに経験値 */for(let i=0;i<8;i++){const a=i/8*Math.PI*2;parts.push(P(h.x,h.y-3,Math.cos(a)*50,Math.sin(a)*50,0.4,i%2?'#ff9a8a':'#ffffff',2,2))}}}
   hdrops=hdrops.filter(h=>h.life>0)}
 const HPIX=['.KK...KK.','KRRK.KRRK','KRWRKRRRK','KRRRRRRRK','.KRRRRRK.','..KRRRK..','...KRK...','....K....'],HCOL={K:'#120d18',R:'#e0453a',W:'#ffd0c8'};
 function drawHDrops(){for(const h of hdrops){if(h.life<3&&Math.floor(h.life*8)%2)continue;const bob=h.vy===0&&h.y>=h.fl?Math.round(Math.sin(h.t*4)*1.5):0;const x=Math.round(h.x)-4,y=Math.round(h.y)-8+bob;
@@ -1051,7 +1051,7 @@ function knock(e,dir,chain){
   if(e.kind==='king'&&e.party&&e.party===party&&!party.retreating){party.retreating=true;retreatF=null;let said=false;for(const m of party.members){if(m===e||m.state==='fly'||m.state==='gone')continue;m.state='retreat';m.t=0;if(!said){say(m,tx('kingDown'),2);said=true}}if(!demo)SFX.retreat();escBonus(party.members.filter(m=>m!==e&&m.state==='retreat'))}
   const[ex,ey]=epos(e);e.state='fly';e.fx=ex;e.fy=ey;const[dx,dy]=DIRS[dir];e.vx=dx*20;e.vy=dy*20;e.spin=0;
   slime.combo=(slime.combo||0)+1;stats.knocks++;if(!demo){const dkk=dexKeyOf(e);if(!rec.dex[dkk]){rec.dexNew=true;(rec.dexNewK=rec.dexNewK||[]).push(dkk);updBadge()}rec.dex[dkk]=(rec.dex[dkk]||0)+1;if(!rec.crown&&DEX_ORDER.every(k=>rec.dex[k]>0)){rec.crown=true;saveRec();const b=$('banner');b.innerHTML=`<div class="sp"><b>${tx('dexDone')}</b>${tx('crownGet')}</div>`;clearTimeout(b._t);b._t=setTimeout(()=>b.innerHTML='',3200);setTimeout(()=>SFX.best(),200)}}
-  if(!demo){const base=expBase(e);const kb=e.kind==='king'||e.kind==='princess'?2:1;const gain=Math.round(base*(back?2:1)*Math.max(1,slime.combo)*kb);stats.exp+=gain;popup(ex,ey-0.4,tx('expPop')(gain));spawnKillOrbs(ex,ey,gain);if(!chain&&!demo&&now-(window.__eiT||-9)>0.6){window.__eiT=now;SFX.say('ei',0.03)}if(e.kind==='maou'||e.kind==='archmage'||e.lone)dropHeart(ex,ey);if(kb>1){setTimeout(()=>popup(ex,ey-1.1,tx(e.kind==='princess'?'princessBonus':'kingBonus')),180);setTimeout(()=>SFX.coin(),150)}}
+  if(!demo){const base=expBase(e);const kb=e.kind==='king'||e.kind==='princess'?2:1;const gain=Math.round(base*(back?2:1)*Math.max(1,slime.combo)*kb);stats.exp+=gain;popup(ex,ey-0.4,tx('expPop')(gain));e.killed=true;spawnKillOrbs(ex,ey,gain);if(!chain&&!demo&&now-(window.__eiT||-9)>0.6){window.__eiT=now;SFX.say('ei',0.03)}if(e.kind==='maou'||e.kind==='archmage'||e.lone)dropHeart(ex,ey);if(kb>1){setTimeout(()=>popup(ex,ey-1.1,tx(e.kind==='princess'?'princessBonus':'kingBonus')),180);setTimeout(()=>SFX.coin(),150)}}
   freeze=chain?0.05:0.08;shake=Math.max(shake,4);if(!cfg.calm)flash=0.06;
   SFX.knock(slime.combo);if(!back&&!chain&&!demo)SFX.don();
   if(back){bstreak=now-lastBack<4?bstreak+1:0;lastBack=now;kakiin(ex*T+8,OY+ey*T+2)}
@@ -1367,7 +1367,7 @@ function updateParty(dt){
   if(!party.queue.length&&!party.retreating&&party.type!=='twins'&&party.spawned>=party.total&&alive.length<=Math.floor((party.total-1)/2)){
     party.retreating=true;retreatF=null;for(const m of alive){if(m.state==='attack'&&m.akind==='fire'&&!m.hit){}m.state='retreat';m.t=0;say(m,pickLine('retreat'),1.8)}if(alive.length)SFX.retreat();escBonus(alive);
   }
-  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
+  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){/* パーティを1人も逃がさず全滅させた時だけ「やった！」 */if(!demo&&state==='play'&&party.members.length&&party.members.every(m=>m.killed))SFX.say('yatta',0.1);stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
 }
 function updateLobs(dt){
   // 山なりの矢：放った瞬間のスライムの場所に落ちてくる（落ちる所に予告の印）
@@ -1871,7 +1871,7 @@ function checkAch(){if(demo)return;let any=false;for(const a of ACH){if(rec.ach[
 /* 実績解除の通知：右上からニョキッと */
 let achQ=[],achBusy=false;
 function achToast(a){achQ.push(a);if(!achBusy)nextAch()}
-function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;if(state!=='dress')SFX.say('yatta',0.2);const el=$('achToast');el.querySelector('img').src=skinIcon(a.k,a.v).toDataURL();el.querySelector('b').textContent=tx('achGet');el.querySelector('span').textContent=tx('achN')[a.id];
+function nextAch(){const a=achQ.shift();if(!a){achBusy=false;return}achBusy=true;const el=$('achToast');el.querySelector('img').src=skinIcon(a.k,a.v).toDataURL();el.querySelector('b').textContent=tx('achGet');el.querySelector('span').textContent=tx('achN')[a.id];
   el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');if(AC)ui('joy');setTimeout(()=>{el.classList.remove('go');setTimeout(()=>{el.hidden=true;nextAch()},300)},2600)}
 /* かざりとエフェクトの絵（アイコンとゲーム画面で共通）。x,y はスライムの頭のてっぺん中央 */
 function drawAcc(g,id,x,y,sq){x=Math.round(x);y=Math.round(y);if(id==='sprout'||id==='flower')y+=4;/* 双葉と花は頭にめりこませて「生えている」ように */const R=(a,b,w,h,c)=>{g.fillStyle=c;g.fillRect(x+a,y+b,w,h)};const K='#120d18';if(id==='sprout'||id==='flower'){R(-2,0,4,1,'rgba(0,0,0,0.35)');R(-1,1,2,1,'rgba(0,0,0,0.25)')}
