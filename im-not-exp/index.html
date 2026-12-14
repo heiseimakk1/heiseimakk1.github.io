@@ -303,6 +303,19 @@ function initAudio(){
   applyVol();loadSamples();
 }
 function applyVol(){if(!AC)return;mG.gain.value=cfg.vol/100*0.9;sG.gain.value=cfg.sfx/100;uG.gain.value=cfg.ui/100*0.6;BGM.vol()}
+/* スライムの声（小さな機械音声）：のこぎり波＋四角い波の声に、母音の響き（フォルマント）3つを重ねて「イ」「テ」「ア」を作る */
+function voxSeg(AC,dst,at,dur,p0,p1,F,v,cut){const n=AC.currentTime+at,out=AC.createGain();out.gain.setValueAtTime(0.0001,n);out.gain.exponentialRampToValueAtTime(v,n+0.008);out.gain.setValueAtTime(v,n+dur-(cut?0.012:0.04));out.gain.exponentialRampToValueAtTime(0.0001,n+dur);out.connect(dst);
+  const src=AC.createGain();src.gain.value=1;for(const[t,a]of[['sawtooth',0.7],['square',0.3]]){const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(p0,n);o.frequency.exponentialRampToValueAtTime(p1,n+dur);g.gain.value=a;o.connect(g);g.connect(src);o.start(n);o.stop(n+dur+0.02)}
+  F.forEach((f,i)=>{const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=[6,10,12][i];g.gain.value=[1.6,1.0,0.5][i];src.connect(b);b.connect(g);g.connect(out)})}
+function voxT(AC,dst,at,v){const n=AC.currentTime+at,len=Math.floor(AC.sampleRate*0.03),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=3800;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(0.0001,n+0.022);s.connect(f);f.connect(g);g.connect(dst);s.start(n);s.stop(n+0.03)}
+const V_I=[390,2900,3600],V_E=[580,2350,3200],V_A=[900,1450,2900];
+const VOICES={
+ itet:(AC,d,k=1)=>{voxSeg(AC,d,0,0.08,640,720,V_I,0.5*k);voxT(AC,d,0.095,0.25*k);voxSeg(AC,d,0.11,0.12,900,640,V_E,0.55*k,true)},
+ itete:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,640,700,V_I,0.5*k);voxT(AC,d,0.08,0.22*k);voxSeg(AC,d,0.095,0.08,860,720,V_E,0.5*k);voxT(AC,d,0.19,0.2*k);voxSeg(AC,d,0.205,0.12,760,560,V_E,0.45*k,true)},
+ aitat:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,700,760,V_A,0.5*k);voxSeg(AC,d,0.07,0.06,760,820,V_I,0.45*k);voxT(AC,d,0.14,0.25*k);voxSeg(AC,d,0.155,0.11,920,660,V_A,0.55*k,true)},
+ pyu:(AC,d,k=1)=>{voxSeg(AC,d,0,0.06,700,760,V_I,0.45*k);voxT(AC,d,0.07,0.22*k);voxSeg(AC,d,0.085,0.16,1000,520,V_E,0.5*k,true)}
+};
+const HURT_VOICE='itet',VOICE_K={itet:0.6,itete:0.37,aitat:0.31,pyu:0.33};
 function tn(dst,type,f0,f1,dur,vol,w=0){const n=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,n);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,n+dur);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);o.connect(g);g.connect(dst);o.start(n);o.stop(n+dur+0.03)}
 function nz(dst,dur,vol,ft,f0,f1,q=1,w=0){const n=AC.currentTime+w,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,n);if(f1)f.frequency.exponentialRampToValueAtTime(f1,n+dur);f.Q.value=q;g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(n,Math.random()*0.5);s.stop(n+dur+0.03)}
 // 余韻用のこだま（短い反響を数回くり返す）
@@ -420,9 +433,9 @@ const SFX={
   slowOut(){if(quiet())return;if(smp('slowmo_out',0.7))return;tn(sG,'sawtooth',70,260,0.35,0.05);nz(sG,0.25,0.2,'bandpass',600,3000,1)},
   pile(i,n){if(!AC)return;const PENT=[0,2,4,7,9];const st=Math.floor(i/Math.max(1,n-1)*14);const semi=12*Math.floor(st/5)+PENT[st%5];const f=1047*Math.pow(2,semi/12);tn(sG,'square',f,0,0.045,0.035);tn(sG,'triangle',f*2,f*2*0.99,0.08,0.035,0.008);nz(sG,0.02,0.12,'highpass',4000,0,1)},
   pileEnd(){if(!AC)return;[1047,1319,1568,2093,2637,3136].forEach((f,i)=>{tn(sG,'square',f,0,0.18,0.03,i*0.035);tn(sG,'triangle',f*2,0,0.45,0.03,0.04+i*0.035)});tn(sG,'sine',4186,0,0.6,0.03,0.25)},
-  hurt(){if(quiet())return;for(let i=0;i<8;i++){const hi=i%2===0,base=hi?660-i*30:330-i*15;tn(sG,'square',base,base*0.97,0.03,0.07,i*0.032)}tn(sG,'square',300,70,0.3,0.06,0.26);tn(sG,'sine',120,40,0.25,0.12);nz(sG,0.08,0.18,'lowpass',900,200,1)},
+  hurt(){if(quiet())return;VOICES[HURT_VOICE](AC,sG,VOICE_K[HURT_VOICE]);tn(sG,'sine',140,45,0.22,0.16);nz(sG,0.08,0.14,'lowpass',900,200,1)},
   /* ひんしの警告音「ぴぴぴぴぴ」（n回）。高く細い電子音 */
-  pinch(n){if(quiet())return;for(let i=0;i<n;i++)tn(sG,'square',1760,1760,0.05,0.045,i*0.1)},
+  pinch(n){if(quiet())return;for(let i=0;i<n;i++)tn(sG,'square',1760,1760,0.06,0.11,i*0.1)},
   // ドカーン（候補9）：小さな爆発。倒した時は1.6倍の長さ
   impact(p,big){const L=big?1.6:1,E=eG||sG;nz(sG,0.4*L,0.7,'lowpass',3000,80,0.7);tn(sG,'sine',100*p,30,0.4*L,0.55);nz(E,0.2*L,0.25,'bandpass',800,200,1,0.03)},
   bow(){if(quiet())return;tn(sG,'triangle',700,300,0.08,0.08);nz(sG,0.08,0.2,'highpass',3000,0,1)},
