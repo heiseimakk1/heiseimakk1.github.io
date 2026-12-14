@@ -304,7 +304,7 @@ function initAudio(){
 }
 function applyVol(){if(!AC)return;mG.gain.value=cfg.vol/100*0.9;sG.gain.value=cfg.sfx/100;uG.gain.value=cfg.ui/100*0.6;BGM.vol()}
 /* スライムの声（小さな機械音声）：のこぎり波＋四角い波の声に、母音の響き（フォルマント）3つを重ねて「イ」「テ」「ア」を作る */
-function voxSeg(AC,dst,at,dur,p0,p1,F,v,cut){const n=AC.currentTime+at,out=AC.createGain();out.gain.setValueAtTime(0.0001,n);out.gain.exponentialRampToValueAtTime(v,n+0.008);out.gain.setValueAtTime(v,n+dur-(cut?0.012:0.04));out.gain.exponentialRampToValueAtTime(0.0001,n+dur);out.connect(dst);
+function voxSeg(AC,dst,at,dur,p0,p1,F,v,cut){const n=AC.currentTime+at,out=AC.createGain();out.gain.setValueAtTime(0.0001,n);out.gain.exponentialRampToValueAtTime(v,n+0.008);out.gain.setValueAtTime(v,Math.max(n+0.009,n+dur-(cut?0.012:0.04)));out.gain.exponentialRampToValueAtTime(0.0001,n+dur);out.connect(dst);
   const src=AC.createGain();src.gain.value=1;for(const[t,a]of[['sawtooth',0.7],['square',0.3]]){const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.setValueAtTime(p0,n);o.frequency.exponentialRampToValueAtTime(p1,n+dur);g.gain.value=a;o.connect(g);g.connect(src);o.start(n);o.stop(n+dur+0.02)}
   F.forEach((f,i)=>{const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=[6,10,12][i];g.gain.value=[1.6,1.0,0.5][i];src.connect(b);b.connect(g);g.connect(out)})}
 function voxT(AC,dst,at,v){const n=AC.currentTime+at,len=Math.floor(AC.sampleRate*0.03),buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=buf;f.type='highpass';f.frequency.value=3800;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(0.0001,n+0.022);s.connect(f);f.connect(g);g.connect(dst);s.start(n);s.stop(n+0.03)}
@@ -315,9 +315,10 @@ const VOICES={
  aitat:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,700,760,V_A,0.5*k);voxSeg(AC,d,0.07,0.06,760,820,V_I,0.45*k);voxT(AC,d,0.14,0.25*k);voxSeg(AC,d,0.155,0.11,920,660,V_A,0.55*k,true)},
  ei:(AC,d,k=1)=>{voxSeg(AC,d,0,0.07,700,780,V_E,0.5*k);voxSeg(AC,d,0.07,0.07,800,980,V_I,0.5*k,true)},
  yatta:(AC,d,k=1)=>{voxSeg(AC,d,0,0.035,700,760,V_I,0.35*k);voxSeg(AC,d,0.035,0.08,760,880,V_A,0.55*k,true);voxT(AC,d,0.18,0.25*k);voxSeg(AC,d,0.195,0.14,980,700,V_A,0.55*k,true)},
+ yatta3:(AC,d,k=1)=>{voxSeg(AC,d,0,0.03,560,600,V_I,0.35*k,true);voxSeg(AC,d,0.03,0.06,600,640,V_A,0.55*k,true);voxT(AC,d,0.12,0.28*k);voxSeg(AC,d,0.135,0.09,900,1050,V_A,0.6*k,true)},
  pyu:(AC,d,k=1)=>{voxSeg(AC,d,0,0.06,700,760,V_I,0.45*k);voxT(AC,d,0.07,0.22*k);voxSeg(AC,d,0.085,0.16,1000,520,V_E,0.5*k,true)}
 };
-const HURT_VOICE='itet',VOICE_K={itet:0.6,itete:0.37,aitat:0.31,pyu:0.33,ei:0.45,yatta:0.35};
+const HURT_VOICE='itet',VOICE_K={itet:0.6,itete:0.37,aitat:0.31,pyu:0.33,ei:0.45,yatta:0.35,yatta3:0.33};
 function tn(dst,type,f0,f1,dur,vol,w=0){const n=AC.currentTime+w,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,n);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,n+dur);g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);o.connect(g);g.connect(dst);o.start(n);o.stop(n+dur+0.03)}
 function nz(dst,dur,vol,ft,f0,f1,q=1,w=0){const n=AC.currentTime+w,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ft;f.frequency.setValueAtTime(f0,n);if(f1)f.frequency.exponentialRampToValueAtTime(f1,n+dur);f.Q.value=q;g.gain.setValueAtTime(0.0001,n);g.gain.exponentialRampToValueAtTime(vol,n+0.004);g.gain.exponentialRampToValueAtTime(0.0001,n+dur);s.connect(f);f.connect(g);g.connect(dst);s.start(n,Math.random()*0.5);s.stop(n+dur+0.03)}
 // 余韻用のこだま（短い反響を数回くり返す）
@@ -1369,7 +1370,7 @@ function updateParty(dt){
   if(!party.queue.length&&!party.retreating&&party.type!=='twins'&&party.spawned>=party.total&&alive.length<=Math.floor((party.total-1)/2)){
     party.retreating=true;retreatF=null;for(const m of alive){if(m.state==='attack'&&m.akind==='fire'&&!m.hit){}m.state='retreat';m.t=0;say(m,pickLine('retreat'),1.8)}if(alive.length)SFX.retreat();escBonus(alive);
   }
-  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){/* パーティを1人も逃がさず全滅させた時だけ「やった！」 */if(!demo&&state==='play'&&party.members.length&&party.members.every(m=>m.killed)){SFX.say('yatta',0.1);if(!(slime.hurtT>0))slime.joyT=0.55;const jx=slime.c*T+8,jy=OY+slime.r*T;for(let i=0;i<10;i++){const a=-Math.PI/2+(Math.random()-0.5)*2.2,sp=50+Math.random()*50;parts.push(P(jx,jy,Math.cos(a)*sp,Math.sin(a)*sp,0.6,i%2?'#ffe27a':'#ffffff',2,2,160))}}stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
+  if(!party.queue.length&&party.members.every(m=>m.state==='gone')){/* パーティを1人も逃がさず全滅させた時だけ「やった！」 */if(!demo&&state==='play'&&party.members.length&&party.members.every(m=>m.killed)){SFX.say('yatta3',0.1);if(!(slime.hurtT>0))slime.joyT=0.55;const jx=slime.c*T+8,jy=OY+slime.r*T;for(let i=0;i<10;i++){const a=-Math.PI/2+(Math.random()-0.5)*2.2,sp=50+Math.random()*50;parts.push(P(jx,jy,Math.cos(a)*sp,Math.sin(a)*sp,0.6,i%2?'#ffe27a':'#ffffff',2,2,160))}}stats.parties++;clearEarth();party=null;mines=[];lobs=[];novas=[];nextWaveT=1.4;enemies=enemies.filter(e=>e.state!=='gone')}
 }
 function updateLobs(dt){
   // 山なりの矢：放った瞬間のスライムの場所に落ちてくる（落ちる所に予告の印）
