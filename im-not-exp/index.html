@@ -902,10 +902,12 @@ function updateEnemy(e,dt){
   // 歩いていて真後ろへ引き返す時だけ、少しもたつく（見失いはしない）
   if(!(e.rush>0)&&s[0]===e.c-DIRS[e.dir][0]&&s[1]===e.r-DIRS[e.dir][1]){if(now-(e.uT||-9)<0.8){e.t=0.15;return}e.revN=now-(e.uT||-9)<3.5?(e.revN||0)+1:1;e.uT=now;if(e.revN>=2){e.chaseUntil=now+5;e.revN=0}startTurn(e,(e.dir+2)%4,false,0.6);return}
   if(s[2]){doSwap(e,s[2]);return}
+  // 騎士は横へ曲がる時も、いったん向きを変えてから歩く（重くてすぐ向けない）
+  if(e.kind==='knight'&&!(e.rush>0)){let nd=-1;for(let i=0;i<4;i++)if(DIRS[i][0]===s[0]-e.c&&DIRS[i][1]===s[1]-e.r)nd=i;if(nd>=0&&nd!==e.dir){startTurn(e,nd,false,0.6);return}}
   enemyStep(e,s[0],s[1]);
 }
 // 振り返る時間：強い勇者ほど遅い（真後ろは1倍、横は0.6倍）。攻撃のために振り返る時は「！」を出す
-function turnTime(e){if(e.kind==='villager')return 0.6;if(e.lone)return 0.35;if(e.kind==='knight')return 0.45;if(e.kind==='maou')return 0.5;return[0.2,0.3,0.4,0.5][e.tier]||0.3}
+function turnTime(e){if(e.kind==='villager')return 0.6;if(e.lone)return 0.35;if(e.kind==='knight')return 0.9;/* 騎士は重い鎧で振り返りが遅い（背中を狙いやすく） */if(e.kind==='maou')return 0.5;return[0.2,0.3,0.4,0.5][e.tier]||0.3}
 const PEND_CD={arrow:e=>{e.cd=2.6*Math.pow(0.95,wave)},charge:e=>{e.cd=2.2*(e.rage||1)},fire:e=>{e.cd=3.6*Math.pow(0.92,wave);SFX.charge()},lob:e=>{e.cd=(e.tier>=3?5.2:4.4)*Math.pow(0.95,wave)},wave:e=>{e.cd=2.2}};
 function startTurn(e,d,alert,mul,pend){e.state='turn';e.turnTo=d;e.pend=pend||null;e.t=turnTime(e)*((d+2)%4===e.dir?1:0.6)*(mul||1);e.alert=alert;if(alert&&!demo)SFX.alert()}
 // 孤高の勇者の3連続突進：その場で足ぶみ（予備動作）→スライムくらいの速さで壁まで突進、を3回。最後は大きなスキ
