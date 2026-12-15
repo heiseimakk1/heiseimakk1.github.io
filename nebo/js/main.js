@@ -345,7 +345,7 @@ function applySettings(first) {
   audio.setOn(!!SET.snd); audio.setBgm([0, 0.45, 1][SET.bgm] ?? 1);
   if (!RES_Q) { const h = [300, 400, 560][SET.q] ?? 400; if (h !== RES_H) { RES_H = h; resize(); } }
   if (sun.castShadow !== !!SET.shadow) { sun.castShadow = !!SET.shadow; scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
-  for (const seg of document.querySelectorAll('#settings .seg')) for (const b of seg.children) b.classList.toggle('on', String(SET[seg.dataset.k]) === b.dataset.v);
+  for (const seg of document.querySelectorAll('#settings .seg[data-k]')) for (const b of seg.children) b.classList.toggle('on', String(SET[seg.dataset.k]) === b.dataset.v);
 }
 function openSettings() {
   audio.init(); audio.click();
@@ -355,11 +355,16 @@ function openSettings() {
   for (const pn of document.querySelectorAll('#settings .setpane')) pn.hidden = pn.dataset.p !== 'cfg';
   $('settings').hidden = false;
 }
-for (const seg of document.querySelectorAll('#settings .seg')) seg.addEventListener('click', (e) => {
+for (const seg of document.querySelectorAll('#settings .seg[data-k]')) seg.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   SET[seg.dataset.k] = Number(b.dataset.v); try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) { }
   audio.init(); applySettings(); audio.click();
 });
+{ // 全画面（PCだけ表示）
+  const fs = $('fsSeg'), sync = () => { for (const b of fs.children) b.classList.toggle('on', b.dataset.f === (document.fullscreenElement ? '1' : '0')); };
+  if (!document.documentElement.requestFullscreen) fs.closest('.srow').remove();
+  else { sync(); document.addEventListener('fullscreenchange', sync); fs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; audio.click(); const on = b.dataset.f === '1'; if (on !== !!document.fullscreenElement) (on ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { }); }); }
+}
 for (const t of document.querySelectorAll('#settabs button')) t.addEventListener('click', () => {
   audio.click();
   for (const u of document.querySelectorAll('#settabs button')) u.classList.toggle('on', u === t);

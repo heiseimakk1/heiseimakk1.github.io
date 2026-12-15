@@ -159,11 +159,14 @@
     <div id="setbody">
       <div class="setpane" data-p="cfg">
         <div class="splay" id="splay"><button id="retry" type="button">やり直す</button><button id="menu" type="button">ステージ選択</button></div>
+        <h4 class="sgh">音</h4>
         <div class="srow"><span>音</span><div class="seg" data-k="snd"><button data-v="1" type="button">ON</button><button data-v="0" type="button">OFF</button></div></div>
         <div class="srow"><span>BGM</span><div class="seg" data-k="bgm"><button data-v="0" type="button">なし</button><button data-v="1" type="button">小さめ</button><button data-v="2" type="button">普通</button></div></div>
-        <div class="srow"><span>画面のゆれ</span><div class="seg" data-k="shake"><button data-v="1" type="button">あり</button><button data-v="0" type="button">なし</button></div></div>
+        <h4 class="sgh">画面</h4>
         <div class="srow"><span>画質</span><div class="seg" data-k="q"><button data-v="0" type="button">軽い</button><button data-v="1" type="button">標準</button><button data-v="2" type="button">くっきり</button></div></div>
         <div class="srow"><span>影</span><div class="seg" data-k="shadow"><button data-v="1" type="button">あり</button><button data-v="0" type="button">なし</button></div></div>
+        <div class="srow"><span>画面のゆれ</span><div class="seg" data-k="shake"><button data-v="1" type="button">あり</button><button data-v="0" type="button">なし</button></div></div>
+        <div class="srow pconly"><span>全画面</span><div class="seg" id="fsSeg"><button data-f="1" type="button">ON</button><button data-f="0" type="button">OFF</button></div></div>
         <p class="snote">動きがカクカクする時は、画質を「軽い」、影を「なし」にしてください。</p>
         <button id="tutagain" type="button" hidden>説明をもう一度見る</button>
       </div>

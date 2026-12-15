@@ -390,6 +390,9 @@ body.destroy #hud .st em { display: none; }
 #settabs button { flex: 1; height: 34px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--fg2); }
 #settabs button.on { background: rgba(255,255,255,.16); color: #fff; }
 #setbody { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; min-height: 0; flex: 1 1 auto; }
+.sgh { margin: 12px 2px 2px; font-size: 12px; color: var(--sub, #8a8f99); font-weight: 700; letter-spacing: .08em; }
+.pconly { display: none !important; }
+@media (hover: hover) and (pointer: fine) { .pconly { display: flex !important; } }
 .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: .5px solid var(--line); }
 .srow > span { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.07); }
