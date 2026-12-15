@@ -856,8 +856,8 @@ document.addEventListener('visibilitychange', () => {
 const ring = $('ring');
 // ── 一時停止メニュー（2026-11-25）：プレイ中に左上の歯車を押すと一時停止し、「再開／遊び方／設定／タイトルに戻る」を選べる
 const SET_KEY = 'gyakusou3d_settings';
-const settings = Object.assign({ bgm: 1, fx: 1, voice: true, msg: true, lite: false }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {} } catch (e) { return {} } })());
-function applySettings() { snd.setVolumes(settings.bgm, settings.fx); if (window.__lite !== !!settings.lite) { window.__lite = !!settings.lite; resize() } try { localStorage.setItem(SET_KEY, JSON.stringify(settings)) } catch (e) { } }
+const settings = Object.assign({ all: 1, bgm: 1, fx: 1, voice: true, msg: true, lite: false }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {} } catch (e) { return {} } })());
+function applySettings() { snd.setVolumes(settings.bgm, settings.fx, settings.all ?? 1); if (window.__lite !== !!settings.lite) { window.__lite = !!settings.lite; resize() } try { localStorage.setItem(SET_KEY, JSON.stringify(settings)) } catch (e) { } }
 applySettings();
 { const st = document.createElement('style'); st.textContent = `
 #gearBtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 12px);width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(3,5,11,.45);display:flex;align-items:center;justify-content:center;padding:0;z-index:4;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
@@ -891,7 +891,7 @@ document.body.appendChild(gearBtn);
   const set = document.createElement('div'); set.id = 'psettings'; set.style.display = 'none';
   // 共通の並び（2026-12-15）：音→画面→操作→その他。全画面はPCだけ
   const PC = matchMedia('(hover:hover) and (pointer:fine)').matches && !!document.documentElement.requestFullscreen;
-  set.innerHTML = '<h3>設定</h3><h4>音</h4><div class="row"><span>BGM</span><input type="range" min="0" max="100" data-s="bgm"></div><div class="row"><span>効果音</span><input type="range" min="0" max="100" data-s="fx"></div><div class="row"><span>おじいちゃんの声</span><button type="button" class="sw" data-s="voice" aria-label="おじいちゃんの声"></button></div>'
+  set.innerHTML = '<h3>設定</h3><h4>音</h4><div class="row"><span>全体の音量</span><input type="range" min="0" max="100" data-s="all"></div><div class="row"><span>BGM</span><input type="range" min="0" max="100" data-s="bgm"></div><div class="row"><span>効果音</span><input type="range" min="0" max="100" data-s="fx"></div><div class="row"><span>おじいちゃんの声</span><button type="button" class="sw" data-s="voice" aria-label="おじいちゃんの声"></button></div>'
     + '<h4>画面</h4><div class="row"><span>画質を軽くする<small>動きが重い時に。少し粗くなります</small></span><button type="button" class="sw" data-s="lite" aria-label="画質を軽くする"></button></div>' + (PC ? '<div class="row"><span>全画面<small>Escで戻ります</small></span><button type="button" class="sw" data-s="fs" aria-label="全画面"></button></div>' : '') + '<div class="row"><span>家族のメッセージ</span><button type="button" class="sw" data-s="msg" aria-label="家族のメッセージ"></button></div>'
     + (PC ? '<h4>操作</h4><div class="row keys"><span>キー操作<small>←→↑↓ または WASD：動く／Space・Enter：決定</small></span></div>' : '');
   card.insertBefore(menu, close); card.insertBefore(set, close);

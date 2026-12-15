@@ -171,6 +171,7 @@ a.btn.lnk{display:grid;place-items:center;text-decoration:none}
   <!-- 共通の並び（2026-12-15）：音→画面→操作→その他。PCだけの行は画面・操作の中 -->
   <div class="gh">音</div>
   <div class="group">
+    <label class="srow"><span>全体の音量</span><input type="range" min="0" max="100" step="5" id="sAll"><output id="oAll"></output></label>
     <label class="srow"><span>BGM</span><input type="range" min="0" max="100" step="5" id="sBgm"><output id="oBgm"></output></label>
     <label class="srow"><span>効果音</span><input type="range" min="0" max="100" step="5" id="sSe"><output id="oSe"></output></label>
     <label class="srow"><span>焼ける音</span><input type="range" min="0" max="100" step="5" id="sAmb"><output id="oAmb"></output></label>
@@ -487,7 +488,7 @@ const SE={bgm:'bgm_mountain_king.mp3',loop1:'01_grill_sizzle_loop.mp3',loop2:'02
 function auInit(){
   if(AU.c){AU.c.resume&&AU.c.resume();return}
   try{const C=window.AudioContext||window.webkitAudioContext,a=new C();AU.c=a;
-    AU.m=a.createGain();AU.m.gain.value=.9;AU.m.connect(a.destination);
+    AU.m=a.createGain();AU.m.gain.value=.9*(SET.all??100)/100;AU.m.connect(a.destination);
     const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=b;
     AU.lp=a.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=12000;AU.seG=a.createGain();AU.seG.connect(AU.m);AU.ambG=a.createGain();AU.ambG.connect(AU.m);AU.lp.connect(AU.ambG);
     AU.bgmLp=a.createBiquadFilter();AU.bgmLp.type='lowpass';AU.bgmLp.frequency.value=20000;AU.bgmG=a.createGain();AU.bgmG.gain.value=0;AU.bgmLp.connect(AU.bgmG);AU.bgmG.connect(AU.m);applyVol();
@@ -1431,7 +1432,7 @@ function stageLoop(t){const dt=Math.min(.05,(t-(cLast||t))/1000)*(window.__rec||
 $('pick').addEventListener('click',()=>{cIdx=Math.max(0,ORDER.indexOf(SAVE.sel));showKind();navStack=['home'];show('title',false);state='title';document.body.classList.remove('playing')});
 $('start').addEventListener('click',begin);$('retry').addEventListener('click',begin);
 /* ===== 設定 ===== */
-let SET={sens:5,chain:true,se:80,amb:70,bgm:60,vo:80,ring:1,q:'auto'};
+let SET={sens:5,chain:true,all:100,se:80,amb:70,bgm:60,vo:80,ring:1,q:'auto'};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('nigero-niku-set')||'{}'))}catch(e){}
 if(!SET.v2){SET.sens=5;SET.v2=1;try{localStorage.setItem('nigero-niku-set',JSON.stringify(SET))}catch(e){}}
 const saveSet=()=>{try{localStorage.setItem('nigero-niku-set',JSON.stringify(SET))}catch(e){}};
@@ -1441,13 +1442,13 @@ function sndUI(){document.querySelectorAll('.snd').forEach(b=>{b.classList.toggl
 document.querySelectorAll('.snd').forEach(b=>b.addEventListener('click',()=>{auInit();AU.on=!AU.on;SET.mute=!AU.on;saveSet();if(!AU.on)VO.stop();applyVol();sndUI();if(AU.on)SFX.ui()}));
 sndUI();
 const RINGK=()=>[.55,1,1.7][SET.ring];
-function applyVol(){if(!AU.c||!AU.seG)return;AU.seG.gain.value=AU.on?SET.se/100:0;AU.ambG.gain.value=AU.on?SET.amb/100:0}
+function applyVol(){if(AU.m)AU.m.gain.value=.9*(SET.all??100)/100;if(!AU.c||!AU.seG)return;AU.seG.gain.value=AU.on?SET.se/100:0;AU.ambG.gain.value=AU.on?SET.amb/100:0}
 function applyQ(){if(SET.q==='auto'){manualQ=false}else{manualQ=true;setQuality(SET.q==='high'?1:0)}}
 function seg(el,opts,val,cb){el.innerHTML=opts.map(([v,l])=>`<button type="button" role="tab" aria-selected="${v===val}" class="${v===val?'on':''}" data-v="${v}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;cb(isNaN(+v)?v:+v);seg(el,opts,isNaN(+v)?v:+v,cb);SFX.ui()}}
 function renderSettings(){
   const bind=(id,oid,key,fmt)=>{const i=$(id);i.value=SET[key];$(oid).textContent=fmt(SET[key]);i.oninput=()=>{SET[key]=+i.value;$(oid).textContent=fmt(SET[key]);applyVol();saveSet()}};
-  bind('sSens','oSens','sens',v=>v);bind('sSe','oSe','se',v=>v);bind('sAmb','oAmb','amb',v=>v);bind('sBgm','oBgm','bgm',v=>v);bind('sVo','oVo','vo',v=>v);
+  bind('sAll','oAll','all',v=>v);bind('sSens','oSens','sens',v=>v);bind('sSe','oSe','se',v=>v);bind('sAmb','oAmb','amb',v=>v);bind('sBgm','oBgm','bgm',v=>v);bind('sVo','oVo','vo',v=>v);
   const c=$('sChain');c.checked=SET.chain;c.onchange=()=>{SET.chain=c.checked;saveSet()};
   seg($('sRing'),[[0,'控えめ'],[1,'ふつう'],[2,'はっきり']],SET.ring,v=>{SET.ring=v;saveSet()});
   seg($('sQ'),[['auto','自動'],['high','高'],['low','低']],SET.q,v=>{SET.q=v;saveSet();applyQ()});

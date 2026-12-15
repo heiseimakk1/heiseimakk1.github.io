@@ -46,8 +46,9 @@ export class Sound {
     try { v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + fade); v.s.stop(t + fade + .02) } catch (e) { }
   }
   get saying() { return !!this.vo }
-  setVolumes(bgm, fx) { // 設定画面から（0〜1）
-    this.bgmUser = bgm; this.fxUser = fx; const t = this.ctx ? this.ctx.currentTime : 0;
+  setVolumes(bgm, fx, all = 1) { // 設定画面から（0〜1）
+    this.bgmUser = bgm; this.fxUser = fx; this.allUser = all; const t = this.ctx ? this.ctx.currentTime : 0;
+    if (this.master) this.master.gain.setTargetAtTime(.9 * all, t, .03);
     if (this.fx) this.fx.gain.setTargetAtTime(fx, t, .03);
     if (this.bgm) this.bgm.g.gain.setTargetAtTime(BGM.vol * bgm, t, .03);
   }
@@ -60,7 +61,7 @@ export class Sound {
   _init() { // 音の準備（読み込みはタップ前から始めておき、最初の「3」から鳴るようにする）
     try {
       const C = window.AudioContext || window.webkitAudioContext; this.ctx = new C();
-      this.master = this.ctx.createGain(); this.master.gain.value = .9;
+      this.master = this.ctx.createGain(); this.master.gain.value = .9 * (this.allUser ?? 1); // 全体の音量（設定）
       this.duck = this.ctx.createGain();                                                    // ジャンプ中に外の音を遠ざける
       this.lp = this.ctx.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000;
       this.comp = this.ctx.createDynamicsCompressor(); this.comp.threshold.value = -16; this.comp.ratio.value = 5; this.comp.attack.value = .004; this.comp.release.value = .18;
