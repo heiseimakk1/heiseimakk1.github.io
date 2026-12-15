@@ -310,6 +310,26 @@ button,a,label{touch-action:manipulation}
 @keyframes suIn{from{opacity:0;transform:translateY(46px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#title .tRays,#title .tTap span{animation:none}}
 #setup.intro .howto ol{flex:none}
+
+/* 設定（2026-12-15 追加。共通の並び：音→画面→その他） */
+header.top{position:relative}
+.gearBtn{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 12px);width:40px;height:40px;border-radius:50%;border:0;background:rgba(120,120,128,.14);color:#3a3a3c;display:grid;place-items:center;padding:0;transition:transform .1s,background .1s}
+.gearBtn svg{width:22px;height:22px}.gearBtn:active,.gearBtn.down{transform:scale(.94);background:rgba(120,120,128,.26)}
+#setSheet{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;justify-content:center}
+#setSheet[hidden]{display:none}
+.ssIn{width:100%;max-height:92%;overflow:auto;background:#f2f2f7;border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));color:#1c1c1e}
+.ssHd{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 6px}.ssHd b{font-size:18px}
+.ssX{width:34px;height:34px;border-radius:50%;border:0;background:rgba(120,120,128,.16);font-size:20px;line-height:1;color:#3a3a3c}
+.ssCap{margin:14px 6px 6px;font-size:12px;color:#6c6c70}
+.ssGrp{background:#fff;border-radius:14px;overflow:hidden}
+.ssRow{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:50px;font-size:15px}
+.ssRow span{flex:1;min-width:0}.ssRow small{display:block;font-size:12px;color:#8e8e93;margin-top:2px}
+.ssRow input[type=range]{width:42%;accent-color:#ff6a00}.ssRow output{width:38px;text-align:right;font-size:13px;color:#6c6c70}
+.ssRow.tg i{flex:none;width:51px;height:31px;border-radius:16px;background:#e5e5ea;position:relative;transition:background .2s}
+.ssRow.tg i::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}
+.ssRow.tg input:checked+i{background:#34c759}.ssRow.tg input:checked+i::after{left:22px}
+.ssPc{display:none}@media (hover:hover) and (pointer:fine){.ssPc{display:block}}
+.ssDone{width:100%;margin-top:18px}
 </style>
 </head>
 <body>
@@ -319,10 +339,15 @@ button,a,label{touch-action:manipulation}
   <p class="tTap"><span>タップしてはじめる</span></p>
 </div><div id="app"><div id="stage">
   <canvas id="gl"></canvas>
+<div id="setSheet" hidden><div class="ssIn" role="dialog" aria-label="設定"><div class="ssHd"><b>設定</b><button class="ssX" id="ssX" aria-label="閉じる">×</button></div>
+<p class="ssCap">音</p><div class="ssGrp"><label class="ssRow"><span>全体の音量<small>工場の音・BGM。保存する動画の音にも反映されます</small></span><input type="range" id="ssVol" min="0" max="100" step="5"><output id="ssVolO"></output></label></div>
+<div class="ssPc"><p class="ssCap">画面</p><div class="ssGrp"><label class="ssRow tg"><span>全画面<small>Escで戻ります</small></span><input type="checkbox" id="ssFs" class="vh"><i></i></label></div></div>
+<button class="btn primary ssDone" id="ssDone">閉じる</button></div></div>
+
   <button id="skip" class="skipbtn" hidden>スキップ <span>▶▶</span></button>
 
   <div id="setup" class="screen intro">
-    <header class="top"><p class="eyebrow">写真を、商品に。</p><h1>大量生産メーカー</h1></header>
+    <header class="top"><p class="eyebrow">写真を、商品に。</p><h1>大量生産メーカー</h1><button id="gearBtn" class="gearBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
     <section class="card namecard">
       <label class="nmBig" for="pname"><span>商品名</span><input id="pname" maxlength="16" placeholder="例：ふたまたにんじん" autocomplete="off" enterkeyhint="done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></label>
     </section>
@@ -1954,6 +1979,20 @@ function loop(now){requestAnimationFrame(loop);const raw=now-last,dt=Math.min(.0
   flash=Math.max(0,flash-dt*3.2);drawHUD();renderer.clear();renderer.render(scene,camera);renderer.clearDepth();renderer.render(hudScene,hudCam);}
 requestAnimationFrame(loop);
 }
+</script>
+
+<script>
+/* 設定シート：全体の音量（端末に保存）・全画面（PCだけ） */
+(()=>{const $i=id=>document.getElementById(id),sh=$i('setSheet'),vol=$i('ssVol'),vo=$i('ssVolO'),fs=$i('ssFs');
+ let v=100;try{const x=+localStorage.getItem('tm_vol');if(localStorage.getItem('tm_vol')!==null&&x>=0&&x<=100)v=x}catch(e){}
+ const apply=()=>{vo.textContent=v+'%';try{if(typeof A!=='undefined'&&A.master&&A.ctx)A.master.gain.setTargetAtTime(.9*v/100,A.ctx.currentTime,.03)}catch(e){}};
+ vol.value=v;apply();setInterval(()=>{try{if(typeof A!=='undefined'&&A.master&&Math.abs(A.master.gain.value-.9*v/100)>.01)A.master.gain.value=.9*v/100}catch(e){}},500); // 音が初めて鳴った時にも音量をそろえる
+ vol.oninput=()=>{v=+vol.value;try{localStorage.setItem('tm_vol',v)}catch(e){}apply()};
+ const open=()=>{sh.hidden=false;fs.checked=!!document.fullscreenElement},close=()=>{sh.hidden=true};
+ $i('gearBtn').onclick=open;$i('ssX').onclick=close;$i('ssDone').onclick=close;sh.addEventListener('click',e=>{if(e.target===sh)close()});
+ if(!document.documentElement.requestFullscreen)document.querySelector('.ssPc').remove();
+ else{document.addEventListener('fullscreenchange',()=>fs.checked=!!document.fullscreenElement);fs.onchange=()=>{(fs.checked?document.documentElement.requestFullscreen():document.exitFullscreen()).catch(()=>{fs.checked=!!document.fullscreenElement})}}
+})();
 </script>
 </body>
 </html>
