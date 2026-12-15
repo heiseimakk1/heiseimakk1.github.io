@@ -98,7 +98,7 @@ const retro = new ShaderPass({
 composer.addPass(retro);
 
 function resize() {
-  const w = innerWidth, h = innerHeight; const pr = Math.min(1.5, renderH / h);
+  const w = innerWidth, h = innerHeight; const pr = Math.min(1.5, renderH / h) * (window.__lite ? .7 : 1); // 設定の「画質：軽い」で解像度を下げる
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   composer.setPixelRatio(pr); composer.setSize(w, h);
   const rw = Math.round(w * pr), rh = Math.round(h * pr);
@@ -856,8 +856,8 @@ document.addEventListener('visibilitychange', () => {
 const ring = $('ring');
 // ── 一時停止メニュー（2026-11-25）：プレイ中に左上の歯車を押すと一時停止し、「再開／遊び方／設定／タイトルに戻る」を選べる
 const SET_KEY = 'gyakusou3d_settings';
-const settings = Object.assign({ bgm: 1, fx: 1, voice: true, msg: true }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {} } catch (e) { return {} } })());
-function applySettings() { snd.setVolumes(settings.bgm, settings.fx); try { localStorage.setItem(SET_KEY, JSON.stringify(settings)) } catch (e) { } }
+const settings = Object.assign({ bgm: 1, fx: 1, voice: true, msg: true, lite: false }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY)) || {} } catch (e) { return {} } })());
+function applySettings() { snd.setVolumes(settings.bgm, settings.fx); if (window.__lite !== !!settings.lite) { window.__lite = !!settings.lite; resize() } try { localStorage.setItem(SET_KEY, JSON.stringify(settings)) } catch (e) { } }
 applySettings();
 { const st = document.createElement('style'); st.textContent = `
 #gearBtn{position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 12px);width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);background:rgba(3,5,11,.45);display:flex;align-items:center;justify-content:center;padding:0;z-index:4;transition:opacity .25s;-webkit-tap-highlight-color:transparent}
@@ -869,6 +869,7 @@ applySettings();
 #psettings input[type=range]{width:52%;accent-color:#ffb347}
 #psettings .sw{flex:none;width:52px;height:30px;border-radius:15px;background:#3a3f4c;position:relative;transition:background .2s;border:0;padding:0}
 #psettings .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+#psettings h4{margin:14px 2px 0;font-size:12px;color:#ffb347;letter-spacing:.08em;border-bottom:1px solid rgba(255,179,71,.35);padding-bottom:4px}#psettings .row span small{display:block;font-size:11px;font-weight:400;opacity:.65;margin-top:3px}
 #psettings .sw.on{background:#ffb347}#psettings .sw.on::after{left:25px}
 /* 自己ランキング：スマホの画面に収まるように、行の高さを画面の高さに合わせて詰める */
 .panel{padding:12px}.panel .card{max-height:calc(100dvh - 24px)}
@@ -888,14 +889,18 @@ document.body.appendChild(gearBtn);
   const menu = document.createElement('div'); menu.id = 'pmenu'; menu.style.display = 'none';
   menu.innerHTML = '<h3>一時停止中</h3><div class="pbtns"><button type="button" class="pri" data-m="resume">再開</button><button type="button" data-m="howto">遊び方</button><button type="button" data-m="settings">設定</button><button type="button" data-m="title">タイトルに戻る</button></div>';
   const set = document.createElement('div'); set.id = 'psettings'; set.style.display = 'none';
-  set.innerHTML = '<h3>設定</h3><div class="row"><span>BGM</span><input type="range" min="0" max="100" data-s="bgm"></div><div class="row"><span>効果音</span><input type="range" min="0" max="100" data-s="fx"></div><div class="row"><span>おじいちゃんの声</span><button type="button" class="sw" data-s="voice" aria-label="おじいちゃんの声"></button></div><div class="row"><span>家族のメッセージ</span><button type="button" class="sw" data-s="msg" aria-label="家族のメッセージ"></button></div>';
+  // 共通の並び（2026-12-15）：音→画面→操作→その他。全画面はPCだけ
+  const PC = matchMedia('(hover:hover) and (pointer:fine)').matches && !!document.documentElement.requestFullscreen;
+  set.innerHTML = '<h3>設定</h3><h4>音</h4><div class="row"><span>BGM</span><input type="range" min="0" max="100" data-s="bgm"></div><div class="row"><span>効果音</span><input type="range" min="0" max="100" data-s="fx"></div><div class="row"><span>おじいちゃんの声</span><button type="button" class="sw" data-s="voice" aria-label="おじいちゃんの声"></button></div>'
+    + '<h4>画面</h4><div class="row"><span>画質を軽くする<small>動きが重い時に。少し粗くなります</small></span><button type="button" class="sw" data-s="lite" aria-label="画質を軽くする"></button></div>' + (PC ? '<div class="row"><span>全画面<small>Escで戻ります</small></span><button type="button" class="sw" data-s="fs" aria-label="全画面"></button></div>' : '') + '<div class="row"><span>家族のメッセージ</span><button type="button" class="sw" data-s="msg" aria-label="家族のメッセージ"></button></div>'
+    + (PC ? '<h4>操作</h4><div class="row keys"><span>キー操作<small>←→↑↓ または WASD：動く／Space・Enter：決定</small></span></div>' : '');
   card.insertBefore(menu, close); card.insertBefore(set, close);
   const back = document.createElement('button'); back.id = 'panelBack'; back.type = 'button'; back.textContent = 'メニューに戻る'; card.appendChild(back);
 }
 let inMenu = false;
 function syncSettingsUI() {
   document.querySelectorAll('#psettings input[type=range]').forEach(r => r.value = Math.round(settings[r.dataset.s] * 100));
-  document.querySelectorAll('#psettings .sw').forEach(b => b.classList.toggle('on', !!settings[b.dataset.s]));
+  document.querySelectorAll('#psettings .sw').forEach(b => b.classList.toggle('on', b.dataset.s === 'fs' ? !!document.fullscreenElement : !!settings[b.dataset.s]));
 }
 function showMenuSection(which) { // 'pmenu' | 'psettings' | 'howto'
   for (const id of ['howto', 'rank', 'notice', 'pmenu', 'psettings']) $(id).style.display = id === which ? '' : 'none';
@@ -929,7 +934,7 @@ $('pmenu').addEventListener('click', e => {
 });
 $('panelBack').addEventListener('click', e => { e.stopPropagation(); showMenuSection('pmenu') });
 $('psettings').addEventListener('input', e => { const r = e.target; if (r.dataset && r.dataset.s && r.type === 'range') { settings[r.dataset.s] = r.value / 100; applySettings() } });
-$('psettings').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; e.stopPropagation(); settings[b.dataset.s] = !settings[b.dataset.s]; b.classList.toggle('on', settings[b.dataset.s]); applySettings(); if (!settings.msg) family?.clear() });
+$('psettings').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; e.stopPropagation(); snd.play('ui_tap', { noSlow: true }); if (b.dataset.s === 'fs') { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { }).finally(() => setTimeout(syncSettingsUI, 150)); return } settings[b.dataset.s] = !settings[b.dataset.s]; b.classList.toggle('on', settings[b.dataset.s]); applySettings(); if (!settings.msg) family?.clear() });
 canvas.addEventListener('pointerdown', e => { e.preventDefault(); const wasPaused = paused; onTap(); if (!wasPaused && (state === 'play' || state === 'count')) { touch0 = [e.clientX, e.clientY]; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; ring.style.opacity = 1; ring.firstChild.style.transform = 'translate(0,0)' } });
 addEventListener('pointermove', e => { if (!touch0) return; const R = Math.max(50, wide() ? innerHeight * .18 : innerWidth * .13); let dx = (e.clientX - touch0[0]) / R, dy = (e.clientY - touch0[1]) / R; const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m } P.input = dx; P.iy = dy; ring.firstChild.style.transform = `translate(${dx * 34}px,${dy * 34}px)` });
 const up = () => { touch0 = null; P.input = 0; P.iy = 0; ring.style.opacity = 0 };
