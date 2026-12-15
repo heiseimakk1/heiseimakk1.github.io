@@ -1767,12 +1767,13 @@ function renderSettings(){
     Bd.innerHTML=h;$('#setFt').innerHTML=loDirect&&setPage==='loadout'?`<button class="big1 btn" data-act="close">${t('backGame')}</button>`:`<button class="big1 btn" data-page="main">${t('back').replace('‹ ','')}</button>`;bindSet();return;
   }
   const inGame=state==='play';
-  Bd.innerHTML=`<div class="sec">${t('sOps')}</div>`+
+  // 共通の並び（2026-12-15）：音→画面→操作→その他。PCだけの行（全画面・キー操作）は画面・操作の中
+  Bd.innerHTML=`<div class="sec">${t('sSound')}</div>`+row(t('vAll'),t('vAllD'),slR('vAll'))+row(t('vBgm'),t('vBgmD'),slR('vBgm'))+row(t('vSe'),t('vSeD'),slR('vSe'))+row(t('vUi'),t('vUiD'),slR('vUi'))+row(t('sePick'),t('sePickD'),'','link','data-page="sepick"')+
+   `<div class="sec">${t('sScreen')}</div>`+row(t('qual'),t('qualD'),segR('qual',[['std',t('std')],['light',t('light')]]))+row(t('gradeN'),t('gradeD'),'','link','data-act="grade"')+row(t('flashOff'),t('flashOffD'),`<button class="sw btn ${SET.flashOff?'on':''}" data-sw="flashOff" aria-label="toggle"></button>`)+(isPC?row(t('disp'),FSFAIL?t('dispNG'):t('dispD'),`<div class="seg" data-fs="1"><button class="btn ${fsEl()?'':'on'}" data-v="0">${t('win')}</button><button class="btn ${fsEl()?'on':''}" data-v="1">${t('full')}</button></div>`):'')+
+   `<div class="sec">${t('sOps')}</div>`+
    (inGame?row(t('loadout'),t('loadoutD'),'','link','data-page="loadout"'):'')+
    (isPC?'':row(t('stSize'),t('stSizeD'),segR('stick',[['small',t('small')],['mid',t('mid')],['large',t('large')]])))+
    (isPC?row(t('keys'),t('keysD'),'','link','data-page="keys"'):'')+
-   `<div class="sec">${t('sSound')}</div>`+row(t('vAll'),t('vAllD'),slR('vAll'))+row(t('vBgm'),t('vBgmD'),slR('vBgm'))+row(t('vSe'),t('vSeD'),slR('vSe'))+row(t('vUi'),t('vUiD'),slR('vUi'))+row(t('sePick'),t('sePickD'),'','link','data-page="sepick"')+
-   `<div class="sec">${t('sScreen')}</div>`+(isPC?row(t('disp'),FSFAIL?t('dispNG'):t('dispD'),`<div class="seg" data-fs="1"><button class="btn ${fsEl()?'':'on'}" data-v="0">${t('win')}</button><button class="btn ${fsEl()?'on':''}" data-v="1">${t('full')}</button></div>`):'')+row(t('qual'),t('qualD'),segR('qual',[['std',t('std')],['light',t('light')]]))+row(t('gradeN'),t('gradeD'),'','link','data-act="grade"')+row(t('flashOff'),t('flashOffD'),`<button class="sw btn ${SET.flashOff?'on':''}" data-sw="flashOff" aria-label="toggle"></button>`)+
    `<div class="sec">${t('sData')}</div>`+row(t('lang'),t('langD'),segR('lang',[['ja','日本語'],['en','English']]))+row(t('howto'),t('howtoD'),'','link','data-act="tut"')+row(t('moves'),t('movesD'),'','link','data-page="moves"')+
    (inGame?'':row(t('credits'),t('creditsD'),'','link','data-page="credits"'))+(inGame?'':row(t('reset'),t('resetD'),'','danger link','data-act="reset"'))+row(t('ver'),'',`<span class="num">${VERSION}</span>`);
   $('#setFt').innerHTML=(inGame?`<button class="big2 btn" data-act="title">${t('backTitle')}</button>`:'')+`<button class="big1 btn" data-act="close">${inGame?t('backGame'):t('close')}</button>`;
