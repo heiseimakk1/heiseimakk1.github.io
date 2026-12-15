@@ -1652,10 +1652,10 @@ function rowSl(k,key,min,max,step,val,fmt){return '<div class="row"><div><div cl
 function showSet(){ui('open');const pl=mode==='play';if(pl)pause(true);
  const pct=v=>Math.round(v*100)+'%',ms=v=>(v>0?'+':'')+v+'ms';
  openSheet('set','<h2>'+esc(t('setT'))+(pl?'<em>'+esc(t('paused'))+'</em>':'')+'</h2>'+
- '<div class="sec">'+esc(t('secPlay'))+'</div><div class="row"><div><div class="nm">'+esc(t('offN'))+'</div><div class="ds">'+esc(t('offD'))+'</div></div><div class="sl"><input type="range" id="sl_off" min="-300" max="300" step="10" value="'+S.off+'"><b id="sv_off">'+ms(S.off)+'</b></div></div>'+
- (pl?'':'<button class="lk calbtn" data-a="cal"><span>'+esc(t('calN'))+'<em class="rec">'+esc(t('calRec'))+'</em></span><span>›</span></button>')+
  '<div class="sec">'+esc(t('secSnd'))+'</div>'+[['vAll','all'],['vBgm','bgm'],['vSfx','sfx'],['vUi','ui']].map(([k,key])=>'<div class="row"><div><div class="nm">'+esc(t(k))+'</div><div class="ds">'+esc(t(k+'D'))+'</div></div><div class="sl"><input type="range" id="sl_'+key+'" min="0" max="1" step=".05" value="'+S.v[key]+'"><b id="sv_'+key+'">'+pct(S.v[key])+'</b></div></div>').join('')+
  '<div class="sec">'+esc(t('secScr'))+'</div><div class="row"><div><div class="nm">'+esc(t('calmN'))+'</div><div class="ds">'+esc(t('calmD'))+'</div></div><button class="sw'+(S.calm?' sel':'')+'" data-a="calm" aria-label="toggle"></button></div>'+
+ '<div class="sec">'+esc(t('secPlay'))+'</div><div class="row"><div><div class="nm">'+esc(t('offN'))+'</div><div class="ds">'+esc(t('offD'))+'</div></div><div class="sl"><input type="range" id="sl_off" min="-300" max="300" step="10" value="'+S.off+'"><b id="sv_off">'+ms(S.off)+'</b></div></div>'+
+ (pl?'':'<button class="lk calbtn" data-a="cal"><span>'+esc(t('calN'))+'<em class="rec">'+esc(t('calRec'))+'</em></span><span>›</span></button>')+
  '<div class="sec">'+esc(t('secEtc'))+'</div><div class="row"><div class="nm">'+esc(t('langN'))+'</div><div class="seg"><button data-a="ja" class="'+(S.lang==='ja'?'sel':'')+'">日本語</button><button data-a="en" class="'+(S.lang==='en'?'sel':'')+'">English</button></div></div>'+
  '<button class="lk" data-a="how"><span>'+esc(t('howN'))+'</span><span>›</span></button>'+
  (pl?'':'<div class="danger"><button class="lk" data-a="reset" style="padding:0"><span>'+esc(t('resetN'))+'</span><span>›</span></button><div class="ds" style="font-size:12px;color:var(--ash)">'+esc(t('resetD'))+'</div><div id="rq"></div></div>')+
