@@ -21,6 +21,6 @@ addEventListener('pointerdown',e=>{
   return _pu.apply(this,arguments)}}
 /* 設定にスイッチを追加し、PC向けの説明を差し替える */
 (function(){const sv=document.getElementById('stSave');if(!sv)return;const r=document.createElement('div');r.className='row';r.id='stMouse';r.innerHTML='<span>マウスで動かす<small>マウスのある方へ泳ぎ、クリックで能力。オフなら従来のドラッグ操作</small></span><i class="sw"></i>';
-  sv.parentNode.insertBefore(r,sv);const sync=()=>r.querySelector('.sw').classList.toggle('on',MF.on);sync();r.onclick=()=>{setMouseFollow(!MF.on);sync()};
+  if(matchMedia('(pointer:coarse)').matches)r.style.display='none';/* マウスの行はPCだけ */{const c=document.getElementById('stCtl');if(c)c.insertBefore(r,c.firstChild);else sv.parentNode.insertBefore(r,sv)}const sync=()=>r.querySelector('.sw').classList.toggle('on',MF.on);sync();r.onclick=()=>{setMouseFollow(!MF.on);sync()};
   document.getElementById('gear').addEventListener('click',sync);
   try{const li=[...document.querySelectorAll('#stBox .how li')].find(x=>x.textContent.indexOf('マウス：')===0);if(li)li.innerHTML='マウス：動かした方向へ泳ぎます（足元に置くと止まる）。クリックで能力、押し続けると体から出ます。設定でオフにもできます'}catch(e){}})();

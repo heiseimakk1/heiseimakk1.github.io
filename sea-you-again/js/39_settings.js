@@ -28,10 +28,12 @@
         pc='<ul><li>移動：矢印キー または W A S D</li><li>スペースキー<br>魂のとき → 光を放って、近くの命を引き寄せる<br>体に入っているとき → その体の特技<br>押し続ける → 体から出る</li><li>マウス：左半分をドラッグで移動、右半分をクリックでも操作できます</li></ul>';
   const box=document.createElement('div');box.id='stBox';
   box.innerHTML='<div class="sheet"><div class="bar"><b>設定</b><button id="stX">完了</button></div>'
-   +'<div class="grp"><div class="row" id="stSnd"><span>サウンド</span><i class="sw"></i></div>'
-   +'<div class="row" id="stSave"><span>省電力モード<small>熱を抑えます。動きは少し粗くなります</small></span><i class="sw"></i></div></div>'
-   +'<div class="cap">操作方法（'+(coarse?'スマホ':'PC')+'）</div><div class="grp"><div class="how">'+(coarse?mob:pc)+'</div></div>'
-   +'<div class="cap">ゲーム</div><div class="grp"><div class="row danger" id="stTitle">タイトルに戻る</div></div>'
+   /* 共通の並び（2026-12-15）：音→画面→操作→その他。全画面はPCだけ */
+   +'<div class="cap">音</div><div class="grp"><div class="row" id="stSnd"><span>サウンド</span><i class="sw"></i></div></div>'
+   +'<div class="cap">画面</div><div class="grp"><div class="row" id="stSave"><span>省電力モード<small>熱を抑えます。動きは少し粗くなります</small></span><i class="sw"></i></div>'
+   +((!coarse&&document.documentElement.requestFullscreen)?'<div class="row" id="stFs"><span>全画面<small>Escで戻ります</small></span><i class="sw"></i></div>':'')+'</div>'
+   +'<div class="cap">操作（'+(coarse?'スマホ':'PC')+'）</div><div class="grp" id="stCtl"><div class="how">'+(coarse?mob:pc)+'</div></div>'
+   +'<div class="cap">その他</div><div class="grp"><div class="row danger" id="stTitle">タイトルに戻る</div></div>'
    +'<div class="cap">クレジット</div><div class="cr"></div></div>';
   box.querySelector('.cr').textContent=credit;document.body.appendChild(box);
   const g=document.getElementById('gear'),sn=document.getElementById('stSnd'),sv=document.getElementById('stSave'),tt=document.getElementById('stTitle');
@@ -41,6 +43,7 @@
   document.getElementById('stX').onclick=()=>{box.classList.remove('open')};
   box.addEventListener('click',e=>{if(e.target===box)box.classList.remove('open')});
   sn.onclick=()=>{document.getElementById('mute').click();sync()};
+  const fs=document.getElementById('stFs');if(fs){const fsy=()=>fs.querySelector('.sw').classList.toggle('on',!!document.fullscreenElement);fsy();document.addEventListener('fullscreenchange',fsy);fs.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}}
   sv.onclick=()=>{if(typeof setSaver==='function')setSaver(!SAVER);sync()};
   let arm=0;tt.onclick=()=>{if(!arm){arm=1;tt.textContent='本当に戻る（進行状況は消えます）';setTimeout(()=>{arm=0;tt.textContent='タイトルに戻る'},4000)}else location.reload()};
   /* タイトル画面では歯車を出さない */
