@@ -257,7 +257,7 @@ body{font-family:"DotGothic16","Hiragino Kaku Gothic ProN",monospace;background:
 #set h3:before{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0L14 7 7 14 0 7z' fill='%23e8bf6a'/%3E%3Cpath d='M7 3.5L10.5 7 7 10.5 3.5 7z' fill='%231a1424'/%3E%3Cpath d='M7 5.5L8.5 7 7 8.5 5.5 7z' fill='%23e8bf6a'/%3E%3C/svg%3E") center/12px 12px no-repeat}
 #set h3:after{content:"";flex:1;height:1px;background:linear-gradient(to right,#c8964a,transparent)}
 #set .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(200,150,74,.18)}
-#set .row .lab{flex:1;min-width:0;font-size:15px;line-height:1.4}
+#set .row .lab{flex:1;min-width:0;font-size:15px;line-height:1.4;color:#f0e2c4}
 #set .row .lab small{display:block;font-size:12px;line-height:1.6;color:#b8a488}
 #set .seg{display:flex;gap:4px}
 #set .seg button{font:inherit;font-size:13px;min-height:44px;min-width:58px;padding:4px 10px;background:linear-gradient(#1e1a2c,#110e1a);color:#a8927a;border:1px solid #4a3a2a;border-radius:3px;cursor:pointer}
@@ -2712,7 +2712,7 @@ function closeSettings(){setOpen=false;setEl.classList.remove('on');PAUSED=false
 function renderSettings(){const inRun=!!(RUN&&RUN.on);
  setEl.innerHTML=`<div class="panel win"><div class="top"><h2>${tr('sT')}</h2>${SCENE==='battle'?`<span class="paused">${tr('paused')}</span>`:''}<button class="b x" data-c="close" aria-label="close">×</button></div>
  <h3>${tr('sSound')}</h3>${row(tr('vol'),tr('volS'),slider('vol'))}${row(tr('sfx'),tr('sfxS'),slider('sfx'))}${row(tr('uiv'),tr('uivS'),slider('uiv'))}
- <h3>${tr('sScreen')}</h3>${row(tr('shk'),tr('shkS'),seg('shake',[1,0.45,0],tr('shkO')))}${row(tr('flash'),tr('flashS'),`<button class="sw" data-t="lowFlash" aria-pressed="${SET.lowFlash}"></button>`)}
+ <h3>${tr('sScreen')}</h3>${row(tr('shk'),tr('shkS'),seg('shake',[1,0.45,0],tr('shkO')))}${row(tr('flash'),tr('flashS'),`<button class="sw" data-t="lowFlash" aria-pressed="${SET.lowFlash}"></button>`)}${matchMedia('(hover:hover) and (pointer:fine)').matches&&document.documentElement.requestFullscreen?row(L()?'Full screen':'全画面',L()?'Fill the screen (Esc to exit)':'画面いっぱいに表示（Escで戻る）',`<button class="sw" data-c="fs" aria-pressed="${!!document.fullscreenElement}"></button>`):''}
  <h3>${tr('sPlay')}</h3>${row(L()?'Hand':'利き手',L()?'Puts the emblem circle on that side (HP/MP move across)':'魔法陣を置く側（HP・MPは反対側へ）',seg('hand',['r','l'],L()?['Right','Left']:['右手','左手']))}${row(tr('diff'),tr('diffS'),seg('diff',['easy','normal','hard'],['easy','normal','hard'].map(k=>tr('diffs')[k]),inRun))}
  <h3>${tr('sData')}</h3>${row(tr('lang'),'',seg('lang',['ja','en'],['日本語','English']))}
  ${row(tr('howto'),tr('howtoS'),`<button class="b" data-c="howto">›</button>`)}
@@ -2729,6 +2729,7 @@ setEl.addEventListener('click',e=>{const s=e.target.closest('[data-s]'),t=e.targ
  if(t){SET[t.dataset.t]=!SET[t.dataset.t];saveSet();us('tap');renderSettings();return}
  if(!c)return;const k=c.dataset.c;
  if(k==='close')closeSettings();
+ else if(k==='fs'){us('tap');(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{}).finally(()=>setTimeout(renderSettings,150))}
  else if(k==='howto'){closeSettings();help.classList.remove('hide')}
  else if(k==='title'){closeSettings();showTitle()}
  else if(k==='giveup')confirmBox(tr('sureGive'),()=>{closeSettings();rhud.classList.remove('on');endRun(false,true)});
