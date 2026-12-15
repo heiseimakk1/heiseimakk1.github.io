@@ -102,6 +102,7 @@ h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0 0 4px}
 .seg{display:flex;background:rgba(118,118,128,.24);border-radius:9px;padding:2px;gap:2px;flex-wrap:wrap}
 .seg button{flex:1;border:0;background:none;color:#fff;font:500 13px var(--sf);border-radius:7px;min-height:32px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:rgba(99,99,102,.95);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gh{font-size:12px;color:var(--fg2);text-align:left;margin:0 0 6px 14px}.pconly{display:none!important}@media (hover:hover) and (pointer:fine){.pconly{display:flex!important}}
 .group{background:rgba(255,255,255,.06);border-radius:14px;margin:0 0 14px;text-align:left;overflow:hidden}
 .srow{display:flex;align-items:center;gap:12px;padding:8px 14px;min-height:50px;font-size:15px;color:#fff;position:relative}
 .srow+.srow{border-top:.5px solid var(--line)}.srow>span{flex:1}
@@ -167,20 +168,27 @@ a.btn.lnk{display:grid;place-items:center;text-decoration:none}
 </div></div>
 <div class="ov" id="settings"><div class="sheet">
   <div class="hd"><button class="back" type="button" data-back>戻る</button><h1>設定</h1></div>
+  <!-- 共通の並び（2026-12-15）：音→画面→操作→その他。PCだけの行は画面・操作の中 -->
+  <div class="gh">音</div>
+  <div class="group">
+    <label class="srow"><span>BGM</span><input type="range" min="0" max="100" step="5" id="sBgm"><output id="oBgm"></output></label>
+    <label class="srow"><span>効果音</span><input type="range" min="0" max="100" step="5" id="sSe"><output id="oSe"></output></label>
+    <label class="srow"><span>焼ける音</span><input type="range" min="0" max="100" step="5" id="sAmb"><output id="oAmb"></output></label>
+    <label class="srow"><span>実況</span><input type="range" min="0" max="100" step="5" id="sVo"><output id="oVo"></output></label>
+  </div>
+  <div class="gh">画面</div>
+  <div class="group">
+    <div class="srow"><span>画質</span><div class="seg" id="sQ"></div></div>
+    <div class="srow"><span>狙いの輪</span><div class="seg" id="sRing"></div></div>
+    <label class="srow toggle pconly"><span>全画面<small>Escで戻ります</small></span><input type="checkbox" id="sFs"><i></i></label>
+  </div>
+  <div class="gh">操作</div>
   <div class="group">
     <label class="srow"><span>スワイプ感度<small>高いほど短いスワイプで跳ぶ</small></span><input type="range" min="1" max="5" step="1" id="sSens"><output id="oSens"></output></label>
     <label class="srow toggle"><span>指を離さず続けて跳ぶ</span><input type="checkbox" id="sChain"><i></i></label>
+    <div class="srow pconly"><span>キー操作<small>矢印キー・WASD：跳ぶ（2つ押しでななめ）／Space・Enter：決定／Esc：一時停止</small></span></div>
   </div>
-  <div class="group">
-    <label class="srow"><span>効果音</span><input type="range" min="0" max="100" step="5" id="sSe"><output id="oSe"></output></label>
-    <label class="srow"><span>焼ける音</span><input type="range" min="0" max="100" step="5" id="sAmb"><output id="oAmb"></output></label>
-    <label class="srow"><span>BGM</span><input type="range" min="0" max="100" step="5" id="sBgm"><output id="oBgm"></output></label>
-    <label class="srow"><span>実況</span><input type="range" min="0" max="100" step="5" id="sVo"><output id="oVo"></output></label>
-  </div>
-  <div class="group">
-    <div class="srow"><span>狙いの輪</span><div class="seg" id="sRing"></div></div>
-    <div class="srow"><span>画質</span><div class="seg" id="sQ"></div></div>
-  </div>
+  <div class="gh">その他</div>
   <div class="group"><button class="srow danger" id="sReset" type="button">記録をリセット</button></div>
 </div></div>
 <div class="ov" id="pause"><div class="sheet">
@@ -1541,6 +1549,7 @@ function setQuality(q){quality=q;resize()}
 /* ===== 入力 ===== */
 const KD={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]};
 const held=new Set();
+{const f=document.getElementById('sFs');if(f){if(!document.documentElement.requestFullscreen)f.closest('.srow').remove();else{const sy=()=>f.checked=!!document.fullscreenElement;document.addEventListener('fullscreenchange',sy);f.addEventListener('change',()=>{(f.checked?document.documentElement.requestFullscreen():document.exitFullscreen()).catch(()=>{}).finally(sy)})}}}
 addEventListener('keydown',e=>{
   if(e.code==='Escape'){if(state==='play'&&!paused)pauseGame();else if(navStack.length)back();return}
   if($('home').classList.contains('show')&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();openSelect();return}
