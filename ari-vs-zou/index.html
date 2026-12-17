@@ -15,7 +15,7 @@
 <meta name="twitter:image" content="https://heiseimakk1.github.io/ari-vs-zou/og.jpg">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=Yomogi&family=M+PLUS+1p:wght@500;800&family=Rubik:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&family=Yomogi&family=M+PLUS+1p:wght@500;800&family=Rubik:wght@700;900&family=Reggae+One&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: deadpan-serious fighting game parody with roguelite builds
    IDEA a modern 3D side-view fighting game broadcast, taken 100% seriously for a fight that makes no sense
@@ -449,7 +449,23 @@ html.rtw #critS,html.rtw #big,html.rtw #pride,html.rtw #phaseB,html.rtw #combo,h
 .bst::before{transform:translate(-6px,-4px)}.bst::after{transform:translate(7px,5px)}
 #critS .kk{display:none}
 #big b{width:fit-content;margin:0 auto}
+/* v0.72 B案（ラフ筆アメコミ, picked by マスター from 3 font samples, font3/B案_ラフ筆アメコミ.png） */
+#big b,#big b:not(.en),#critS b,#critS b.en,#cutin b,#phaseB b{font-family:'Reggae One','Dela Gothic One',sans-serif}
+/* only the call-outs: #combo also uses .sx and stays as it was */
+#big .sx,#critS .sx{--sxd:var(--sxdW);--sxs:#ff2e8a}#big .sxR,#critS .sxR{--sxd:var(--sxdR);--sxs:#18c8ff}#big .sxC,#critS .sxC{--sxd:var(--sxdC);--sxs:#ff2e8a}
+#big .sx::before,#critS .sx::before{-webkit-text-stroke:.17em var(--ink)}
+#big .sx::after,#critS .sx::after{color:var(--sxs);-webkit-text-fill-color:var(--sxs);-webkit-text-stroke:.17em var(--sxs);transform:var(--tf) translate(.07em,.05em)}
+#big .sx>i,#critS .sx>i{display:none}
+#big .sx>u,#critS .sx>u{color:transparent;-webkit-text-fill-color:transparent;background:var(--sxd) 0 0/8px 100%;-webkit-background-clip:text;background-clip:text;image-rendering:pixelated}
 .bst::before,.bst::after{content:none}.bst>svg{pointer-events:none}
+/* v0.73: the level-up heading in the same style (only this heading; the rest of the pick screen stays as it was) */
+#pick .hd2 b#pickH{font-family:'Reggae One','Dela Gothic One',sans-serif;font-size:clamp(24px,7.4vw,38px);text-shadow:none;color:var(--ink);width:fit-content;max-width:100%;margin:0 auto 6px;padding:0 .2em .12em;white-space:nowrap}
+#pick.swp .hd2 b#pickH{font-size:clamp(20px,6vw,30px)}
+#pickH .sx{--sxd:var(--sxdW);--sxs:#ff2e8a}
+#pickH .sx::before{-webkit-text-stroke:.17em var(--ink)}
+#pickH .sx::after{color:var(--sxs);-webkit-text-fill-color:var(--sxs);-webkit-text-stroke:.17em var(--sxs);transform:var(--tf) translate(.07em,.05em)}
+#pickH .sx>i{display:none}
+#pickH .sx>u{color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:0;background:var(--sxd) 0 0/8px 100%;-webkit-background-clip:text;background-clip:text;image-rendering:pixelated}
 </style>
 
 <div id="app">
@@ -499,7 +515,7 @@ html.rtw #critS,html.rtw #big,html.rtw #pride,html.rtw #phaseB,html.rtw #combo,h
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
 <script>
 {
-const VERSION='v0.69';
+const VERSION='v0.73';
 const isPC=matchMedia('(hover:hover) and (pointer:fine)').matches&&!/[?#&]sp\b/.test(location.href)||/[?#&]pc\b/.test(location.href);
 let PCS=1,PCX=0,PCY=0;const FW=1024,FH=576;
 const lr=el=>{const r=el.getBoundingClientRect();if(!isPC)return r;return{left:(r.left-PCX)/PCS,top:(r.top-PCY)/PCS,right:(r.right-PCX)/PCS,bottom:(r.bottom-PCY)/PCS,width:r.width/PCS,height:r.height/PCS}};
@@ -594,7 +610,7 @@ const L={
  ver:['版','Version'],backTitle:['タイトル（スタート画面）にもどる','Back to title screen'],backGame:['ゲームにもどる','BACK TO GAME'],back:['‹ もどる','‹ BACK'],close:['閉じる','CLOSE'],empty:['（空き）','(empty)'],
  saNot:['ゲージが足りない','NOT ENOUGH GAUGE'],
  keyList:[[['A / D','移動'],['W','ジャンプ・飛ぶ（長押し）'],['S','しゃがむ'],['→ ↑ ↓','置いた技'],['←','ガード（押している間）'],['Space','必殺'],['1 2 3','強化カードを選ぶ'],['Esc / P','一時停止']],[['A / D','Move'],['W','Jump / fly (hold)'],['S','Duck'],['→ ↑ ↓','Equipped skills'],['←','Guard (hold)'],['Space','Super'],['1 2 3','Pick an upgrade card'],['Esc / P','Pause']]],
- creditList:['フォント：Dela Gothic One / M PLUS 1p / Rubik（Google Fonts, SIL Open Font License）<br>3Dモデル：ゾウ・アリは Mint の配布モデル（CC0）を元に、骨組みと動きをつけて改変。背景はこのゲームのためにコードで作成。効果音の一部は Freesound・BigSoundBank の CC0 素材（作者：ikbenraar, Danjocross, Qvantor, Breviceps, Nox_Sound, danlucaz, CaptainYulef, magnuswaker, Sadiquecat, Mihacappy, chungkury, kyles, AardsReal, Joseph Sardin, HenKonen, colorsCrimsonTears, strongbot, SignatureSoundsOrg）。K.O.のゴングは『逃げ肉』と同じ音、ほかはコードで作成<br>使用ライブラリ：three.js（MIT License）','Fonts: Dela Gothic One / M PLUS 1p / Rubik (Google Fonts, SIL Open Font License)<br>3D models: elephant and ant based on free models by Mint (CC0), rigged and animated for this game. Scenery and sound made in code<br>Library: three.js (MIT License)'],
+ creditList:['フォント：Reggae One / Dela Gothic One / M PLUS 1p / Rubik（Google Fonts, SIL Open Font License）<br>3Dモデル：ゾウ・アリは Mint の配布モデル（CC0）を元に、骨組みと動きをつけて改変。背景はこのゲームのためにコードで作成。効果音の一部は Freesound・BigSoundBank の CC0 素材（作者：ikbenraar, Danjocross, Qvantor, Breviceps, Nox_Sound, danlucaz, CaptainYulef, magnuswaker, Sadiquecat, Mihacappy, chungkury, kyles, AardsReal, Joseph Sardin, HenKonen, colorsCrimsonTears, strongbot, SignatureSoundsOrg）。K.O.のゴングは『逃げ肉』と同じ音、ほかはコードで作成<br>使用ライブラリ：three.js（MIT License）','Fonts: Reggae One / Dela Gothic One / M PLUS 1p / Rubik (Google Fonts, SIL Open Font License)<br>3D models: elephant and ant based on free models by Mint (CC0), rigged and animated for this game. Scenery and sound made in code<br>Library: three.js (MIT License)'],
  tut:[[['左スティックで移動','左のスティックで動き、上でジャンプ。最初はとても遅いので、ゾウの攻撃は避けられません。'],['←でガード','右スティックを左に倒している間、シャボン玉で守ります。当たる直前に倒すと「ジャストガード」。食らったら一発で負け。'],['→↑↓は技','右スティックの → ↑ ↓ には技が入っています。最初は かむ・上かみ・ギ酸。'],['レベルアップで3択','攻撃を当てたり、ジャストガードを決めると経験値がたまってレベルアップ。3つの強化から1つを選びます。倍率を重ねて、HP60億を削りきろう。']],[['Move with the left stick','Tilt the left stick to move, up to jump. You start out painfully slow, so you cannot dodge anything yet.'],['← to guard','Hold the right stick left to raise a bubble shield. Tilt it right before a hit for a JUST GUARD. One hit and you lose.'],['→ ↑ ↓ are skills','The other directions hold skills. You start with Bite, Up Bite and Acid.'],['Pick 1 of 3 on level up','Landing hits and just guards fill the EXP gauge. Level up and pick one of three upgrades. Stack multipliers to burn through 6 billion HP.']]],
  tutPC:[[['A・D で移動','A と D で左右に動き、W でジャンプ、S でしゃがむ。最初はとても遅いので、ゾウの攻撃は避けられません。'],['← でガード','← キーを押している間、シャボン玉で守ります。当たる直前に押すと「ジャストガード」。食らったら一発で負け。'],['→ ↑ ↓ は技','矢印キーの → ↑ ↓ には技が入っています。最初は かむ・上かみ・ギ酸。SAゲージが満タンなら Space で必殺技。'],['レベルアップで3択','攻撃を当てたり、ジャストガードを決めると経験値がたまってレベルアップ。← → で選んで Space で決定。倍率を重ねて、HP60億を削りきろう。']],[['Move with A and D','A and D move you, W jumps, S crouches. You start out painfully slow, so you cannot dodge anything yet.'],['← to guard','Hold ← to raise a bubble shield. Press it right before a hit for a JUST GUARD. One hit and you lose.'],['→ ↑ ↓ are skills','The other arrow keys hold skills. You start with Bite, Up Bite and Acid. Press Space for the special when the SA gauge is full.'],['Pick 1 of 3 on level up','Landing hits and just guards fill the EXP gauge. Level up, pick with ← →, confirm with Space. Stack multipliers to burn through 6 billion HP.']]],
  wipe:['拡大','ZOOM'],
@@ -674,6 +690,15 @@ const SE0={
   guard:A(t0=>{osc('sine',600,t0,.12,.25,900);nz(t0,.06,.2,3000,'bandpass',2)}),
   kin:A(t0=>{[2637,3951,5274].forEach((f,i)=>osc(i?'sine':'triangle',f,t0+i*.01,.5-i*.1,.12-i*.03));nz(t0,.04,.25,9000,'highpass')}),
 just:A(t0=>{[1568,2093,3136].forEach((f,i)=>osc(i?'sine':'triangle',f,t0+i*.012,.55,.2-i*.05));nz(t0,.08,.4,7000,'highpass')}),
+  /* v0.70 normal guard: a hard, short "pashi!" that is easy to hear under the elephant.
+     r = bubble left after the hit (0..1): fuller = higher and brighter, emptier = lower; under 35% it turns raspy (about to pop) */
+  guardHit:A((t0,r)=>{r=Math.max(0,Math.min(1,r));const u=(.68+.5*r)*(.97+rnd()*.06);
+   nz(t0,.028,.55,5200,'highpass');
+   nz(t0,.07,.42,2700*u,'bandpass',7,null,2000*u);
+   osc('triangle',1650*u,t0,.09,.24,1250*u);osc('square',3300*u,t0,.035,.06,2600*u);
+   osc('sine',240*u,t0,.06,.3,120);
+   if(r<.35){const k=1-r/.35;osc('sawtooth',170*u,t0+.01,.13,.06+.06*k,110);nz(t0+.01,.15,.12+.12*k,1100,'bandpass',1.2);
+    for(let i=0;i<3;i++)nz(t0+.035+i*.03+rnd()*.012,.018,.12*k+.05,3800+rnd()*1500,'bandpass',4)}}),
   popB:A(t0=>{osc('sine',900,t0,.08,.3,200);nz(t0,.05,.4,4000,'highpass')}),
   lvup:A(t0=>[523,659,784,1047,1319].forEach((f,i)=>osc('square',f,t0+i*.06,.18,.06))),
   ko:A(t0=>{osc('sawtooth',180,t0,1.2,.25,40);nz(t0,1,.6,600)}),
@@ -1047,16 +1072,24 @@ mkT('arc',(x,s)=>{x.beginPath();x.arc(s/2,s/2,s*.44,0,7);x.lineWidth=s*.05;x.str
  mkT('arrow',(x,s)=>{x.lineJoin='round';x.beginPath();x.moveTo(s*.18,s*.22);x.lineTo(s*.82,s*.22);x.lineTo(s*.5,s*.8);x.closePath();x.lineWidth=s*.11;x.strokeStyle='#15101f';x.stroke();x.fillStyle='#fce800';x.fill()},64);
  mkT('halo',(x,s)=>{const g=x.createRadialGradient(s/2,s/2,s*.28,s/2,s/2,s/2);g.addColorStop(0,'#e8ff3a00');g.addColorStop(.35,'#f6ffb0ee');g.addColorStop(.55,'#e8ff3a88');g.addColorStop(1,'#e8ff3a00');x.fillStyle=g;x.fillRect(0,0,s,s)});
 }
-function fxAdd(tex,p,o){const m=new THREE.SpriteMaterial({map:fxTex[tex],color:o.col||0xffffff,transparent:true,depthTest:false,depthWrite:false,blending:o.norm?THREE.NormalBlending:THREE.AdditiveBlending,rotation:o.rot||0});
-  const s=new THREE.Sprite(m);if(!o.wipe)s.layers.set(2);s.position.set(p.x,p.y,o.z!=null?o.z:AZ+.15);s.renderOrder=50+({splat:0,burstY:1,burstW:2,disk:3,shard:4,arc:5,hex:5,lines:6}[tex]||3);scene3.add(s);const f=Object.assign({s,t:0,vx:0,vy:0,g:0,s0:.1,s1:.1,life:.3,ar:1},o);s.scale.set(f.s0*f.ar,f.s0,1);FX.push(f);return f}
+/* v0.71 effect pool (マスター「攻撃が派手になると重くてカクカク」): at Lv10 every hit made 50-80 new sprite+material pairs and threw them away,
+   and an 8-bite barrage kept 500-600 alive at once (hit-stop freezes their fade). now the pairs are reused, sparks thin out only when
+   very many are already on screen, and above FX_MAX the oldest spark makes room. one hit on its own looks exactly the same as before. */
+const FXP={},FX_SOFT=110,FX_MAX=240;let fxSeq=0;
+function fxFree(f){scene3.remove(f.s);const pl=FXP[f._k]||(FXP[f._k]=[]);if(pl.length<160)pl.push(f.s);else f.s.material.dispose()}
+function fxAdd(tex,p,o){if(FX.length>=FX_MAX){let j=0;const J=Math.min(FX.length,60);while(j<J&&FX[j]._k!=='shard')j++;if(j>=J)j=0;fxFree(FX[j]);FX.splice(j,1)}
+  const pl=FXP[tex],mp=fxTex[tex],bl=o.norm?THREE.NormalBlending:THREE.AdditiveBlending;let s=pl&&pl.pop(),m;
+  if(s){m=s.material;if(m.map!==mp){if(!m.map!==!mp)m.needsUpdate=true;m.map=mp}m.color.set(o.col||0xffffff);m.blending=bl;m.rotation=o.rot||0;m.opacity=1;s.center.set(.5,.5);s.layers.set(o.wipe?0:2)}
+  else{m=new THREE.SpriteMaterial({map:mp,color:o.col||0xffffff,transparent:true,depthTest:false,depthWrite:false,blending:bl,rotation:o.rot||0});
+  s=new THREE.Sprite(m);if(!o.wipe)s.layers.set(2)}s.position.set(p.x,p.y,o.z!=null?o.z:AZ+.15);fxSeq=(fxSeq+1)%1e6;s.renderOrder=50+({splat:0,burstY:1,burstW:2,disk:3,shard:4,arc:5,hex:5,lines:6}[tex]||3)+fxSeq*1e-7;scene3.add(s);const f=Object.assign({s,t:0,vx:0,vy:0,g:0,s0:.1,s1:.1,life:.3,ar:1},o,{_k:tex});s.scale.set(f.s0*f.ar,f.s0,1);FX.push(f);return f}
 function fxUpdate(dt){for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;const k=Math.min(1,f.t/f.life);
   if(f.fall){f.vy-=f.fall*dt;f.s.position.x+=f.vx*dt;f.s.position.y+=f.vy*dt}
   else if(f.drift){f.s.position.x+=f.vx*dt;f.s.position.y+=f.vy*dt;f.vx*=Math.pow(.2,dt);f.vy*=Math.pow(.2,dt);const sc=lerp(f.s0,f.s1,1-Math.pow(1-k,2));f.s.scale.set(sc,sc,1)}
   else if(f.vx||f.vy){f.vy-=f.g*dt;f.s.position.x+=f.vx*dt;f.s.position.y+=f.vy*dt;f.s.material.rotation=Math.atan2(f.vy,f.vx);const sp=Math.hypot(f.vx,f.vy);f.vx*=Math.pow(.02,dt);f.vy*=Math.pow(.02,dt);f.s.scale.set(f.len*(.4+.6*Math.min(1,sp/f.sp0)),f.wid,1)}
   else{const sc=lerp(f.s0,f.s1,1-Math.pow(1-k,3));f.s.scale.set(sc*f.ar,sc,1);if(f.spin)f.s.material.rotation+=f.spin*dt}
   f.s.material.opacity=(f.fade||1)*(k<.15&&f.fin?k/.15:1-Math.pow(k,1.6));
-  if(k>=1){scene3.remove(f.s);f.s.material.dispose();FX.splice(i,1)}}}
-function fxSparks(p,n,spd,len,col,life,spread){for(let i=0;i<n;i++){const a=(spread?spread[0]+rnd()*(spread[1]-spread[0]):rnd()*Math.PI*2),v=spd*(.45+rnd()*.8);
+  if(k>=1){fxFree(f);FX.splice(i,1)}}}
+function fxSparks(p,n,spd,len,col,life,spread){{const L=FX.length;if(L>FX_SOFT)n=Math.max(Math.min(n,2),Math.round(n*clamp((FX_MAX-L)/(FX_MAX-FX_SOFT),.15,1)))}for(let i=0;i<n;i++){const a=(spread?spread[0]+rnd()*(spread[1]-spread[0]):rnd()*Math.PI*2),v=spd*(.45+rnd()*.8);
   fxAdd('shard',p,{col,norm:true,vx:Math.cos(a)*v,vy:Math.sin(a)*v,sp0:v,g:6,len:len*(.6+rnd()*.7),wid:len*.14,life:life*(.6+rnd()*.6)})}}
 function dust(p,n,sz){const N=Math.round(n*1.6)+1;for(let i=0;i<N;i++){const side=i%2?1:-1,o=rnd();fxAdd('puff',{x:p.x+side*o*.9*sz,y:Math.max(.15,p.y-.15)+rnd()*.25*sz},{col:[0xe6d3ad,0xd9c296,0xcdb487][i%3],norm:true,fade:.92,rot:rnd()*6.28,s0:(.7+rnd()*.4)*sz,s1:(2.4+rnd()*1.6)*sz,life:1.1+rnd()*.7,drift:true,vx:side*(2.5+rnd()*4)*sz,vy:(.35+rnd()*.9)*sz})}}
 const tierOf=d=>clamp(Math.floor(Math.log10(Math.max(1,d))/1.4),0,6);
@@ -1066,11 +1099,11 @@ function hitFX(p,tier,crit,col){
   fxAdd('splat',P3,{norm:true,col:0xffffff,s0:sz*.8,s1:sz*1.12,life:.12+.015*tier,rot:rot+.3});
   fxAdd('burstY',P3,{norm:true,col:col||0xffffff,s0:sz*.75,s1:sz*1.05,life:.17+.02*tier,rot});
   fxAdd('burstW',P3,{norm:true,col:0xffffff,s0:sz*.45,s1:sz*.68,life:.15+.015*tier,rot:rot+.5});
-  fxAdd('disk',P3,{col:0xffffff,s0:sz*.35,s1:sz*(crit?1.1:.7),life:crit?.16:.09});fxAdd('burstW',P3,{col:0xffffff,s0:sz*.3,s1:sz*(crit?.75:.45),life:crit?.14:.08,rot:rot+.9});if(crit)fxAdd('disk',P3,{col:0xfff6dd,s0:sz*.8,s1:sz*1.6,life:.2});
+  fxAdd('disk',P3,{col:0xffffff,s0:sz*.35,s1:sz*(crit?1.1:.7),life:crit?.16:.09});fxAdd('burstW',P3,{col:0xffffff,s0:sz*.3,s1:sz*(crit?.75:.45),life:crit?.14:.08,rot:rot+.9});let nb=0;if(crit)FX.forEach(f=>{if(f.big)nb++});if(crit&&nb<6)fxAdd('disk',P3,{col:0xfff6dd,s0:sz*.8,s1:sz*1.6,life:.2,big:1});
   fxSparks(P3,6+4*tier+(crit?24:0),(4+1.6*tier+(crit?7:0))*K,(.3+.12*tier+(crit?.45:0))*K,crit?0xffb21e:hot,.26+.03*tier);
   if(tier>=2||crit)fxAdd('arc',P3,{norm:true,col:crit?0xffc040:0xffffff,fade:.9,s0:sz*.6,s1:sz*(1.9+.15*tier),life:.22+.03*tier});
   if(tier>=4)fxSparks(P3,4+2*tier,(3+tier*.8)*K,.35*K,0x2b1a12,.35,[.2,Math.PI-.2]);
-  if(crit){fxAdd('lines',P3,{norm:true,col:0xffe08a,s0:sz*1.6,s1:sz*2.6,life:.32,rot})}
+  if(crit&&nb<6){fxAdd('lines',P3,{norm:true,col:0xffe08a,s0:sz*1.6,s1:sz*2.6,life:.32,rot,big:1})}
   hitStop=Math.max(hitStop,Math.min(.22,.03+.017*tier+(crit?.1:0)));
   shake=Math.max(shake,.1+.13*tier+(crit?.7:0));if(tier>=4||crit)camKick=Math.max(camKick,crit?1:.5);if(crit)slowT=.25;
   IFP=p.clone?p.clone():IFP;hitReact(Math.min(1,tier/7+(crit?.45:0)),{zoom:tier>=3||crit});
@@ -1248,7 +1281,17 @@ function big(txt,cls,stay,sub){const b=$('#big');b.innerHTML=`${BST()}<b class="
 function burstPoly(){const n=12+Math.floor(rnd()*3),o=[],r0=rnd()*6.28,lg=new Set();/* v0.62: calmer, even spikes like the sample */
   for(let k=0;k<n*2;k++){const a=r0+k/(n*2)*Math.PI*2+(rnd()-.5)*.06,R=k%2?.31+rnd()*.02:.42+rnd()*.03;o.push(`${(50+Math.cos(a)*R*100).toFixed(1)}% ${(50+Math.sin(a)*R*100).toFixed(1)}%`)}
   return `polygon(${o.join(',')})`}
-const BST=()=>`<i class="bst"></i>`;
+const BST=()=>'';/* v0.72: no burst behind the call-outs (マスター「ギザギザの背景のやつは無しにしたい」) */
+/* v0.72 B案: the fill of the big call-out letters is a stepped gradient mixed with a fixed 4x4 dot order (ordered dither, 5 steps).
+   made once here as a tiny picture per colour set and stretched to the letter height (2px dots, kept sharp) */
+(function(){const B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],H=32,W=4,n=5;
+ const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+ const mk=st=>{try{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),im=x.createImageData(W,H),C=st.map(hx);
+  for(let y=0;y<H;y++)for(let i=0;i<W;i++){const tt=y/(H-1),q=Math.min(1,Math.floor(tt*(n-1)+(B[(y%4)*4+i]+.5)/16)/(n-1)),f=q*(C.length-1),k=Math.min(C.length-2,Math.floor(f)),u=f-k,o=(y*W+i)*4;
+   for(let j=0;j<3;j++)im.data[o+j]=Math.round(C[k][j]+(C[k+1][j]-C[k][j])*u);im.data[o+3]=255}
+  x.putImageData(im,0,0);return `url(${cv.toDataURL()})`}catch(e){return 'linear-gradient('+st.join(',')+')'}};
+ const r=document.documentElement.style;r.setProperty('--sxdW',mk(['#ffffff','#ffe46a','#ff9a2a']));r.setProperty('--sxdR',mk(['#fff6a0','#ff9a2a','#ff1f5a']));r.setProperty('--sxdC',mk(['#e9ffff','#5ce1ff','#2b6bff']));
+ try{document.fonts.load('400 40px "Reggae One"')}catch(e){}})();
 /* v0.63 マスター「ギザギザと文字の兼ね合い」: the burst is drawn around each word's own box instead of a fixed shape.
    the valley line hugs the word with an even gap (a superellipse: round for short words, a long rounded bar for long ones),
    spikes are spaced evenly along it, so long words get more and shallower spikes and short words fewer, deeper ones.
@@ -1287,7 +1330,9 @@ function scr(v){tmpV.copy(v).project(cam);return{x:(tmpV.x+1)/2*stage.clientWidt
 let popN=0;
 function pop(text,pos,cls){if(popN>14)return;popN++;const p=scr(pos),e=document.createElement('div');e.className='pop '+(cls||'');e.textContent=text;e.style.top=clamp(p.y,CINE?70:120,stage.clientHeight-60)+'px';$(CINE?'#cpops':'#pops').appendChild(e);{const hw=Math.min(stage.clientWidth/2,e.offsetWidth/2+10);e.style.left=clamp(p.x,hw,stage.clientWidth-hw)+'px'}setTimeout(()=>{e.remove();popN--},950)}
 function popAtEl(el,text){const r=lr(el),s=lr(stage),e=document.createElement('div');e.className='pop mg';e.textContent=text;e.style.left=(r.left+r.width/2-s.left)+'px';e.style.top=(Math.min(r.top,s.bottom)-s.top-14)+'px';$('#pops').appendChild(e);setTimeout(()=>e.remove(),820)}
-function critStamp(mul){const e=$('#critS'),tx=t('critBig');e.innerHTML=`${BST()}<b class="${/^[\x00-\x7f]*$/.test(tx)?'en':''}">${sfx(tx,'sxR')}</b>`+(mul?`<small>${t('critSub')}${mul}</small>`:'');fitText(e.querySelector('b'),.74);bstFit(e,-6,10);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');if(!SET.flashOff){const f=$('#flash');f.style.background='#fff3c0';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
+function critStamp(mul){const e=$('#critS'),tx=t('critBig'),now=performance.now(),key=tx+'|'+mul+'|'+stage.clientWidth;
+ if(!(critStamp._k===key&&now-critStamp._t<350&&e.querySelector('b .sx'))){critStamp._k=key;critStamp._t=now;
+ e.innerHTML=`${BST()}<b class="${/^[\x00-\x7f]*$/.test(tx)?'en':''}">${sfx(tx,'sxR')}</b>`+(mul?`<small>${t('critSub')}${mul}</small>`:'');fitText(e.querySelector('b'),.74);bstFit(e,-6,10)}e.classList.remove('on');void e.offsetWidth;e.classList.add('on');if(!SET.flashOff){const f=$('#flash');f.style.background='#fff3c0';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}}
 function eleReact(pw){if(pw<1.5)return;ele.react=Math.min(1.6,Math.max(ele.react,(pw-1)*.22));ele.push=Math.min(4,ele.push+[0,0,.04,.12,.3,.6,1,1.5,2.2][Math.min(8,Math.round(pw))]);
   if(pw>=6.5&&ele.att&&!ele.att.done&&rnd()<.35){ele.att=null;ele.next=gT+1.4;warnM.opacity=0;water.visible=false;waterAim.visible=false;pop(t('stun'),new THREE.Vector3(ele.x+ele.shift-2.5*ES*ele.m,8,0),'or')}}
 function phaseBanner(ph){$('#phT').style.opacity=[0,0,.38,.7][ph]||0;SE.pao();SE.rumble();shake=Math.max(shake,1.4);ele.next=Math.max(ele.next,gT+2)}
@@ -1479,7 +1524,8 @@ function antTip(){const v=new THREE.Vector3();if(ARIG&&ARIG.tip)ARIG.tip.getWorl
 function antSpray(pw){const o=antTip(),d=ant.dir,K=Math.max(.02,markWpp);
   fxSparks({x:o.x,y:o.y},Math.round(8*pw)+3,(4+rnd()*2)*Math.max(.3,K*60),Math.max(.05,18*K),0x9cff6a,.32,d>0?[-.35,.2]:[Math.PI-.2,Math.PI+.35]);
   fxAdd('disk',{x:o.x+d*.05,y:o.y},{col:0xc8ff9a,norm:true,fade:.5,s0:.02,s1:Math.max(.12,22*K),life:.35,drift:true,vx:d*1.2,vy:.1})}
-function fireShot(mult){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0x9cff6a}));const o=antTip();m.position.copy(o);scene3.add(m);shots.push({m,vx:ant.dir*7,y:o.y,x:o.x,mult,life:1.2})}
+const shotGeo=new THREE.SphereGeometry(.07,8,6),shotMat=new THREE.MeshBasicMaterial({color:0x9cff6a});
+function fireShot(mult){const m=new THREE.Mesh(shotGeo,shotMat);const o=antTip();m.position.copy(o);scene3.add(m);shots.push({m,vx:ant.dir*7,y:o.y,x:o.x,mult,life:1.2})}
 let workerTex=null,workerSz=null;
 function antSil(){
  if(!workerTex){const [c,g]=cvs(64,32);g.fillStyle='#140d09';g.strokeStyle='#140d09';g.lineCap='round';
@@ -1940,7 +1986,7 @@ function openPick(){
   if(!pendingLv||state!=='play'||!ant.alive||picking)return;
   picking=true;ant.guard=false;stk.R.dir=null;pendingLv--;$('#pick').classList.remove('swp','ovf');
   const list=offers();
-  $('#pickH').textContent=t('lvup')+'  Lv'+ant.lv;$('#pickS').textContent=t('pickS');$('#slotArea').hidden=true;
+  $('#pickH').innerHTML=sfx(t('lvup')+'  Lv'+ant.lv,'');$('#pickS').textContent=t('pickS');$('#slotArea').hidden=true;
   const cat={part:'catPart',skill:'catSkill',pass:'catPass',cmd:'catCmd'};
   revT.forEach(clearTimeout);
   $('#cards').innerHTML=list.map((it,i)=>{const d=defOf(it),cl=curLv(it),nx=cl+1,rar=it.t==='part'?3:nx;
@@ -2028,7 +2074,7 @@ function resolveContact(kind){
     SE.just();SE.whoosh();flash(true);big(t('just'),'cy',false);gauge=Math.min(100,gauge+30);ant.bubble=Math.min(100,ant.bubble+30);ant.exp+=Math.max(6,xpNeed(ant.lv)*.3);gainExp();guardFX(true);
     if(P('parry')){SE.parry();damage([0,5,15,50][P('parry')],{x:ant.x+.6,y:1},{cls:'cy',exp:1,at:mouthAt()});pop(t('parry'),antPos(1.1),'cy')}
     if(gT>thinkUntil)think(TH('thJust'));return 'just'}
-  if(ant.guard&&ant.bubble>0){const cost=(kind==='water'?55:30)*[1,.5,.25,.08][P('hard')];SE.guard();SE.guardB();guardFX(false);ant.bubble-=cost;pop(t('guard'),antPos(.5),'cy');if(ant.bubble<=0){ant.bubble=0;SE.popB()}return 'guard'}
+  if(ant.guard&&ant.bubble>0){const cost=(kind==='water'?55:30)*[1,.5,.25,.08][P('hard')];SE.guardHit(Math.max(0,ant.bubble-cost)/100);guardFX(false);ant.bubble-=cost;pop(t('guard'),antPos(.5),'cy');if(ant.bubble<=0){ant.bubble=0;SE.popB()}return 'guard'}
   if(P('counter')&&gT-ant.lastAtkT<.22){ele.att=null;ele.next=gT+1.6;water.visible=false;waterAim.visible=false;const d=damage([0,2,4,8][P('counter')]*4,{x:ant.x+.6,y:1.2},{cls:'mg',at:mouthAt()});big(t('counter'),'mg',false,'-'+fmtShort(d));shake=.6;return 'counter'}
   if(P('auto')&&gT>=autoReady){autoReady=gT+[0,20,12,7][P('auto')];SE.guard();pop(t('autoB'),antPos(.6),'cy');guardFX(false);return 'auto'}
   deadKind=kind;ant.alive=false;endGame('lose');return 'dead';
