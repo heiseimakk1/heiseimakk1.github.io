@@ -249,6 +249,54 @@ const posKeep = m => !POS_DROP.has(m[1]);
 for (const k in POOL) POOL[k] = POOL[k].filter(posKeep); for (const k in CRASH) CRASH[k] = CRASH[k].filter(posKeep); for (const k in EV) EV[k] = EV[k].filter(posKeep);
 GRANDKID_T.forEach(g => { if (g) { if (g.pre) g.pre = g.pre.filter(posKeep); if (g.post) g.post = g.post.filter(posKeep) } });
 for (let i = TALK.length - 1; i >= 0; i--) if (TALK[i].lines.some(m => m[1] === 'じいちゃんの位置、高速の上なんだけど')) TALK.splice(i, 1);
+// ── 2026-12-17 上部テキストの直し（マスター方針）：主因は「全員が同じくらい上手い一言を、同じリズムで送ってくる」こと ──
+// 1) 間引き：同じ型のくり返し（孫のネット系・応援に回った系・観戦会系・採点系など）を外す。ボケそのものは残す
+// 2) 書き直し：監修（gyakusou-text-review の _v2.md）で案が出た分を差し替え。「残す」の分と #140〜142（判断待ち）はそのまま
+// 3) 崩し：短い返事・言い間違い・打ち間違い・スタンプや写真の送信通知・自動送信・やけに丁寧な長文を足す
+//    ・1.5km より前は、見たことや約束・位置で分かることだけ（テレビ・ニュースの話はしない）
+//    ・ぶつかった時は、軽く楽しく（叱る・けがを思わせる文面は使わない）
+const THIN_1217 = new Set([
+  '孫|じいちゃん、またテレビの音大きすぎって言われた', '孫|じいちゃん、スマホの壁紙ずっと買った時のままだよ',
+  'ばあさん|牛乳は近所のスーパーで売ってますよ', '娘|お父さん、方向音痴にもほどがあるよ', '孫|じいちゃん、ブレーキは甘え？',
+  '孫|じいちゃんのフォロワー1万人増えた', '孫|切り抜き動画100万回再生', '孫|じいちゃんのスタンプ作られてた', '孫|友達のお母さんが「あのおじいちゃん素敵」って', '孫|クラスのグループ、じいちゃんの話でもちきり', '息子|取引先にまで見られてた', 'ばあさん|テレビの人、マフラーをほめてましたよ', '町内会長|町内会の旗、振ったほうがいいですか', '近所の佐藤さん|うちの犬までテレビの前で吠えてます', 'ばあさん|ご近所から差し入れが届き始めました', '老人会|カラオケ大会、ニュースの話でもちきりです',
+  '町内会長|町内会で応援うちわを作りました', '婦人会|応援の横断幕、作り始めました', '孫|じいちゃんのグッズ作っていい？', 'ばあさん|マフラー、ヘリから見てもよく目立ちますね', 'ばあさん|中継の人、寒そうですね', '娘|お父さん、全国に見られてるんだから姿勢よくして', '息子|親父、ヘリに手ふるのはやめて', '元同僚|昔の社員旅行の写真がテレビに出てる',
+  '町内会長|町の名前を変える案が出ています', '近所の佐藤さん|隣の県の親戚からも連絡が来ました',
+  'ばあさん|こうなったら、行けるところまで行きなさい', '孫|ママが「もう応援しよう」って言った', '娘|お父さん、ここまで来たら10km目指そう', 'ばあさん|がんばれ、と言っておきます', '孫|うちの家族、全員じいちゃん側についた', '娘|お父さんの応援うちわ、作っちゃった', '家族グループ|みんなでおじいちゃんの応援旗作った', '娘|お父さん、もう一周回って応援してる', '娘|お父さん、お母さんがお茶を3回入れ直した', '娘|お父さん、ここまで来たら自己ベスト出して', '娘|お父さん、職場の上司から「お父さんによろしく」って', 'ばあさん|明日の朝刊が楽しみですね', 'ばあさん|お茶菓子、ご近所さんに配りました', '孫|じいちゃんの距離、クラスで予想大会になってる', '息子|親父、明日の仕事休めるか上司に聞いた',
+  '孫|じいちゃん、受け身0点', '孫|じいちゃん、今の着地ポーズかっこよかった', '孫|じいちゃん、今日いちばん飛んでた', '孫|じいちゃん、飛んだ', '孫|じいちゃん、帰ったらハイタッチね！', '息子|親父、次はもっと遠くまで行けるって', '歯医者|入れ歯、どこまで飛びましたか', '近所の佐藤さん|うちの子が真似して跳ねてます',
+  '孫|じいちゃん、今日はキレがいいね', '孫|友達がじいちゃんのファンクラブ作った', '孫|実況席に解説者が増えてる', '孫|宿題やってから応援するね',
+  '孫|今の、スロー再生で10回見た', '息子|親父、飛行機の免許いらないの？', '息子|親父、反復横跳びなら満点だな',
+]);
+const REWRITE_1217 = {"孫|お年玉の件よろしく🙏": "お年玉の件よろしく（2回目）", "町内会長|町内の誇り…なのか？": "町内の誇りかどうか、今夜の会議で多数決をとります", "歯医者|テレビで拝見しました。いい笑顔ですね": "テレビで拝見しました。笑うと奥の銀歯がよく見えますね", "孫|世界記録ペースじゃん": "じいちゃん、ギネスの人に連絡した方がいい？", "孫|RTA走者になるつもりか": "じいちゃん、ゲームだったらもうボス倒してる", "孫|経験値すごいことになってそう": "じいちゃん、今日だけで友達が10人増えた", "娘|止まって。大事なことなので2回言います。止まって": "止まって。お母さん、肉じゃが3回目の温め直し。止まって", "将棋仲間|実況が、本職の将棋中継よりうまい": "対局の途中だったが、二人とも盤をほったらかして見とる", "釣り仲間|上から見ると、魚群みたいに車をよけてる": "上から見ると、じいさんだけ流れに逆らってる", "孫|じいちゃん、海外のニュースで「SAMURAI GRANDPA」": "じいちゃん、海外のニュースで名前の発音まちがえられてる", "孫|じいちゃん、ネットで映画化の話が出てる": "じいちゃん、ネットで勝手にテーマ曲作ってる人がいる", "将棋仲間|これは名局だ": "わしとの対局で、あんなに攻めてきたことは一度もない", "釣り仲間|今日の釣果より大物だ": "港のみんなでラジオに耳くっつけてる", "町内会長|銅像を建てる話が出ています": "銅像の予算、町内会費から出すかで揉めてます", "孫|じいちゃん、教科書に載るかも": "じいちゃん、社会の先生が授業でニュース流してた", "将棋仲間|見事な受け": "今の、思わず駒を落とした", "釣り仲間|針をかわす魚みたいだった": "今のすり抜け方、若いころのわしだ", "孫|記録こえた！じいちゃん天才": "記録こえた！冷蔵庫に紙貼っとくね", "将棋仲間|詰み": "あー。驚いて盤をひっくり返した", "老人会|拍手が起きています": "拍手が起きたけど、何の拍手か誰もわかってない", "釣り仲間|きれいな放物線だった": "あの高さ、沖の船からも見えたらしい", "孫|ナイスジャンプ！": "じいちゃん、今の、ヘルメットだけ先に着地してた", "町内会長|ナイスファイトでした": "会長として、今のは見なかったことにします", "将棋仲間|いい勝負だった": "次はわしが原付に乗る", "婦人会|みんなで「おお〜」って言いました": "婦人会のグループ、既読が一気に30ついた", "町内会長|公民館がどよめいています": "公民館のみんな、思わず受け身の姿勢をとりました", "婦人会|観戦会、みんなで「あ〜」って言いました": "観戦会、せんべいを落とす音だけ響きました", "歯医者|待合室のみなさん、総立ちです": "待合室で、口を開けたまま固まった方が3名います", "孫|じいちゃん、伝説になった": "じいちゃん、10kmって地図で見たら隣の県だった", "孫|じいちゃん、10kmこえてたんだよ！すごすぎ": "じいちゃん、10kmこえてた！ばあちゃんがお赤飯炊くって", "町内会長|記念碑に刻む距離、メモしておきました": "町内の掲示板に、今日の距離を書く欄を作りました", "老人会|全員、立ち上がって拍手しています": "全員立ち上がりました。座れなくなった人がいます", "孫|じいちゃん、今日いちばんかっこいい": "じいちゃん、今日の走りを待ち受けにした", "孫|じいちゃん、もう家族全員ガチ勢です": "じいちゃん、ばあちゃんが実況の人の名前覚えた", "孫|じいちゃん、今日も伝説更新して！": "じいちゃん、今日も更新して！ばあちゃんがカレンダーに印つけてる", "孫|じいちゃんの走り、もう芸術": "じいちゃんの走り、夏休みの自由研究にする", "孫|じいちゃん、ベテランの風格": "じいちゃん、最近スタート前に首回すようになったよね", "孫|何回見てもじいちゃんが一番かっこいい": "何回見ても、最初の1台目でドキッとする"};
+{
+  const keep = m => !THIN_1217.has(m[0] + '|' + m[1]);
+  const fix = m => { const t = REWRITE_1217[m[0] + '|' + m[1]]; return t ? [m[0], t] : m };
+  const run = l => l.filter(keep).map(fix);
+  for (const k in POOL) POOL[k] = run(POOL[k]); for (const k in CRASH) CRASH[k] = run(CRASH[k]); for (const k in EV) EV[k] = run(EV[k]);
+  GRANDKID_T.forEach(g => { if (g) { if (g.pre) g.pre = run(g.pre); if (g.post) g.post = run(g.post) } });
+}
+// 崩した文面（ひとことだけ・送信通知・打ち間違い・やけに丁寧な長文）。長い文は通知の2行で切れて「…」になるのが本物らしさ
+const LOOSE_1217 = {
+  A: [M('家族グループ', 'ばあさん：スタンプを送信しました'), M('娘', '。'), M('ばあさん', 'おとうさん牛乳は低脂肪のほうですまる'), M('原付屋のおやじ', '預かってたヘルメツト、いつ取りにくる'), M('町内会長', 'お世話になっております。町内会長です。来月の清掃活動ですが、雨天の場合は翌週に順延となります。各ご家庭一名のご参加をお願い申し上げます。'), M('息子', '了解'), M('歯医者', '【自動送信】本日16時のご予約のお知らせです。ご来院をお待ちしております')],
+  B: [M('家族グループ', '娘：既読3なのに誰も返事しない'), M('孫', '？'), M('将棋仲間', 'おい')],
+  C: [M('家族グループ', '孫：写真を送信しました'), M('息子', '見てる'), M('将棋仲間', '見とる'), M('町内会長', '町内会長です。ただいまのニュースの件につきまして、町内会としての見解を取りまとめております。取り急ぎご報告まで。'), M('ばあさん', 'テレビにお父さんが出ていますまる'), M('釣り仲間', 'おいおい')],
+  D: [M('家族グループ', '息子：動画を送信しました'), M('孫', 'うつった'), M('原付屋のおやじ', 'おう'), M('婦人会', '婦人会よりお知らせです。本日の観戦会は延長となりました。お茶菓子の追加は各自でお願いいたします。'), M('娘', '手！')],
+  F: [M('家族グループ', '孫：アルバム「じいちゃん」を作成しました'), M('息子', '寝る。起きたら教えて'), M('ばあさん', 'おにぎりの具は梅にしましたまる'), M('孫', 'まだ走ってる')],
+  E: [M('孫', 'すご'), M('釣り仲間', '遠い'), M('家族グループ', '娘：誰か地図アプリで県境どこか見て')],
+};
+for (const k in LOOSE_1217) POOL[k] = POOL[k].concat(LOOSE_1217[k]);
+CRASH.any = CRASH.any.concat([M('娘', 'おとうさsん'), M('孫', 'え'), M('家族グループ', '孫：スタンプを送信しました')]);
+// 連投：同じ人が短いのを続けて送る（1通ずつは短く出して、すぐ次に替わる）
+const BURST_1217 = {
+  A: [['孫', 'じいちゃん', 'あのさ', 'やっぱなんでもない'], ['ばあさん', 'お父さん', '卵', '卵もです']],
+  B: [['娘', 'お父さん', 'どこ', '電話'], ['息子', '親父', '原付ないけど', 'まさかね']],
+  C: [['孫', 'え', 'まって', 'じいちゃんやん'], ['娘', 'お父さん', 'いまテレビ出てる', '止まって']],
+  D: [['孫', 'いま', 'いまうつった', '手ふって'], ['息子', '親父', '手', '手はハンドル']],
+  F: [['娘', 'ねむい', 'でも見る', 'まだ見る']],
+  E: [['孫', 'ちょ', '10km', 'すごすぎ']],
+};
+const BURST_P = .12, BURST_LIFE = 2, TALK_P = .22;
+// 届く間隔をばらす：すぐ次が来る時・ふつう・しばらく誰も返さない時（既読だけの時間）
+const nextGap = () => { const r = Math.random(); return r < .2 ? 4 + Math.random() * 2 : r < .8 ? 9 + Math.random() * 5 : 16 + Math.random() * 6 };
 // ばあさんのヘルメット（ユーザー案）
 // 挑戦した回数で変わっていく、家族ごとのひとこと（[何回目から, 送り主, 文面]）。1回の走りで1人分だけ、最初の1通のあとに届く
 const PROG = {
@@ -266,23 +314,33 @@ const NEWS_AT = 1500, FAR4 = 4000, FAR_AT = 10000;
 const LIFE = 4.2, TALK_LIFE = 3, TALK_GAP = 1.9;
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-export function createFamily({ scoreEl, onChime }) {
+// 距離の数字は動かさない（2026-12-17 マスター）。通知は BEST の下に出し、それより上は切り取って見せない
+// → 通知は BEST のすぐ下から出てきて、そこへ引っこむ。降りてくる途中で距離や BEST の上を通らない
+export function createFamily({ scoreEl, bestEl = document.getElementById('best'), onChime }) {
   const N = window.Notify;
   if (!N) return null; // 部品が読み込めなかった時は、通知なしで遊べるようにする
   const msgIcon = N.icon('msg'); // アイコンはすべてメッセージアプリ
+  const hudBottom = () => { // 距離の数字と BEST（記録がある時だけ）の下端
+    let b = scoreEl ? scoreEl.getBoundingClientRect().bottom : 60;
+    if (bestEl && bestEl.textContent.trim()) b = Math.max(b, bestEl.getBoundingClientRect().bottom);
+    return b;
+  };
   const geo = () => {
     const W = innerWidth, H = innerHeight;
     if (W > H * 1.25) { // 横長の画面（パソコン）：距離の数字のすぐ下、真ん中にやや大きめに出す
       const w = Math.min(640, Math.max(500, W * .44)), h = w * .24;
-      const top = (scoreEl ? scoreEl.getBoundingClientRect().bottom : 60) + 12;
+      const top = hudBottom() + 10;
       return { W, H, w, h, top, left: (W - w) / 2, ox: 0, oy: 0 };
     }
     const w = Math.min(W * .92, 520), h = w * .24;
-    const top = (scoreEl ? scoreEl.getBoundingClientRect().bottom : 60) + 10; // 距離の数字のすぐ下
+    const top = hudBottom() + 8; // 距離の数字（と BEST）のすぐ下
     return { W, H, w, h, top, left: (W - w) / 2, ox: 0, oy: 0 };
   };
   const n = N.create({ auto: false, canvas: false, geo, life: LIFE, zIndex: 34 });
   n.preload([msgIcon]);
+  let lastClip = '';
+  const clip = G => { const c = `inset(${Math.floor(G.top)}px 0 0 0)`; if (c !== lastClip) { n.el.style.clipPath = c; n.el.style.webkitClipPath = c; lastClip = c } }; // 通知の定位置より上は見せない
+  const showN = o => n.show(o);
 
   let used, queue, nextT, flags, ctx = { dist: 0, kmh: 150, heli: false };
   const fresh = list => list.filter(m => !used.has(m[1]));
@@ -293,7 +351,7 @@ export function createFamily({ scoreEl, onChime }) {
     if (!m) return;
     let [who, text] = m; const icon = msgIcon;
     text = text.replace('{kmh}', Math.round(ctx.kmh));
-    n.show({ name: who, text, icon, life }); seenNow.add(m[1]);
+    showN({ name: who, text, icon, life }); seenNow.add(m[1]);
     if (onChime) onChime();
   };
   const sendSoon = (m, life) => { if (m) queue.push({ m, life, wait: 0 }) };
@@ -311,6 +369,13 @@ export function createFamily({ scoreEl, onChime }) {
     if (d >= NEWS_AT) return flags.police ? POOL.C.concat(POOL.P) : POOL.C;
     if (d >= 1000) return POOL.B;
     return POOL.A;
+  }
+  function stageKey() { // 連投の段階（stagePool と同じ区切り）
+    const d = ctx.dist;
+    if (d >= FAR_AT) return 'E';
+    if (flags.live) return d >= FAR4 ? 'F' : 'D';
+    if (d >= NEWS_AT) return 'C';
+    return d >= 1000 ? 'B' : 'A';
   }
   function talkOk(tk) {
     if (tk.need === 'odd') return !flags.news && ctx.dist >= 1000;
@@ -347,12 +412,18 @@ export function createFamily({ scoreEl, onChime }) {
       if (!flags.news && c.dist >= NEWS_AT) { flags.news = true; sendSoon(pick(NEWS)); nextT = rnd(8, 11); return }
       if (!flags.live && c.heli) { flags.live = true; sendSoon(pick(LIVE)); nextT = rnd(8, 11); return }
       nextT -= dt; if (nextT > 0 || n.active) return;
-      nextT = rnd(9, 14);
+      nextT = nextGap();
       const talks0 = TALK.filter(tk => talkOk(tk) && !used.has(tk.lines[0][1])), talks1 = talks0.filter(tk => !lastSeen.has(tk.lines[0][1])), talks = talks1.length ? talks1 : talks0;
-      if (talks.length && Math.random() < .3) {
+      if (talks.length && Math.random() < TALK_P) {
         const tk = talks[Math.floor(Math.random() * talks.length)]; used.add(tk.lines[0][1]);
         tk.lines.forEach((m, i) => queue.push({ m, life: TALK_LIFE, wait: 0, gap: TALK_GAP }));
         nextT += 4; return;
+      }
+      const bs = (BURST_1217[stageKey()] || []).filter(b => !used.has('連投|' + b.join('/')));
+      if (bs.length && Math.random() < BURST_P) {
+        const b = bs[Math.floor(Math.random() * bs.length)]; used.add('連投|' + b.join('/'));
+        b.slice(1).forEach((t, i, a) => queue.push({ m: M(b[0], t), life: i === a.length - 1 ? LIFE : BURST_LIFE, wait: 0, gap: 0 }));
+        return;
       }
       if (tier > 0 && Math.random() < .15) { const gk = pick(flags.news ? GRANDKID_T[tier].post : GRANDKID_T[tier].pre); if (gk) { send(gk); return } } // 2回目以降は、孫が回数に合わせて話しかけてくる
       send(pick(stagePool()));
@@ -364,9 +435,9 @@ export function createFamily({ scoreEl, onChime }) {
       if (d < NEWS_AT) list = d >= 1000 && Math.random() < .6 ? CRASH.early1k : CRASH.early; // ニュースより前：見ていない人は反応しない
       else { const tier = d >= FAR_AT ? CRASH.far : d >= 2000 ? CRASH.live : CRASH.mid; list = Math.random() < .55 ? tier : CRASH.any }
       list = notLast(list); const m = list[Math.floor(Math.random() * list.length)]; seenNow.add(m[1]);
-      n.show({ name: m[0], text: m[1], icon: msgIcon, life: CRASH_LIFE }); if (onChime) onChime();
+      showN({ name: m[0], text: m[1], icon: msgIcon, life: CRASH_LIFE }); if (onChime) onChime();
     },
-    layout() { n.layout(n.geo()) },
+    layout() { const G = n.geo(); clip(G); n.layout(G) },
     _talk(i) { TALK[i].lines.forEach(m => queue.push({ m, life: TALK_LIFE, wait: 0, gap: TALK_GAP })) }, // 確認用：かけ合いをすぐ出す
   };
 }

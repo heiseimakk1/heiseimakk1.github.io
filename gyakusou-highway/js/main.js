@@ -208,7 +208,7 @@ function updateLamps() {
 }
 // ---------- 標識：記録が分かる案内標識とキロポスト ----------
 const SIGN_GREEN = '#00703c', SIGN_BLUE = '#1b4fa3';
-const signFont = (w, s) => `${w} ${s}px "IBM Plex Sans JP","Hiragino Sans","Noto Sans JP",sans-serif`;
+const signFont = (w, s) => `${w} ${s}px "Gyakusou JP","Hiragino Sans","Noto Sans JP",sans-serif`;
 function rrect(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h) }
 function drawGuide(g, w, h, o) { // 文字を大きく太く、少ない情報で（走りながら読めるように）
   g.fillStyle = o.bg; g.fillRect(0, 0, w, h);
@@ -1020,7 +1020,7 @@ const crashTx = new THREE.CanvasTexture(crashCv); crashTx.colorSpace = THREE.SRG
 const crashTxt = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), boardMat()); crashTxt.material.map = crashTx; crashTxt.material.color.setHex(0xd0d0d0); crashTxt.renderOrder = 1000; crashTxt.frustumCulled = false; crashTxt.visible = false; camera.add(crashTxt);
 function drawCrashText() { // 赤い文字＋白いフチ＋外側に細い黒線
   const g = crashCv.getContext('2d'), W = crashCv.width, H = crashCv.height; g.clearRect(0, 0, W, H);
-  g.font = 'italic 800 210px Saira, "IBM Plex Sans JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.font = 'italic 800 210px Saira, "Gyakusou JP", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const x = W / 2, y = H / 2 + 8;
   g.strokeStyle = '#000'; g.lineWidth = 44; g.strokeText('CRASH!', x, y);
   g.strokeStyle = '#fff'; g.lineWidth = 32; g.strokeText('CRASH!', x, y);
@@ -1137,18 +1137,18 @@ function shareCard() { // 吹き飛んだ瞬間の画面に記録を重ねた画
   const W = 1080, H = 1350; if (cutin.visible) cutinStep(0, true); composer.render(0); if (cutin.visible) cutinStep(0); const c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d');
   const s = Math.max(W / canvas.width, H / canvas.height), sw = canvas.width * s, sh = canvas.height * s; q.imageSmoothingEnabled = false; q.drawImage(canvas, (W - sw) / 2, (H - sh) / 2, sw, sh);
   const gr = q.createLinearGradient(0, H * .45, 0, H); gr.addColorStop(0, 'rgba(3,5,11,0)'); gr.addColorStop(1, 'rgba(3,5,11,.92)'); q.fillStyle = gr; q.fillRect(0, 0, W, H);
-  q.textAlign = 'center'; if (logoImg.complete && logoImg.naturalWidth) { const lw = 820, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth; q.drawImage(logoImg, (W - lw) / 2, 40, lw, lh) } else { q.fillStyle = '#ffb347'; q.font = '700 64px "IBM Plex Sans JP", sans-serif'; q.fillText('逆走ハイウェイ', W / 2, 120) }
+  q.textAlign = 'center'; if (logoImg.complete && logoImg.naturalWidth) { const lw = 820, lh = lw * logoImg.naturalHeight / logoImg.naturalWidth; q.drawImage(logoImg, (W - lw) / 2, 40, lw, lh) } else { q.fillStyle = '#ffb347'; q.font = '700 64px "Gyakusou JP", sans-serif'; q.fillText('逆走ハイウェイ', W / 2, 120) }
   // CRASH! は3Dの画面の中に入れてあるので、ここでは描かない
-  q.fillStyle = '#fff'; q.font = '700 38px "IBM Plex Sans JP", sans-serif'; q.fillText('逆走した距離', W / 2, H - 350);
+  q.fillStyle = '#fff'; q.font = '700 38px "Gyakusou JP", sans-serif'; q.fillText('逆走した距離', W / 2, H - 350);
   q.font = 'italic 800 170px Saira, sans-serif'; q.fillText(lastResult.km, W / 2, H - 200);
-  if (lastResult.nb) { q.fillStyle = '#ffe14f'; q.font = '700 44px "IBM Plex Sans JP", sans-serif'; q.fillText('ベスト更新！', W / 2, H - 120) }
-  q.fillStyle = 'rgba(255,255,255,.75)'; q.font = '700 34px "IBM Plex Sans JP", sans-serif'; q.fillText('#' + TAG, W / 2, H - 50);
+  if (lastResult.nb) { q.fillStyle = '#ffe14f'; q.font = '700 44px "Gyakusou JP", sans-serif'; q.fillText('ベスト更新！', W / 2, H - 120) }
+  q.fillStyle = 'rgba(255,255,255,.75)'; q.font = '700 34px "Gyakusou JP", sans-serif'; q.fillText('#' + TAG, W / 2, H - 50);
   return new Promise(res => c.toBlob(b => res(b), 'image/png'));
 }
 function shareText() { return `おじいちゃんは夜の高速を ${lastResult.km} 逆走した！${lastResult.nb ? '（ベスト更新）' : ''}\n#${TAG}\n` }
 function xIntent() { return 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText()) + '&url=' + encodeURIComponent(GAME_URL) }
 function lineURL() { return 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(GAME_URL) + '&text=' + encodeURIComponent(shareText()) }
-async function prepareShare() { try { await Promise.all(['italic 800 100px Saira', '700 40px "IBM Plex Sans JP"'].map(f => document.fonts.load(f, '0123456789CRASH!逆走距離'))) } catch (e) { } // 結果画面が出たら、シェア用の画像を先に作っておく（押した瞬間にすぐ共有メニューを開けるように）
+async function prepareShare() { try { await Promise.all(['italic 800 100px Saira', '700 40px "Gyakusou JP"'].map(f => document.fonts.load(f, '0123456789CRASH!逆走距離'))) } catch (e) { } // 結果画面が出たら、シェア用の画像を先に作っておく（押した瞬間にすぐ共有メニューを開けるように）
   const r = lastResult; const blob = await shareCard(); if (lastResult !== r || !blob) return;
   r.file = new File([blob], 'gyakusou-highway.png', { type: 'image/png' }); if (r.url) URL.revokeObjectURL(r.url); r.url = URL.createObjectURL(blob);
 }
@@ -1570,6 +1570,7 @@ async function load() {
     loadModel('grandpa').then(g => setupRider(g)).catch(e => console.warn('grandpa', e)),
     loadModel('car').then(g => { carTpl = prepCar(g) }).catch(e => console.warn('car', e)),
     document.fonts ? document.fonts.ready.catch(() => { }) : null,
+    document.fonts ? Promise.race([Promise.all(['500 16px "Gyakusou JP"', '700 16px "Gyakusou JP"'].map(f => document.fonts.load(f, '逆走'))), new Promise(r => setTimeout(r, 3000))]).catch(() => { }) : null, // 看板など canvas に描く文字も同梱の書体で（待つのは最大3秒、2026-12-17）
   ];
   await Promise.all(tasks);
   for (let i = 0; i < 8; i++) pool.car.push(makeCar()); for (let i = 0; i < 3; i++) pool.truck.push(makeTruck()); pool.works.push(makeWorks()); pool.wreck.push(makeWreck());
