@@ -697,6 +697,7 @@ const I18=(()=>{const D={"ex":{"路線図": "Route map", "鳥が多い区間": "
   "旅のながれ":"The route",
   "山手線 外回り":"Yamanote · Outer",
   "走っている間の曲":"Music during a run",
+  "タイトルと駅の曲・走っている間の曲（4曲）":"Title & station music, plus 4 running tracks",
   "ダイヤ・駅・路線図・スキルのこと":"Runs, stops, route map and skills",
   "スキルカード":"Skill cards",
   "翼が生える":"gain wings",
@@ -1250,7 +1251,7 @@ function v33MinJ(spd){return Math.max(24,Math.round(spd*.32))}
 // 長押しジャンプで届く幅（dy＝着地の高さ−踏切の高さ、下が＋）。余裕を見て84%。
 function v33MaxJ(spd,dy){const t=dy<=-20?.596:dy<=-10?.596+(dy+20)*.0062:dy<=0?.658+(dy+10)*.005:dy<=10?.708+dy*.0046:Math.min(.796,.754+(dy-10)*.0042);return Math.floor(spd*t*.84)}
 // v33 仕掛けを「使わないと進めない」形にする：下の道は出口の手前で行き止まり、出口の屋上は下の道から届かない高さ（38ドット以上上）にする。
-const V33_MUST=new Set(['lift','gondola','jgym','escal','uchiwa','chochin','tenbin','elev','point','balloon','bucket','fount','shuto','boats','lightway','crossing','upper','rgird','crumb','rhythm','pigeons','spinsign']);
+const V33_MUST=new Set(['lift','gondola','jgym','escal','uchiwa','chochin','tenbin','elev','point','balloon','bucket','fount','shuto','boats','lightway','crossing','upper','rgird','crumb','rhythm','pigeons','spinsign']); // rgird は v36 で下の通りをなくしたので対象外
 function v33Must(k0,r,kind,spd,deck,n){
  if(!V33_MUST.has(kind)||(n===30&&(kind==='jgym'||kind==='lift')))return r;
  const S=v=>Math.round(spd*v),mine=plats.slice(k0),lows=mine.filter(p=>p.v30==='low');
@@ -1301,13 +1302,13 @@ function loopCourse(base){
  plats=plats.filter(p=>p.x+p.w>camX-40);coins=[];peds=[];pots=[];props=[];hangs=[];perch=[];
  const {index,laps,stops}=run.loop,n=index+1,stop=stops[n%30],g=loopRng(laps,n,2);
  const {spd,cap,step}=loopDifficulty(laps,n),reach=spd*.68,progress=(n-1)/29;
- const profile=LOOP_FIELDS[LOOP_FIELD_ORDER[n-1]],intro=n<=2&&!laps,late=n===30;
+ const profile=LOOP_FIELDS[LOOP_FIELD_ORDER[n-1]],intro=false,late=n===30;
  const length=Math.round(loopFieldSeconds(n,laps,g)*spd),finish=secStart+length+HOME-110;
  const roll=()=>g()*1e6|0,deck=(type,x,w,top,l=0,r=w)=>{const p={type,x,w,top,l,r,seed:roll()};plats.push(p);return p};
  seg.queue=[];seg.cables=[];seg.cranes=[];seg.cats=[];seg.winds=[];seg.gusts=[];seg.slOn=null;seg.spd=spd;seg.len=finish-base;seg.hard=stop.birds;seg.mul=stop.birds?1.5:1;seg.node=stop;seg.loop=true;
  secEnd=finish;birds=[];birdT=99;delayAt=-1;seg.pstAt=null;seg.si=0;seg.stops=[];prevFp=999;
  gearPick=null;crowS=null;fanS=null;
- if(n<=3){v11Course(n,laps,base,spd,stop,deck);return}
+ // v36 区間1〜3も同じ作り方（はっきり跳ぶすき間・細い足場・仕掛け必須）に。手作りの v11Course は使わない。
  let x=base,y=132,i=0;
  const target=finish-Math.ceil(spd*(late?2.6:.75)),lanes=intro||!cap?0:stop.birds||stop.peds?2:1;
  const laneRng=loopRng(laps,n,17);
@@ -1524,6 +1525,7 @@ V30_HEIGHT[30].unshift([.06,'escal']);
 // 狭い足場が続く難所：13 原宿→代々木「タワーの細道」。19 は区間のはじめ（電線リレーの先は場所がない）、30 はジャングルジムの出口の先に続ける。
 V30_HEIGHT[13]=[[.58,'tnarrow']];V30_HEIGHT[19].unshift([.14,'tnarrow']);V30_HEIGHT[19].push([.74,'updraft']);
 // v33 回転看板をほかの区間にも（コンビニはどこにでもある）。看板を踏まないと先へ進めない。
+V30_HEIGHT[1]=[[.45,'rgird']];V30_HEIGHT[2]=[[.40,'spinsign']];V30_HEIGHT[3]=[[.45,'lift']];
 V30_HEIGHT[9].push([.74,'spinsign']);V30_HEIGHT[13].unshift([.30,'spinsign']);V30_HEIGHT[17].push([.66,'spinsign']);
 // v34 赤い吊り鉄骨を前半から（5・8・9・13・17）。
 for(const [k,at] of [[5,.25],[8,.22],[9,.20],[13,.12],[17,.12]]){V30_HEIGHT[k].push([at,'rgird']);V30_HEIGHT[k].sort((a,b)=>a[0]-b[0])}
@@ -1839,17 +1841,16 @@ function v30GearPiece(kind,x,y,spd,deck,g,n){
  if(kind==='rgird'){
   // 乗ると傾く赤い吊り鉄骨：クレーンで真ん中を吊った赤い鉄骨。乗った側がグッと下がる（手前に着くと上り坂、真ん中を過ぎると下り坂）。
   // 下り坂の先端から跳ぶと勢いがついて遠くまで跳べる。最後の鉄骨の先は少し遠い高い鉄骨（コイン多め）。落ちても下の工事現場の通り。
-  const fin=n===30,cnt=fin?3:2,a=roof(v30Step(x,y,base,S,roof),S(.62),base);trio(a);const W=S(1.05),gap=S(.24),tops=fin?[10,14,18]:[10,14],gs=[];let px=a.x+a.w+gap;
+  const fin=n===30,cnt=fin?3:2,a=roof(v30Step(x,y,base,S,roof),S(.62),base);trio(a);const W=S(1.05),gap=Math.max(v33MinJ(spd),S(.30)),tops=fin?[10,14,18]:[10,14],gs=[];let px=a.x+a.w+gap;
   for(let k=0;k<cnt;k++){const py=base-tops[k],p=deck('rgird',px,W,py);p.v30='rgird';p.nors=1;p.nofx=1;p.pp=1;p.hiRoute=true;p.sl='lean';p.rise=0;
-   p.rg={py,d:0,v:0,on:0,kick:0,k,D:fin?10:8};
+   p.rg={py,d:0,v:0,on:0,kick:0,k,D:fin?7:5};
    for(const j of [.25,.5,.75])coins.push({wx:p.x+Math.round(W*j),y:py-9,got:0,hi:1});gs.push(p);px+=W+gap}
   const last=gs.at(-1),hx=last.x+last.w+S(.36),h=deck('hgird',hx,S(.80),last.rg.py-10);h.wireHigh=true;h.hiRoute=true;h.v30='upper';
   for(let c=6;c<h.w-3;c+=7)coins.push({wx:h.x+c,y:h.top-6,got:0,hi:1});
   for(let i=1;i<=3;i++)coins.push({wx:last.x+last.w+Math.round(S(.36)*i/4),y:last.rg.py-14-i*3,got:0,hi:1});
-  const gl=S(.14),low=roof(a.x+a.w+gl,h.x+h.w+S(1.0)-(a.x+a.w+gl),base+20,'ware');low.cityLook='works';low.v30='low';low.pp=1;
-  for(const p of gs)p.foot=low.top;
-  for(const f of [.2,.5,.8])coins.push({wx:low.x+Math.round(low.w*f),y:low.top-7,got:0});
-  return {x:low.x+low.r,y:low.top,calm:[8,.26]};
+  // v36 下の救済の通りはなし（落ちたら終わり）。高い鉄骨の先に出口の屋上。
+  const ex=roof(h.x+h.w+Math.max(v33MinJ(spd),S(.30)),S(.6),h.top+6);trio(ex);
+  return {x:ex.x+ex.r,y:ex.top,calm:[8,.26]};
  }
  if(kind==='crumb'){
   // 崩れる仮設の板：細い板が段違いに並ぶ。乗ってから少しするとミシッと揺れて落ちるので、立ち止まらずに次の板へ跳ぶ。
@@ -4801,6 +4802,9 @@ Object.assign(BG,{sakura:bgSakura,harbor:bgHarbor,onsen:bgOnsen,city:bgCity,fact
 Object.assign(FG,{sakura:fgPetal,onsen:fgSnowFall,nano:fgButter,storm:fgStorm,autumn:fgLeaf});
 
 // 斜めの足場（屋根・ドーム）の高さ
+// v36 屋根から屋根へ歩いて移るとき、すき間なく続く次の屋根の高さが9ドット以内なら、そのまま乗り移る（坂の下で落ちる不具合の対策）。
+function v36Next(r,p){for(const q of plats){if(q===p||q.tramp||q.l>=1e4)continue;const sx=q.x-camX;if(r.x+RW<=sx+q.l||r.x>=sx+q.r)continue;
+ const st=q.sl?surfY(q,r.x+2-sx):q.top;if(st>=r.y-9&&st<=r.y+2)return [q,st]}return null}
 function surfY(p,lx){if(!p.sl)return p.top;const L=p.l,R=p.r;
  if(p.sl==='gable'){const m=(L+R)/2,hw=(R-L)/2;return p.top-p.rise*(1-Math.min(1.25,Math.abs(lx-m)/hw))}
  if(p.sl==='lean')return p.top-p.rise*Math.max(-.15,Math.min(1.08,(lx-L)/(R-L)));
@@ -5035,11 +5039,85 @@ function startBGM(){bgmG=AC.createGain();bgmG.gain.value=0;const lpf=AC.createBi
    else if(i%2===1&&hsh(bStep,7,3)<.7)bnote(mf(ch[(bStep*3+1)%4]+12+(hsh(bStep,2,9)<.3?12:0)),t0,spb*2.6,'sine',.035);
    bnoise(t0,i%2?.03:.05,i%2?.012:.02,7000);
    bNext+=spb;bStep++}},40)}
+// v36 ステージBGM：一周を4つに分けて曲を変える（駅・タイトルは今のチルな曲）。すべてオリジナル、コードで合成。
+// 1〜8区間「朝の快速」：明るく弾むニ長調。9〜15「渋谷ファンク」：はねるホ短調。16〜23「夕焼け急行」：3連で駆けるイ短調。24〜30「ネオン終点」：ニ短調の最終盤。
+const SB_TR=(()=>{const _='.',S='-';
+ const C=(r,q)=>({r,q:{M:[0,4,7,11],M7:[0,4,7,11],m7:[0,3,7,10],m:[0,3,7,10],d7:[0,4,7,10],s4:[0,5,7,10],hd:[0,3,6,10],M6:[0,4,7,9]}[q]});
+ return [
+ {name:'朝の快速',bpm:168,steps:16,swing:0,leadT:.25,
+  chords:[C(50,'M'),C(47,'m7'),C(43,'M7'),C(45,'s4'),C(42,'m7'),C(43,'M'),C(40,'m7'),C(45,'d7'),C(43,'M7'),C(42,'m7'),C(40,'m7'),C(45,'d7'),C(47,'m7'),C(44,'hd'),C(43,'M7'),C(45,'s4')],
+  mel:[[74,_,73,74,_,78,_,76,74,_,71,_,69,S,S,_],[71,_,73,74,_,76,_,74,73,_,71,_,66,S,_,_],[67,_,71,74,78,S,_,76,_,74,_,71,73,S,_,_],[74,_,76,_,74,_,73,_,71,_,69,_,73,S,S,S],
+       [74,_,73,74,_,78,_,81,S,_,78,_,76,74,_,_],[79,S,_,78,76,_,74,_,71,_,74,_,79,S,_,_],[78,_,76,_,74,_,71,_,73,_,74,_,76,S,_,73],[74,S,S,S,_,_,69,71,73,_,76,_,79,_,81,_],
+       [83,S,_,81,_,78,_,76,78,S,_,_,74,_,76,_],[81,S,_,78,_,76,_,73,76,S,_,_,69,_,73,_],[79,_,78,79,_,83,_,79,78,_,76,_,74,_,71,_],[73,_,74,76,_,79,_,76,73,S,_,_,69,_,_,_],
+       [74,_,78,_,81,_,86,S,_,_,85,_,83,_,81,_],[80,S,_,83,_,80,_,78,74,S,_,_,71,_,68,_],[79,_,78,_,76,_,74,_,71,_,74,_,78,_,83,_],[81,S,S,S,79,S,76,S,74,S,73,S,69,71,73,76]],
+  bass:['R',_,_,'O',_,'R','5',_,'R',_,_,'O',_,'5','3',_],
+  kick:[0,8,10],snare:[4,12],hat:[2,6,10,14],ohat:[14],arp:1},
+ {name:'渋谷ファンク',bpm:150,steps:16,swing:.16,leadT:.125,
+  chords:[C(52,'m7'),C(45,'d7'),C(52,'m7'),C(45,'d7'),C(48,'M7'),C(47,'d7'),C(52,'m7'),C(47,'d7'),C(48,'M7'),C(47,'m7'),C(45,'m7'),C(50,'d7'),C(43,'M7'),C(42,'hd'),C(47,'d7'),C(47,'d7')],
+  mel:[[_,_,71,_,74,_,76,S,_,79,_,76,74,_,71,_],[73,S,_,71,_,69,_,66,S,_,_,_,69,_,71,_],[_,_,71,_,74,_,76,S,_,79,_,81,S,_,79,_],[78,S,_,76,_,73,_,76,S,S,_,_,_,_,_,_],
+       [79,_,79,_,76,_,79,_,83,S,_,81,_,79,_,76],[78,S,_,74,_,75,_,78,S,_,81,_,78,_,75,_],[76,_,74,_,71,_,69,71,S,_,67,_,69,_,71,_],[71,_,75,_,78,_,81,S,_,80,_,78,_,75,_,_],
+       [83,S,S,_,79,_,76,_,79,S,_,83,_,84,_,_],[86,S,_,83,_,81,_,78,S,_,_,81,_,83,_,_],[84,S,_,83,_,79,_,76,S,_,79,_,83,_,79,_],[78,S,_,81,_,83,_,78,S,S,_,_,74,_,76,_],
+       [78,_,79,_,83,_,86,S,_,83,_,79,_,78,_,79],[81,S,_,78,_,76,_,72,S,_,76,_,78,_,81,_],[80,S,_,78,_,75,_,71,_,75,_,78,_,81,_,83],[87,S,S,S,86,S,S,_,83,_,81,_,78,_,75,_]],
+  bass:['R',_,'O','R',_,'R','7',_,'R',_,'O',_,'5',_,'7',_],
+  kick:[0,3,7,10],snare:[4,12],ghost:[9,15],hat:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],ohat:[],arp:0},
+ {name:'夕焼け急行',bpm:176,steps:12,swing:0,leadT:.25,
+  chords:[C(45,'m'),C(41,'M'),C(48,'M'),C(43,'M'),C(45,'m'),C(41,'M'),C(50,'m7'),C(40,'d7'),C(41,'M'),C(43,'M'),C(40,'m7'),C(45,'m'),C(50,'m7'),C(43,'M'),C(48,'M7'),C(40,'d7')],
+  mel:[[76,_,74,76,_,79,81,S,_,79,76,_],[77,S,_,76,74,_,72,S,_,69,72,_],[76,_,74,76,_,79,84,S,_,83,79,_],[81,S,S,79,S,_,74,_,76,79,S,_],
+       [76,_,74,76,_,79,81,S,_,84,83,_],[81,S,_,79,77,_,76,S,_,74,72,_],[74,_,77,81,_,84,83,S,_,81,77,_],[80,S,S,S,_,_,76,_,80,83,_,86],
+       [84,S,_,81,S,_,77,_,81,84,S,_],[86,S,_,83,S,_,79,_,83,86,S,_],[88,S,_,86,83,_,79,S,_,83,86,_],[84,S,S,81,S,S,76,_,79,81,_,_],
+       [77,_,81,84,_,81,86,S,_,84,81,_],[83,S,_,79,_,83,86,S,_,83,79,_],[84,_,83,79,_,76,79,_,83,88,S,_],[86,S,_,83,S,_,80,S,_,76,_,_]],
+  bass:['R',_,'R','5',_,'R','O',_,'R','5',_,'3'],
+  kick:[0,6],snare:[3,9],hat:[0,1,2,3,4,5,6,7,8,9,10,11],ohat:[],arp:1},
+ {name:'ネオン終点',bpm:184,steps:16,swing:0,leadT:.5,
+  chords:[C(50,'m'),C(46,'M'),C(43,'m'),C(45,'d7'),C(50,'m'),C(46,'M'),C(48,'M'),C(45,'d7'),C(43,'m7'),C(48,'d7'),C(41,'M7'),C(46,'M7'),C(40,'hd'),C(45,'d7'),C(50,'m'),C(45,'d7')],
+  mel:[[74,_,77,_,81,_,77,_,86,S,_,84,_,81,_,77],[74,_,77,_,82,_,77,_,86,S,_,84,_,82,_,81],[79,_,82,_,86,S,_,84,_,82,_,79,_,82,84,_],[85,S,_,81,_,79,_,76,_,73,_,76,79,_,81,_],
+       [86,S,_,84,_,81,_,77,_,81,_,86,_,89,_,88],[86,S,_,82,_,77,_,74,_,77,_,82,_,84,_,86],[88,S,_,84,_,79,_,76,_,79,_,84,_,88,_,91],[89,S,S,S,88,_,85,_,81,_,79,_,76,_,73,_],
+       [79,S,S,_,82,_,86,_,84,S,_,82,_,79,_,_],[76,S,S,_,79,_,82,_,84,S,_,82,_,79,_,_],[81,S,S,_,84,_,88,_,86,S,_,84,_,81,_,_],[82,S,S,_,86,_,89,_,88,S,_,86,_,82,_,_],
+       [79,_,76,_,74,_,70,_,74,_,76,_,79,_,82,_],[81,_,79,_,76,_,73,_,76,_,79,_,81,_,85,_],[86,S,_,84,_,81,_,77,_,74,_,77,_,81,_,84],[85,S,S,S,82,S,S,S,79,S,76,S,73,S,70,S]],
+  bass:['R',_,'O',_,'R',_,'O',_,'R',_,'O',_,'R','5','O',_],
+  kick:[0,4,8,12,14],snare:[4,12],hat:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],ohat:[6,14],arp:1}
+ ]})();
+let sbG=null,sbWaves={},sbTrack=-1,sbStep=0,sbNext=0,sbPos=[0,0,0,0],sbOn=false;
+function sbWave(duty){if(sbWaves[duty])return sbWaves[duty];const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*duty)*1;re[k]=0}
+ // 矩形波（デューティ比つき）の倍音を作る。
+ for(let k=1;k<n;k++){re[k]=(2/(k*Math.PI))*Math.sin(2*Math.PI*k*duty);im[k]=(2/(k*Math.PI))*(1-Math.cos(2*Math.PI*k*duty))}
+ return sbWaves[duty]=AC.createPeriodicWave(re,im)}
+function sbNote(f,t0,d,kind,v,duty){const o=AC.createOscillator(),g=AC.createGain();if(kind==='pulse')o.setPeriodicWave(sbWave(duty||.25));else o.type=kind;o.frequency.value=f;
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.006);g.gain.setValueAtTime(v*.8,t0+Math.min(d*.5,.08));g.gain.exponentialRampToValueAtTime(.0004,t0+d);
+ if(kind==='pulse'&&d>.25){const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=5.5;lg.gain.setValueAtTime(0,t0);lg.gain.linearRampToValueAtTime(f*.008,t0+.22);lf.connect(lg).connect(o.frequency);lf.start(t0);lf.stop(t0+d+.05)}
+ o.connect(g).connect(sbG);o.start(t0);o.stop(t0+d+.05)}
+function sbDrum(t0,type,v){if(type==='k'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t0);o.frequency.exponentialRampToValueAtTime(42,t0+.11);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.15);o.connect(g).connect(sbG);o.start(t0);o.stop(t0+.18);return}
+ const n=AC.createBufferSource();n.buffer=NB;const h=AC.createBiquadFilter();h.type=type==='s'?'bandpass':'highpass';h.frequency.value=type==='s'?1900:type==='o'?6500:8200;const g=AC.createGain();const d=type==='s'?.12:type==='o'?.16:.035;
+ g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);n.connect(h).connect(g).connect(sbG);n.start(t0);n.stop(t0+d+.02);
+ if(type==='s'){const o=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(240,t0);o.frequency.exponentialRampToValueAtTime(150,t0+.06);gg.gain.setValueAtTime(v*.9,t0);gg.gain.exponentialRampToValueAtTime(.001,t0+.08);o.connect(gg).connect(sbG);o.start(t0);o.stop(t0+.1)}}
+function sbWant(){if(!run?.loop||!['depart','run','arrive'].includes(mode))return -1;const i=run.loop.index;return i<8?0:i<15?1:i<23?2:3}
+function sbTick(ofl){if(!AC||(!ofl&&AC.state!=='running')||!sbG)return;const want=ofl?ofl.want:sbWant(),now=ofl?ofl.now:AC.currentTime;
+ sbG.gain.setTargetAtTime(want>=0?1:0,now,want>=0?.25:.6);sbOn=want>=0;
+ if(want<0){if(sbTrack>=0)sbPos[sbTrack]=sbStep;return}
+ if(PAUSE||document.hidden){sbNext=now+.08;return}
+ if(want!==sbTrack){if(sbTrack>=0)sbPos[sbTrack]=sbStep;sbTrack=want;sbStep=sbPos[want]-(sbPos[want]%(SB_TR[want].steps*2));sbNext=now+.1}
+ if(sbNext<now-.3)sbNext=now+.05;
+ const T=SB_TR[sbTrack],st=60/T.bpm/(T.steps===12?3:4),N=T.steps,lap=N*16;
+ while(sbNext<now+(ofl?ofl.ahead:.25)){const k=sbStep%lap,bar=Math.floor(k/N),i=k%N,ch=T.chords[bar],sw=(T.swing&&i%2)?st*T.swing:0,t0=sbNext+sw,pass=Math.floor(sbStep/lap)%2;
+  // メロディ
+  const row=T.mel[bar],m=row[i];if(typeof m==='number'){let d=1;while(i+d<N&&row[i+d]==='-')d++;sbNote(mf(m),t0,st*d*.92,'pulse',.034,T.leadT);if(pass)sbNote(mf(m-12),t0+.004,st*d*.9,'pulse',.012,.5)}
+  // ベース
+  const b=T.bass[i];if(b!=='.'){const iv={R:0,O:12,'5':7,'3':ch.q[1],'7':ch.q[3]}[b];sbNote(mf(ch.r-12+iv+(ch.r<45?12:0)),t0,st*1.6,'triangle',.11)}
+  // 和音のきざみ（B 部分と 2周目は細かく）
+  if(T.arp&&(bar>=8||pass)&&i%2===1){const tone=ch.q[(i>>1)%4];sbNote(mf(ch.r+12+tone+(ch.r<45?12:0)),t0,st*.9,'pulse',.011,.125)}
+  if(!T.arp&&i%4===2)ch.q.slice(1).forEach((iv,j)=>sbNote(mf(ch.r+12+iv),t0+j*.004,st*1.4,'pulse',.008,.125));
+  // ドラム
+  if(T.kick.includes(i))sbDrum(t0,'k',.2);if(T.snare.includes(i))sbDrum(t0,'s',.07);if(T.ghost&&T.ghost.includes(i))sbDrum(t0,'s',.02);
+  if(T.ohat.includes(i))sbDrum(t0,'o',.03);else if(T.hat.includes(i))sbDrum(t0,'h',i%2?.012:.02);
+  if(i===0&&bar%8===0)sbDrum(t0,'o',.04);
+  sbNext+=st;sbStep++}}
+function sbStart(){sbG=AC.createGain();sbG.gain.value=0;const lpf=AC.createBiquadFilter();lpf.type='lowpass';lpf.frequency.value=5200;sbG.connect(lpf).connect(p7Duck).connect(bgmBus);setInterval(sbTick,40)}
+
 function initAudio(){if(AC){if(AC.state!=='running')AC.resume();loadSfx(AC);return}try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);bgmBus=AC.createGain();sfxBus=AC.createGain();p7WireAudio();applyVol();p7Gate();
  const sr=AC.sampleRate,buf=AC.createBuffer(1,sr*2,sr),d=buf.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=220;rumbleG=AC.createGain();rumbleG.gain.value=0;src.connect(lp).connect(rumbleG).connect(sfxBus);src.start();
- NB=AC.createBuffer(1,sr*.2,sr);const n=NB.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;startBGM();loadSfx(AC)}
+ NB=AC.createBuffer(1,sr*.2,sr);const n=NB.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;startBGM();sbStart();loadSfx(AC)}
 function thump(dl,v){if(!AC)return;const t0=AC.currentTime+dl,n=AC.createBufferSource();n.buffer=NB;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const g=AC.createGain();
  g.gain.setValueAtTime(v*.5,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.09);n.connect(f).connect(g).connect(sfxBus);n.start(t0);n.stop(t0+.12);
  const o=AC.createOscillator(),g2=AC.createGain();o.frequency.setValueAtTime(92,t0);o.frequency.exponentialRampToValueAtTime(40,t0+.08);g2.gain.setValueAtTime(v*.55,t0);g2.gain.exponentialRampToValueAtTime(.001,t0+.11);o.connect(g2).connect(sfxBus);o.start(t0);o.stop(t0+.13)}
@@ -5748,7 +5826,7 @@ function stepRunner(dt){const r=RN;for(const p of plats)if(p.type==='lightp'){p.
  if(!r.onGround&&r.vy<0)for(const b of birds){if(b.hit)continue;const bx=b.wx-camX;if(Math.abs(bx-(r.x+2))<6&&b.y>=r.y-15&&b.y<=r.y-7){if(sk.helmet){if(b===r.rideB&&time-(r.rideT||-9)<.45)continue;b.hit=1;b.vy=-70;money++;coinBurst(bx,b.y,1);tone(880,660,.08,'triangle',.05);toast('ヘルメットで 鳥を はじいた +1');break}if(gearOn('sakura')){sakuraBlow(b,bx);break}if(gearOn('bubble')){b.hit=1;b.vy=-70;bubblePop(r);break}b.hit=1;b.vy=-70;r.pen=0;r.vy=80;r.flt=false;r.wire=null;r.squash=.2;r.bonkT=time;ctip('bird','鳥は 上から 踏めば 倒せる。踏んだ瞬間に タップで 大ジャンプ');tone(300,120,.15,'square',.06);for(let i=0;i<8;i++)parts.push({x:bx,y:b.y,vx:(R()-.5)*60,vy:(R()-.5)*50,l:.5,c:TH.bird==='crow'?[40,36,50]:[245,242,236]});break}}
  if(!r.onGround&&r.vy>0&&!(r.sl>0))for(const b of birds){if(b.hit||(b===r.rideB&&time-(r.rideT||-9)<.45))continue;const bx=b.wx-camX;if(Math.abs(bx-(r.x+2))<(b.wide||6)&&r.y>=b.y-3&&r.y<=b.y+4){b.hit=1;b.vy=-60;money++;coinBurst(bx,b.y,1);if(gearOn('uguisu')){money++;coinBurst(bx,b.y-4,1);tone(1760,2350,.09,'triangle',.04,.04)}r.y=b.y-3;r.wire=null;r.flt=false;r.stompT=time;const sup=time-(r.pressT||-9)<.14;r.vy=(sup?-235:-160)*(1+(b.flock?0:.15)*(sk.bird||0));r.mo={k:'bkick',v0:r.vy};recAdd('birds');r.awc=0;if(sup){r.stompT=-9;superFx()}r.holdT=9;resetAir();r.fly=false;r.squash=.3;
   tone(520,980,.12,'square',.05);if(TH.bird==='crow')tone(820,560,.14,'sawtooth',.025,.03);else if(['drone','bot','sat'].includes(TH.bird))tone(1600,900,.09,'square',.035,.02);else tone(1900,2500,.07,'sine',.04,.03);for(let i=0;i<6;i++)parts.push({x:bx,y:b.y,vx:(R()-.5)*50-speed*.3,vy:-R()*30,l:.5,c:TH.bird==='crow'?[40,36,50]:['drone','bot','sat'].includes(TH.bird)?(R()<.5?[120,230,255]:[255,180,90]):[245,242,236]});break}}
- if(r.onGround){const p=r.on,sx=p?p.x-camX:0;if(!p||r.x+RW<=sx+p.l||r.x>=sx+p.r){r.onGround=false;r.on=null;r.coy=.08;r.vy=0}else if(p.sl)r.y=surfY(p,r.x+2-sx)}
+ if(r.onGround){const p=r.on,sx=p?p.x-camX:0;if(!p||r.x+RW<=sx+p.l||r.x>=sx+p.r){const nq=v36Next(r,p);if(nq){r.on=nq[0];r.y=nq[1]}else{r.onGround=false;r.on=null;r.coy=.08;r.vy=0}}else if(p.sl)r.y=surfY(p,r.x+2-sx)}
  r.phase+=dt*(speed>1?7+speed*.09:2);r.airB+=((r.onGround?0:1)-r.airB)*Math.min(1,dt*11);r.squash=Math.max(0,r.squash-dt*4);
  if(r.onGround&&speed>20){const n=Math.floor(r.phase/Math.PI);if(n!==r.stepN){r.stepN=n;parts.push({x:r.x+2,y:r.y-1,vx:-speed*.6-R()*10,vy:-6-R()*8,l:.3,c:[220,200,196]})}}
  const cx=r.x+2,cy=r.y-6;
@@ -5779,7 +5857,7 @@ function update(dt){if(run?.loop&&(run.loop.finished||mode==='station'||mode==='
  if(mode==='title'){demoMute=1;demoAI(dt);stepRunner(dt);demoMute=0}
  if(run&&['run','arrive','depart','halt'].includes(mode))run.pt=(run.pt||0)+dt;
  jointAcc+=speed*dt;if(jointAcc>=140){jointAcc-=140;const v=Math.min(1,.4+speed/80);if(mode!=='title'){thump(0,v);thump(.11,v*.8)}bobA=time+.05;bobB=time+.11}
- if(bgmG)bgmG.gain.setTargetAtTime(mode==='title'?.6:['map','station','clear'].includes(mode)?1:.75,AC.currentTime,.5);
+ if(bgmG)bgmG.gain.setTargetAtTime(sbOn?0:mode==='title'?.6:['map','station','clear'].includes(mode)?1:.75,AC.currentTime,sbOn?.25:.5); // v36 走っている間はステージ曲、チルな曲は止める
  if(rumbleG)rumbleG.gain.setTargetAtTime(mode==='title'?0:.04+speed/80*.22,AC.currentTime,.3);
  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);
  for(const p of plats)if((p.type==='house'&&p.seed%2===0)||p.type==='chim'){const sx=p.x-camX,ch=p.type==='chim';if(sx>-10&&sx<WW+10&&R()<dt*(ch?9:6))smoke.push({wx:ch?p.x+4:p.x+p.w-8,y:ch?p.top-2:p.top-7,l:0,life:3+R()*2,vx:-3-R()*4})}
@@ -8668,7 +8746,7 @@ function p28TokyoTown(g){
  p28Base(g,126,8,8);
  // 東京駅：赤レンガの駅舎（ドーム2つ）と、うしろの丸の内の高いビル。
  for(const a of [[12,24,96,2,'v'],[38,22,80,1,'g'],[118,24,104,0,'g'],[144,22,86,4,'v']])p28Bldg(g,a[0],126,a[1],a[2],a[3],a[4]);
- p28TokyoSt(g,16,126,148);
+ // v36 駅舎はホームのうしろ（p18Marunouchi）に描くので、背景の景色には描かない（東京駅が2つに見えるため）。
  p28Crowd(g,14,166,128,24,18);
 }
 // ── 有楽町・新橋・浜松町 ──
@@ -10872,7 +10950,7 @@ function fxPanel(sub,arg){const p=$('fxp'),inRun=mode!=='title';
  p.innerHTML=`<div class="sthd"><h3>設定</h3>${inRun?'<span class="paused">一時停止中</span>':''}<button class="xb" id="fxr" aria-label="閉じる">×</button></div>
  <div class="grp">音</div>
  ${vrow('m','全体の音量','ゲームの音すべての大きさ',1.5)}
- ${vrow('b','BGM','走っている間の曲',1.5)}
+ ${vrow('b','BGM','タイトルと駅の曲・走っている間の曲（4曲）',1.5)}
  ${vrow('f','効果音','ジャンプ・着地・コイン・鳥など（動かすと 試しに鳴ります）',1.5)}
  ${vrow('u','画面の操作音','ボタン・メニューの音（動かすと 試しに鳴ります）',1.5)}
  <div class="grp">画面</div>
