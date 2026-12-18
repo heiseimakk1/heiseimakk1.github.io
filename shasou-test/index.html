@@ -5090,22 +5090,29 @@ function sbDrum(t0,type,v){if(type==='k'){const o=AC.createOscillator(),g=AC.cre
  const n=AC.createBufferSource();n.buffer=NB;const h=AC.createBiquadFilter();h.type=type==='s'?'bandpass':'highpass';h.frequency.value=type==='s'?1900:type==='o'?6500:8200;const g=AC.createGain();const d=type==='s'?.12:type==='o'?.16:.035;
  g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.0004,t0+d);n.connect(h).connect(g).connect(sbG);n.start(t0);n.stop(t0+d+.02);
  if(type==='s'){const o=AC.createOscillator(),gg=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(240,t0);o.frequency.exponentialRampToValueAtTime(150,t0+.06);gg.gain.setValueAtTime(v*.9,t0);gg.gain.exponentialRampToValueAtTime(.001,t0+.08);o.connect(gg).connect(sbG);o.start(t0);o.stop(t0+.1)}}
-function sbWant(){if(!run?.loop||!['depart','run','arrive'].includes(mode))return -1;const i=run.loop.index;return i<8?0:i<15?1:i<23?2:3}
+// v37 駅に着いたら同じ曲の「ドラム中心」版に（メロディ・和音を控えめ）。走り出すと自然に戻る。一度も走っていない間はチルな曲。
+let sbCalm=0,sbCalmT=0,sbRan=false;
+function sbWant(){if(!run?.loop)return -1;const i=run.loop.index,t=i<8?0:i<15?1:i<23?2:3;
+ if(['depart','run'].includes(mode)){sbRan=true;sbCalmT=0;return t}
+ if(sbRan&&['arrive','station','map','gacha','halt'].includes(mode)){sbCalmT=1;return t}
+ return -1}
 function sbTick(ofl){if(!AC||(!ofl&&AC.state!=='running')||!sbG)return;const want=ofl?ofl.want:sbWant(),now=ofl?ofl.now:AC.currentTime;
- sbG.gain.setTargetAtTime(want>=0?1:0,now,want>=0?.25:.6);sbOn=want>=0;
+ sbG.gain.setTargetAtTime(want>=0?1:0,now,want>=0?.25:.6);sbOn=want>=0;if(mode==='title')sbRan=false;
  if(want<0){if(sbTrack>=0)sbPos[sbTrack]=sbStep;return}
  if(PAUSE||document.hidden){sbNext=now+.08;return}
  if(want!==sbTrack){if(sbTrack>=0)sbPos[sbTrack]=sbStep;sbTrack=want;sbStep=sbPos[want]-(sbPos[want]%(SB_TR[want].steps*2));sbNext=now+.1}
  if(sbNext<now-.3)sbNext=now+.05;
  const T=SB_TR[sbTrack],st=60/T.bpm/(T.steps===12?3:4),N=T.steps,lap=N*16;
- while(sbNext<now+(ofl?ofl.ahead:.25)){const k=sbStep%lap,bar=Math.floor(k/N),i=k%N,ch=T.chords[bar],sw=(T.swing&&i%2)?st*T.swing:0,t0=sbNext+sw,pass=Math.floor(sbStep/lap)%2;
+ while(sbNext<now+(ofl?ofl.ahead:.25)){sbCalm+=(sbCalmT-sbCalm)*.06;const cm=sbCalm,lk=1-.88*cm,ak=1-cm;const k=sbStep%lap,bar=Math.floor(k/N),i=k%N,ch=T.chords[bar],sw=(T.swing&&i%2)?st*T.swing:0,t0=sbNext+sw,pass=Math.floor(sbStep/lap)%2;
   // メロディ
-  const row=T.mel[bar],m=row[i];if(typeof m==='number'){let d=1;while(i+d<N&&row[i+d]==='-')d++;sbNote(mf(m),t0,st*d*.92,'pulse',.034,T.leadT);if(pass)sbNote(mf(m-12),t0+.004,st*d*.9,'pulse',.012,.5)}
+  const row=T.mel[bar],m=row[i];if(typeof m==='number'){let d=1;while(i+d<N&&row[i+d]==='-')d++;if(lk>.02){sbNote(mf(m),t0,st*d*.92,'pulse',.034*lk,T.leadT);if(pass)sbNote(mf(m-12),t0+.004,st*d*.9,'pulse',.012*lk,.5)}}
   // ベース
-  const b=T.bass[i];if(b!=='.'){const iv={R:0,O:12,'5':7,'3':ch.q[1],'7':ch.q[3]}[b];sbNote(mf(ch.r-12+iv+(ch.r<45?12:0)),t0,st*1.6,'triangle',.11)}
+  const b=T.bass[i];if(b!=='.'){const iv={R:0,O:12,'5':7,'3':ch.q[1],'7':ch.q[3]}[b];sbNote(mf(ch.r-12+iv+(ch.r<45?12:0)),t0,st*1.6,'triangle',.11*(1-.3*cm))}
   // 和音のきざみ（B 部分と 2周目は細かく）
-  if(T.arp&&(bar>=8||pass)&&i%2===1){const tone=ch.q[(i>>1)%4];sbNote(mf(ch.r+12+tone+(ch.r<45?12:0)),t0,st*.9,'pulse',.011,.125)}
-  if(!T.arp&&i%4===2)ch.q.slice(1).forEach((iv,j)=>sbNote(mf(ch.r+12+iv),t0+j*.004,st*1.4,'pulse',.008,.125));
+  if(ak>.05&&T.arp&&(bar>=8||pass)&&i%2===1){const tone=ch.q[(i>>1)%4];sbNote(mf(ch.r+12+tone+(ch.r<45?12:0)),t0,st*.9,'pulse',.011*ak,.125)}
+  if(!T.arp&&i%4===2&&ak>.05)ch.q.slice(1).forEach((iv,j)=>sbNote(mf(ch.r+12+iv),t0+j*.004,st*1.4,'pulse',.008*ak,.125));
+  // 駅：ドラムを前に（タムのフィルとリムを足す）。
+  if(cm>.3){if(i===N-2||i===N-1)sbNote(mf(ch.r+(i===N-1?7:12)),t0,st*.8,'triangle',.06*cm);if(i%4===2)sbDrum(t0,'s',.025*cm)}
   // ドラム
   if(T.kick.includes(i))sbDrum(t0,'k',.2);if(T.snare.includes(i))sbDrum(t0,'s',.07);if(T.ghost&&T.ghost.includes(i))sbDrum(t0,'s',.02);
   if(T.ohat.includes(i))sbDrum(t0,'o',.03);else if(T.hat.includes(i))sbDrum(t0,'h',i%2?.012:.02);
@@ -8907,7 +8914,8 @@ let p31Vista=null;const p31L=()=>run?.loop&&p31Vista ? .12+.88*p31Vista.night : 
 function p31Line(x0,y0,x1,y1,c,a){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))|0;for(let i=0;i<=n;i++){const u=n?i/n:0;rect(Math.round(x0+(x1-x0)*u),Math.round(y0+(y1-y0)*u),1,1,c,a)}}
 function p31Girder(p,sx){
  const B=P.body,base=mix(B,[204,66,52],.64),lt=mix(base,[255,196,160],.38),dk=mix(base,[34,18,30],.5),rope=mix(B,[40,40,50],.25),hk=mix(B,[214,176,92],.55);
- const w=p.w,s=p.tilt||0,yAt=x=>Math.round(p.top+(x-w/2)*s),cx=Math.round(sx+w/2),hy=Math.round(p.top-16);
+ // v37 傾く鉄骨は、当たり判定と同じ傾き（surfY）で描く。前は平らに描いていて、手が鉄骨に沈んで見えた。
+ const w=p.w,s=p.tilt||0,yAt=x=>Math.round(p.sl?surfY(p,x):p.top+(x-w/2)*s),cx=Math.round(sx+w/2),hy=Math.round((p.sl?surfY(p,w/2):p.top)-16);
  rect(cx,p.ropeTop??0,1,hy-(p.ropeTop??0),rope);
  rect(cx-2,hy-1,5,4,hk);rect(cx-2,hy-1,5,1,mix(hk,[255,255,255],.3));rect(cx-1,hy+3,3,1,dk);
  p31Line(cx-1,hy+3,sx+3,yAt(3)-1,rope);p31Line(cx+1,hy+3,sx+w-4,yAt(w-4)-1,rope);
