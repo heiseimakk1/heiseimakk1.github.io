@@ -1,0 +1,52 @@
+
+/* C broadcast supersedes only presentational controls, not input, progression or saves. */
+main .boardNameText{display:inline-flex;gap:.32em;align-items:baseline;flex-wrap:wrap;min-width:0;max-width:100%;color:#f5fbff;letter-spacing:inherit}
+main .boardNameAge{font:750 .66em/1.12 system-ui,sans-serif;color:#a4baca;letter-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+main .boardGrowth{display:inline-flex;align-items:baseline;gap:.35em;min-width:max-content;color:#b5d3e5;font-weight:740;font-size:clamp(10px,3.03cqw,13px)}
+main .boardGrowth>b{color:#f5fbff;padding:.04em .35em;border:1px solid #587488;border-radius:3px;font:850 1.05em/1.30 system-ui,sans-serif}
+main [data-board-stat="0"]{--board-stat:#ffd198}
+main [data-board-stat="1"]{--board-stat:#9ad9ff}
+main [data-board-stat="2"]{--board-stat:#99e5d6}
+main .boardStatName{color:var(--board-stat,#c4ddf1)}
+main[data-mode=profile] .leanStats [data-board-stat] i b{background:var(--board-stat)}
+main[data-mode=profile] .leanStats .row>b{color:#fbfdff}
+main[data-mode=profile] .boardBio{display:flex;align-items:baseline;gap:6px;justify-content:flex-start;flex-wrap:wrap;color:#caddf0;font-size:clamp(11px,3.50cqw,15px)}
+main[data-mode=profile] h2 .boardNameAge{font-size:clamp(10px,3.40cqw,14px)}
+main[data-mode=list] .slSelected .boardNameText{white-space:normal;gap:.28em}
+main[data-mode=list] .slSelected .boardNameAge{font-size:clamp(10px,3.1cqw,13px)}
+main[data-mode=list] .slSelected{gap:clamp(5px,1.45cqw,9px)}
+main[data-mode=list] .slSelected>b{font-size:clamp(12px,3.95cqw,18px)}
+main[data-mode=list] .slSelected>span>span{font-size:clamp(9px,2.7cqw,13px)}
+main[data-mode=list] .slSelected>span b{font-size:clamp(13px,3.9cqw,17px)}
+main[data-mode=list] .slBio>.boardRecruitIdentity{display:flex;flex:1;gap:3px 7px;min-width:0;flex-wrap:wrap;align-items:baseline;text-align:left;line-height:1.2}
+main[data-mode=list] .slBio .boardPhysical{white-space:nowrap;font:700 .92em/1.18 system-ui,sans-serif;color:#b9d2e1}
+main[data-mode=list] .slBio .boardGrowth{font-size:clamp(10px,2.8cqw,12px)}
+main[data-mode=list] .slBio{font-size:clamp(10px,3.02cqw,14px)}
+main[data-mode=vs] .pair section,main[data-mode=vs] .pair section+section{text-align:left}
+main[data-mode=vs] .pair section{border-top:2px solid var(--side-ink,#89caff)}
+main[data-mode=vs] .pair section:first-of-type{--side-ink:#89caff}
+main[data-mode=vs] .pair section:last-of-type{--side-ink:#ffa792}
+main[data-mode=vs] .pair .boardVersusSide{color:var(--side-ink);white-space:nowrap;border-bottom:1px solid currentColor;line-height:1.17}
+main[data-mode=vs] .pair .boardVersusRole{display:flex;gap:4px 7px;align-items:baseline;flex-wrap:wrap}
+main[data-mode=vs] .pair .boardNameAge{font-size:clamp(10px,3.18cqw,14px)}
+main[data-mode=vs] .pair .boardPhysical{display:flex;gap:3px 7px;flex-wrap:wrap;justify-content:start}
+main[data-mode=vs] .pair .boardPhysical>span{white-space:nowrap;font-variant-numeric:tabular-nums}
+main[data-mode=vs] .pair .boardPhysical b{color:white}
+main[data-mode=vs] .compare>b{color:#fff;font-variant-numeric:tabular-nums}
+main[data-mode=vs] .compare>span{color:var(--board-stat);font-weight:820}
+main[data-mode=result] .verdict{min-height:51px;gap:9px;flex-wrap:nowrap}
+main[data-mode=result] .verdict strong.boardOutcome{color:#9ed6ff;display:flex;align-items:center;max-width:43%;min-width:0;flex:0 0 auto;margin:1px 0 0}
+main[data-mode=result] .verdict.lost strong.boardOutcome{color:#ffb09b}
+main[data-mode=result] .verdict.drawn strong.boardOutcome{color:#cddde8}
+main[data-mode=result] .verdict strong.boardOutcome>svg{height:clamp(25px,9.2cqw,45px);width:auto;max-width:100%;fill:currentColor;overflow:visible}
+main[data-mode=result] .verdict .boardNameAge{font-size:clamp(10px,3.19cqw,14px)}
+main[data-mode=result] .verdict div{max-width:56%}
+main[data-mode=result] .verdict .boardNameText{justify-content:flex-end}
+main .boardSpeak{position:absolute!important;overflow:hidden!important;width:1px!important;height:1px!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+@container (max-width:340px){
+ main[data-mode=list] .slBio{gap:5px}
+ main[data-mode=list] .slSelected{gap:5px}
+ main[data-mode=vs] .pair .boardPhysical{gap:3px 6px}
+ main[data-mode=vs] .pair h2{font-size:clamp(14px,4.8cqw,16px)}
+ main[data-mode=result] .verdict h2{font-size:clamp(14px,5.15cqw,18px)}
+}

@@ -1,0 +1,267 @@
+/* Room Supply / double-line enamel console, shared with the owner's board. */
+main:is([data-mode=oji-shop],[data-mode=oji-wardrobe],[data-mode=oji-room-edit]) #ui .bar{z-index:5}
+.ojiShopDeck,.ojiRoomSheet{
+ position:absolute;inset:clamp(58px,12.5cqw,76px) 0 max(6px,env(safe-area-inset-bottom)) 0;
+ z-index:2;pointer-events:auto;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;
+ padding:0 clamp(10px,3.45cqw,20px) 8px;color:#f7e6c1;
+ --shop-edge:#7b6b4e;--shop-gold:#e4c995;--shop-rust:#351e1b;--shop-blue:#192830;--shop-text:#eee1c6;
+ font-family:"Noto Sans CJK JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif
+}
+.ojiShopDeck *,.ojiRoomSheet *{touch-action:pan-y;user-select:none}
+.ojiRoomSheet input{user-select:text}
+.ojiShopDeck button,.ojiRoomSheet button{
+ min-height:42px;min-width:0;padding:5px 7px;background:#26383e;color:#fff2d4;border:1px solid #627276;border-radius:5px;
+ font:700 clamp(12px,3.15cqw,16px)/1.26 sans-serif;box-shadow:0 1px 0 #081418;text-align:center
+}
+.ojiShopDeck button:active,.ojiRoomSheet button:active{transform:none}
+.ojiShopDeck button:focus-visible,.ojiRoomSheet button:focus-visible{outline:2px solid #f9e4a9;outline-offset:2px}
+.ojiShopDeck button[disabled],.ojiRoomSheet button[disabled]{opacity:.40}
+.ojiShopDeck button[aria-current=page],.ojiRoomSheet button[aria-current=page],.ojiRoomSheet button[aria-pressed=true]{background:#6b4930;color:#fff2c9;border-color:#caa66d}
+.ojiShopDeck button.big,.ojiRoomSheet button.big{background:#e1c58c;color:#35291e;border-color:#f5deb0;text-shadow:none;font-weight:900}
+.ojiShopIntro{display:flex;align-items:flex-end;justify-content:space-between;gap:7px;padding:9px 10px 7px;border-bottom:1px solid #ab9161a2;background:linear-gradient(100deg,#392520 7%,#1a292f 78%);box-shadow:inset 0 1px 0 #e9c4813b}
+.ojiShopIntro p{font:600 9px/1.1 Arial,sans-serif;letter-spacing:.15em;color:#e2af73;margin:0 0 4px}
+.ojiShopIntro h2{margin:0;font-size:clamp(20px,6.1cqw,30px);line-height:1.18;letter-spacing:.01em;color:#f3e0b0}
+.ojiShopWallet{min-width:82px;white-space:nowrap}
+.ojiShopWallet .scoutCoin{padding:3px 3px 3px 5px;gap:3px}
+.ojiShopWallet .scoutCoin svg{width:14px;height:14px}
+.ojiShopActor,.ojiRoomName{display:flex;align-items:center;gap:8px;min-height:38px;font-size:clamp(10px,3.1cqw,14px);padding:4px 0;color:#dfd7c1}
+.ojiShopActor select,.ojiRoomName input{min-width:0;flex:1;border:1px solid #5a777c;background:#14272e;color:#fff4da;border-radius:4px;padding:6px 7px;font-size:14px}
+.ojiShopCats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:3px 0 9px}
+.ojiShopDeck .ojiShopCategory{min-height:39px;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;padding:3px 2px}
+.ojiShopCategory svg{width:17px;height:17px;flex:none;color:#cfbf9d}
+.ojiShopCategory[aria-current=page] svg{color:#ffe9af}
+.ojiShopTiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ojiShopDeck .ojiShopCard{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;min-height:57px;gap:5px;padding:3px 4px;text-align:left;background:#17282e}
+.ojiShopCard strong{display:block;line-height:1.25;font-size:clamp(11px,3.25cqw,16px)}
+.ojiShopCard small,.ojiShopSmall{display:block;margin:3px 0 0;color:#d9bd8a;font-size:clamp(9px,2.72cqw,13px);font-weight:600;line-height:1.4}
+.ojiShopDeck .ojiShopCard.wearing{border-color:#d9dc9d}
+.ojiShopThumb{position:relative;width:40px;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border:1px solid #8d79586b;border-radius:3px;background:radial-gradient(ellipse at 60% 25%,#6a6860,#30414a 70%);color:#f7d99c}
+.ojiShopThumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ojiShopThumb.material-floor{background:repeating-linear-gradient(45deg,#676844 0 4px,#444a31 4px 9px)}
+.ojiShopThumb.material-outfit{background:radial-gradient(ellipse at 50% 26%,#645c59,#354d55 78%)}
+.ojiShopThumb.material-food{background:radial-gradient(ellipse at 49% 56%,#825738,#393c34 78%)}
+.ojiShopThumb.material-skin{background:radial-gradient(ellipse at 50% 41%,#795965,#3e4057 76%)}
+.ojiShopThumb.material-accessory{background:radial-gradient(ellipse at 40% 31%,#6b6246,#2f454b 70%)}
+.ojiShopPager,.ojiShopChangeBar,.ojiRoomPager,.ojiShopActions{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}
+.ojiShopPager button,.ojiShopChangeBar button{flex:1}.ojiShopPager span{min-width:42px;text-align:center;font-size:12px}
+.ojiShopNotice{background:#396559;color:#fff5d5;padding:6px 9px;margin:4px 0 8px;border-left:3px solid #efdba6;font-size:clamp(12px,3cqw,15px)}
+.ojiShopEmpty,.ojiRoomHint{margin:4px 0 6px;color:#dce1d0;font-size:12px;grid-column:1/-1}
+.ojiShopProduct{border:1px solid #8b775c;border-radius:6px;overflow:hidden}
+.ojiShopProductTop{display:flex;justify-content:space-between;align-items:center;gap:7px;padding:3px 7px;background:#16262e;color:#e6cd9e;font-size:12px;min-height:39px}
+.ojiShopProductTop button{min-height:33px}
+.ojiTryWindow,.ojiMerchWindow{position:relative;height:clamp(125px,44cqw,235px);overflow:hidden;border-bottom:1px solid #766144}
+.ojiTryWindow span{position:absolute;top:7px;left:7px;padding:4px 6px;background:#283c44ae;color:#f0daab;font-size:11px}
+.ojiMerchWindow{background:radial-gradient(ellipse,#716850,#21313a);display:grid;place-items:center}
+.ojiMerchWindow .ojiShopThumb{width:auto;height:100%;aspect-ratio:1.20;border:none;border-radius:0;background:#30434a22}
+.ojiMerchWindow .ojiShopThumb svg{width:55%;height:55%}
+.ojiShopProductBody{background:#17282e;padding:7px 10px 6px}
+.ojiShopProductBody h3{font-size:clamp(18px,5.1cqw,24px);line-height:1.24;margin:1px 0;color:#fce6b9}
+.ojiShopProductBody p{line-height:1.34;margin:3px 0;font-size:clamp(11px,3.2cqw,15px)}
+.ojiShopProductBody ul{margin:5px 0 3px;padding-left:18px;font-size:13px}
+.ojiShopActions{justify-content:stretch;flex-wrap:wrap;margin:5px 0 2px}.ojiShopActions>button{flex:1}
+.ojiShopConfirm{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px 7px;border:1px solid #c6a46f;background:#604638}
+.ojiShopConfirm p{grid-column:1/-1}
+.ojiHomeExtras{display:flex;gap:5px;margin:3px 0 4px}
+.ojiHomeExtras .ojiShopEntrance{width:50%;min-height:36px;padding:5px 5px;border:1px solid #b09a70;background:#293e43;color:#ffe8bd;text-align:center;font-size:clamp(11px,3.25cqw,16px);box-shadow:0 1px 2px #101921}
+.ojiEditField{position:absolute;z-index:2;pointer-events:auto;inset:clamp(56px,11cqw,73px) 0 39% 0;touch-action:none;cursor:grab}.ojiEditField:active{cursor:grabbing}
+.ojiRoomSheet{inset:auto 0 max(0px,env(safe-area-inset-bottom)) 0;max-height:41.5%;z-index:3;background:linear-gradient(175deg,#192c33f8,#101c22fa);border-top:1px solid #bc9c67;padding-top:6px}
+.ojiRoomPresets,.ojiRoomTabs,.ojiRoomSave,.ojiRoomTools{display:flex;justify-content:space-between;gap:5px;margin:0 0 4px}
+.ojiRoomPresets button,.ojiRoomTabs button,.ojiRoomSave button,.ojiRoomTools button{flex:1;min-height:35px}
+.ojiRoomPresets button{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ojiRoomChoices{overflow:auto;overscroll-behavior:contain;max-height:77px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding-bottom:4px}
+.ojiRoomChoices button{min-height:33px}.ojiRoomChoices small{display:block;font-size:9px;color:#e2d6ad}
+.ojiRoomPager{grid-column:1/-1;margin:0}
+#ojiRoomMessage{color:#f2d6a9;margin:2px 0 4px;min-height:16px;font-size:12px;line-height:1.3}
+.ojiRoomSave button{min-height:39px}
+.ojiRoomConfirm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:3px 0 5px;padding:5px;border:1px solid #c6a46f;background:#604638}
+.ojiRoomConfirm p{grid-column:1/-1;margin:1px 0;font-size:12px}
+@container (max-width:360px){.ojiShopDeck .ojiShopCategory svg{display:none}.ojiShopIntro h2{font-size:18px}.ojiShopDeck .ojiShopCard{grid-template-columns:34px 1fr}.ojiShopThumb{width:34px}.ojiShopDeck{padding-inline:9px}}
+@container (max-height:680px){.ojiRoomSheet{max-height:47%}.ojiEditField{bottom:43%}.ojiShopDeck .ojiShopCard{min-height:50px}.ojiShopIntro{padding-top:5px}}
+
+/* Measured rails and fitted scene for the first browser review. */
+main .ojiShopFlow{position:absolute;inset:0;display:flex;flex-direction:column;gap:clamp(10px,3.2cqw,18px);
+ padding:max(3.45cqh,calc(env(safe-area-inset-top,0px) + 12px)) 4% max(7px,env(safe-area-inset-bottom));pointer-events:none}
+main #ui .ojiShopFlow>.bar{position:relative;inset:auto;width:100%;flex:none;pointer-events:auto}
+main .ojiShopFlow>.ojiShopDeck{position:relative;inset:auto;flex:1;min-height:0;margin:0;padding:0 0 8px}
+.ojiShopIntro,.ojiShopActor{text-align:left}
+.ojiShopWallet .scoutCoin svg{fill:none;stroke:#e1c58d;stroke-width:1.4}
+.ojiTryWindow,.ojiMerchWindow{height:clamp(148px,50cqw,270px)}
+.ojiEditField{top:var(--oji-room-edit-top,clamp(56px,11cqw,73px));bottom:var(--oji-room-edit-bottom,39%)}
+main .ojiRoomSheet .ojiRoomChoices{-webkit-overflow-scrolling:touch;touch-action:pan-y}
+
+main .ojiRoomSave:has(>button:only-child) button{font-weight:900}
+
+/* The shelf and case share the same two top-level destinations. */
+.ojiSupplyTabs{
+ display:grid;grid-template-columns:1fr 1fr;gap:5px;flex:none;position:relative;z-index:4;
+ min-width:0;pointer-events:auto;margin:0;
+}
+main #ui .ojiSupplyTabs button{
+ display:flex;justify-content:center;align-items:center;gap:7px;min-height:43px;
+ border:1px solid #668091;background:#182f3eea;color:#d0e9f4;border-radius:5px;
+ font:800 clamp(12px,3.8cqw,18px)/1.15 system-ui,sans-serif;white-space:nowrap;text-shadow:none;
+}
+main #ui .ojiSupplyTabs button[aria-current=page]{background:#62442a;color:#fff2cf;border-color:#d5b37d;box-shadow:inset 0 -2px #dfa25b}
+main #ui .ojiSupplyTabs button:focus-visible{outline:2px solid #cff0ff;outline-offset:2px}
+.ojiSupplyTabs svg{width:16px;height:17px;flex:none}
+main #ui .ojiRoomHeader{
+ position:absolute;top:max(3.45cqh,calc(env(safe-area-inset-top,0px) + 12px));left:4%;right:4%;
+ display:grid;gap:clamp(8px,2.2cqw,13px);z-index:5;pointer-events:none;
+}
+main #ui .ojiRoomHeader>.bar{position:relative;inset:auto;width:100%;pointer-events:auto}
+main[data-mode=home] #ui .roomMenuGrid{grid-template-rows:minmax(40px,auto) auto auto}
+main[data-mode=home] #ui .roomMenuGrid .ojiShopEntrance{
+ grid-area:1 / 3;min-height:41px;background:#253d44;border-color:#a58d65;color:#fff2cf;
+ font-size:clamp(11px,3.48cqw,16px);white-space:nowrap;gap:clamp(2px,.8cqw,5px)
+}
+main[data-mode=home] #ui .roomMenuGrid .ojiShopEntrance svg{width:clamp(12px,4.35cqw,20px);color:#f5d9a8}
+main[data-mode=home] #ui .roomMenuGrid .tankSelection{grid-row:2}
+main[data-mode=home] #ui .roomMenuGrid .roomRosterButton{grid-area:2 / 3}
+main[data-mode=home] #ui .caseTop .roomBrand .roomAnnounce{
+ min-height:0;padding:3px 7px 4px;border-left:2px solid #8bc8eb;border-radius:2px;
+ background:#0b2637e8;font-size:clamp(10px,3.3cqw,16px);line-height:1.1;letter-spacing:.025em;color:#f3faff;
+}
+main #ui .ojiProfileLook,.ojiRoomProfileActions{display:flex;justify-content:flex-end;margin:5px 0}
+main #ui .ojiDressLink{
+ display:flex;align-items:center;gap:6px;min-height:43px;padding:5px 13px;border:1px solid #a7c3d4;
+ color:#e9f7ff;background:#264e6c;border-radius:5px;font:850 clamp(12px,3.8cqw,16px)/1.2 system-ui,sans-serif;
+}
+main #ui .ojiDressLink svg{width:15px;height:15px;flex:none}
+main #ui>.ojiDialog.ojiRoomProfile[open]{grid-template-rows:minmax(52px,max-content) minmax(0,1fr) auto}
+main #ui>.ojiRoomProfile .ojiRoomProfileActions{
+ position:relative;margin:0;padding:4px var(--oji-sheet-pad) 7px;border-top:1px solid var(--oji-sheet-rule);background:#0e293e;
+}
+@media (min-width:601px) and (hover:hover) and (pointer:fine){
+ main[data-mode=home] #ui .caseControls{bottom:calc(max(2.3cqh,env(safe-area-inset-bottom,0px)) + 2 * max(46px,6cqh) + 42px + clamp(18px,4cqw,29px))}
+}
+
+/* Product-first accessory miniatures. Availability and live fitting use the existing catalog. */
+main #ui .ojiShopThumb.ojiAccessoryProduct{
+ background:radial-gradient(ellipse at 35% 23%,#f8efd9,#e9dbbb 93%);
+ border-color:#c1ae8d;
+}
+main #ui .ojiShopThumb.ojiAccessoryProduct .ojiAccessoryVector{display:block;width:100%;height:100%;pointer-events:none}
+main #ui .ojiMerchWindow .ojiShopThumb.ojiAccessoryProduct{
+ width:min(180px,83%);height:min(148px,85%);border:1px solid #c1ae8d;border-radius:5px;
+}
+
+
+/* Shared two-way shelf navigation: the currently open destination isn't an extra action. */
+main #ui .ojiMarketRail{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:none;
+ width:100%;min-width:0;margin:0;align-items:stretch;pointer-events:auto
+}
+main #ui .ojiMarketRail .ojiMarketKey{
+ display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;margin:0;padding:3px 6px;
+ font:800 clamp(12px,3.65cqw,17px)/1.13 system-ui,sans-serif;white-space:nowrap;
+ background:#142936;border:1px solid #516879;border-radius:6px;color:#d8e9f1;
+ text-shadow:none;box-shadow:none;touch-action:manipulation
+}
+main #ui .ojiMarketRail .ojiMarketKey svg{width:17px;height:17px;flex:none;color:#b8cfdc}
+main #ui .ojiMarketRail .ojiMarketKey[aria-current=page]{background:#2e4653;border-color:#95a9ae;color:#f2f8fa;box-shadow:inset 0 -2px #c2a775}
+main #ui .ojiMarketRail button:active{transform:none;background:#25475b}
+main #ui .ojiMarketRail .ojiMarketKey:focus-visible{outline:2px solid #c6e9fa;outline-offset:-3px}
+main[data-mode=oji-shop] #ui .ojiShopFlow:has(.ojiMarketRail){gap:clamp(8px,2.35cqw,14px)}
+@container (max-height:680px){
+ main[data-mode=scout] #ui .scoutSheet:has(.ojiMarketRail)>.scoutHero{height:clamp(92px,20cqh,135px)}
+}
+
+
+/* Longer fit/ownership prose supports the item title and paid action. */
+main #ui .ojiShopProductBody .ojiShopWearNote{
+ color:#c4d1d8;font-weight:550;text-shadow:none;
+}
+/* v94: きせかえ (Livly-style) — the person large at the top, items in a grid below. */
+.ojiShopDeck.ojiWear{display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.ojiWear>*{flex:none}
+.ojiWearActor{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 0 6px;font-size:13px;font-weight:700;color:#dfd7c1}
+.ojiWearActor select{min-width:0;flex:1;border:1px solid #6d7f80;background:#14272e;color:#fff4da;border-radius:6px;padding:7px 9px;font-size:16px;font-weight:800}
+/* The person is painted on the game canvas behind; this frame must stay see-through. */
+.ojiWearStage{position:relative;height:clamp(220px,36cqh,420px);border-radius:12px;overflow:hidden;border:1px solid #7b6b4e;background:transparent}
+.ojiWear .ojiWearStage .ojiTryWindow{position:absolute;inset:0;height:auto;border:0;cursor:zoom-in}
+.ojiWearFrames{position:absolute;top:8px;right:8px;display:flex;gap:3px;padding:3px;border-radius:8px;background:#0d1a20cc}
+.ojiShopDeck .ojiWearFrames button{min-height:32px;padding:2px 9px;font-size:12px;background:transparent;border-color:transparent;box-shadow:none}
+.ojiShopDeck .ojiWearFrames button[aria-pressed=true]{background:#e1c58c;color:#35291e;border-color:#f5deb0}
+.ojiShopDeck .ojiWearCompare{position:absolute;left:8px;bottom:8px;min-height:36px;padding:3px 11px;border-radius:18px;background:#0d1a20d9;border-color:#a58f63;font-size:12px;-webkit-touch-callout:none}
+.ojiShopDeck .ojiWearCompare b{color:#f3d796;margin:0 1px}
+.ojiShopDeck .ojiWearCompare:active{background:#3a3024}
+.ojiWearBar{display:flex;align-items:stretch;gap:6px;margin-top:8px}
+.ojiShopDeck .ojiWearBar button{min-height:46px;border-radius:8px}
+.ojiShopDeck .ojiWearUndo{flex:.8}
+.ojiShopDeck .ojiWearColor{flex:1.1;display:flex;align-items:center;justify-content:center;gap:5px;background:#203a42;border-color:#7fa7a6}
+.ojiShopDeck .ojiWearColor:active{background:#2f525c}
+.ojiWearNoColor{flex:1.1;display:grid;place-items:center;font-size:11.5px;color:#b9ab8c;text-align:center;line-height:1.3}
+.ojiShopDeck .ojiWearOk{flex:1.4;font-size:clamp(15px,4.2cqw,18px)}
+.ojiShopDeck .ojiWearOk:not([disabled]):active{background:#c9ab70;transform:translateY(1px)}
+.ojiShopDeck .ojiWearUndo:not([disabled]):active{background:#34474d;transform:translateY(1px)}
+.ojiWearChanges{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-height:26px;margin:7px 0 4px;font-size:12px;color:#eee1c6}
+.ojiWearChanges small{font-size:11.5px;color:#c9a96b;font-weight:800}
+.ojiWearChanges .ojiWearSaved{color:#b9ab8c;font-weight:600}
+.ojiWearChanges span{padding:2px 7px;border-radius:10px;background:#3b2c1d;border:1px solid #a58552}
+.ojiWearChanges span b{margin-right:4px;color:#f3d796}
+.ojiWearWarn{display:block;width:100%;font-style:normal;font-size:12px;line-height:1.4;color:#ffb8a3;font-weight:700}
+.ojiWearTabs{display:flex;gap:2px;border-bottom:2px solid #7b6b4e;margin-top:2px}
+.ojiShopDeck .ojiWearTabs button{flex:1;min-height:38px;border-radius:8px 8px 0 0;border:1px solid #4f5a58;border-bottom:0;background:#1d2a2f;color:#cfc3a6;box-shadow:none}
+.ojiShopDeck .ojiWearTabs button[aria-current=page]{background:#7b5a39;color:#fff3d4;border-color:#caa66d}
+.ojiWearSubs{display:flex;gap:4px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
+.ojiShopDeck .ojiWearSubs button{flex:none;min-height:30px;padding:2px 11px;border-radius:15px;font-size:12px;background:#17252a;border-color:#4f5f60;box-shadow:none}
+.ojiShopDeck .ojiWearSubs button[aria-current=page]{background:#e1c58c;color:#35291e;border-color:#f5deb0}
+.ojiWear .ojiWearGrid{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:6px;padding:8px 1px 4px}
+.ojiShopDeck .ojiWearTile{position:relative;display:grid;grid-template-rows:auto auto;justify-items:center;align-content:start;gap:3px;min-height:0;height:auto;padding:5px 3px 5px;border-radius:8px;background:#1e2d31;border:1px solid #556665}
+.ojiShopDeck .ojiWearTile .ojiShopThumb{width:100%;height:auto;aspect-ratio:1/1;flex:none;border-radius:6px;border:0}
+.ojiShopDeck .ojiWearTile .ojiShopThumb img{width:100%;height:100%;object-fit:cover}
+.ojiWearName{font-size:10px;letter-spacing:-.02em;line-height:1.3;min-height:2.6em;color:#f1e3c3;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all;overflow-wrap:anywhere}
+.ojiShopDeck .ojiWearTile small{position:absolute;top:4px;left:4px;padding:1px 5px;border-radius:4px;background:#0d1a20e0;color:#e8d3a3;font-size:9.5px;font-weight:800}
+.ojiShopDeck .ojiWearTile.on{border-color:#f0cf87;box-shadow:0 0 0 2px #f0cf87 inset}
+.ojiShopDeck .ojiWearTile.fresh small{background:#e1c58c;color:#35291e}
+.ojiShopDeck .ojiWearTile:active{background:#2c3f44;transform:translateY(1px)}
+.ojiWearNone{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:6px;background:#162226;border:1px dashed #6d7b78;color:#d8c79f;font-size:24px;font-weight:700}
+.ojiShopDeck .ojiWearShop .ojiWearNone{border-color:#b39a68;color:#f0d79c}
+main #ui .ojiWearSide{flex:1;min-height:0;display:flex;flex-direction:column}
+.ojiWearSide>*{flex:none}
+/* PC: the person on the left, the controls and items on the right. */
+html[data-oji-platform=desktop] .ojiShopDeck.ojiWear{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto minmax(0,1fr);column-gap:14px}
+html[data-oji-platform=desktop] .ojiWear .ojiWearActor{grid-column:1/-1}
+html[data-oji-platform=desktop] .ojiWear .ojiWearStage{height:auto;min-height:0}
+html[data-oji-platform=desktop] .ojiWear .ojiWearSide{min-height:0}
+html[data-oji-platform=desktop] .ojiWear .ojiWearBar{margin-top:0}
+html[data-oji-platform=desktop] .ojiWear .ojiWearGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ojiShopDeck .ojiWearTile.on,.ojiShopDeck .ojiWearTile[aria-pressed=true]{background:#3b3220;color:#fff3d4}
+/* v95: turn the person by dragging; red dots for newly gained items */
+.ojiWear .ojiWearStage .ojiTryWindow{cursor:grab;touch-action:pan-y;-webkit-touch-callout:none}
+.ojiWear .ojiWearStage .ojiTryWindow:active{cursor:grabbing}
+.ojiWearSpinHint{position:absolute;right:8px;bottom:10px;padding:3px 9px;border-radius:12px;background:#0d1a20c7;color:#e8d3a3;font-size:11.5px;font-weight:700;pointer-events:none}
+.ojiWearDot{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 0 2px #1a1210;pointer-events:none}
+.ojiShopDeck .ojiWearTabs button,.ojiShopDeck .ojiWearSubs button{position:relative}
+.ojiShopDeck .ojiWearSubs .ojiWearDot{top:1px;right:1px;width:7px;height:7px}
+
+/* v97: shop, wardrobe and room editor use the game's navy and blue; gold marks selection only. */
+.ojiShopDeck button.big,.ojiRoomSheet button.big{background:#1469e3!important;color:#fff!important;border-color:#79c8ff!important;text-shadow:none}
+.ojiShopDeck button.big:not([disabled]):active,.ojiRoomSheet button.big:not([disabled]):active{background:#0f55bb!important}
+.ojiShopDeck .ojiWearOk:not([disabled]):active{background:#0f55bb!important}
+.ojiShopDeck button.big[disabled],.ojiRoomSheet button.big[disabled]{background:#22384a!important;color:#8fa7b6!important;border-color:#3f5a6c!important}
+.ojiWearStage{border-color:#5f8aa6}
+.ojiWearTabs{border-bottom-color:#5f8aa6}
+.ojiShopDeck .ojiWearTabs button{background:#10283a;border-color:#42667e;color:#b9cfdc}
+.ojiShopDeck .ojiWearTabs button[aria-current=page]{background:#1b5d93;color:#fff;border-color:#79c8ff}
+.ojiShopDeck .ojiWearSubs button{background:#10283a;border-color:#42667e;color:#cfe0ea}
+.ojiShopDeck .ojiWearTile{background:#12293a;border-color:#42667e}
+.ojiShopDeck .ojiWearTile:active{background:#1d4560}
+.ojiShopDeck .ojiWearTile.on,.ojiShopDeck .ojiWearTile[aria-pressed=true]{background:#1a3346}
+.ojiShopDeck .ojiWearUndo{background:#10283a;border-color:#4c7590;color:#dcecf6}
+.ojiShopDeck .ojiWearColor{background:#10283a;border-color:#4c7590}
+.ojiWearActor{color:#c9dce7}.ojiWearActor select{background:#0d2232;border-color:#4c7590;color:#f2f8fe}
+.ojiWearChanges span{background:#12314a;border-color:#4c7590}
+.ojiWearChanges small{color:#9fc6dd}.ojiWearChanges .ojiWearSaved{color:#a9c0ce}
+.ojiWearNone{background:#0d2232;border-color:#4c7590;color:#cfe0ea}
+.ojiShopDeck .ojiWearCompare{border-color:#5f8aa6}
+.ojiShopDeck,.ojiRoomSheet{color:#f2f8fe;--shop-edge:#5f8aa6;--shop-text:#e6f1f8}
+.ojiShopDeck button,.ojiRoomSheet button{background:#10283a;color:#e8f4fc;border-color:#4c7590}
+.ojiShopDeck button[aria-current=page],.ojiRoomSheet button[aria-current=page],.ojiRoomSheet button[aria-pressed=true]{background:#1b5d93!important;color:#fff!important;border-color:#79c8ff!important}
+.ojiShopDeck button:focus-visible,.ojiRoomSheet button:focus-visible{outline-color:#bfe4ff}
+.ojiRoomSheet{background:linear-gradient(175deg,#143246f8,#0b2131fa);border-top-color:#79c8ff}
+/* v102: きせかえ in the bottom-right corner of the portrait frame on おじ詳細 */
+main[data-mode=profile] #ui .ojiProfileLookCorner{position:absolute;right:12px;bottom:calc(100% + var(--oji-dress-gap,14px));margin:0;z-index:3}
+main[data-mode=profile] #ui .ojiProfileLookCorner .ojiDressLink{min-height:38px;padding:0 12px;background:#0f2a3cdd;border:1px solid #79b7dc;box-shadow:0 2px 8px #0008}
+main[data-mode=profile] #ui .ojiProfileLookCorner .ojiDressLink:active{background:#1d4560;transform:translateY(1px)}
+html[data-oji-platform=desktop] main[data-mode=profile] #ui .ojiProfileLookCorner{position:static;align-self:flex-end;margin:0;pointer-events:auto}

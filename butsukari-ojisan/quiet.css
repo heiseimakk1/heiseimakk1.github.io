@@ -1,0 +1,322 @@
+
+/* Preserve a pass-through canvas, including the reserve above iOS's home indicator. */
+.roundTitle{position:absolute;top:calc(env(safe-area-inset-top,0px) + min(1.7cqh,15px));left:50%;transform:translateX(-50%);pointer-events:none}
+.roundTitle time{display:grid;place-items:center;min-width:clamp(44px,13cqw,61px);min-height:clamp(34px,6.1cqh,54px);padding:2px 9px 3px;background:linear-gradient(175deg,#2e3436da,#101313df);border:1px solid #afae9c6b;border-bottom-color:#70665388;box-shadow:0 1px 0 #0c1013,0 6px 16px #080c104f;clip-path:polygon(7% 0,93% 0,100% 8%,100% 92%,93% 100%,7% 100%,0 92%,0 8%);font:600 clamp(20px,7cqw,33px)/1 Georgia,"Times New Roman",serif;color:#ebe7d2;font-variant-numeric:tabular-nums}
+.roundTitle .expiredSoon{color:#f6b99c}
+#postureDock{position:absolute;left:25%;right:25%;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(12px,1.9cqh,19px));height:18px;pointer-events:none!important;touch-action:none}
+.stanceControls{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(45px,6.1cqh,67px));transform:translateX(-50%);width:min(69cqw,290px);display:grid;grid-template-columns:1fr 1.32fr 1fr;column-gap:min(2cqw,10px);pointer-events:none}
+.stanceTap{height:clamp(45px,6cqh,67px);min-height:44px;min-width:44px;padding:0;touch-action:none;display:grid;place-items:center;border-radius:2px;border:1px solid #d8d1b14b;background:linear-gradient(170deg,#313634ca,#171b1caa);color:#d5d7cc;box-shadow:inset 0 1px #ffffff16,0 2px 5px #06080b59;pointer-events:auto}
+.stanceTap>svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.stanceTap:active{color:#fff8dd;border-color:#e9dcb47a}
+.stanceTap.rush{background:linear-gradient(180deg,#5d5544e8,#292824de);color:#f3ddb0;border-color:#d6bb8296}
+.stanceTap.rush svg{stroke-width:1.55;width:29px;height:29px}
+.stanceTap.orbit,.stanceTap.overhead{position:absolute;right:4%;top:calc(env(safe-area-inset-top,0px) + min(1.7cqh,15px));width:44px;height:44px;font-size:0}
+.stanceTap.orbit svg,.stanceTap.overhead svg{width:21px;height:21px}
+@container (max-height: 580px){#postureDock{height:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}.stanceControls{bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}.stanceTap{height:44px}}
+
+.stanceHints{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(47px,7.4cqh,68px));width:min(62cqw,240px);transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;color:#e8e2cd;opacity:0;animation:ghostHints 3.65s ease-out both;pointer-events:none!important;text-shadow:0 1px 4px #000b}
+.stanceHints>div{display:grid;justify-items:center;gap:0;pointer-events:none}
+.stanceHints svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000b)}
+.stanceHints small{font-size:clamp(10px,2.6cqw,13px);color:#f8e8c4}
+.stanceHints.familiar{animation:none;opacity:0}
+@keyframes ghostHints{0%{opacity:.55}45%{opacity:.43}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.stanceHints{animation:none;opacity:.41}.stanceHints.familiar{opacity:0}}
+/* Only the contextual shoulder action captures a touch. Guide arrows are not buttons. */
+.shoulderAction{position:absolute;right:4.3cqw;top:clamp(calc(env(safe-area-inset-top,0px) + 61px), 25cqh,calc(39cqh - 32px));width:clamp(48px,13.6cqw,64px);height:clamp(48px,13.6cqw,64px);min-height:48px;padding:0;display:grid;place-items:center;touch-action:none;color:#f2dfb7;background:linear-gradient(148deg,#484238ed,#252827ed);border:1px solid #b3a174ac;border-radius:3px;box-shadow:inset 0 1px #fff4ce2b,0 2px 14px #0b111379;pointer-events:auto}
+.shoulderAction svg{width:61%;height:61%;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-7deg)}
+.shoulderAction[data-hold="0"]{border-color:#d7bf8e;color:#fff1ce}
+.shoulderAction[data-hold="1"]{border-color:#f0cc86;color:#ffe4af;box-shadow:inset 0 0 5px #c7a05179,0 0 5px #d9ad6934}
+.stanceHints{width:min(58cqw,210px)}
+.stanceHint small{font-size:11px}
+
+#postureDock{left:22%;right:22%}
+.shoulderAction{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(93px,13.6cqh,121px));right:4.6cqw}
+.ultraAction{--filled:0%;position:absolute;right:4.9cqw;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(34px,5.3cqh,53px));width:clamp(44px,12.6cqw,57px);height:clamp(44px,12.6cqw,57px);min-height:44px;padding:0;display:grid;place-items:center;isolation:isolate;touch-action:manipulation;border-radius:50%;border:1px solid #9a92727b;color:#aca690;background:conic-gradient(#d6bf88 var(--filled),#363b37 0%);box-shadow:0 2px 13px #0913179a}
+.ultraAction::before{content:"";position:absolute;inset:3px;border-radius:50%;background:linear-gradient(150deg,#494337,#1d2424);z-index:-1}
+.ultraAction svg{width:58%;height:58%;stroke:currentColor;stroke-width:1.44;stroke-linecap:round;stroke-linejoin:round}
+.ultraAction.ready{color:#fbe4af;border-color:#e9cf91;box-shadow:0 0 13px #e4bd7568,0 2px 12px #091317a5}
+.ultraAction.ready::before{background:linear-gradient(150deg,#695636,#342d20)}
+.boutGuide{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;touch-action:none;background:#0a1115ad;padding:4cqw;z-index:7}
+.boutGuide>div{width:100%;max-width:440px;text-align:left;background:linear-gradient(164deg,#283033,#171c1e);box-shadow:0 13px 63px #050b0ddd;border-top:2px solid #d5b283;padding:clamp(14px,4cqw,26px)}
+.boutGuide small{font-size:clamp(12px,3cqw,15px);color:#efcb91;letter-spacing:.17em}
+.boutGuide h2{font-size:clamp(21px,6cqw,32px);color:#f5e8d0;margin:.9cqh 0 1.55cqh;-webkit-text-stroke:0;line-height:1.15}
+.boutGuide dl{margin:0;color:#e3e2d5}
+.boutGuide dl>div{border-top:1px solid #e5d8a82e;padding:.97cqh 0}
+.boutGuide dt{font-weight:800;font-size:clamp(13px,3.65cqw,16px);color:#e8c78f;margin-bottom:.26cqh}
+.boutGuide dd,.boutGuide p{margin:0;font-weight:600;font-size:clamp(13px,3.6cqw,16px);line-height:1.45;color:#eee9db}
+.boutGuide p{padding:.75cqh 0;border-top:1px solid #e5d8a82e;margin-bottom:1.26cqh}
+.boutGuide .row button{min-height:46px}
+
+/* Trial: large diagonal AB with the primary movement space left unobstructed. */
+#postureDock{left:0;right:auto;top:0;bottom:auto;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.shoulderAction,.ultraAction{top:auto;display:grid;place-items:center;transform:translate(50%,50%);border-radius:50%;background-color:#272c2b;touch-action:none}
+.shoulderAction{right:26.5cqw;bottom:max(calc(env(safe-area-inset-bottom,0px) + 42px),18.3cqh);width:clamp(64px,20.4cqw,87px);height:clamp(64px,20.4cqw,87px);color:#f6e9cb;background:linear-gradient(146deg,#524a3c,#272d2c 71%);border:1.5px solid #eee0b499;box-shadow:inset 0 1px 2px #eaddb455,0 3px 13px #08121899}
+.ultraAction{right:17.3cqw;bottom:max(calc(env(safe-area-inset-bottom,0px) + 114px),31.5cqh);width:clamp(59px,19.5cqw,84px);height:clamp(59px,19.5cqw,84px);color:#d8d3bf;border-color:#d5c8a296;background:conic-gradient(#eed398 var(--filled),#616560 0%);box-shadow:0 4px 17px #0a12186c}
+.ultraAction::before{inset:4px;background:linear-gradient(150deg,#41413b,#292e2e)}
+.ultraAction svg{width:44%;height:44%;stroke-width:1.75}
+.shoulderAction svg{grid-area:1/1;width:56%;height:56%;transform:none;stroke-width:2;overflow:visible}
+.shoulderMark .person{fill:currentColor;stroke:none}
+.shoulderMark .impact,.guardMark path{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+.shoulderAction .guardMark{display:none}
+.shoulderAction[data-hold="1"] .guardMark{display:block}
+.shoulderAction[data-hold="1"] .shoulderMark{display:none}
+.shoulderAction[data-hold="0"]{border-color:#fae6b6;box-shadow:inset 0 0 11px #fff1c244,0 3px 13px #08121899}
+.shoulderAction[data-hold="1"]{border-color:#ffe4a6;color:#ffe4a6;background:linear-gradient(146deg,#6f5635,#272d2c 71%);box-shadow:inset 0 0 9px #f9d2904a,0 3px 13px #08121899}
+@container (max-height:554px){.shoulderAction{right:26%;bottom:max(calc(env(safe-area-inset-bottom,0px) + 42px),14cqh)}.ultraAction{right:16.6%;bottom:max(calc(env(safe-area-inset-bottom,0px) + 114px),30cqh)}}
+
+.shoulderMark .person,.guardMark .person,.ultraIcon{fill:currentColor;stroke:none}
+.shoulderAction .guardMark .person{fill:currentColor;stroke:none}
+.ultraIcon .cut,.guardMark .impact{fill:none;stroke:currentColor;stroke-width:1.95;stroke-linecap:round;stroke-linejoin:round}
+.ultraAction .ultraIcon{width:54%;height:54%;fill:currentColor;stroke:none}
+.ultraAction::after{content:"";pointer-events:none;position:absolute;inset:-7px;border-radius:50%;border:1px solid #ffe8a686;box-shadow:0 0 12px #ffd17880,inset 0 0 10px #ffe09e42;opacity:0}
+.ultraAction.ready{color:#fff8df;border-color:#fff2c9;background:conic-gradient(from -32deg,#fff1bb,#dfaa4b 24%,#fff2bd 48%,#f5c770 78%,#fff1bb);box-shadow:0 0 18px #fdd071cb,0 0 31px #eeb95365,0 3px 12px #101418c2}
+.ultraAction.ready::before{inset:5px;background:radial-gradient(ellipse at 36% 25%,#a67839,#483817 62%,#25251b)}
+.ultraAction.ready::after{opacity:1;animation:ultraLit .44s cubic-bezier(.22,.76,.32,1) both}
+@keyframes ultraLit{0%{opacity:.35;transform:scale(1.07)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ultraAction.ready::after{animation:none}}
+.guideIcon{display:flex;align-items:center;gap:8px}
+.guideIcon svg{height:21px;width:21px;flex:none}
+.ultraDetail{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:8px;margin:.6em 0;text-align:left;color:#ebe4d2;line-height:1.45;font-size:.93em}
+.ultraDetail i{height:30px;width:30px;border-radius:50%;border:1px solid #bba6778c;background:#292e2d;color:#ecd7a7;display:grid;place-items:center}
+.ultraDetail svg{width:18px;height:18px}
+
+.boutHUD{position:absolute;z-index:1;left:2.1cqw;right:2.1cqw;top:calc(env(safe-area-inset-top,0px) + clamp(5px,1.25cqh,11px));pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(38px,12cqw,54px) minmax(0,1fr);gap:clamp(3px,1.35cqw,7px);align-items:start;text-align:left;color:#f2ead5}
+.boutHUD .roundTitle{position:static;inset:auto;transform:none;grid-column:2}
+.boutHUD .roundTitle time{min-width:0;min-height:clamp(35px,5.5cqh,47px);font-size:clamp(20px,6.6cqw,30px);padding:2px 3px 3px}
+.fighterPlaque{--sideColor:#a8d4d2;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(28px,9cqw,40px);grid-template-rows:auto auto;column-gap:3px;padding:4px 4px 3px;background:linear-gradient(145deg,#202e33f5,#121a1df2 80%);border-top:1px solid var(--sideColor);border-bottom:1px solid #0f1619;box-shadow:0 3px 11px #070b1066;position:relative;align-items:start}
+.fighterPlaque.enemy{--sideColor:#e4ac96;grid-template-columns:clamp(28px,9cqw,40px) minmax(0,1fr);background:linear-gradient(215deg,#392c29f5,#1d1a19f2 80%);text-align:right}
+.fighterPlaque .hudFace{position:static;inset:auto;width:100%;height:auto;aspect-ratio:112/100;display:block;grid-column:2;grid-row:1;background:linear-gradient(140deg,#9bb6b53d,#131d21 74%);border:1px solid #c1d1cd25;min-width:0;pointer-events:none}
+.fighterPlaque.enemy .hudFace{grid-column:1;background:linear-gradient(220deg,#cba29041,#241e1b 74%);border-color:#ead0c125}
+.fighterId{min-width:0;display:grid;grid-column:1;grid-row:1;align-content:center;min-height:clamp(28px,9cqw,39px);padding:1px 0 0;gap:2px}
+.enemy .fighterId{grid-column:2}
+.fighterId strong{display:block;color:#fff4da;font-weight:900;font-size:clamp(10px,3.18cqw,14px);line-height:1.12;overflow-wrap:anywhere;letter-spacing:-.035em}
+.hudUlt{display:flex;align-items:center;gap:2px;color:var(--sideColor);font-weight:700;font-size:clamp(8px,2.56cqw,11px);line-height:1.12;word-break:normal;overflow-wrap:anywhere}
+.enemy .hudUlt{flex-direction:row-reverse}
+.hudUlt .ultraIcon{width:clamp(11px,3.4cqw,15px);height:clamp(11px,3.4cqw,15px);flex:none}
+.fixedStats{display:grid;gap:1px;grid-template-columns:repeat(3,minmax(0,1fr));grid-row:2;grid-column:1/-1;margin-top:4px;padding-top:3px;border-top:1px solid #cbbd9c2f;color:#f4ead2;font-variant-numeric:tabular-nums;font-size:clamp(9px,3.04cqw,13px);line-height:1;white-space:nowrap}
+.fixedStats>span{min-width:0;display:flex;align-items:baseline;justify-content:center;gap:2px}
+.fixedStats>span+span{border-left:1px solid #cbbd9c29}
+.fixedStats small{font-size:.78em;color:var(--sideColor);font-weight:700}
+.shoulderAction:active,.ultraAction:active{transform:translate(50%,50%) scale(.965)}
+.ultraDetail i{transform:none}
+
+.fightStick{position:absolute;width:clamp(58px,17cqw,77px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#181f237b;border:1px solid #ebe6ce85;box-shadow:inset 0 0 14px #12191c83;display:grid;place-items:center;pointer-events:none;touch-action:none;z-index:1}
+.fightStick[hidden]{display:none}
+.fightStick::before{content:"";width:75%;aspect-ratio:1;border:1px solid #eff2d42c;grid-area:1/1;border-radius:50%}
+.fightStick>span{grid-area:1/1;width:44%;aspect-ratio:1;border-radius:50%;transform:translate(var(--stick-x,0px),var(--stick-y,0px));background:#e5dec7b1;border:1px solid #fff7ddad;box-shadow:0 2px 8px #091218af}
+
+.shoulderAction[data-hold="2"] .guardMark{display:block;opacity:.68}
+.shoulderAction[data-hold="2"] .shoulderMark{display:none}
+.guardMark .braceCut{fill:none;stroke:#473c2d;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+
+.stanceTrait{display:block;border-left:1px solid #d4bd8c77;padding-left:8px;margin:5px 0 10px;text-align:left;font-weight:650;color:#e2dccb;font-size:clamp(10px,2.7cqw,13px);line-height:1.45}
+.stanceTrait b{color:#e6c88e}
+.fightRules[open]{max-height:min(34cqh,278px);overflow-y:auto;overscroll-behavior:contain}
+.fightRules[open],.fightRules[open] *{touch-action:pan-y}
+
+[data-mode=vs] .tacticButton{width:100%;min-height:39px;margin:6px 0 2px;background:#1e2a2c;border:1px solid #aa99747f;box-shadow:none;border-radius:2px;color:#f0e4c9;font-size:clamp(11px,3.3cqw,14px);padding:3px 6px}
+[data-mode=tactics] .bar strong{font-size:clamp(12px,3.9cqw,16px);white-space:nowrap}
+[data-mode=tactics] .bar button{font-size:clamp(11px,3.2cqw,14px);min-height:40px;white-space:nowrap}
+.skillPage{position:absolute;inset:calc(env(safe-area-inset-top,0px) + 66px) 4cqw calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;justify-content:flex-start;gap:9px;text-align:left;pointer-events:auto;touch-action:pan-y;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-color:#a88a50 #182128}
+.skillPage *{touch-action:pan-y}
+.skillIntro,.skillCard{--side:#e3c490;background:#1a252af7;border:1px solid #dbba844a;border-top:2px solid var(--side);padding:clamp(8px,2.7cqw,13px);color:#eee6d2}
+.skillIntro h2,.skillCard h2{font-size:clamp(15px,4.8cqw,20px);line-height:1.15;margin:0;color:#ffedd0;-webkit-text-stroke:0}
+.skillIntro p,.skillCard p{line-height:1.44;font-size:clamp(11px,3.25cqw,14px);font-weight:650;margin:6px 0 0}
+.skillCard header{display:flex;align-items:center;gap:9px;padding-bottom:6px;border-bottom:1px solid #cab69231}
+.skillCard.mine{--side:#9ec7bd}
+.skillCard.other{--side:#d8a18c}
+.skillCard header small{color:var(--side);font-size:11px;text-align:center;flex:none}
+.skillCardRow{display:grid;grid-template-columns:31px minmax(0,1fr);align-items:center;gap:7px}
+.skillCardRow+.skillCardRow{margin-top:4px}
+.skillIcon{height:27px;width:27px;border-radius:50%;display:grid;place-items:center;border:1px solid #d2b98785;color:#fff0ca;background:#35382a}
+.skillIcon svg{width:18px;height:18px}
+.skillTag{color:var(--side);border-top:1px solid #d8c9923d;border-bottom:1px solid #d8c9923d;font-size:10px;line-height:22px;text-align:center;letter-spacing:.05em}
+
+[data-mode=fight]{--combat-lift:clamp(24px,6.65cqh,62px);--combat-occlusion:max(env(safe-area-inset-bottom,0px),var(--fight-occlusion,0px),var(--fight-test-cover,0px));--shoulder-r:clamp(32px,10.2cqw,43.5px);--ultra-r:clamp(29.5px,9.75cqw,42px)}
+#postureDock{clip-path:none;top:auto;left:20%;right:20%;bottom:calc(var(--combat-occlusion) + var(--combat-lift));height:18px;width:auto;display:block}
+.shoulderAction{bottom:calc(var(--combat-occlusion) + max(18.3cqh,calc(var(--combat-lift) + var(--shoulder-r) + 23px)))}
+.ultraAction{bottom:calc(var(--combat-occlusion) + max(31.5cqh,calc(var(--combat-lift) + var(--shoulder-r) + var(--ultra-r) + 34px)))}
+
+/* Motion is confined to the painted inset; no translation, change of hitbox, or iOS callout. */
+[data-mode=fight]>canvas,[data-mode=fight] .shoulderAction,[data-mode=fight] .ultraAction,[data-mode=fight] .fightStick,[data-mode=fight] .dodgeAction{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:none}
+[data-mode=fight] .shoulderAction{overflow:hidden;isolation:isolate;transition:none;transform:translate(50%,50%)}
+[data-mode=fight] .shoulderAction:active{transform:translate(50%,50%);box-shadow:inset 0 1px 2px #eaddb455,0 3px 13px #08121899}
+.shoulderAction>svg,.ultraAction>svg{pointer-events:none}
+.shoulderAction::after{content:"";position:absolute;inset:10%;border-radius:50%;z-index:-1;pointer-events:none;opacity:0;transform:scale(.9)}
+[data-mode=fight] .shoulderAction[data-attack="1"]:not([data-hold="1"]){border-color:#f68e76;color:#fff0d7}
+.shoulderAction[data-attack="1"]:not([data-hold="1"])::after{background:radial-gradient(circle,#dd51366e 7%,#d03b309b 63%,#ec90505c 70%,transparent 76%);box-shadow:0 0 11px #ec523c89;animation:pressFlare .19s ease-out both}
+@keyframes pressFlare{0%{opacity:.92;transform:scale(.82)}100%{opacity:0;transform:scale(1.1)}}
+[data-mode=fight] .shoulderAction[data-hold="1"]{color:#e5f6ff;background:linear-gradient(146deg,#285e78 0%,#20373e 67%,#17252c);border-color:#9dddff;box-shadow:inset 0 0 0 1px #abd6ff8a,inset 0 0 14px #4bbfff60,0 3px 13px #08121899}
+.shoulderAction[data-hold="1"]::after{opacity:1;transform:scale(1.08);background:radial-gradient(circle,#3790cf28 2%,#368ecb39 62%,#bcf1ffc5 70%,transparent 76%)}
+.shoulderAction[data-hold="1"] .guardMark{transform:scale(1.095)}
+.shoulderAction[data-hold="1"] .guardMark .braceCut{stroke:#255069}
+.shoulderAction[data-hold="2"] .guardMark{display:none}
+.shoulderAction[data-hold="2"] .shoulderMark{display:block;opacity:.78}
+@media(prefers-reduced-motion:reduce){.shoulderAction[data-attack="1"]:not([data-hold="1"])::after{animation:none;transform:none;opacity:.74}}
+
+/* 3 physically separate slots. Defend/dodge is one button, not the attack. */
+[data-mode=fight]{--defend-r:clamp(29.5px,9.5cqw,41px);--guard-slot:max(31.5cqh,calc(var(--combat-lift) + var(--shoulder-r) + var(--defend-r) + 33px))}
+.defenseAction{position:absolute;right:17.3cqw;bottom:calc(var(--combat-occlusion) + var(--guard-slot));border-radius:50%;transform:translate(50%,50%);width:clamp(59px,19cqw,82px);height:clamp(59px,19cqw,82px);padding:0;display:grid;place-items:center;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;color:#eee5d6;border:1.5px solid #d3cabc95;background:linear-gradient(146deg,#424944,#242d2d);box-shadow:inset 0 1px 2px #ddd5ba44,0 3px 13px #08121899;transition:none}
+.defenseAction:active{transform:translate(50%,50%);box-shadow:inset 0 1px 2px #ddd5ba44,0 3px 13px #08121899}
+.defenseAction svg{width:59%;height:59%;grid-area:1/1;pointer-events:none}
+.defenseAction .guardMark{display:none}
+.defenseAction[data-hold="1"] .defenseMark{display:none}
+.defenseAction[data-hold="1"] .guardMark{display:block}
+.defenseMark,.attackMark{fill:currentColor}
+.defenseMark .cut,.attackMark .cut{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.defenseAction[data-hold="1"] .guardMark .braceCut{stroke:#364139}
+#shoulderAction .attackMark{width:60%;height:60%;stroke:none}
+[data-mode=fight] .shoulderAction[data-attack="1"]:not([data-hold="1"]){border-color:#fff0c891;color:#fff2ce}
+.shoulderAction[data-attack="1"]:not([data-hold="1"])::after{background:radial-gradient(circle,#f3e9d22e 7%,#ddd2b839 59%,#eee1c26b 72%,transparent 77%);box-shadow:0 0 9px #eee1c225}
+.ultraAction{right:14.3cqw;bottom:calc(var(--combat-occlusion) + max(43cqh,calc(var(--guard-slot) + var(--defend-r) + var(--ultra-r) + 12px)))}
+
+/* No scrim: only the upper plaque and lower control cluster cover the arena. */
+.clashOverlay{position:absolute;inset:0;z-index:6;pointer-events:none;text-align:center}
+.clashHeadline{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + clamp(57px,10cqh,84px));width:max-content;max-width:92%;padding:4px clamp(14px,4cqw,24px) 5px;border-top:1px solid #cfae76;background:linear-gradient(105deg,#252825f5,#141e20f5);box-shadow:0 2px 8px #07101280;color:#fff2d2}
+.clashHeadline h2{font-size:clamp(18px,5.4cqw,25px);line-height:1.17;margin:0;font-weight:900;letter-spacing:.045em;-webkit-text-stroke:0}
+.clashHeadline>span{display:block;margin-top:2px;font-size:clamp(10px,2.7cqw,12px);line-height:1.25;color:#f2e4ca;font-weight:650}
+.clashDock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + clamp(10px,2cqh,18px));width:min(76cqw,300px);display:grid;justify-items:center;gap:5px}
+.clashReadout{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;color:#f3ead7;font-size:clamp(11px,3cqw,14px);line-height:1.35;text-shadow:0 1px 2px #051016,0 0 5px #051016;font-weight:800}
+.clashReadout>span:first-child{justify-self:start;color:#ceeeec}
+.clashReadout>span:last-child{justify-self:end;color:#ffe0ce}
+.clashTime{background:#142024f0;padding:1px 7px;border:1px solid #e6d2aa4a;border-radius:3px;white-space:nowrap}
+.clashTimeLabel{display:inline-block;min-width:2.2ch;font-variant-numeric:tabular-nums;text-align:center;color:#fff1cc}
+.clashTrack{--clash-pos:50%;--clash-from:50%;--clash-length:0%;--clash-glow:#f2dcab;position:relative;width:100%;height:clamp(12px,2.2cqh,17px);border:1px solid #d0c1a1;border-radius:3px;background:linear-gradient(90deg,#274448 0%,#223639 49.9%,#3d302c 50.1%,#533729 100%);box-shadow:0 2px 7px #081216a5,inset 0 1px 4px #081216af}
+.clashTrack[data-leading=self]{--clash-glow:#a8d4d2}
+.clashTrack[data-leading=opponent]{--clash-glow:#efb79f}
+.clashShift{position:absolute;left:var(--clash-from);width:var(--clash-length);top:2px;bottom:2px;background:var(--clash-glow)}
+.clashCenter{position:absolute;inset:-2px auto -2px 50%;width:1px;background:#ecdbc397}
+.clashMarker{position:absolute;top:50%;left:clamp(5px,var(--clash-pos),calc(100% - 5px));width:10px;height:10px;background:#fff2d2;border:1px solid #302818;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 4px #fff1c87d}
+.clashPush{display:grid;place-content:center;justify-items:center;gap:1px;min-width:clamp(128px,40cqw,165px);height:clamp(49px,7.1cqh,61px);max-width:100%;margin-top:3px;padding:0 15px;color:#221d14;background:linear-gradient(165deg,#fae5b2,#e6bb76 69%,#d5a660);border:1px solid #fff1ce;border-radius:7px;box-shadow:0 3px #503b26,0 5px 9px #081216b0,inset 0 1px #fff1ce;touch-action:none;pointer-events:auto;cursor:pointer;line-height:1}
+.clashPush b{font-size:clamp(19px,5.7cqw,25px);letter-spacing:.075em}
+.clashPush small{font-size:clamp(10px,2.7cqw,12px);letter-spacing:.09em;font-weight:800}
+.clashPush:active{transform:translateY(2px);box-shadow:0 1px #503b26;background:#ffebb8}
+.clashPush:focus-visible{outline:2px solid #fff4dd;outline-offset:3px}
+@container (max-height:580px){.clashHeadline{top:calc(env(safe-area-inset-top,0px) + 53px)}.clashDock{gap:4px}.clashPush{margin-top:1px}}
+
+[data-clashing="1"] .defenseAction,[data-clashing="1"] .shoulderAction,[data-clashing="1"] .ultraAction,[data-clashing="1"] #postureDock,[data-clashing="1"] .fightStick{display:none}
+[data-clashing="1"] .roundTitle time{opacity:.70}
+.clashHeadline{top:calc(env(safe-area-inset-top,0px) + clamp(68px,11.1cqh,93px))}
+.clashDock{bottom:calc(var(--combat-occlusion,0px) + clamp(26px,5.5cqh,49px))}
+.clashPush{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;touch-action:none}
+
+.clashPush[aria-disabled=true]{opacity:.68}
+
+.attackMark .collarCut{fill:none;stroke:#333a34;stroke-width:1.25;stroke-linecap:round}
+
+/* The clash gets one unambiguous, large button. Main bout controls stay put. */
+.clashHeadline{top:calc(env(safe-area-inset-top,0px) + clamp(60px,9.7cqh,81px));padding:3px 15px 5px}
+.clashDock{width:min(84cqw,342px);gap:6px;bottom:calc(var(--combat-occlusion,0px) + clamp(20px,4.4cqh,39px))}
+.clashReadout{font-size:clamp(12px,3.1cqw,14px)}
+.clashTime{padding:1px 9px}
+.clashTrack{height:clamp(17px,2.48cqh,22px);border:1.5px solid #d0c1a1;box-shadow:0 2px 7px #081216a5,inset 0 1px 4px #081216af}
+.clashShift{top:2px;bottom:2px;box-shadow:0 0 5px #e8dbc038}
+.clashMarker{width:12px;height:12px}
+.clashPush{width:clamp(182px,64cqw,249px);height:clamp(58px,8.9cqh,76px);margin-top:4px;box-shadow:0 4px #5a452c,0 6px 12px #081216c2,inset 0 2px #fff5d8;border-radius:8px}
+.clashPush b{font-size:clamp(27px,8.5cqw,34px);letter-spacing:.1em;line-height:1}
+.clashPush:active{transform:translateY(2px);box-shadow:0 2px #5a452c,0 3px 8px #081216b2,inset 0 1px #fff5d8}
+@container (max-height:620px){.clashHeadline{top:calc(env(safe-area-inset-top,0px) + 58px)}.clashDock{gap:4px}.clashPush{margin-top:3px}}
+
+[data-impact-hold='1'] .shoulderAction,[data-impact-hold='1'] .defenseAction,[data-impact-hold='1'] .ultraAction{visibility:hidden;pointer-events:none}
+
+/* The defense control never moves, including native active/focus and hold states. */
+[data-mode="fight"] .defenseAction:is(:active,:focus-visible,[data-hold]){translate:none;scale:1;transform:translate(50%,50%);transition:none}
+[data-mode="fight"] .defenseAction svg{translate:none;scale:1;transform:none;transform-origin:50% 50%}
+.clashTitleText{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.clashOverlay{--brush-alpha:1;--brush-split:0px;--brush-size:1.055}
+.clashSplash{position:absolute;left:50%;top:43%;width:min(88cqw,390px);pointer-events:none;transform:translate(-50%,-50%) rotate(-4deg) scale(var(--brush-size));opacity:var(--brush-alpha)}
+.clashOverlay[data-intro="1"] .clashDock,.clashOverlay[data-intro="0"] .clashSplash{visibility:hidden;pointer-events:none}
+.clashInkTitle{display:block;width:100%;overflow:visible;color:#fff0d4;filter:drop-shadow(0 2px 1px #100f0dde) drop-shadow(0 0 5px #221b16bf)}
+.clashInkTitle .clashInkBed{fill:#221c17c4;opacity:.82}
+.clashInkTitle :is(.brushLeft,.brushRight){fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.clashInkTitle .brushLeft{transform:translateX(calc(-1 * var(--brush-split)))}
+.clashInkTitle .brushRight{transform:translateX(var(--brush-split))}
+@media(prefers-reduced-motion:reduce){.clashSplash{transform:translate(-50%,-50%) rotate(-4deg)}.clashInkTitle :is(.brushLeft,.brushRight){transform:none}}
+
+/* v8: give charge a quiet gold state without moving the attack hit area. */
+#shoulderAction[data-charge]{outline:2px solid #f6cc74;outline-offset:1px;box-shadow:0 0 calc(5px + 10px * var(--shoulder-charge,0)) #d49b45aa,inset 0 0 15px #ebaa4628}
+#shoulderAction[data-charge="2"]{outline-color:#ffe8ac}
+
+/* v10 charge-ready cue: a tiny confirmation near the thumb, not another meter. */
+#shoulderAction .shoulderChargeReady{display:none;position:absolute;z-index:1;top:5%;right:-2%;padding:2px 4px;border:1px solid #fff1b8;border-radius:5px;background:#f7d07e;color:#231a10;font-size:clamp(8px,2.42vw,11px);font-weight:850;line-height:1;white-space:nowrap;pointer-events:none;box-shadow:0 1px 4px #15110db3}
+#shoulderAction[data-charge="2"] .shoulderChargeReady{display:block}
+
+/* v12 profile: current fighter's two skills stay visible above the stat details. */
+main[data-mode=profile] .foot{max-height:calc(100% - 13cqh);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;pointer-events:auto;scrollbar-width:thin}
+main[data-mode=profile] .foot *{touch-action:pan-y}
+.profileSkillPanel{margin:.9cqh 0 1.15cqh;padding:.85cqh 2cqw;border:1px solid #a89a8059;background:#19252c;color:#f5eddb;text-align:left}
+.profileSkillPanel h3{margin:0 0 .45cqh;color:#e2c99b;letter-spacing:.08em;font-size:clamp(10px,3cqw,13px);line-height:1.3}
+.profileSkillLine{display:grid;grid-template-columns:clamp(23px,7cqw,40px) minmax(0,1fr);align-items:start;gap:1.5cqw;padding:.48cqh 0}
+.profileSkillLine+.profileSkillLine{border-top:1px solid #d8caad37}
+.profileSkillLine>div{min-width:0}
+.profileSkillLine small{display:inline-block;margin-right:1.4cqw;color:#cbd5d7;font-size:clamp(9px,2.65cqw,13px)}
+.profileSkillLine b{display:inline;font-size:clamp(12px,3.85cqw,17px);line-height:1.28;color:#fff4dc;overflow-wrap:anywhere}
+.profileSkillLine p{margin:.21cqh 0 0;font-size:clamp(10px,3.12cqw,14px);line-height:1.42;color:#e3e9e8;overflow-wrap:anywhere}
+.profileSkillIcon{display:grid;place-items:center;aspect-ratio:1;color:#f3d798;background:#293139;border:1px solid #d7b57377;border-radius:23%;font-size:clamp(9px,2.7cqw,13px);font-weight:800}
+.profileSkillIcon svg{width:73%;height:73%}
+.profileSkillIcon.pass{color:#cddfdd;border-color:#a5cbc376}
+.profileFlavor{display:flex;flex-wrap:wrap;align-items:baseline;gap:.29cqh 1.3cqw;margin:.65cqh 0;font-size:clamp(11px,3.1cqw,15px)}
+.profileFlavor span{color:#dfe3df}
+.profileFlavor .profileTalent{width:100%}
+
+
+/* Keep the large rapid-press target at the same screen position on every hit. */
+main[data-mode=fight] #ui .clashPush{width:min(91%,288px);min-width:0;max-width:100%;gap:3px}
+main[data-mode=fight] #ui .clashPush:not([aria-disabled=true]):active{transform:none}
+main[data-mode=fight] #ui .clashPush small{line-height:1.1;color:inherit;text-shadow:inherit}
+
+/* v100: shared icon set. Solid shapes in the text colour; no strokes. */
+svg.ojiUniIcon{fill:currentColor!important;stroke:none!important}
+svg.ojiUniIcon *{fill:currentColor;stroke:none}
+.defenseAction[data-hold="1"] .guardMark{filter:drop-shadow(0 0 4px #9fd8ff)}
+
+/* v101: ult charge ring (SVG drawn over the button edge). The old conic fill is replaced. */
+main[data-mode=fight] .ultraAction,main[data-mode=fight] .ultraAction:not(.ready),main[data-mode=fight] .ultraAction.ready{background:#11273a;border-color:transparent;overflow:visible}
+main[data-mode=fight] .ultraAction:not(.ready)::before{background:radial-gradient(circle at 40% 30%,#21405a,#132a3d 70%)}
+main[data-mode=fight] .ultraAction.ready::before{background:radial-gradient(circle at 40% 30%,#6a5124,#2d2414 72%)}
+.ultraAction>svg.ultraRing{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:1}
+.ultraRing circle{fill:none}
+.ultraRing .ultraTrack{stroke:#9ecfff2e;stroke-width:5.5}
+.ultraRing .ultraFill{stroke:#8fcaff;stroke-width:5.5;stroke-linecap:butt;transition:stroke-dashoffset .18s linear}
+.ultraRing .ultraWave{stroke:#fff1c4;stroke-width:3;opacity:0;transform-origin:50px 50px}
+.ultraRing .ultraSparks{opacity:0;transform-origin:50px 50px}
+.ultraRing .ultraSpark{fill:none;stroke:#fff6d6;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ultraAction.ready .ultraRing .ultraFill{stroke:#ffd77a;stroke-linecap:butt;animation:ultraBreath 1.6s ease-in-out infinite}
+.ultraAction.ready .ultraRing .ultraTrack{stroke:#ffe9b04d;stroke-width:9}
+.ultraAction.ready .ultraRing .ultraSparks{opacity:1;animation:ultraOrbit 5.2s linear infinite}
+.ultraAction.ready .ultraRing .ultraSpark{animation:ultraSpark 1.3s steps(1,end) infinite}
+.ultraAction.ready .ultraRing .ultraSpark:nth-child(2){animation-delay:-.45s}
+.ultraAction.ready .ultraRing .ultraSpark:nth-child(3){animation-delay:-.9s}
+.ultraAction.ultraFull .ultraRing .ultraWave{animation:ultraWave .7s cubic-bezier(.2,.7,.3,1) both}
+.ultraAction.ultraFull::after{opacity:1;animation:ultraFlashIn .5s ease-out both}
+.ultraAction.ultraBurst .ultraRing .ultraWave{stroke:#ffffff;animation:ultraWave .6s cubic-bezier(.15,.8,.3,1) both}
+.ultraAction.ultraBurst>.ultraIcon{animation:ultraPop .5s ease-out both}
+@keyframes ultraBreath{0%,100%{stroke-width:5.5;opacity:.9}50%{stroke-width:7;opacity:1}}
+@keyframes ultraOrbit{to{transform:rotate(360deg)}}
+@keyframes ultraSpark{0%{opacity:1}12%{opacity:.25}20%{opacity:1}34%{opacity:0}100%{opacity:0}}
+@keyframes ultraWave{0%{opacity:.95;transform:scale(1);stroke-width:5}100%{opacity:0;transform:scale(1.5);stroke-width:1}}
+@keyframes ultraFlashIn{0%{box-shadow:0 0 0 0 #fff3cfee,0 0 30px #ffd77acc}100%{box-shadow:0 0 0 14px #fff3cf00,0 0 14px #ffd77a55}}
+@keyframes ultraPop{0%{transform:scale(1.35);filter:brightness(2)}100%{transform:scale(1);filter:none}}
+@media(prefers-reduced-motion:reduce){.ultraAction .ultraRing *{animation:none!important}.ultraAction.ready .ultraRing .ultraSparks{opacity:.8}}
+html[data-oji-motion=reduce] .ultraAction .ultraRing *{animation:none!important}
+/* the ult's name sits just above the button */
+.ultraAction .ultraName{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);max-width:30cqw;width:max-content;padding:2px 7px;border-radius:9px;background:#0b1c2ad9;border:1px solid #6d98b8;color:#e8f4fc;font-size:clamp(10px,2.9cqw,12px);font-weight:800;line-height:1.25;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;pointer-events:none;z-index:2}
+.ultraAction.ready .ultraName{border-color:#ffd77a;color:#fff3cf}
+.ultraAction.ultraEmpty .ultraRing .ultraFill{opacity:0}
+.ultraRing .ultraSpark path{fill:none;stroke:#fff6d6;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ultraRing .ultraSpark path.glow{stroke:#ffcf5c;stroke-width:4.2;opacity:.45}
+main[data-mode=fight] #ui .ultraAction,main[data-mode=fight] #ui .ultraAction:not(.ready){background:#11273a!important;border-color:transparent!important}
+
+/* v102: no sparks; the full state simply shines harder */
+.ultraRing .ultraSparks{display:none}
+.ultraRing .ultraHalo{fill:none;stroke:#ffd77a;stroke-width:12;opacity:0;transform-origin:50px 50px}
+.ultraAction.ready .ultraRing .ultraHalo{animation:ultraHalo 1.4s ease-in-out infinite}
+.ultraAction.ready .ultraRing .ultraFill{stroke:#ffe08f;stroke-width:7}
+main[data-mode=fight] #ui .ultraAction.ready{animation:ultraShine 1.4s ease-in-out infinite}
+main[data-mode=fight] #ui .ultraAction.ready>.ultraIcon{color:#fff6d8;filter:drop-shadow(0 0 5px #ffd77a)}
+.ultraAction.ultraFull .ultraRing .ultraHalo{animation:ultraHaloBurst .9s ease-out both}
+@keyframes ultraHalo{0%,100%{opacity:.18;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+@keyframes ultraHaloBurst{0%{opacity:.95;transform:scale(.95);stroke:#fffbe6}100%{opacity:.25;transform:scale(1.12)}}
+@keyframes ultraShine{0%,100%{box-shadow:0 0 10px 2px #ffcf5c88,0 0 26px 6px #ffb84a44}50%{box-shadow:0 0 18px 5px #ffe08fcc,0 0 44px 14px #ffb84a77}}
+@media(prefers-reduced-motion:reduce){main[data-mode=fight] #ui .ultraAction.ready{animation:none;box-shadow:0 0 16px 4px #ffd77aaa}}
+html[data-oji-motion=reduce] main[data-mode=fight] #ui .ultraAction.ready{animation:none;box-shadow:0 0 16px 4px #ffd77aaa}

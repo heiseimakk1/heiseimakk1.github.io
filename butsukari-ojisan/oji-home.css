@@ -1,0 +1,174 @@
+/* Home header: only the three room actions, 44px each. */
+main[data-mode=home] #ui .caseTop{
+ position:absolute;left:4%;right:4%;top:max(2.2cqh,calc(env(safe-area-inset-top,0px) + 9px));
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ pointer-events:none;z-index:3;
+}
+main[data-mode=home] #ui .roomAnnounce{
+ position:relative;flex:0 1 auto;display:flex;align-items:center;min-height:44px;min-width:0;
+ margin:0;padding:4px 7px;border-left:2px solid #8bc8eb;border-radius:3px;
+ background:#0b2637e8;color:#f4faff;font-size:clamp(11px,min(5.25cqw,calc((92cqw - 168px) / 5)),23px);
+ line-height:1.1;white-space:nowrap;letter-spacing:0;font-weight:850;
+}
+main[data-mode=home] #ui .caseTop .caseTools{
+ --case-top-gap:4px;
+ position:relative;display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:var(--case-top-gap);
+}
+main[data-mode=home] #ui .caseTop .caseFeedDock{
+ position:static;inset:auto;max-width:none;z-index:2;flex:0 0 44px;
+}
+main[data-mode=home] #ui .caseTop .caseFeed{
+ width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;white-space:nowrap;
+ color:#e8f7fe;border:1px solid #709cae;background:#0b2637f2;border-radius:6px;
+ font-size:clamp(9px,2.85cqw,12px);line-height:1;letter-spacing:0;box-shadow:none;
+}
+main[data-mode=home] #ui .caseTop #foodChoice:not([hidden]){
+ /* Anchor to the last control, not to a hard-coded button count. */
+ left:auto;right:0;
+ top:calc(100% + 6px);
+ width:min(70cqw,270px);
+}
+main[data-mode=home] #ui .caseTop button:focus-visible{outline:2px solid #bce4ff;outline-offset:1px}
+@container (max-width:302px){
+ main[data-mode=home] #ui .caseTop{gap:4px}
+ main[data-mode=home] #ui .caseTop .caseTools{--case-top-gap:2px}
+ main[data-mode=home] #ui .roomAnnounce{padding-inline:3px;font-size:clamp(8px,min(4.1cqw,calc((92cqw - 154px) / 5)),13px)}
+}
+@container (max-width:265px){
+ main[data-mode=home] #ui .caseTop{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end}
+ main[data-mode=home] #ui .caseTop .caseTools{--case-top-gap:2px}
+ main[data-mode=home] #ui .roomAnnounce{justify-self:start;min-height:29px;padding-inline:6px;font-size:13px}
+}
+
+
+/* The fighter and roster button share the same grid as the three main actions. */
+main[data-mode=home] #ui .tankHomeActions.roomMenuGrid{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.16fr);
+ grid-auto-rows:minmax(max(46px,6cqh),auto);gap:clamp(4px,1.55cqw,8px);
+}
+main[data-mode=home] #ui .roomMenuGrid .tankSelection{
+ grid-column:1 / 3;display:grid;grid-template-columns:minmax(0,1fr) max-content;
+ grid-template-rows:auto auto;gap:1px 6px;justify-content:normal;margin:0;padding:4px 8px 5px;
+ border-top-width:1px;text-align:left;line-height:1.15;
+}
+main[data-mode=home] #ui .roomMenuGrid .caseStarter{
+ grid-area:1 / 1;justify-self:start;display:inline-flex;color:#b9daef;background:none;border:0;
+ padding:0;font-size:clamp(9px,2.8cqw,12px);line-height:1.15;
+}
+main[data-mode=home] #ui .roomMenuGrid .caseStarter svg{order:0;color:#80d9ff;width:10px;height:10px}
+main[data-mode=home] #ui .roomMenuGrid .tankSelection>b{
+ grid-area:2 / 1;align-self:center;font-size:clamp(13px,4.48cqw,22px);line-height:1.19;
+}
+main[data-mode=home] #ui .roomMenuGrid .roomSelectedLevel{
+ grid-area:2 / 2;color:#d5e7f5;font-size:clamp(10px,3.03cqw,14px);font-variant-numeric:tabular-nums;
+}
+main[data-mode=home] #ui .roomMenuGrid>button{
+ display:flex;align-items:center;justify-content:center;gap:clamp(3px,1.35cqw,6px);
+ padding:3px 4px;line-height:1.18;min-height:max(46px,6cqh);min-width:0;
+ font-size:clamp(12px,4.05cqw,19px);touch-action:manipulation;white-space:nowrap;
+}
+main[data-mode=home] #ui .roomMenuGrid .roomRosterButton{grid-column:3;white-space:nowrap;font-size:clamp(12px,4.05cqw,19px)}
+main[data-mode=home] #ui .roomMenuGrid .roomMenuMark{
+ display:block;width:clamp(15px,5.1cqw,23px);height:clamp(15px,5.1cqw,23px);flex:none;pointer-events:none
+}
+main[data-mode=home] #ui .roomMenuGrid button:not(.big) .roomMenuMark{color:#a4d7f7}
+main[data-mode=home] #ui .caseControls{display:none}
+@media (min-width:601px) and (hover:hover) and (pointer:fine){
+ main[data-mode=home] #ui .caseControls{display:flex;bottom:calc(max(2.3cqh,env(safe-area-inset-bottom,0px)) + 2 * max(46px,6cqh) + clamp(18px,4cqw,29px))}
+}
+
+/* A read-only wallet sits below the two buttons, never inside their flex flow. */
+main[data-mode=home] #ui .caseTools>.ojiHomeWallet{
+ position:absolute;right:0;top:calc(100% + 5px);white-space:nowrap;pointer-events:none;
+ background:#0b2637ed;border:1px solid #7796a7;border-radius:5px;
+ padding:3px 6px;line-height:1.1;color:#f2dfb1;font-variant-numeric:tabular-nums;
+ font-size:clamp(10px,2.9cqw,13px);
+}
+main[data-mode=home] #ui .ojiHomeWallet .scoutCoin{display:inline-flex;align-items:center;gap:3px;font:inherit;color:inherit}
+main[data-mode=home] #ui .ojiHomeWallet .scoutCoin svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.4}
+main[data-mode=home] #ui .ojiHomeWallet .scoutDenom{font:inherit}
+
+/* Keyboard alternative mirrors the canvas marker; ordinary pointer stays on the scene. */
+main[data-mode=home] #ui .ojiRoomCoinKey{
+ position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;opacity:0;
+ min-width:44px;min-height:44px;padding:4px 9px;white-space:nowrap;
+ color:#fff0ca;background:#152839;border:1px solid #e0bd85;border-radius:7px;box-shadow:none;
+ font:800 13px/1.2 system-ui,sans-serif;
+}
+main[data-mode=home] #ui .ojiRoomCoinKey:focus-visible{opacity:1;outline:2px solid #ffdc9d}
+main[data-mode=home] #ui .ojiRoomCoinKey[hidden]{display:none}
+/* v93/v94: おじ観察モード — the camera comes close to one person; his card fills the lower half. */
+main[data-mode=home] #ui:has(>.ojiFocusCard) :is(.foot,.caseControls,.ojiRoomCoinKey){display:none!important}
+main #ui>.ojiFocusCard{position:absolute;left:3%;right:3%;top:50%;bottom:max(10px,calc(env(safe-area-inset-bottom,0px) + 6px));z-index:12;box-sizing:border-box;
+ display:flex;flex-direction:column;padding:11px 11px 10px;background:linear-gradient(165deg,#143246f5,#0b2131f7 60%);border:1px solid #5f8aa6;border-top:2px solid #79c8ff;
+ border-radius:12px;box-shadow:0 10px 26px #020910b3;color:var(--c-high,#f5fbff);animation:ojiFocusIn .22s ease-out both;-webkit-touch-callout:none}
+main #ui .ojiFocusBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding-right:2px;scrollbar-width:thin}
+main #ui .ojiFocusTop{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:9px}
+main #ui .ojiFocusFace{position:static;inset:auto;transform:none;flex:none;width:58px;height:58px;border-radius:9px;background:#0a1a26;border:1px solid #42667e}
+main #ui .ojiFocusWho{flex:1;min-width:0;text-align:left}
+main #ui .ojiFocusTags,main #ui .ojiFocusBio{justify-content:flex-start}
+main #ui .ojiFocusTags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px}
+main #ui .ojiFocusLv{font-weight:900;font-size:13px;color:#e8f4fc}
+main #ui .ojiFocusEntrant{padding:1px 6px;border-radius:3px;background:#1b5d93;color:#e3f3ff;font-weight:800;font-size:11px}
+main #ui .ojiFocusName{margin-top:3px;font-size:clamp(19px,5.8cqw,25px);font-weight:900;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main #ui .ojiFocusName *{white-space:nowrap;display:inline}
+main #ui .ojiFocusBio{display:flex;flex-wrap:wrap;gap:2px 9px;margin-top:3px;font-size:12.5px;color:var(--c-soft,#b1cad8)}
+main #ui .ojiFocusCard .stats{margin:0 0 9px}
+main #ui .ojiFocusCard .profileSkillPanel{margin:0}
+main #ui .ojiFocusActions{display:flex;gap:8px;margin-top:10px;flex:none}
+main #ui .ojiFocusActions button{min-height:50px;margin:0;border-radius:8px;font-size:clamp(14px,4.3cqw,17px);font-weight:900;white-space:nowrap}
+main #ui .ojiFocusDress{flex:1;background:#10283a;border:1px solid #4c7590;color:#dcecf6}
+main #ui .ojiFocusDress:active{background:#1d4560;transform:translateY(1px)}
+main #ui .ojiFocusFight{flex:1.7;background:#1469e3;border:1px solid #79c8ff;color:#fff}
+main #ui .ojiFocusFight:active{background:#0f55bb;transform:translateY(1px)}
+main #ui>.ojiFocusZoom{position:absolute;right:4%;top:calc(max(2.4cqh,env(safe-area-inset-top,0px)) + 64px);z-index:12;display:flex;flex-direction:column;gap:6px}
+main #ui>.ojiFocusZoom button{width:46px;height:46px;margin:0;padding:0;border-radius:9px;background:#0d2232e6;border:1px solid #5f8aa6;color:#e8f4fc;font-size:22px;font-weight:900;line-height:1}
+main #ui>.ojiFocusZoom button:active{background:#1d4560;transform:translateY(1px)}
+@keyframes ojiFocusIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){main #ui>.ojiFocusCard{animation:none}}
+html[data-oji-platform=desktop] main #ui>.ojiFocusCard{left:auto;right:16px;top:64px;bottom:16px;width:400px}
+html[data-oji-platform=desktop] main #ui>.ojiFocusZoom{right:432px;top:64px}
+
+/* v97: the entrant in the roster line carries the same blue marker as in the room. */
+main[data-mode=home] #ui .ojiHomeRosterLine .ojiHomeRosterStatus{background:none!important;border:0!important;padding:0!important;color:#79c8ff!important;font-size:11px!important;min-width:0!important}
+
+/* v97: the card is as tall as its text needs (up to 60% of the screen); the skill heading is dropped. */
+main #ui>.ojiFocusCard{top:auto;max-height:60%}
+html[data-oji-platform=desktop] main #ui>.ojiFocusCard{top:64px;max-height:none}
+main #ui .ojiFocusCard .profileSkillPanel>h3{display:none}
+main #ui .ojiFocusCard .profileSkillPanel{padding-top:2px}
+main #ui .ojiFocusBody{flex:0 1 auto}
+
+/* v101: head-count beside the room name, and the one-time "room has space" note */
+main[data-mode=home] #ui .roomAnnounce .roomHeadcount{margin-left:.5em;padding:0 .45em;border-radius:.7em;background:#1b5d93;color:#fff;font-size:.86em;font-weight:900;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+main #ui>.ojiRoomNote{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:0 5%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main #ui>.ojiRoomNote .ojiRoomNoteShade{position:absolute;inset:0;background:#020a12b8}
+main #ui>.ojiRoomNote .ojiRoomNoteCard{position:relative;margin-top:-12vh}
+main #ui>.ojiRoomNote .ojiTourActions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+main #ui>.ojiRoomNote .ojiTourSkip{background:#10283a;border:1px solid #4c7590;color:#dcecf6}
+main #ui>.ojiRoomNote .ojiTourSkip:active{background:#1d4560;transform:translateY(1px)}
+main #ui>.ojiRoomNote p b{color:#ffd27a}
+
+/* v102: 戦闘用 corner on the close-up card */
+main #ui .ojiFocusCard .ojiFocusBattle{position:absolute;top:10px;right:10px;z-index:2;min-height:34px;padding:0 11px;margin:0;border-radius:6px;font-size:13px;font-weight:800;line-height:1;white-space:nowrap;
+ background:#1469e3;border:1px solid #79c8ff;color:#fff;box-shadow:none}
+main #ui .ojiFocusCard button.ojiFocusBattle:active{background:#0f55bb;transform:translateY(1px)}
+main #ui .ojiFocusCard .ojiFocusBattle.is-on{display:inline-flex;align-items:center;background:#153f72;border-color:#8bbdff;color:#e3f3ff;padding:0 12px}
+main #ui .ojiFocusCard .ojiFocusTop{padding-right:96px}
+/* v102: bottom line split in two — おじ名簿 | 戦闘用 oji */
+main[data-mode=home] #ui .roomMenuGrid>.ojiHomeRoster{grid-area:2 / 1 / 3 / -1;display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+html[data-oji-platform=desktop] main[data-mode=home] #ui .tankHomeActions.roomMenuGrid>.ojiHomeRoster{grid-area:1/2/2/3;gap:6px}
+main[data-mode=home] #ui .ojiHomeRoster>button{min-height:max(46px,6cqh);padding:4px clamp(6px,2cqw,10px);border:1px solid #60839b;border-radius:5px;background:#122d40;color:#eef8fd;box-shadow:none;text-shadow:none;font:750 clamp(12px,3.4cqw,14px)/1.15 system-ui,sans-serif}
+main[data-mode=home] #ui .ojiHomeRoster>button:active{background:#1b4662;transform:translateY(1px)}
+html[data-oji-platform=desktop] main[data-mode=home] #ui .ojiHomeRoster>button{min-height:52px;height:100%}
+main[data-mode=home] #ui .ojiHomeRoster>button{min-width:0;margin:0}
+main[data-mode=home] #ui .ojiHomeRosterOpen{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+main[data-mode=home] #ui .ojiHomeRosterOpen .roomMenuMark{flex:none}
+main[data-mode=home] #ui .ojiHomeRosterFighter{display:flex!important;align-items:center;gap:6px;justify-content:flex-start;padding-inline:8px!important}
+main[data-mode=home] #ui .ojiHomeRosterTag{flex:none;padding:1px 6px;border-radius:4px;background:#1b5d93;border:1px solid #79c8ff;color:#fff;font-size:11px;font-weight:800;line-height:1.5}
+main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:0}
+main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent strong{max-width:100%;font-size:clamp(12px,3.4cqw,14px);line-height:1.15}
+main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent>:not(strong){transform-origin:left center}
+html[data-oji-platform=desktop] main[data-mode=home] #ui .ojiHomeRosterFighter .ojiHomeRosterCurrent{display:flex;flex-direction:column;align-items:flex-start;grid-area:auto;min-width:0;overflow:hidden}

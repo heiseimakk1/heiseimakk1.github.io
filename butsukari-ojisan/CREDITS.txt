@@ -1,0 +1,12 @@
+Character bodies and clothing adapted from MakeHuman Community CC0 assets.
+Base mesh hm08, Asian male and universal macro targets, default rig and weights
+https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data
+Clothing and textures (male_elegantsuit01, male_worksuit01, male_casualsuit03/04/05/06, shoes01/04/06)
+https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Reshaped, refitted, retargeted to the game rig and quantized for web delivery.
+Three.js license: three-LICENSE.txt
+
+Hit effects: "Punch Impact", "Hit Flash and Impact Ring", "Critical Hit Burst"
+VFX by vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Modified: each sheet cropped to the frames played and converted to WebP; in game only part of each sheet is played, faster and scaled.

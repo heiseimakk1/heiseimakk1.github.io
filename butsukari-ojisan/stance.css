@@ -1,0 +1,25 @@
+
+/* One posture meter per person, rendered just above the real head. */
+.rules{color:#dfd9cd;line-height:1.35;text-align:left;margin-top:1cqh;font-size:min(3.25cqw,1.75cqh)}
+.rules summary{color:#f0cf9e;list-style:none;cursor:pointer;pointer-events:auto;padding:.8cqh .9cqw;min-height:40px;display:flex;align-items:center}
+.rules summary::before{content:"＋";color:#f3b762;padding-right:1.65cqw}
+.rules[open] summary::before{content:"−"}
+.rules p{padding:.5cqh .9cqw;margin:.4cqh 0;letter-spacing:.026em}
+.fightRules{border-top:1px solid #ffffff35}
+.stanceLead{font-size:min(4.4cqw,2.35cqh);color:#f9d599;font-weight:800;margin:1.3cqh 0 .4cqh;letter-spacing:.08em}
+.stanceClock{position:absolute;top:max(1.3cqh,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;text-align:center;background:#0b1521ef;min-width:20cqw;padding:.48cqh 3cqw .7cqh;color:#eeeae1;border-top:2px solid #f0c78b;box-shadow:0 3px 7px #14171957}
+.stanceClock>div{font-size:min(2.8cqw,1.7cqh);color:#bec5cc;font-weight:700;letter-spacing:.12em}
+.stanceClock>time{display:block;font:800 min(10cqw,5.1cqh)/.99 Arial;color:#ffe0ab;font-variant-numeric:tabular-nums}
+.stanceClock>small{font-size:min(2.7cqw,1.45cqh);letter-spacing:.15em}
+main[data-mode=fight] .cameraBtn{top:max(1.9cqh,env(safe-area-inset-top));font-size:min(3.3cqw,1.9cqh);min-height:44px}
+.leanStats{grid-template-columns:repeat(3,1fr);gap:1.8cqw;align-items:end}
+.leanStats .row{white-space:nowrap;font-size:min(3.6cqw,2.15cqh);line-height:1.18}
+.compare{grid-template-columns:7cqw 1fr 18cqw 1fr 7cqw}
+[data-mode=fight] .foot .hint{font-size:min(3.2cqw,1.8cqh)}
+
+/* The reading is a secondary label; tight live HUD and standings keep kanji only. */
+#ui .rivalNameRuby{ruby-align:center;line-height:1.06;max-width:100%}
+#ui .rivalNameRuby rt{
+ font-size:clamp(8px,2.35cqw,11px);font-weight:650;letter-spacing:.035em;line-height:1.05;
+ color:inherit;opacity:.83;-webkit-text-stroke:0;
+}

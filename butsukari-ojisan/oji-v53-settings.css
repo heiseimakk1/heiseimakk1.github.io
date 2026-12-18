@@ -1,0 +1,55 @@
+/* Game settings use one readable control rail, native inputs and focused confirmation state. */
+main #ui>.ojiRightDrawer[data-page=settings] .ojiDrawerBody{padding:12px 13px 20px}
+.ojiSettingsDesk{display:grid;gap:11px;color:#edf7fb;text-align:left;font:650 14px/1.42 system-ui,sans-serif;min-width:0}
+.ojiSettingsDesk .ojiV53Group{display:grid;gap:7px;min-width:0;margin:0;padding:11px;border:1px solid #47657b;border-radius:7px;background:#192f40}
+.ojiSettingsDesk h3,.ojiSettingsDesk h4{margin:0;font-weight:820;line-height:1.2;color:#f5faff}
+.ojiSettingsDesk h3{font-size:17px}.ojiSettingsDesk h4{font-size:14px;margin-top:3px}
+.ojiSettingsDesk p,.ojiSettingsDesk small{margin:0;color:#c4d8e5;font-size:12px;line-height:1.48;font-weight:580}
+.ojiSettingsDesk small{display:block;margin-top:2px}.ojiSettingsDesk b{color:#f6fbfd}
+.ojiV53Line,.ojiV53Select{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;min-height:44px}
+.ojiV53Select>span,.ojiV53Line>span{min-width:0}
+.ojiV53Select select,.ojiV53File input,.ojiV53Ack input,.ojiV53Range input{touch-action:manipulation;pointer-events:auto;accent-color:#87c7f1}
+.ojiV53Select select{width:min(125px,34vw);min-height:42px;padding:5px 4px;border:1px solid #789cb7;border-radius:5px;background:#10283a;color:#edf8ff;font:740 13px/1.2 system-ui,sans-serif}
+.ojiV53Line button{white-space:nowrap}
+.ojiSettingsDesk :is(input,select):focus-visible,.ojiV53File:focus-within{outline:2px solid #c4e8ff;outline-offset:2px}
+.ojiSettingsDesk .ojiV53Range{display:grid;grid-template-columns:minmax(4.8em,max-content) minmax(0,1fr) 4.2ch;align-items:center;gap:7px;min-height:37px}
+.ojiV53Range input{width:100%;min-width:0;margin:0;touch-action:pan-y}
+.ojiV53Range output{font:750 12px/1 ui-monospace,monospace;color:#d0ecff;text-align:right}
+.ojiSettingsDesk .ojiV53Map{padding:8px;background:#112636;border-radius:4px}
+.ojiV53Map dl,.ojiV53Summary{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:12px;row-gap:3px;margin:4px 0 5px}
+.ojiV53Map dt,.ojiV53Summary dt{color:#bed7e6;font-size:12px}.ojiV53Map dd,.ojiV53Summary dd{margin:0;font-size:13px;overflow-wrap:anywhere}
+.ojiV53Shortcuts,.ojiV53TransferActions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.ojiV53Shortcuts button{white-space:normal}
+.ojiV53DataActions{display:grid;gap:6px}
+.ojiV53File{position:relative;display:grid;min-height:44px;text-align:center;place-items:center;background:#122f45;border:1px solid #6f95ad;border-radius:5px}
+.ojiV53File input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ojiV53File.is-disabled{opacity:.57}.ojiV53File.is-disabled input{cursor:default}
+.ojiV53DangerZone{margin-top:4px;padding-top:7px;border-top:1px solid #68575c}
+main #ui>.ojiRightDrawer .ojiV53Danger{background:#592c34;color:#ffe6e8;border-color:#be7887}
+main #ui>.ojiRightDrawer .ojiV53Danger:focus-visible{outline-color:#ffc6ce}
+.ojiV53Ack{display:grid;grid-template-columns:22px minmax(0,1fr);gap:7px;min-height:44px;align-items:center;line-height:1.27}
+.ojiV53Ack input{margin:0;width:19px;height:19px}
+.ojiSettingsDesk .ojiV53Status{color:#ffe1a9}.ojiSettingsDesk .ojiV53Status:empty{display:none}
+@container (max-width:352px){main #ui>.ojiRightDrawer[data-page=settings] .ojiDrawerBody{padding-inline:8px}.ojiSettingsDesk .ojiV53Group{padding:9px 8px}.ojiV53Select select{width:104px}}
+html[data-oji-motion=reduce] #ui :is(.ojiRightDrawer,.brandTap,.ojiRoomProfile),html[data-oji-motion=reduce] main>.ojiAchievementToast{animation:none}
+
+/* The app default forbids touch scrolling; settings is a genuine scroll rail. */
+main #ui>.ojiRightDrawer[data-page=settings] .ojiDrawerBody .ojiSettingsDesk,
+main #ui>.ojiRightDrawer[data-page=settings] .ojiDrawerBody .ojiSettingsDesk :where(section,div,p,small,h3,h4,dt,dd,dl,span,label,button,output){
+ touch-action:pan-y;
+}
+main #ui>.ojiRightDrawer[data-page=settings] .ojiDrawerBody .ojiSettingsDesk :where(select,input[type=file],input[type=checkbox]){
+ touch-action:manipulation;
+}
+main #ui>.ojiRightDrawer[data-page=settings] .ojiV53SaveJump{
+ display:grid;grid-template-columns:minmax(0,1fr) 18px;gap:6px;align-items:center;text-align:left;
+ border-color:#7797a8;background:#254255;color:#eff6f7;min-height:48px;padding:6px 8px;
+}
+main #ui>.ojiRightDrawer[data-page=settings] .ojiV53SaveJump small{font-size:11px;color:#c6d9e0}
+main #ui>.ojiRightDrawer[data-page=settings] .ojiV53SaveJump svg{
+ width:17px;height:17px;stroke:#b2d9e6;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;
+}
+
+.ojiV53Credits{margin:0;padding:0 0 0 1.1em;line-height:1.7;font-size:13px;overflow-wrap:anywhere}
+.ojiV53Credits li+li{margin-top:6px}
+.ojiV53Credits small{opacity:.78}

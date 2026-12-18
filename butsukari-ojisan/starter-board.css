@@ -1,0 +1,837 @@
+
+/* Starter Board — one display layer, no movement or combat logic. */
+main{
+ --c-bg:#071823;--c-deep:#081c28;--c-panel:#0d2433;--c-panel-2:#132e3e;
+ --c-line:#375769;--c-rail:#79c8ff;--c-fill:#1469e3;--c-high:#f5fbff;
+ --c-soft:#b1cad8;--c-alert:#ff9178;--blue:#79c8ff;--tomato:#ff9178;
+ --warm:#8ecafb;background:var(--c-bg);color:var(--c-high);isolation:isolate;
+}
+body{background:radial-gradient(ellipse at 50% 43%,#152e41,#06101a 73%)}
+main>#ui{z-index:2}
+main>canvas{z-index:1}
+main>#msg{z-index:8}
+/* v86: a two-line notice reads as one box, so text behind it never shows between lines. */
+main>#msg span{display:inline-block;max-width:94%;line-height:1.45;box-sizing:border-box}
+main>.boardAtmosphere{
+ position:absolute;z-index:0;inset:0;display:none;overflow:hidden;pointer-events:none!important;
+ touch-action:none;background-color:#071823;
+ background-image:radial-gradient(ellipse at 50% 5%,#173b52 0%,#07182300 63%),
+   linear-gradient(to right,#38607442 1px,transparent 1px),
+   linear-gradient(to bottom,#38607442 1px,transparent 1px);
+ background-size:auto,24px 24px,24px 24px;
+}
+main:is([data-mode=title],[data-mode=scout],[data-mode=show],[data-mode=list],[data-mode=profile],[data-mode=inspect],[data-mode=vs],[data-mode=result],[data-mode=train],[data-mode=grow],[data-mode=train-invite],[data-mode=tactics])>.boardAtmosphere{display:block}
+.boardAtmosphere::after{position:absolute;content:"";inset:0;pointer-events:none;background:
+ linear-gradient(90deg,#76bff38e 0 2px,transparent 2px) left top/100% 100% no-repeat,
+ linear-gradient(180deg,#091a2d00,#0617232d 48%,#04121c92 100%)}
+.boardAtmosphere .boardOrbit{
+ position:absolute;top:-30%;bottom:-30%;left:-62%;width:60%;opacity:.56;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#47a3e617 30%,#488ccd13 40%,transparent 45%,
+ #79c8ff39 49.65%,#79c8ff3c 50.35%,transparent 50.75%,#51a4e618 57%,transparent 80%),
+ radial-gradient(circle at 49.9% 59%,#75caff6b 0 3px,transparent 4px);
+ transform:translate3d(145%,0,0);animation:boardSweep 36s linear infinite alternate;will-change:transform
+}
+@keyframes boardSweep{from{transform:translate3d(26%,0,0)}to{transform:translate3d(260%,0,0)}}
+main[data-board-paused="1"] .boardOrbit{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){main .boardOrbit{animation:none;transform:translate3d(141%,0,0);will-change:auto;opacity:.36}}
+main:not([data-mode=fight]) .bar{
+ top:max(2.2cqh,calc(env(safe-area-inset-top,0px) + 7px));left:4%;right:4%;min-height:clamp(49px,8.1cqh,71px);
+ align-items:flex-end;gap:.95cqw;padding:0 0 max(.75cqh,5px);border-bottom:1px solid #497a93;
+}
+main:not([data-mode=fight]) .bar strong{
+ margin-right:auto;min-width:0;padding:0 0 0 8px;border-left:2px solid var(--c-rail);
+ background:none;box-shadow:none;color:var(--c-high);border-radius:0;font-size:clamp(16px,5.5cqw,25px);
+ letter-spacing:.012em;text-align:left;line-height:1.23;overflow-wrap:anywhere;
+}
+main:not([data-mode=fight]) .bar strong::before{
+ display:block;content:var(--board-index,"SL FIELDWORK");font:700 clamp(8px,2.2cqw,11px)/1.4 ui-monospace,monospace;
+ color:var(--c-rail);letter-spacing:.081em;margin-bottom:4px;white-space:nowrap
+}
+main:not([data-mode=fight]) .bar button{margin-bottom:-1px;min-height:44px;padding:4px 9px;font-size:clamp(10px,3.02cqw,14px);flex:none}
+main[data-mode=show]{--board-index:'SCOUT'}
+main[data-mode=vs]{--board-index:none}
+main[data-mode=result]{--board-index:none}
+main[data-mode=tactics]{--board-index:'MATCH'}
+main[data-mode=home] .bar strong{
+ background:#071823d9;border-color:var(--c-rail);color:var(--c-high);padding:4px 8px;
+ font-size:clamp(16px,5.44cqw,24px);white-space:nowrap}
+main[data-mode=tactics] .bar strong{font-size:clamp(14px,4.65cqw,20px)}
+main:not([data-mode=fight]) button{
+ min-height:44px;background:#142c3c;border:1px solid #45617c;color:var(--c-high);
+ border-radius:5px;box-shadow:none;font-weight:750;-webkit-text-stroke:0;letter-spacing:.018em;
+}
+main :is(.bar,.foot) button:focus-visible{outline:2px solid #aee8ff;outline-offset:2px}
+main:not([data-mode=fight]) .foot button:not(.boardRosterRow){padding:5px 8px;white-space:normal;overflow-wrap:anywhere}
+main:not([data-mode=fight]) button.big,main:not([data-mode=fight]) button.on,main:not([data-mode=fight]) button.groupOffer,main[data-mode=show] button.nextOne{
+ border-color:#8bbdff;background:#1463d5;color:#fff;box-shadow:inset 0 1px #77acf38c;
+}
+main:not([data-mode=fight]) .row.nav>.big{font-size:clamp(12px,4.42cqw,20px);min-height:48px}
+main:not([data-mode=fight]) button:disabled:not(.boardRosterRow){background:#1b303b;color:#c7d5df;border-color:#5a6f7b;filter:none;opacity:.88}
+main :is(.panel,.match,.ticketPanel,.record){
+ background:linear-gradient(165deg,#112d3dea,#0d2333fa);border:1px solid var(--c-line);
+ border-top:2px solid var(--c-rail);box-shadow:none;border-radius:6px;color:var(--c-high)
+}
+main .panel h2,main .match h2{color:var(--c-high);-webkit-text-stroke:0}
+main .stats i,main .compare i{background:#244356;transform:none;border-radius:2px}
+main .stats i b{background:#78c3e9}
+/* Three stat-comparison bars, not the live balance or charge meters. */
+main .abilityTrack{position:relative}
+main .abilityTrack::after{
+ content:"";position:absolute;inset-block:0;inset-inline-start:50%;width:1px;
+ background:#def2ff9c;pointer-events:none;
+}
+main .rules{color:var(--c-soft)}
+main .rules summary{color:var(--c-high);min-height:44px}
+main .rules summary::before{color:var(--c-rail)}
+main .rules[open]{scrollbar-color:#72acd6 #142c3c}
+main .leanStats .row{font-size:clamp(10px,3.6cqw,15px)}
+main .tier.boardTier{
+ display:inline-flex;align-items:center;justify-content:center;gap:.36em;min-width:3.06em;min-height:1.55em;width:auto;
+ padding:.19em .38em;background:var(--rank-bed);border:1px solid var(--rank-key);
+ border-radius:4px;color:#fff;font:800 clamp(10px,3.15cqw,14px)/1.05 ui-monospace,monospace;letter-spacing:.025em;
+ white-space:nowrap;flex:none;vertical-align:middle
+}
+main .tier.boardTier svg{width:.88em;height:.88em;color:var(--rank-key);flex:none}
+main .tier.boardTierFilled{background:var(--rank-key);color:#08131f}
+main .tier.boardTier > span,main .tier.boardTierFilled svg{color:inherit}
+main[data-mode=title] .leagueTitle{
+ top:max(6.2cqh,calc(env(safe-area-inset-top,0px) + 20px));left:5%;right:5%;transform:none;
+ text-align:left;color:var(--c-high);line-height:1.16
+}
+main[data-mode=title] .leagueTitle small{font:700 clamp(9px,2.7cqw,12px)/1.3 ui-monospace,monospace;color:var(--c-rail);border-color:var(--c-rail);margin-bottom:10px}
+main[data-mode=title] .leagueTitle strong{font-size:clamp(18px,5.95cqw,29px);margin-bottom:0}
+main[data-mode=title] .leagueTitle b{display:inline;font-size:clamp(27px,9.5cqw,45px);line-height:1.18;letter-spacing:-.055em;color:#fff;-webkit-text-stroke:0}
+main[data-mode=title] .leagueTitle b+b{color:#fff}
+main[data-mode=title] .solo{top:max(2cqh,calc(env(safe-area-inset-top,0px) + 3px));min-width:14cqw;font-size:clamp(10px,2.8cqw,13px)}
+main[data-mode=title] .foot{background:#0c2230ed;border:1px solid var(--c-line);border-top:2px solid var(--c-rail);border-radius:7px;padding:6px 8px}
+main[data-mode=title] .quietLink{background:#0c2230;border:1px solid #415d71;min-height:44px;width:100%;font-size:clamp(11px,3.65cqw,16px);margin-top:6px}
+main :is(.ownerLine,.fineprint){color:var(--c-soft)}
+main[data-mode=home] .foot{padding:0}
+main[data-mode=home] .visitHint{display:none}
+main[data-mode=home] .caseControls{top:auto;bottom:max(17cqh,calc(env(safe-area-inset-bottom,0px) + 131px));padding:3px;background:#0a1f2ecf;border:1px solid #77afc67f;border-radius:6px}
+main[data-mode=home] .caseControls button{min-height:44px;min-width:44px;color:#e7f7ff;background:#0b2232e6}
+main[data-mode=home] .caseFeedDock{top:max(12.6cqh,calc(env(safe-area-inset-top,0px) + 81px));z-index:3}
+main[data-mode=home] .caseFeed{border-color:#507a94;background:#0b2232e8;font-size:clamp(12px,3.6cqw,16px)}
+main[data-mode=home] .tankSelection{
+ justify-content:flex-start;align-items:center;gap:2cqw;padding:8px 8px;min-width:0;background:#0d263aef;
+ border:1px solid #4a7089;border-top:2px solid var(--c-rail);border-radius:5px;text-shadow:none
+}
+main[data-mode=home] .tankSelection b{color:#f6fcff;flex:1;font-size:clamp(18px,5.35cqw,25px);text-align:left}
+main[data-mode=home] .tankSelection span{color:var(--c-soft)}
+main[data-mode=home] .tankSelection .caseStarter{color:#dff6ff;background:#183e59;border:1px solid #71bacd;padding:3px 5px;font-size:clamp(10px,2.95cqw,13px)}
+main[data-mode=home] .tankSelection .boardSwap{min-height:43px;min-width:48px;flex:none}
+main[data-mode=home] .tankHomeActions button{min-height:max(46px,6cqh);font-size:clamp(13px,4.22cqw,19px)}
+main[data-mode=home] .mealOptions{background:#102930fa;border-color:#66a1a8;color:#eff8fa}
+main[data-mode=home] .mealOptions button{border-color:#7badce}
+main[data-mode=home] .mealOptions button:active{background:#1b4d78}
+main:is([data-mode=vs],[data-mode=result],[data-mode=show],[data-mode=scout]) .foot{
+ left:4%;right:4%;width:auto;bottom:max(2.25cqh,calc(env(safe-area-inset-bottom,0px) + 5px));
+ background:none;padding:0;max-height:60cqh;overflow:auto;overscroll-behavior:contain;
+ pointer-events:auto;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#658ec3 #10283b
+}
+main:is([data-mode=vs],[data-mode=result],[data-mode=show],[data-mode=scout],[data-mode=list]) .foot *{touch-action:pan-y}
+/* v90: on a long screen the last row of buttons stays pinned at the bottom of the scrolling box,
+   and only the information above it scrolls. */
+main:is([data-mode=vs],[data-mode=result],[data-mode=show],[data-mode=train],[data-mode=grow],[data-mode=train-invite],[data-mode=outfit]) .foot>.row.nav:last-child{
+ position:sticky;bottom:0;z-index:4;margin-bottom:0;padding-top:12px;
+ background:linear-gradient(#0a141c00,#0a141cf2 12px,#0a141cf7)
+}
+main[data-mode=vs] .foot > .start{display:block;width:100%;transform:none;margin-top:4px;min-height:50px;font-size:clamp(16px,4.7cqw,23px)}
+main[data-mode=vs] .match{padding:9px 10px;margin-bottom:5px}
+main[data-mode=vs] .pair{gap:3cqw;margin-bottom:8px}
+main[data-mode=vs] .pair section{border-top:2px solid var(--c-rail);padding:5px 4px 2px;min-width:0}
+main[data-mode=vs] .pair section+section{border-color:var(--c-alert);text-align:right}
+main[data-mode=vs] .pair h2{margin:.35cqh 0;font-size:clamp(15px,5.1cqw,22px);overflow-wrap:anywhere;line-height:1.12}
+main[data-mode=vs] .pair small,main[data-mode=vs] .pair section div{font-size:clamp(10px,3.25cqw,13px);color:var(--c-soft);line-height:1.32}
+main[data-mode=vs] .pair .boardVersusSide{color:var(--c-rail);font-weight:900}
+main[data-mode=vs] .pair section+section .boardVersusSide{color:var(--c-alert)}
+main[data-mode=vs] .compare{font-size:clamp(11px,3.74cqw,16px);margin:4px 0;grid-template-columns:9cqw 1fr 14cqw 1fr 9cqw}
+main[data-mode=vs] .compare i:first-of-type b{background:#71b7ef}
+main[data-mode=vs] .compare i:last-of-type b{background:var(--c-alert)}
+main[data-mode=vs] .stanceLead{display:none}
+main[data-mode=vs] .fightRules{margin-top:5px}
+main[data-mode=vs] .fightRules summary{padding:1px 3px}
+main[data-mode=result] .report{margin-bottom:7px;padding:8px 9px 10px}
+main[data-mode=result] .verdict strong{
+ font:900 clamp(30px,11cqw,46px)/1 ui-monospace,monospace;letter-spacing:-.077em;color:#6eb9f3;
+}
+main[data-mode=result] .verdict.lost strong{color:#ffa48e}
+main[data-mode=result] .verdict div{max-width:66%;min-width:0}
+main[data-mode=result] .verdict small{font-size:clamp(10px,3.12cqw,13px);color:var(--c-soft)}
+main[data-mode=result] .verdict h2{font-size:clamp(18px,5.45cqw,23px);overflow-wrap:anywhere;line-height:1.13}
+main[data-mode=result] .metrics{padding:9px 0 6px}
+main[data-mode=result] .metrics small{font-size:clamp(9px,3.03cqw,13px);white-space:nowrap}
+main[data-mode=result] .metrics b{font-size:clamp(16px,4.7cqw,21px)}
+main .reward{margin-bottom:5px;color:var(--c-soft);font-size:clamp(11px,3.45cqw,14px);border:1px solid #39576c;background:#152f40}
+/* v79: one-line tip after a loss before the first win. */
+main .reward.lossTip{margin:0 0 5px;word-break:keep-all;overflow-wrap:anywhere;color:#ffe2ad;border-color:#7d6539;background:#2a2213;line-height:1.4}
+main .trainingInvite{color:var(--c-high);background:#16374e;border:1px solid #7799b4;border-radius:5px;margin:5px 0 0;padding:7px}
+main .trainingInvite small,main .trainingInvite h2{color:var(--c-high)}
+main .trainingInvite p{color:var(--c-soft)}
+main[data-mode=show] .record{border-top-color:var(--grade);padding:10px 11px 12px}
+main[data-mode=show] .playerLine>div{min-width:0}
+main[data-mode=show] .playerLine h2{font-size:clamp(20px,6.4cqw,32px);overflow-wrap:anywhere}
+main[data-mode=show] .playerLine>div>span{color:var(--c-soft)}
+main[data-mode=show] .playerLine .boardTier{font-size:clamp(16px,5.25cqw,24px);margin-left:5px}
+main[data-mode=show] .jersey{
+ position:absolute;left:6.5%;top:20%;color:transparent;opacity:.38;pointer-events:none;
+ font:850 clamp(37px,13cqw,66px)/.85 ui-monospace,monospace;-webkit-text-stroke:1.4px var(--grade);
+}
+main[data-mode=show] .record .stats i b{background:var(--grade)}
+main[data-mode=show] .record .stats .row>b{color:var(--c-high)}
+main[data-mode=show] .vitals{gap:2.8cqw;flex-wrap:wrap}
+main[data-mode=show] .vitals span{font-size:clamp(10px,3.35cqw,14px)}
+main[data-mode=show] .nextOne{font-size:clamp(16px,4.54cqw,22px);min-height:50px}
+main[data-mode=scout] .ticketPanel{padding:11px 12px}
+main[data-mode=scout] .ticketPanel .wallet{justify-content:space-between;font-size:clamp(15px,4.75cqw,21px)}
+main[data-mode=scout] .ticketPanel .wallet b{color:#f6fcff;font:900 clamp(22px,6.5cqw,32px)/1 ui-monospace,monospace}
+main[data-mode=scout] .boardRates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin:11px 0 1px}
+main[data-mode=scout] .boardRates>div{display:grid;gap:5px;justify-items:center;border-right:1px solid #3e5a6d;font-size:clamp(9px,3.2cqw,14px)}
+main[data-mode=scout] .boardRates>div:last-child{border:0}
+main[data-mode=scout] .boardRates .boardTier{font-size:clamp(9px,2.95cqw,13px)}
+main[data-mode=scout] .rates .offer{min-height:71px;padding:6px 5px}
+main[data-mode=scout] .rates .offer b{font-size:clamp(15px,5.5cqw,24px)}
+main[data-mode=scout] .rates .offer small{color:#e8f5ff}
+main[data-mode=scout] .foot .row{margin-top:9px}
+main[data-mode=list] .foot{max-height:62cqh;overflow:auto;pointer-events:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+main[data-mode=list] .panel{padding:8px 9px;margin:0 0 8px;text-align:left}
+main .boardStarter{
+ display:grid;grid-template-columns:1fr max-content;gap:4px 7px;align-items:center;min-width:0;padding-bottom:7px;border-bottom:1px solid #41647e
+}
+main .boardStarter>h2{grid-column:1/2;margin:0;min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,5.35cqw,25px);line-height:1.17}
+main .boardStarter .boardTier{justify-self:end}
+main .boardStarter .boardIdentity{color:var(--c-soft);line-height:1.33;font-size:clamp(10px,3.3cqw,14px)}
+main .boardStarter .boardSelected{
+ display:inline-flex;width:max-content;line-height:1.25;padding:2px 6px;background:#19405c;border:1px solid #72bfdf;
+ border-radius:4px;color:#e2f8ff;font-weight:800;font-size:clamp(10px,3.05cqw,13px);white-space:nowrap
+}
+main .boardRosterTable{display:block;margin-top:7px}
+main .boardRosterHead,main[data-mode=list] button.boardRosterRow{
+ display:grid;grid-template-columns:minmax(0,2.15fr) repeat(3,minmax(0,.64fr));align-items:center;gap:3px;
+ width:100%;line-height:1.23
+}
+main .boardRosterHead{padding:3px 5px 5px;color:var(--c-rail);font-size:clamp(10px,3.01cqw,13px);font-weight:850;text-align:center}
+main .boardRosterHead span:first-child{text-align:left}
+main .boardRosterScroll{max-height:clamp(108px,27cqh,300px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#7ba6c9 #142c3c;touch-action:pan-y;display:grid;gap:4px}
+main[data-mode=list] button.boardRosterRow{
+ padding:4px 5px;text-align:center;font-size:clamp(12px,3.6cqw,16px);font-variant-numeric:tabular-nums;min-height:48px
+}
+main[data-mode=list] button.boardRosterRow.on{background:#163c60;border:1px solid #88caff;color:#fff}
+main .boardRowName{display:flex;align-items:center;justify-content:flex-start;gap:6px;text-align:left;min-width:0;overflow-wrap:anywhere}
+main .boardRowName>.boardTier{font-size:clamp(9px,2.65cqw,11px)}
+main .boardRowName>span{min-width:0;color:var(--c-high);line-height:1.23}
+main[data-mode=list] .folio{margin-top:6px}
+main[data-mode=list] .boardIdentity span{white-space:nowrap}
+main[data-mode=profile] .foot{max-height:69cqh}
+main[data-mode=profile] .profileSkillPanel{background:#112c40;border-color:#456981}
+main[data-mode=profile] .profileSkillPanel h3{color:var(--c-rail)}
+main[data-mode=profile] .profileSkillIcon{color:var(--c-rail);background:#122c41;border-color:#66a0c2}
+main[data-mode=profile] .profileSkillLine b{color:#f3faff}
+main[data-mode=profile] .profileSkillLine p{color:#ccdfe9}
+main[data-mode=profile] .panel>button{min-height:44px}
+main:is([data-mode=train],[data-mode=grow],[data-mode=train-invite]) .foot{max-height:68cqh}
+main:is([data-mode=train],[data-mode=grow]) .panel{background:#0b2435f4;border-color:#4d7086;border-top:2px solid var(--c-rail)}
+main[data-mode=train] .trSlots button small{color:#c6d9eb}
+main[data-mode=train] .trSlots button.on{color:white;border-color:#82c4f7;background:#173d66}
+main[data-mode=train] .trChoices button{color:#fff;background:#102c3d;border-color:#4c7086}
+main[data-mode=train] .trChoices button:not(:disabled):active{color:#fff;background:#194971}
+main[data-mode=train] .trChoices button:focus-visible{outline-color:var(--c-rail)}
+main .trainingPlan .trEyebrow,main .trainingReport .trEyebrow{color:var(--c-high)}
+main :is(.trainingPlan,.trainingReport) .trEyebrow b{background:#203e56;color:var(--c-rail)}
+main .trDetails,main .trHint{color:var(--c-soft)}
+main .trEntry{background:#163142}
+main .trEntry[data-tr-index][data-open="1"][data-grade="success"]{background:#17354b;border-color:#76bfe9}
+main .trEntry[data-tr-index][data-open="1"][data-grade="success"] .trResultName{color:#a8dcff}
+main .trEntry[data-tr-index][data-open="1"][data-grade="great"]{background:#372d1f;border-color:#c49d54}
+main .skillPage{inset:calc(env(safe-area-inset-top,0px) + max(10.3cqh,76px)) 4cqw calc(env(safe-area-inset-bottom,0px) + 14px);scrollbar-color:#7ba6c9 #142c3c}
+main .skillCard{background:#102d40;border-color:#446980;border-top:2px solid var(--side);border-radius:5px}
+main .skillCard.mine{--side:#79c8ff}
+main .skillCard.other{--side:#ffac96}
+main .skillCard h2,main .skillCard p{color:#f0f7fc}
+main .skillIcon{border-color:#6aa4c8;background:#13344c;color:#b9e4ff}
+main .skillTag{border-color:#6a99af}
+main[data-mode=fight] .boutHUD{
+ left:2.5cqw;right:2.5cqw;gap:1cqw;padding:4px 4px 5px;background:#081b2af2;
+ border:1px solid #547893;border-top:2px solid #84cdf9;border-radius:5px;box-shadow:0 3px 12px #030b16a3
+}
+main[data-mode=fight] .fighterPlaque{
+ --sideColor:#93d5ff;background:none;border:0;box-shadow:none;grid-template-columns:clamp(25px,8.9cqw,40px) minmax(0,1fr);
+ gap:2px 4px;padding:1px 1px 0;min-height:0
+}
+main[data-mode=fight] .fighterPlaque.enemy{--sideColor:#ffa792;grid-template-columns:minmax(0,1fr) clamp(25px,8.9cqw,40px)}
+main[data-mode=fight] .fighterPlaque .hudFace{border-radius:4px;border-color:#517e9d;background:#1a354b;grid-column:1}
+main[data-mode=fight] .fighterPlaque.enemy .hudFace{grid-column:2;border-color:#8d6963;background:#3b313a}
+main[data-mode=fight] .fighterPlaque .fighterId{grid-column:2}
+main[data-mode=fight] .fighterPlaque.enemy .fighterId{grid-column:1}
+main[data-mode=fight] .fighterId strong{color:#fcfdff;letter-spacing:0;line-height:1.13}
+main[data-mode=fight] .fixedStats{color:#f4faff;border-color:#4e7793}
+main[data-mode=fight] .fixedStats>span+span{border-left:1px solid #4e7793}
+main[data-mode=fight] .roundTitle time{
+ height:auto;min-height:clamp(40px,6cqh,51px);clip-path:none;border-radius:4px;
+ font:900 clamp(24px,7.2cqw,34px)/1 ui-monospace,monospace;background:#173448;color:#f5fbff;
+ border:1px solid #78a8ca;box-shadow:none
+}
+main[data-mode=fight] .roundTitle time.expiredSoon{color:#ffc9b2}
+main[data-mode=fight] .shoulderAction{color:#fff;background:#155ac9;border-color:#a5d8ff;box-shadow:0 3px 12px #070e15b4,inset 0 0 0 2px #276bd5}
+main[data-mode=fight] #shoulderAction[data-attack="1"]:not([data-hold="1"]){border-color:#ffbba7;color:#fff8f0}
+main[data-mode=fight] .attackMark .collarCut{stroke:#164187}
+main[data-mode=fight] .defenseAction{background:#132e47;border-color:#94c4eb;color:#f0f9ff}
+main[data-mode=fight] .defenseAction[data-hold="1"]{background:#1b466a;border-color:#bee9ff}
+main[data-mode=fight] .defenseAction[data-hold="1"] .guardMark .braceCut{stroke:#163656}
+main[data-mode=fight] .ultraAction:not(.ready){background:conic-gradient(#9ecfff var(--filled),#273f55 0%);border-color:#739cbd;color:#c9e3f7}
+main[data-mode=fight] .ultraAction:not(.ready)::before{background:#193446}
+main[data-mode=fight] .fightStick{background:#14294381;border-color:#d3e6ff9d}
+main[data-mode=fight] .fightStick>span{background:#cfdfefae}
+main[data-mode=fight] .boutGuide>div{background:#102b40;border-color:#79c8ff}
+main[data-mode=fight] .boutGuide h2{color:#f5fbff}
+main[data-mode=fight] .boutGuide dt{color:#96d5ff}
+main[data-mode=fight] .clashHeadline{color:#f4fbff;background:#0e2b40ee;border-color:#8ccfff}
+main[data-mode=fight] .clashTrack{border-color:#8db6d5}
+main[data-mode=fight] .clashPush{background:#1267d3;color:#fff;border:2px solid #9cd5ff;box-shadow:0 4px #0b378a,0 6px 12px #081216c2}
+main[data-mode=fight] .clashPush:active{box-shadow:0 2px #0b378a,0 3px 8px #081216b2}
+main[data-mode=fight] .clashReadout>span:first-child{color:#bde8ff}
+main[data-mode=fight] .clashReadout>span:last-child{color:#ffd9cf}
+@container (max-height:560px){
+ main:not([data-mode=fight]) .bar{min-height:46px}
+ main[data-mode=home] .caseFeedDock{top:max(13cqh,calc(env(safe-area-inset-top,0px) + 66px))}
+ main[data-mode=home] .caseControls{bottom:max(15.5cqh,calc(env(safe-area-inset-bottom,0px) + 128px))}
+ main[data-mode=show] .jersey{top:17%}
+ main[data-mode=vs] .pair section div{font-size:clamp(9px,3.08cqw,12px)}
+ main[data-mode=result] .metrics{padding:5px 0 4px}
+ main[data-mode=show] .vitals{margin-top:4px;padding-top:4px}
+}
+
+
+
+/* Ordinary roster only. The guaranteed pack receipt uses its own area and art. */
+main[data-mode=list] #ui .foot.rosterDeck{
+ display:flex;flex-direction:column;justify-content:flex-start;gap:6px;
+ top:max(calc(env(safe-area-inset-top,0px) + 65px),calc(2.2cqh + 63px));
+ bottom:max(2.1cqh,calc(env(safe-area-inset-bottom,0px) + 4px));
+ max-height:none;overflow:hidden;padding:0;
+}
+main[data-mode=list] .boardRosterSummary{
+ display:grid;grid-template-columns:clamp(83px,31cqw,146px) minmax(0,1fr);
+ align-items:start;gap:5px 8px;text-align:left;min-width:0;
+}
+main[data-mode=list] .boardRosterPortrait{
+ width:100%;aspect-ratio:1;border:1px solid #71a5c2;border-top:2px solid var(--c-rail);
+ border-radius:5px;overflow:hidden;
+}
+main[data-mode=list] .rosterIdentity{
+ display:flex;flex-direction:column;justify-content:center;min-width:0;align-self:stretch;
+ padding:6px 7px;background:#102b3df3;border:1px solid #42637a;border-radius:6px;text-align:left;
+}
+main[data-mode=list] .rosterTags{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+main[data-mode=list] .rosterTags .boardSelected{
+ flex:none;padding:2px 4px;border:1px solid #72bfdf;border-radius:3px;background:#19405c;color:#e9f9ff;
+ font-size:clamp(9px,2.7cqw,12px);line-height:1.14;white-space:nowrap;
+}
+main[data-mode=list] .rosterTags .boardTier{font-size:clamp(9px,2.65cqw,12px);line-height:1.05;padding:2px 4px}
+main[data-mode=list] .rosterIdentity>h2{margin:3px 0 2px;font-size:clamp(14px,4.9cqw,23px);line-height:1.08;letter-spacing:0}
+main[data-mode=list] .rosterIdentity .boardNameText{gap:3px;flex-wrap:wrap;min-width:0}
+main[data-mode=list] .rosterIdentity .boardNameAge{font-size:.60em;white-space:nowrap}
+main[data-mode=list] .rosterBio{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font-size:clamp(10px,2.95cqw,13px);color:var(--c-soft);line-height:1.16}
+main[data-mode=list] .rosterBio strong{white-space:nowrap;color:#e8f4ff}
+main[data-mode=list] .rosterStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:3px 0 0}
+main[data-mode=list] .rosterStats>div{
+ display:flex;align-items:baseline;justify-content:space-between;gap:2px;padding:4px 3px 1px;
+ border-top:1px solid #4f7c97;line-height:1;white-space:nowrap;
+}
+main[data-mode=list] .rosterStats>div[data-board-stat="1"]{border-color:#6d82c2}
+main[data-mode=list] .rosterStats>div[data-board-stat="2"]{border-color:#5c9e96}
+main[data-mode=list] .rosterStats dt{color:#b9dbef;font-size:clamp(8px,2.55cqw,12px)}
+main[data-mode=list] .rosterStats dd{margin:0;color:white;font-size:clamp(12px,3.7cqw,17px);font-weight:800;font-variant-numeric:tabular-nums}
+main[data-mode=list] .rosterSkillNotes{grid-column:1 / -1;min-width:0}
+main[data-mode=list] .rosterSkillNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+main[data-mode=list] .rosterSkillNames>div{
+ display:grid;grid-template-rows:auto auto;align-content:center;min-width:0;gap:2px;
+ padding:3px 6px;border:1px solid #3c617c;border-radius:5px;background:#10293d;
+}
+main[data-mode=list] .rosterSkillNames>div:first-child{border-left:2px solid #91ceff}
+main[data-mode=list] .rosterSkillNames>div:last-child{border-left:2px solid #8ac8ba}
+main[data-mode=list] .rosterSkillNames small{color:#badcf0;font-size:clamp(9px,2.58cqw,12px);line-height:1.1}
+main[data-mode=list] .rosterSkillNames b{color:#f4fbff;font-size:clamp(11px,3.55cqw,16px);line-height:1.09;overflow-wrap:anywhere}
+main[data-mode=list] .rosterSkillNotes{color:#c6e9fd;font-size:clamp(10px,3.0cqw,14px);line-height:1.2}
+main[data-mode=list] .rosterSkillNotes summary{
+ display:flex;align-items:center;gap:4px;list-style:none;min-height:32px;padding:2px 5px;
+ cursor:pointer;width:max-content;max-width:100%;touch-action:manipulation;
+}
+main[data-mode=list] .rosterSkillNotes summary::-webkit-details-marker{display:none}
+main[data-mode=list] .rosterSkillNotes summary::before{content:"＋";color:#9ad0f5}
+main[data-mode=list] .rosterSkillNotes[open] summary::before{content:"−"}
+main[data-mode=list] .rosterAbilityPanel{
+ background:#0e2638;border:1px solid #436782;border-radius:4px;padding:5px 7px;
+ max-height:clamp(54px,20cqh,128px);overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+}
+main[data-mode=list] .rosterSkillNotes p{margin:0;line-height:1.27}
+main[data-mode=list] .rosterSkillNotes p+p{margin-top:4px}
+main[data-mode=list] .rosterSkillNotes p b{color:white}
+main[data-mode=list] .rosterDeck .rosterListPanel{
+ display:flex;flex:1;min-height:0;flex-direction:column;margin:0;padding:3px 6px 5px;
+}
+main[data-mode=list] .rosterListPanel .boardRosterTable{display:flex;flex:1;min-height:0;flex-direction:column;margin:0}
+main[data-mode=list] .rosterListPanel .boardRosterHead{flex:none;padding:2px 5px 4px}
+main[data-mode=list] .rosterListPanel .boardRosterScroll{
+ display:flex;flex:1;flex-direction:column;min-height:0;max-height:none;align-items:stretch;pointer-events:auto;
+}
+main[data-mode=list] .rosterListPanel .boardRosterRow{flex-shrink:0;min-height:44px}
+main[data-mode=list] .rosterDeck>.row{flex:none;margin:0}
+main[data-mode=list] .rosterDeck>.row button{min-height:43px}
+main[data-mode=list] .rosterListPanel .folio{min-height:35px}
+main[data-mode=list] .rosterListPanel .folio button{min-height:34px}
+@container (max-height:470px){
+ main[data-mode=list] .boardRosterSummary{grid-template-columns:clamp(76px,25cqw,116px) minmax(0,1fr);gap:4px 6px}
+ main[data-mode=list] .rosterSkillNotes summary{min-height:27px}
+}
+
+main[data-mode=list] .rosterAbilityPanel .rosterStats{margin:0 0 7px}
+main[data-mode=list] .rosterAbilityPanel .rosterStats>div{background:#163246;padding:4px 6px}
+main[data-mode=list] .rosterAbilityPanel .rosterSkillNames p{color:#d1e5f1;font-size:clamp(9px,2.85cqw,13px);line-height:1.25}
+main[data-mode=list] .rosterRail{
+ display:flex;align-items:center;justify-content:space-between;gap:5px;flex:none;
+ padding:0 0 3px 3px;margin-bottom:2px;color:var(--c-rail);
+ font-size:clamp(10px,3.03cqw,14px);white-space:nowrap;
+}
+main[data-mode=list] .rosterSort{display:flex;align-items:center;gap:4px;color:#b7d8e9}
+main[data-mode=list] .rosterSort select{
+ font:inherit;color:#f2faff;background:#15364b;border:1px solid #678fa7;border-radius:4px;
+ min-height:34px;padding:2px 3px;pointer-events:auto;touch-action:manipulation;
+}
+main[data-mode=list] .rosterSort select:focus-visible,
+main[data-mode=list] .rosterSkillNotes summary:focus-visible{outline:2px solid #bde7ff;outline-offset:1px}
+main[data-mode=list] .rosterListPanel .boardRosterRow{
+ grid-template-columns:minmax(0,1fr) max-content;gap:5px;align-items:center;min-height:44px;
+}
+main[data-mode=list] .rosterListPanel .boardRosterRow>small{color:#c2dfef;font-size:clamp(10px,3.0cqw,14px);white-space:nowrap}
+main[data-mode=list] .rosterListPanel .boardRowName .rosterReady{color:#86dfbf;font-weight:800}
+
+/* Open the selected player's printed card, without changing registration. */
+main[data-mode=list] #ui .foot.rosterDeck .rosterCardLink{
+ display:inline-flex;justify-content:flex-start;align-items:center;gap:5px;align-self:flex-start;
+ min-height:34px;width:max-content;max-width:100%;margin-top:4px;padding:2px 6px;
+ border-color:#527f9a;background:#183a51;color:#e4f5ff;font-size:clamp(10px,3.14cqw,14px);
+ line-height:1.12;text-align:left;white-space:nowrap;touch-action:manipulation;
+}
+main[data-mode=list] .rosterCardLink .roomMenuMark{
+ display:block;width:clamp(13px,4.05cqw,17px);height:clamp(13px,4.05cqw,17px);
+ color:#acdfff;flex:none;pointer-events:none;
+}
+main[data-mode=list] .rosterCardLink:focus-visible{outline:2px solid #bde7ff;outline-offset:1px}
+
+/* Roster: a playable portrait beside the essentials; no duplicated action bars. */
+main[data-mode=list] .rosterHasFigure{grid-template-columns:clamp(84px,31cqw,145px) minmax(0,1fr)}
+main[data-mode=list] #ui .rosterDeck button.rosterAvatarButton{
+ position:relative;display:block;min-width:0;min-height:0;width:100%;height:auto;
+ aspect-ratio:1;padding:0;border:1px solid #7cb0cb;border-top:2px solid var(--c-rail);border-radius:5px;
+ background:transparent;box-shadow:none;touch-action:manipulation;align-self:start;cursor:zoom-in;
+}
+main[data-mode=list] #ui .rosterDeck .rosterAvatarButton:active{transform:none;background:#63a7d816}
+main[data-mode=list] #ui .rosterDeck .rosterAvatarButton:focus-visible{outline:2px solid #bde7ff;outline-offset:1px}
+main[data-mode=list] .rosterAvatarBadge{
+ position:absolute;left:3px;top:3px;padding:2px 3px;border-radius:3px;
+ background:#174065ed;border:1px solid #78c4ef;color:#ecfaff;font-size:clamp(8px,2.38cqw,11px);
+ line-height:1.05;white-space:nowrap;pointer-events:none;
+}
+main[data-mode=list] .rosterAvatarZoom{
+ position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:22px;height:22px;
+ border:1px solid #739fbc;border-radius:4px;background:#102e46e9;color:#d8f1ff;pointer-events:none;
+}
+main[data-mode=list] .rosterAvatarZoom svg{display:block;width:15px;height:15px}
+main[data-mode=list] .rosterFigureIdentity{
+ justify-content:flex-start;min-height:100%;padding:4px 6px;gap:2px;
+}
+main[data-mode=list] .rosterNameRow{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:3px}
+main[data-mode=list] .rosterNameRow h2{
+ margin:1px 0 0;font-size:clamp(12px,4.63cqw,22px);line-height:1.12;min-width:0;overflow-wrap:anywhere;
+}
+main[data-mode=list] .rosterNameRow .boardTier{
+ line-height:1.05;font-size:clamp(8px,2.62cqw,12px);padding:2px 3px;white-space:nowrap;
+}
+main[data-mode=list] .rosterFigureIdentity .rosterStatsBrief{margin:2px 0 1px}
+main[data-mode=list] .rosterStatsBrief>div{padding:3px 2px 0}
+main[data-mode=list] .rosterSkillsBrief{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:2px;
+}
+main[data-mode=list] .rosterSkillsBrief>div{
+ min-width:0;border-left:1px solid #628fb1;padding-left:3px;text-align:left;
+}
+main[data-mode=list] .rosterSkillsBrief>div+div{border-color:#75a89c}
+main[data-mode=list] .rosterSkillsBrief small{
+ display:block;color:#aacae3;font-size:clamp(8px,2.45cqw,11px);line-height:1.05;
+}
+main[data-mode=list] .rosterSkillsBrief b{
+ display:block;color:#f1f9ff;font-size:clamp(9px,3.02cqw,13px);line-height:1.1;overflow-wrap:anywhere;padding-top:2px;
+}
+main[data-mode=list] .rosterBelow{grid-column:1 / -1;position:relative;min-width:0}
+main[data-mode=list] .rosterBelow .rosterSkillNotes summary{min-height:35px;width:49%;padding:3px 4px}
+main[data-mode=list] #ui .foot.rosterDeck .rosterBelow .rosterCardLink{
+ margin:0;position:absolute;right:0;top:0;min-height:35px;max-width:50%;
+ justify-content:center;font-size:clamp(10px,3.10cqw,14px);
+}
+main[data-mode=list] .rosterBelow .rosterAbilityPanel{margin-bottom:2px}
+main[data-mode=roster-figure] .rosterFigureSurface{
+ position:absolute;left:4%;right:4%;top:max(66px,calc(env(safe-area-inset-top,0px) + 61px));
+ bottom:max(97px,calc(env(safe-area-inset-bottom,0px) + 84px));pointer-events:auto;
+ touch-action:none;cursor:grab;border-radius:5px;
+}
+main[data-mode=roster-figure] .rosterFigureSurface[data-held="1"]{cursor:grabbing}
+main[data-mode=roster-figure] .rosterFigureSurface:focus-visible{outline:2px solid #a6defa;outline-offset:-3px}
+main[data-mode=roster-figure] .rosterFigureDock{padding:0;background:transparent;text-align:left}
+main[data-mode=roster-figure] .rosterFigureInfo{
+ display:flex;align-items:baseline;justify-content:space-between;gap:7px;
+ background:#0c2638ed;padding:5px 8px;margin:0 0 5px;border:1px solid #507d99;border-radius:5px;
+}
+main[data-mode=roster-figure] .rosterFigureInfo b{color:#edf9ff;font-size:clamp(14px,4.7cqw,22px);line-height:1.12}
+main[data-mode=roster-figure] .rosterFigureInfo small{color:#c5def0;white-space:nowrap;font-size:clamp(10px,3.18cqw,14px)}
+main[data-mode=roster-figure] .rosterFigureDock .nav button{flex:1;min-height:44px;touch-action:manipulation}
+
+/* Name, measurements and two readable skills share the right-side column. */
+main[data-mode=list] .rosterScoutingSummary{
+ grid-template-columns:clamp(81px,29.5cqw,138px) minmax(0,1fr);gap:6px 8px;align-items:stretch;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarColumn{
+ display:flex;min-width:0;flex-direction:column;gap:3px;align-self:stretch;
+}
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary button.rosterAvatarButton{
+ flex:1 0 auto;min-height:clamp(99px,32.5cqw,148px);align-self:stretch;aspect-ratio:auto;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarBadge{
+ top:2px;left:2px;z-index:1;padding:3px 4px;background:#0f355bee;border-color:#8fceef;
+ font-size:clamp(8px,2.65cqw,12px);color:#f4fbff;
+}
+main[data-mode=list] #ui .foot.rosterDeck .rosterScoutingSummary .rosterCardLink{
+ position:relative;isolation:isolate;justify-content:center;align-self:stretch;flex:none;
+ width:100%;max-width:none;min-height:44px;height:44px;margin:0;gap:3px;padding:7px 3px 0;
+ background:transparent;border:0;box-shadow:none;
+ font-size:clamp(10px,2.95cqw,15px);line-height:1.17;letter-spacing:0;white-space:nowrap;
+}
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary .rosterCardLink::before{
+ content:"";position:absolute;z-index:-1;inset:7px 0 0;border:1px solid #527f9a;
+ border-radius:5px;background:#183a51;pointer-events:none;
+}
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary .rosterCardLink:active{
+ transform:none;
+}
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary .rosterCardLink:active::before{
+ background:#234b66;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterCardLink .roomMenuMark{
+ width:clamp(12px,3.77cqw,17px);height:clamp(12px,3.77cqw,17px);
+}
+main[data-mode=list] .rosterScoutingSummary .rosterFigureIdentity{min-height:0;padding:5px 7px 7px;gap:3px}
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow{
+ display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:4px;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow>.boardTier{
+ justify-self:end;align-self:start;min-inline-size:30px;margin-top:1px;padding:2px 4px;white-space:nowrap;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow h2{
+ font-size:clamp(12px,4.45cqw,20px);line-height:1.15;letter-spacing:0;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterInlineLevel{
+ white-space:nowrap;font-size:clamp(10px,3.0cqw,14px);line-height:1.1;color:#bee0f4;font-variant-numeric:tabular-nums;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterBio{
+ display:flex;align-items:center;gap:2px 5px;font-size:clamp(9px,2.79cqw,13px);
+}
+main[data-mode=list] .rosterScoutingSummary .rosterJob{overflow-wrap:anywhere}
+main[data-mode=list] .rosterScoutingSummary .rosterMeasurements{
+ display:inline-flex;gap:5px;align-items:baseline;white-space:nowrap;color:#dbebf6;font-variant-numeric:tabular-nums;
+}
+main[data-mode=list] .rosterScoutingSummary .rosterMeasurements b{font-weight:800;color:#f4faff}
+main[data-mode=list] .rosterScoutingSummary .rosterStatsBrief{margin:3px 0 0}
+main[data-mode=list] .rosterInlineSkills{
+ display:flex;flex-direction:column;gap:4px;margin-top:auto;padding-top:3px;min-width:0;
+}
+main[data-mode=list] .rosterMiniSkill{
+ display:grid;grid-template-columns:clamp(17px,5.15cqw,24px) minmax(0,1fr);gap:5px;align-items:start;
+ padding:4px 0 0;border-top:1px solid #3e6178;min-width:0;
+}
+main[data-mode=list] .rosterMiniSkillIcon{
+ display:grid;place-items:center;width:100%;aspect-ratio:1;border:1px solid #5a8dad;border-radius:4px;
+ background:#18405e;color:#b9e4ff;
+}
+main[data-mode=list] .rosterMiniSkill:nth-child(2) .rosterMiniSkillIcon{
+ background:#193c43;border-color:#4d847b;color:#bce4d8;
+}
+main[data-mode=list] .rosterMiniSkillIcon svg{display:block;width:80%;height:80%}
+main[data-mode=list] .rosterMiniSkillIcon .ultraIcon{fill:currentColor}
+main[data-mode=list] .rosterMiniSkillIcon .ultraIcon .cut{
+ fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;
+}
+main[data-mode=list] .rosterMiniSkillName{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;min-width:0}
+main[data-mode=list] .rosterMiniSkillName small{color:#a8cce5;white-space:nowrap;font-size:clamp(8px,2.4cqw,11px);line-height:1.15}
+main[data-mode=list] .rosterMiniSkillName b{color:#f4faff;font-size:clamp(10px,3.14cqw,15px);line-height:1.12;overflow-wrap:anywhere}
+main[data-mode=list] .rosterMiniSkill p{
+ margin:2px 0 0;color:#c9dfed;font-size:clamp(9px,2.76cqw,13px);line-height:1.25;font-weight:550;overflow-wrap:anywhere;
+}
+@container (max-width:305px){
+ main[data-mode=list] .rosterScoutingSummary{gap:4px 6px}
+ main[data-mode=list] .rosterScoutingSummary .rosterFigureIdentity{padding:4px 5px 5px}
+}
+
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow h2{overflow-wrap:anywhere}
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow .boardNameText{display:inline}
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow .boardNameAge,
+main[data-mode=list] .rosterScoutingSummary .rosterNameRow .rosterInlineLevel{margin-inline-start:4px}
+main[data-mode=list] .rosterScoutingSummary .rosterMeasurements{display:inline-flex;flex-wrap:wrap;gap:2px 5px}
+main[data-mode=list] .rosterScoutingSummary .rosterMeasurements .boardGrowth{
+ font-size:inherit;padding:0 2px;white-space:nowrap;line-height:1.16;
+}
+
+/* Training profile: compact portrait above an independent dossier; actions stay in thumb reach. */
+main[data-mode=profile] #ui .foot.profileDeck{
+ left:4%;right:4%;top:max(calc(env(safe-area-inset-top,0px) + 170px),calc(66px + clamp(104px,19cqh,172px)));
+ bottom:max(2cqh,calc(env(safe-area-inset-bottom,0px) + 4px));width:auto;
+ max-height:none;padding:0;overflow:visible;pointer-events:none;
+ display:flex;flex-direction:column;gap:7px;
+}
+main[data-mode=profile] .profileDeck .profileScroll{
+ flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#7ba6c9 #142c3c;touch-action:pan-y;pointer-events:auto;
+}
+main[data-mode=profile] .profileScroll *{touch-action:pan-y}
+main[data-mode=profile] .profileScroll:focus-visible{outline:2px solid #c3ebff;outline-offset:1px}
+main[data-mode=profile] .profileDeck .profileSummaryPanel{
+ margin:0;padding:7px 8px;min-width:0;flex:none;text-align:left;
+}
+main[data-mode=profile] .profileNameRow{
+ display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px;align-items:baseline;
+}
+main[data-mode=profile] .profileNameRow h2{
+ display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 5px;min-width:0;
+ margin:0;color:#f4fbff;font-size:clamp(15px,5.0cqw,23px);line-height:1.12;overflow-wrap:anywhere;
+}
+main[data-mode=profile] .profileNameRow h2>small{
+ color:#bfe3fa;font-size:clamp(9px,2.96cqw,13px);white-space:nowrap;
+}
+main[data-mode=profile] .profileNameRow .boardTier{font-size:clamp(9px,2.8cqw,13px);padding:1px 4px}
+main[data-mode=profile] .profileBasics{
+ display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;
+ gap:2px 6px;margin:3px 0 4px;color:#cfe7f4;font-size:clamp(9px,2.94cqw,13px);line-height:1.19;
+}
+main[data-mode=profile] .profileMeasures{white-space:nowrap}
+main[data-mode=profile] .profileDeck .leanStats{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:2px 0 3px;
+}
+main[data-mode=profile] .profileDeck .leanStats>div{min-width:0;margin:0}
+main[data-mode=profile] .profileDeck .leanStats .row{margin:0;gap:2px;font-size:clamp(10px,3.04cqw,14px)}
+main[data-mode=profile] .profileDeck .leanStats i{height:4px;margin-top:1px}
+main[data-mode=profile] .profileProgress{
+ display:flex;align-items:baseline;justify-content:space-between;gap:2px 4px;flex-wrap:wrap;
+ margin:3px 0 4px;color:#c8e0ed;font-size:clamp(9px,2.7cqw,13px);line-height:1.17;
+}
+main[data-mode=profile] .profileMetrics{position:relative;padding:0 0 2px}
+main[data-mode=profile] .profileMetrics h3{
+ display:flex;align-items:center;min-height:31px;margin:0;border-top:1px solid #43647c;
+ color:#bde5ff;font-size:clamp(11px,3.31cqw,15px);font-weight:900;
+}
+main[data-mode=profile] .profileMetrics .abilityScale{
+ color:#97b5cc;font-size:clamp(9px,2.55cqw,13px);font-weight:750;white-space:nowrap;margin-inline-start:6px;
+}
+main[data-mode=profile] .profileHelpDetails>summary{
+ position:absolute;right:0;top:0;min-height:34px;display:flex;align-items:center;gap:4px;
+ list-style:none;padding:0 3px;cursor:pointer;
+ color:#bce7ff;font-size:clamp(10px,2.93cqw,13px);font-weight:800;
+}
+main[data-mode=profile] .profileHelpDetails>summary::-webkit-details-marker{display:none}
+main[data-mode=profile] .profileHelpDetails>summary::before{content:"＋";color:#80c6f6}
+main[data-mode=profile] .profileHelpDetails[open]>summary::before{content:"−"}
+main[data-mode=profile] .profileHelpDetails>summary:focus-visible{outline:2px solid #c1e6ff;outline-offset:1px}
+main[data-mode=profile] .profileAbilityGuide{
+ margin:5px 0 4px;padding:5px 7px;border:1px solid #4e7591;border-radius:5px;
+ background:#0b2235;font-size:clamp(10px,3cqw,14px);line-height:1.38;
+}
+main[data-mode=profile] .profileAbilityGuide p{margin:3px 0;color:#dceef7}
+main[data-mode=profile] .profileScroll .profileSkillPanel{
+ flex:none;margin:0;padding:7px 8px;border-radius:6px;
+}
+main[data-mode=profile] .profileScroll .profileSkillPanel h3{margin:0 0 3px}
+main[data-mode=profile] .profileScroll .profileSkillLine{padding:5px 0}
+main[data-mode=profile] .profileScroll .profileSkillLine p{font-weight:650}
+@container (max-height:535px){
+ main[data-mode=profile] #ui .foot.profileDeck{
+  top:max(calc(env(safe-area-inset-top,0px) + 156px),calc(60px + 19.5cqh));
+ }
+ main[data-mode=profile] .profileDeck .profileScroll{gap:5px}
+ main[data-mode=profile] .profileScroll .profileSkillPanel h3{display:none}
+ main[data-mode=profile] .profileScroll .profileSkillLine{padding:3px 0}
+}
+@container (max-height:435px){
+ main[data-mode=profile] #ui .foot.profileDeck{
+  top:max(calc(env(safe-area-inset-top,0px) + 140px),calc(60px + 20cqh));
+ }
+}
+main[data-mode=profile] .profileDeck>.nav{
+ flex:none;margin:0;pointer-events:none;align-items:stretch;
+}
+main[data-mode=profile] .profileDeck>.nav>button{
+ min-height:51px;touch-action:manipulation;pointer-events:auto;font-size:clamp(12px,4.0cqw,17px);
+}
+main[data-mode=profile] #ui .profileDeck .profileTrainAction{
+ flex:2;display:flex;align-items:center;justify-content:center;min-width:0;gap:7px;
+ font-size:clamp(14px,4.25cqw,19px);line-height:1.12;white-space:nowrap;
+}
+main[data-mode=profile] .profileTrainAction small{
+ color:inherit;font-size:clamp(10px,3cqw,14px);font-weight:800;
+}
+main[data-mode=profile] #ui .profileDeck .profileTrainLocked{
+ background:#203b4d;color:#e1eef6;border-color:#7292a5;
+ flex-direction:column;gap:3px;white-space:normal;
+}
+
+/* The left chevron goes just one screen back; the house always goes to the
+   room. Keep the physical targets separated, even in narrow in-app windows. */
+main:is([data-mode=vs],[data-mode=tactics]) #ui .bar.matchNavHead{
+ display:grid;grid-template-columns:44px minmax(0,1fr) 44px;
+ column-gap:clamp(5px,2.15cqw,10px);align-items:center;min-height:49px;padding-bottom:4px;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .bar.matchNavHead strong{
+ min-width:0;margin:0;padding-block:4px;text-align:center;white-space:normal;
+ line-height:1.15;font-size:clamp(14px,4.25cqw,21px);transform:none;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .bar.matchNavHead .ojiIconButton{
+ width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchBackIcon>svg{width:23px;height:23px}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchNavActions{
+ display:grid;grid-template-columns:minmax(88px,.60fr) minmax(0,1.40fr);gap:7px;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchNavActions>button{
+ display:flex;justify-content:center;align-items:center;gap:5px;margin:0;transform:none;
+ min-height:48px;min-width:0;font-size:clamp(12px,4.05cqw,18px);line-height:1.18;
+ pointer-events:auto;touch-action:manipulation;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchBackText>svg{
+ display:block;width:19px;height:19px;flex:none;pointer-events:none;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchBackText{
+ color:#e8f6ff;background:#12354e;border:1px solid #6993b0;box-shadow:none;
+}
+main:is([data-mode=vs],[data-mode=tactics]) #ui .matchBackText:focus-visible{outline:2px solid #c2ebff;outline-offset:1px}
+main[data-mode=tactics] #ui .tacticsNavDock{
+ position:absolute;left:4%;right:4%;bottom:max(9px,calc(env(safe-area-inset-bottom,0px) + 6px));
+ padding-top:2px;pointer-events:none;
+}
+main[data-mode=tactics] #ui .skillPage{
+ inset-block-start:calc(max(2.2cqh,env(safe-area-inset-top,0px)) + 56px);
+ inset-block-end:calc(max(9px,calc(env(safe-area-inset-bottom,0px) + 6px)) + 57px);
+}
+
+main[data-mode=vs] #ui .foot.matchDeck{
+ display:flex;flex-direction:column;overflow:visible;pointer-events:none;gap:4px;
+ max-height:60cqh;
+}
+main[data-mode=vs] #ui .matchDeck>.match{
+ min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ pointer-events:auto;margin:0;padding:6px 8px;scrollbar-width:thin;
+}
+main[data-mode=vs] #ui .matchDeck>.matchNavActions{flex:none}
+main[data-mode=vs] #ui .matchDeck .pair{gap:8px;margin-bottom:4px}
+main[data-mode=vs] #ui .matchDeck .pair section{padding:3px 3px 0;border-top:0}
+main[data-mode=vs] #ui .matchDeck .pair h2{
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 4px;
+ font-size:clamp(14px,4.68cqw,21px);margin:2px 0;
+}
+main[data-mode=vs] #ui .matchDeck .pair section+section h2{justify-content:flex-end}
+main[data-mode=vs] #ui .matchDeck .matchVersusLevel{
+ color:#c9eaff;font:850 clamp(9px,2.99cqw,13px)/1.16 system-ui,sans-serif;white-space:nowrap;
+}
+main[data-mode=vs] #ui .matchDeck .compare{
+ grid-template-columns:clamp(18px,7cqw,30px) minmax(0,1fr) clamp(37px,13cqw,54px) minmax(0,1fr) clamp(18px,7cqw,30px);
+ gap:4px;margin:3px 0;font-size:clamp(10px,3.55cqw,15px);line-height:1.2;
+}
+main[data-mode=vs] #ui .matchDeck .compare>b{font-variant-numeric:tabular-nums}
+main[data-mode=vs] #ui .matchDeck .tacticButton{margin:5px 0 1px;min-height:44px}
+main[data-mode=vs] #ui .matchDeck .matchQuickSkills{
+ display:grid;gap:2px;margin:4px 0 1px;text-align:left;
+}
+main[data-mode=vs] #ui .matchDeck .matchQuickSkill{
+ display:grid;grid-template-columns:15px auto minmax(0,1fr);align-items:center;gap:3px;
+ padding:2px 3px;min-height:19px;background:#163d54;border:1px solid #497491;border-radius:4px;
+ font-size:clamp(9px,2.85cqw,13px);line-height:1.14;
+}
+main[data-mode=vs] #ui .matchDeck .pair section+section .matchQuickSkill{background:#382b3b;border-color:#835462}
+main[data-mode=vs] #ui .matchDeck .matchQuickIcon{
+ color:#a9e0ff;display:grid;place-items:center;width:15px;height:15px;
+}
+main[data-mode=vs] #ui .matchDeck .pair section+section .matchQuickIcon{color:#ffc4b4}
+main[data-mode=vs] #ui .matchDeck .matchQuickIcon svg{width:15px;height:15px;display:block}
+main[data-mode=vs] #ui .matchDeck .matchQuickKind{color:#bdd9eb;white-space:nowrap;font-weight:700}
+main[data-mode=vs] #ui .matchDeck .matchQuickName{min-width:0;white-space:normal;overflow-wrap:anywhere;color:#f5fbff;font-weight:900}
+@container (max-height:510px){
+ main[data-mode=vs] #ui .matchDeck>.match{padding:4px 5px}
+ main[data-mode=vs] #ui .matchDeck .matchQuickSkills{margin-top:3px}
+ main[data-mode=vs] #ui .matchDeck .compare{margin-block:2px}
+}
+
+/* Roster favorite is a separate, full-size control, never part of the
+   fighter button. An empty outlined star is quiet; a filled star stays
+   recognizable without relying on a color change. */
+main[data-mode=list] #ui .boardRosterEntry.has-roster-star{
+ grid-template-columns:minmax(0,1fr) 44px max-content;gap:3px
+}
+main[data-mode=list] #ui .foot.rosterDeck .boardRosterEntry>.boardRosterStar{
+ display:grid;place-items:center;justify-self:stretch;align-self:stretch;
+ box-sizing:border-box;width:44px;min-width:44px;min-height:44px;padding:0;margin:0;
+ border:1px solid #577988;border-radius:4px;color:#c5e3ee;background:#172f40;
+ touch-action:manipulation;transform:none
+}
+main[data-mode=list] #ui .boardRosterStar>svg{pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.58;stroke-linejoin:round}
+main[data-mode=list] #ui .foot.rosterDeck .boardRosterEntry>.boardRosterStar[aria-pressed=true]{color:#ffdb81;background:#393922;border-color:#bd9b57}
+main[data-mode=list] #ui .boardRosterStar[aria-pressed=true]>svg{fill:currentColor}
+main[data-mode=list] #ui .foot.rosterDeck .boardRosterEntry>.boardRosterStar:focus-visible{outline:2px solid #e2f8ff;outline-offset:-3px}
+
+/* v85: tactics page. Left-aligned title that breaks only between phrases, and the
+   cards start below the header instead of touching its rule. */
+main[data-mode=tactics] #ui .bar.matchNavHead>strong{text-align:left;padding-inline-start:2px;font-size:clamp(15px,3.9cqw,20px);line-height:1.2}
+main[data-mode=tactics] #ui .bar.matchNavHead .matchNavPhrase{display:inline-block;white-space:nowrap}
+html:not([data-oji-platform=desktop]) main[data-mode=tactics] #ui .skillPage{inset-block-start:calc(max(2.2cqh,env(safe-area-inset-top,0px)) + 80px)}
+main .skillCardRow{align-items:center}
+main .skillCardRow>p{margin-top:0}
+main .skillCardRow+.skillCardRow{margin-top:9px}
+main .skillIcon.skillIconPassive{border-radius:50%}
+main .skillIcon.skillIconPassive svg{width:17px;height:17px}
+main .skillTag{display:grid;place-items:center;height:27px;width:27px;box-sizing:border-box;line-height:1;font-size:10px;border:1px solid #6a99af;border-radius:50%}
+main .skillCard header{padding-bottom:7px;margin-bottom:7px}
+
+/* v85: tapping a skill name on the match card shows the detail in place. */
+main .matchQuickSkill[role=button]{cursor:pointer;touch-action:manipulation}
+main .matchQuickSkill[role=button]:focus-visible{outline:2px solid #c2ebff;outline-offset:1px}
+main .matchQuickSkill[aria-expanded=true]{border-color:#f8cf87!important}
+main #ui>.matchSkillTip{
+ position:absolute;z-index:40;box-sizing:border-box;padding:9px 12px 10px;text-align:left;pointer-events:auto;
+ color:#eef7fd;background:#0d2334f5;border:1px solid #739ebb;border-top:2px solid #f8cf87;border-radius:6px;
+ box-shadow:0 6px 22px #020910b8;font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ animation:matchSkillTipIn .16s ease-out both
+}
+main #ui>.matchSkillTip b{display:block;font-size:14px;font-weight:900;color:#f8cf87;line-height:1.3}
+main #ui>.matchSkillTip p{margin:4px 0 0;font-size:13px;font-weight:650;line-height:1.5;color:#dcecf6;word-break:keep-all;overflow-wrap:anywhere}
+@keyframes matchSkillTipIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){main #ui>.matchSkillTip{animation:none}}
+
+/* v97: one look across screens. The small English index above every title is retired. */
+main:not([data-mode=fight]) .bar strong::before{content:none!important;display:none!important}
+
+/* v97: one way back per screen (the arrow in the header). The bottom row holds only the way forward. */
+main[data-mode=vs] #ui .matchNavActions,html[data-oji-platform=desktop] main[data-mode=vs] #ui .boardPcVersus>.matchNavActions{display:flex;gap:8px}
+main[data-mode=vs] #ui .matchNavActions>button{flex:1 1 0}
+main[data-mode=vs] #ui .matchNavActions>button.start{flex:1.6 1 0}
+
+/* v102 おじ名簿: square photo, then 戦闘用にする and おじカード as two equal short buttons. */
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary button.rosterAvatarButton{flex:none;min-height:0;aspect-ratio:1/1;height:auto;width:100%}
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarColumn{gap:5px;justify-content:flex-start}
+main[data-mode=list] #ui .foot.rosterDeck .rosterScoutingSummary .rosterCardLink{min-height:36px;height:36px;padding:0 3px}
+main[data-mode=list] #ui .rosterDeck .rosterScoutingSummary .rosterCardLink::before{inset:0}
+main[data-mode=list] #ui .foot.rosterDeck .rosterScoutingSummary .rosterBattleSet{
+ flex:none;width:100%;max-width:none;min-height:36px;height:36px;margin:0;padding:0 3px;border-radius:5px;
+ background:#1469e3;border:1px solid #79c8ff;color:#fff;font-size:clamp(10px,2.95cqw,15px);font-weight:800;line-height:1.1;white-space:nowrap;letter-spacing:0;box-shadow:none}
+main[data-mode=list] #ui .foot.rosterDeck .rosterScoutingSummary .rosterBattleSet:active{background:#0f55bb;transform:translateY(1px)}
+main[data-mode=list] #ui .foot.rosterDeck .rosterScoutingSummary .rosterBattleSet[disabled]{background:#173a5c;border-color:#4f86b3;color:#b9d6ee;opacity:1;font-size:clamp(9px,2.6cqw,13px)}
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarBadge[data-state=room]{background:#1f4860ee;border-color:#85cde9}
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarBadge[data-state=wait]{background:#22303cee;border-color:#6b8496;color:#d5e1ea}
+/* the 戦闘用 row keeps a blue edge even when another oji is shown at the top */
+main[data-mode=list] #ui .boardRosterEntry[data-entrant=true]:not([data-chosen=true]) button.boardRosterRow{box-shadow:inset 4px 0 0 #4ea3ff}
+main[data-mode=list] #ui .boardRoomResident:not([aria-pressed=true]):not(.boardRoomEntrant){color:#b8c8d4}
