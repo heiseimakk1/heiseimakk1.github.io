@@ -6684,8 +6684,8 @@ if(typeof module!=='undefined')module.exports=API;else G.HandLab=API;
 })(typeof window!=='undefined'?window:globalThis);
 // ゲームの p5Hand と同じ形 {grid,tips,wrist,palette,ox,oy} で返す。部品の足の一番下は1段低いので、1段上へずらす
 const P5HL=(typeof window!=='undefined'?window:globalThis).HandLab;
-// v33 手のひら側（折りたたんだ薬指・小指）の明るい点を落とす：爪(8)と強い光(4)を肌の中間色(3)に。
-function p5Hand(kind,u,opt={}){const h=P5HL.draw('G',kind,u,opt),g=h.grid;if(h.own)for(let i=0;i<g.length;i++){const o=h.own[i];if((o==='ring'||o==='pinky')&&(g[i]===8||g[i]===4))g[i]=3}g.copyWithin(0,40);g.fill(0,1560);for(const p of [...h.tips,h.wrist])if(p)p[1]-=1;return h}
+// v34 手のひら側（折りたたんだ薬指・小指）の明るい点を落とす：明るい色(3・4・7・8)を影の中間色(10)に。
+function p5Hand(kind,u,opt={}){const h=P5HL.draw('G',kind,u,opt),g=h.grid;if(h.own)for(let i=0;i<g.length;i++){const o=h.own[i];if((o==='ring'||o==='pinky')&&(g[i]===3||g[i]===4||g[i]===7||g[i]===8))g[i]=10}g.copyWithin(0,40);g.fill(0,1560);for(const p of [...h.tips,h.wrist])if(p)p[1]-=1;return h}
 /*P5_HAND_END*/
 const GR=40,grid=new Uint8Array(GR*GR);
 let lastDraw=0;
