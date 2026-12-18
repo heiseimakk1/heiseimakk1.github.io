@@ -1345,10 +1345,10 @@ function loopCourse(base){
   const set=profile.sets[u<.52?0:1],challenge=P16_ROOF_BEATS[n]?.[p16Beat];
   const harder=!!(challenge&&!lane&&i>=2&&u>=challenge[0]&&u<.86);
   let type=lane?(profile===LOOP_FIELDS.city?'office':profile===LOOP_FIELDS.homes?'apt':'bridge'):set[(i+Math.floor(g()*2))%set.length];
-  const jump=intro?(!lane&&i>0&&i%3===1):(!lane&&(i===0||i%4!==2));
-  let w=Math.round(spd*(lane?(stop.birds?3.35:stop.peds?2.65:2.15)*.8:(profile.width[0]+g()*(profile.width[1]-profile.width[0]))*.74)+(intro?9:0));
+  const jump=intro?(!lane&&i>0&&i%3===1):(!lane&&(i===0||i%6!==3)); // v34 新幹線コース並み：ほぼ毎回跳ぶ
+  let w=Math.round(spd*(lane?(stop.birds?3.35:stop.peds?2.65:2.15)*.6:(profile.width[0]+g()*(profile.width[1]-profile.width[0]))*.5)+(intro?9:0));
   // v33 細い足場：ときどき1歩ぶんの狭い屋上をはさむ。
-  if(!intro&&!lane&&i>1&&g()<.28)w=Math.round(spd*(.27+.08*g()));
+  if(!intro&&!lane&&i>1&&g()<.30)w=Math.round(spd*(.24+.06*g()));
   if(type==='tree')w=Math.min(42,Math.max(30,w));
   const desired=profile.aim[(i+(u>.52?2:0))%profile.aim.length]+Math.floor(g()*6)-2;
   const rise=jump?(intro?7:Math.min(14,step+5)):(intro?11:Math.min(19,step+8));
@@ -1433,8 +1433,26 @@ function loopCourse(base){
     if(last){last.w+=ext;last.r+=ext}else deck('bridge',x,ext,Math.max(122,Math.min(136,Math.round(y)))).v33n=1}
   }
  }
- v33Seal(base,finish,spd);
+ v33Seal(base,finish,spd);v34Split(base,finish,spd,stop,g);
  placeSt({type:'st',x:finish,w:260,top:132,l:0,r:260,seed:stop.id*7+8,p4id:stop.id});
+}
+// v34 広い屋根を分ける：1秒より長く安全に走れる屋根は、短い屋根＋はっきり跳ぶすき間に分ける（右端の位置は変えない）。
+// 仕掛けの部品・区間アイテムの屋上・人が歩く屋根・看板が下がる屋根などは触らない。
+const V34_KEEP=new Set(['gear','point','lightway','crowbag','kgate','tram','dashflat','coinrow','skrow','glowrow','sodestep','nobori','catwall','ugpath','rkgap','pdgap','plgap','pngap','fwup','rkup','tnarrow','slope','uchiwa','tramp','updraft']);
+function v34Split(base,finish,spd,stop,g){
+ const S=v=>Math.round(spd*v),mj=v33MinJ(spd),G=Math.max(mj,Math.min(v33MaxJ(spd,0)-6,S(.40)));
+ const ok=q=>q.x>=base-2&&q.x+q.w<finish-2&&!q.nors&&!q.pp&&!q.mv&&!q.sl&&!q.wireHigh&&!q.hiRoute&&q.v30!=='low'&&!V34_KEEP.has(q.v30)&&!['st','roof','lightp','v12boom'].includes(q.type)&&q.r<1e4&&q.r-q.l>S(.85)
+   &&!peds.some(e=>e.wx>q.x-20&&e.wx<q.x+q.w+20)&&!hangs.some(h=>h.mount===q)&&!(gearPick&&gearPick.wx>=q.x&&gearPick.wx<=q.x+q.w)&&!(crowS&&crowS.wx>=q.x&&crowS.wx<=q.x+q.w)&&!plats.some(o=>o!==q&&o.foot!=null&&o.x>=q.x&&o.x<q.x+q.w&&Math.abs(o.foot-q.top)<2);
+ for(const q of plats.filter(ok)){
+  const x0=q.x+q.l,x1=q.x+q.r,segs=[];let cur=x0;
+  while(x1-cur>S(.8)+G){const w=S(.36+.2*g());segs.push([cur,cur+w]);cur+=w+G}
+  segs.push([cur,x1]);if(segs.length<2)continue;
+  // 最初の屋根はもとの屋根を縮めて使い、残りは同じ見た目の屋根を足す。
+  const [a0,a1]=segs[0];q.w=q.l+(a1-a0);q.r=q.l+(a1-a0);
+  for(const [b0,b1] of segs.slice(1)){const p={type:q.type,x:b0,w:b1-b0,top:q.top,l:0,r:b1-b0,seed:(q.seed+b0)%1e6|0,cityLook:q.cityLook,v33n:1};if(q.v30)p.v30=q.v30;plats.push(p)}
+  for(let k=0;k+1<segs.length;k++){const ga=segs[k][1],gb=segs[k+1][0];coins=coins.filter(c=>!(c.wx>ga-2&&c.wx<gb+2&&c.y>q.top-12&&c.y<q.top+2));
+   for(let j=-1;j<=1;j++)coins.push({wx:Math.round((ga+gb)/2)+j*6,y:q.top-18+(j?3:0),got:0})}
+ }
 }
 // v33 仕上げ：ふつうの屋根どうしの細い切れ目（はっきり跳ぶ幅より狭い）をふさぐ。仕掛けの部品・上の道・下の道は触らない。
 function v33Seal(base,finish,spd){
@@ -1507,6 +1525,8 @@ V30_HEIGHT[30].unshift([.06,'escal']);
 V30_HEIGHT[13]=[[.58,'tnarrow']];V30_HEIGHT[19].unshift([.14,'tnarrow']);V30_HEIGHT[19].push([.74,'updraft']);
 // v33 回転看板をほかの区間にも（コンビニはどこにでもある）。看板を踏まないと先へ進めない。
 V30_HEIGHT[9].push([.74,'spinsign']);V30_HEIGHT[13].unshift([.30,'spinsign']);V30_HEIGHT[17].push([.66,'spinsign']);
+// v34 赤い吊り鉄骨を前半から（5・8・9・13・17）。
+for(const [k,at] of [[5,.25],[8,.22],[9,.20],[13,.12],[17,.12]]){V30_HEIGHT[k].push([at,'rgird']);V30_HEIGHT[k].sort((a,b)=>a[0]-b[0])}
 // ---- v30 区間限定の装着アイテム ----
 // ロケットの靴：ジャンプ中にもう一度押して長押しすると足から炎が出て、少しだけ上へ飛べる（1回の空中で RK_MAX 秒）。区間の終わりで壊れて外れる。
 // パンダ：乗って走る。落ちそうになると自動でパンダを手放し、その反動で上へはね上がって助かる（1回）。区間を出ても乗ったまま。
@@ -5711,7 +5731,7 @@ function stepRunner(dt){const r=RN;for(const p of plats)if(p.type==='lightp'){p.
  if(swing&&r.y<6){r.y=6}
  if(r.vx>0&&!r.onGround){r.x+=r.vx*dt;r.vx=Math.max(0,r.vx-dt*25)}else if(!swing)r.x+=Math.max(-14*dt,Math.min(16*dt,HOME-r.x));
  propScan();propVault(r);if(!r.onGround){r.apy=Math.min(r.apy??r.y,r.y);if(!r.mo&&!r.awc&&r.holding&&r.vy<20&&time-(r.pressT||0)>.18){r.awc=1;const x=Math.random(),k=x<.12?'awalk':x<.2?'fpike':x<.28?'flay':x<.36?'gainer':null;if(k)r.mo={k,v0:Math.min(-80,r.vy-10)}}}v10Bounce(r,py);if(!r.onGround&&r.vy>=0){for(const p of plats){const sx=p.x-camX;if(r.x+RW<=sx+p.l||r.x>=sx+p.r)continue;
-  const st=p.sl?surfY(p,r.x+2-sx):p.top;if(r.y>=st&&(py<=st+.01||(p.mv&&py<=st+3)||(p.sl&&py<=(p.v11Tag==='stairs'?st:Math.max(st,p.top))+1.5))){if(p.tramp){v30Tramp(r,p,st);break}landMo(r,p,sx,st);r.y=st;r.vy=0;if(mode==='run'&&(r.longJ||(r.holding&&time-(r.pressT||0)>.22)))holdHit();r.longJ=0;landFooting(r,p);resetAir();r.fly=false;r.wire=null;r.flt=false;r.vx=0;r.squash=Math.min(1,.5+Math.abs(r.vy)/250);puff(4);tone(170,90,.06,'triangle',.07);break}}}
+  const st=p.sl?surfY(p,r.x+2-sx):p.top;if(r.y>=st&&(py<=st+.01||((p.mv||p.rg)&&py<=st+(p.rg?5:3))||(p.sl&&py<=(p.v11Tag==='stairs'?st:Math.max(st,p.top))+1.5))){if(p.tramp){v30Tramp(r,p,st);break}landMo(r,p,sx,st);r.y=st;r.vy=0;if(mode==='run'&&(r.longJ||(r.holding&&time-(r.pressT||0)>.22)))holdHit();r.longJ=0;landFooting(r,p);resetAir();r.fly=false;r.wire=null;r.flt=false;r.vx=0;r.squash=Math.min(1,.5+Math.abs(r.vy)/250);puff(4);tone(170,90,.06,'triangle',.07);break}}}
  if(!r.onGround&&r.vy>=0)for(const c of fcars){const cx=c.x-camX;if(r.x+RW<=cx+c.l||r.x>=cx+c.r)continue;if(py<=c.top+1.5&&r.y>=c.top){r.y=c.top;r.vy=0;landFooting(r,c);resetAir();r.fly=false;r.wire=null;r.flt=false;r.vx=0;r.squash=.7;c.dv+=95;tone(320,150,.12,'triangle',.06);puff(3);window.CL=(window.CL||0)+1;break}}
  if(r.onGround&&r.on&&r.on.type==='car')r.y=r.on.top;
  if(sk.tsuna&&!r.onGround&&r.vy>=0){const fx=r.x+2;for(const p of plats)if(p.wire){const ax=p.x-camX+11,bx=p.wire.x-camX,d=bx-ax;if(fx<=ax+2||fx>=bx-2)continue;const u=(fx-ax)/d,wy=p.top+1+(p.wire.top-p.top)*u+d*.36*u*(1-u);
