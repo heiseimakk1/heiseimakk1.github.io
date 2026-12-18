@@ -1243,6 +1243,58 @@ function v11Course(n,laps,base,spd,stop,deck){
  placeSt({type:'st',x:landing,w:260,top:132,l:0,r:260,seed:stop.id*7+8,p4id:stop.id,v11Station:kind});
 }
 
+// v33 難しさ：すき間は「0（つながる）」か「はっきり跳ぶ幅」のどちらか。人がすっと落ちそうな細い切れ目は作らない。
+function v33MinJ(spd){return Math.max(24,Math.round(spd*.32))}
+// 長押しジャンプで届く幅（dy＝着地の高さ−踏切の高さ、下が＋）。余裕を見て84%。
+function v33MaxJ(spd,dy){const t=dy<=-20?.596:dy<=-10?.596+(dy+20)*.0062:dy<=0?.658+(dy+10)*.005:dy<=10?.708+dy*.0046:Math.min(.796,.754+(dy-10)*.0042);return Math.floor(spd*t*.84)}
+// v33 仕掛けを「使わないと進めない」形にする：下の道は出口の手前で行き止まり、出口の屋上は下の道から届かない高さ（38ドット以上上）にする。
+const V33_MUST=new Set(['lift','gondola','jgym','escal','uchiwa','chochin','tenbin','elev','point','balloon','bucket','fount','shuto','boats','lightway','crossing','upper','rgird','crumb','rhythm','pigeons','spinsign']);
+function v33Must(k0,r,kind,spd,deck,n){
+ if(!V33_MUST.has(kind)||(n===30&&(kind==='jgym'||kind==='lift')))return r;
+ const S=v=>Math.round(spd*v),mine=plats.slice(k0),lows=mine.filter(p=>p.v30==='low');
+ if(!lows.length)return r;
+ const main=lows.reduce((a,b)=>b.w>a.w?b:a),minJ=v33MinJ(spd);
+ // 低い道から出口へ上がる小さな段は外す。
+ for(const q of lows.slice())if(q!==main&&q.w<=S(.36)&&q.top<main.top){plats.splice(plats.indexOf(q),1);lows.splice(lows.indexOf(q),1)}
+ const right=q=>(q.boat?q.boat.stop:q.x)+(q.r>=1e4?q.w:q.r);
+ let exit=mine.find(p=>!lows.includes(p)&&Math.abs(p.x+p.r-r.x)<1.5);
+ const pool=mine.filter(p=>p!==exit&&!lows.includes(p)&&plats.includes(p));
+ const lim=exit?exit.x+exit.l+2:Infinity,cand=pool.filter(p=>right(p)<=lim);
+ const hi=cand.reduce((a,b)=>!a||right(b)>right(a)?b:a,null);
+ if(!hi)return r;
+ const H=Math.round(hi.tsn?hi.tsn.y1:hi.sl?surfY(hi,(hi.r>=1e4?hi.w:hi.r)):hi.top),hiEnd=right(hi);
+ // うちわ：入口の屋上からやぐらへは、はっきり跳ぶ幅にする（細い切れ目を残さない）。
+ if(kind==='uchiwa'){const t=mine.find(p=>p.type==='ygr'),a=t&&pool.filter(p=>p!==t&&p.x+p.r<=t.x+1).sort((p,q)=>(q.x+q.r)-(p.x+p.r))[0];if(a){const d=minJ-(t.x-(a.x+a.r));if(d>0){a.w-=d;a.r-=d}}}
+ let L=Math.min(...lows.map(q=>q.top));
+ if(!exit){
+  // 出口が下の道そのもの（ゴンドラ・リフト・上下2層）：上の道の先に新しい出口の屋上を置く。
+  exit=deck('apt',hiEnd+Math.max(minJ,S(.30)),S(.85),H+6);exit.cityLook='homes';exit.v30='exit';
+  for(let k=-1;k<=1;k++)coins.push({wx:exit.x+Math.round(exit.w/2)+k*7,y:exit.top-7,got:0});
+ }
+ const old=exit.top;let g=exit.x+exit.l-hiEnd,E=Math.min(old,L-38);
+ if(g<minJ){
+  // 上の道から続けて出口へ：出口の方が高いなら、同じ高さにそろえて下の道を下げる。
+  if(kind==='boats'){
+   // 船：川の道は下げない（船が水から浮いて見えるため）。出口を高くし、船の先からはっきり跳ぶ幅をあける。
+   const d=minJ-Math.max(0,g);if(d>0){exit.x+=d;exit.w-=d;exit.r-=d;g=minJ}
+  }else{
+   if(E<H&&H+38<=176)E=H;
+   if(g>0){exit.x-=g;exit.w+=g;exit.r+=g;g=0}
+  }
+ }else{
+  E=Math.max(E,H-12);
+  const mx=v33MaxJ(spd,E-H);if(g>mx){const d=g-mx;exit.x-=d;exit.w+=d;exit.r+=d;g=mx}
+ }
+ if(E>L-38){const nl=Math.min(176,E+38),d=nl-L;
+  if(d>0){for(const q of lows){const t0=q.top;q.top+=d;for(const c of coins)if(c.wx>=q.x&&c.wx<=q.x+q.w&&Math.abs(c.y-(t0-7))<3)c.y+=d}
+   for(const q of mine)if(q.foot!=null&&q.foot<=L+1&&q.foot>=L-12)q.foot+=d;L=nl}}
+ // 下の道は出口の手前で終わる（行き止まり）。
+ const cut=exit.x+exit.l-S(.22);
+ for(const q of lows.slice()){const end=q.x+(q.r>=1e4?q.w:q.r);if(end>cut){const nw=cut-q.x;if(nw<10){plats.splice(plats.indexOf(q),1);continue}q.w=nw;q.r=Math.min(q.r,nw)}}
+ coins=coins.filter(c=>!(c.wx>cut&&c.wx<exit.x+exit.w&&c.y>E+2));
+ if(E!==old){for(const c of coins)if(c.wx>=exit.x&&c.wx<=exit.x+exit.w&&Math.abs(c.y-(old-7))<3)c.y+=E-old;exit.top=E}
+ return {x:exit.x+exit.r,y:exit.top,calm:r.calm};
+}
 function loopCourse(base){
  plats=plats.filter(p=>p.x+p.w>camX-40);coins=[];peds=[];pots=[];props=[];hangs=[];perch=[];
  const {index,laps,stops}=run.loop,n=index+1,stop=stops[n%30],g=loopRng(laps,n,2);
@@ -1280,7 +1332,7 @@ function loopCourse(base){
   // 回転看板は、先に来るはずのもとの山場があればそちらを先に出す（看板のあとの部品で山場が飛ばされないように）。
   const beatDue=hp&&hp[1]==='spinsign'&&(V20_COURSE[n]?.[courseBeat]?.[0]<=u||P16_ROOF_BEATS[n]?.[p16Beat]?.[0]<=u);
   if(hp&&!beatDue&&!lane&&i>=2&&u>=hp[0]&&u<.80&&target-x>spd*(['upper','rkup','fwup','tram','sodestep','dashflat','gondola','jgym','wrelay','lift','tramp','crumb','rhythm','pigeons','rgird','updraft','slope','crossing','lightway','crowbag','boats','shuto','fount','bucket','balloon','point','elev','tenbin','chochin','uchiwa','escal','tnarrow'].includes(hp[1])?5.6:hp[1]==='gear'?2.2:4.8)){
-   heightAt++;const r=(['gear','rkgap','rkup','pdgap','plgap','fwup','pngap','coinrow','spinsign','skrow','glowrow','tram','nobori','catwall','ugpath','sodestep','dashflat','kgate','lift','gondola','wrelay','jgym','tramp','crumb','rhythm','pigeons','rgird','updraft','slope','crossing','lightway','crowbag','boats','shuto','fount','bucket','balloon','point','elev','tenbin','chochin','uchiwa','escal','tnarrow'].includes(hp[1])?v30GearPiece:v30Piece)(hp[1],x,y,spd,deck,g,n);x=r.x;y=r.y;i++;v30Calm=r.calm||false;
+   heightAt++;const k0=plats.length;const r=v33Must(k0,(['gear','rkgap','rkup','pdgap','plgap','fwup','pngap','coinrow','spinsign','skrow','glowrow','tram','nobori','catwall','ugpath','sodestep','dashflat','kgate','lift','gondola','wrelay','jgym','tramp','crumb','rhythm','pigeons','rgird','updraft','slope','crossing','lightway','crowbag','boats','shuto','fount','bucket','balloon','point','elev','tenbin','chochin','uchiwa','escal','tnarrow'].includes(hp[1])?v30GearPiece:v30Piece)(hp[1],x,y,spd,deck,g,n),hp[1],spd,deck,n);x=r.x;y=r.y;i++;v30Calm=r.calm||false;
    // 山場の間に来るはずだった山場は飛ばす（後ろにずれて区間の終わりに固まらないように）。
    // 回転看板は寄り道の上の道なので、もとの山場は飛ばさずに看板のあとに出す。
    const uEnd=hp[1]==='spinsign'||hp[1]==='boats'?0:(x-base)/(target-base);
@@ -1291,8 +1343,10 @@ function loopCourse(base){
   const set=profile.sets[u<.52?0:1],challenge=P16_ROOF_BEATS[n]?.[p16Beat];
   const harder=!!(challenge&&!lane&&i>=2&&u>=challenge[0]&&u<.86);
   let type=lane?(profile===LOOP_FIELDS.city?'office':profile===LOOP_FIELDS.homes?'apt':'bridge'):set[(i+Math.floor(g()*2))%set.length];
-  const jump=!lane&&i>0&&i%4!==(intro?0:2)&&(intro?i%3===1:i%4===1||i%4===3||g()<.25);
-  let w=Math.round(spd*(lane?(stop.birds?3.35:stop.peds?2.65:2.15):profile.width[0]+g()*(profile.width[1]-profile.width[0]))+(intro?9:0));
+  const jump=intro?(!lane&&i>0&&i%3===1):(!lane&&(i===0||i%4!==2));
+  let w=Math.round(spd*(lane?(stop.birds?3.35:stop.peds?2.65:2.15)*.8:(profile.width[0]+g()*(profile.width[1]-profile.width[0]))*.74)+(intro?9:0));
+  // v33 細い足場：ときどき1歩ぶんの狭い屋上をはさむ。
+  if(!intro&&!lane&&i>1&&g()<.28)w=Math.round(spd*(.27+.08*g()));
   if(type==='tree')w=Math.min(42,Math.max(30,w));
   const desired=profile.aim[(i+(u>.52?2:0))%profile.aim.length]+Math.floor(g()*6)-2;
   const rise=jump?(intro?7:Math.min(14,step+5)):(intro?11:Math.min(19,step+8));
@@ -1303,6 +1357,11 @@ function loopCourse(base){
   if(x>target-spd*2.35)next=y+Math.max(-10,Math.min(10,132-y));
   const frac=jump?(intro?.45:.58+.15*progress+Math.min(laps,3)*.025):i===0?.19:lane?.21:.25+.10*progress;
   let gap=Math.max(6,Math.round(reach*frac*(.87+.13*g())-Math.max(0,y-next-3)*.62));
+  // v33 跳ぶ所はしっかり跳ぶ幅に（後半ほど長押しが要る）。跳ばない所はすき間0でつなぐ。
+  if(!intro){
+   if(jump)gap=Math.round(spd*(.44+.17*progress+Math.min(laps,3)*.03)*(.9+.2*g())-Math.max(0,y-next-3)*.7);
+   else{gap=0;if(next<y&&next>y-10)next=y}
+  }
   if(harder){
    // 密着した短い区切りは残し、住宅街と渋谷手前の数ヶ所だけ実際に跳ぶ。
    next=Math.max(profile.height[0],Math.min(next,y-challenge[1]));gap=Math.max(gap,Math.round(spd*challenge[2]));
@@ -1319,11 +1378,13 @@ function loopCourse(base){
   if(v30Calm){next=Math.max(next,y-v30Calm[0]);gap=Math.min(gap,Math.round(spd*v30Calm[1]));v30Calm=false;}
   // V27_SLIT: 区間4〜6の細い切れ目（12ドット以下）をなくす。すき間を0にして、平ら・下り・6ドット以内の上りは1つの屋根に続け、それより高い上りは穴のない壁（手前から跳んで上る）にする。乱数は使わない。
   if(n>=4&&n<=6&&!jump&&!active&&!harder&&i>0&&gap<=12){if(next<y&&next>=y-6)next=y;gap=0;}
+  // v33 細い切れ目をなくす：はっきり跳ぶ幅か、0か。跳ぶ幅は長押しで届く範囲に収める。
+  if(!intro){const mj=v33MinJ(spd);if(gap>0&&gap<mj)gap=(jump||active||harder)?mj:0;if(gap>0)gap=Math.min(gap,v33MaxJ(spd,next-y));if(gap===0&&next<y&&next>y-10)next=y}
   if(x+w+gap>target+6)break;
   if(type==='school'&&w<56)type='apt';
   // Art overhang does not shorten the usable collision strip.
   const inset=type==='house'||type==='tree'?3:type==='cont'?1:0;
-  const p=deck(type,x+gap-inset,w+2*inset,next,inset,w+inset);
+  const p=deck(type,x+gap-inset,w+2*inset,next,inset,w+inset);p.v33n=1;
   if(harder){p.p16RoofBeat={index:++p16Beat,gap,fromX:x,startY:y};}
   if(active){p.v20Beat={kind:planned[1],i:courseBeat++,edge:x,gap,at:u};}
   p.cityLook=V10_CITY_RUNS.includes(n)?'shops':V10_RAIL_RUNS.includes(n)?'works':profile===LOOP_FIELDS.homes?'homes':profile===LOOP_FIELDS.city?'office':'';
@@ -1355,10 +1416,37 @@ function loopCourse(base){
  v30Foes(base,n,laps,spd);
  seg.queue.sort((a,b)=>a.at-b.at);
  if(x<finish){
-  const gap=n>=4&&n<=6?0:Math.min(Math.round(reach*.14),Math.max(0,finish-x-38)); // V27_SLIT: 駅前の最後の屋根も切れ目なしで続ける
-  deck('bridge',x+gap,finish-x-gap,132);
+  // v33 駅の手前：最後まで気をぬけないように、短い屋根から駅のホームへ跳んで入る。
+  const mj=v33MinJ(spd),top=Math.max(122,Math.min(136,Math.round(y))),G=Math.max(mj,Math.min(v33MaxJ(spd,132-top)-4,Math.round(spd*.40))),R=finish-x;
+  if(R-G>=Math.round(spd*.30)){
+   let left=R-G,px=x;
+   // 長く余るときは、細い屋根をもう1つはさむ。
+   if(left>spd*1.5){const g1=Math.max(mj,Math.round(spd*.40)),w1=Math.round(spd*.34);deck('bridge',px+g1,w1,Math.max(122,top-8)).v33n=1;px+=g1+w1;left=finish-G-px}
+   const g2=left>spd*1.0?Math.max(mj,Math.round(spd*.36)):0;
+   deck('bridge',px+g2,finish-G-px-g2,top).v33n=1;
+  }else{
+   // 残りが短い：最後の屋根から駅へ跳ぶ幅を G にそろえる（細い切れ目も、届かない幅も残さない）。
+   const ext=R<mj?R:Math.max(0,R-G);
+   if(ext>0){const last=plats.find(q=>Math.abs(q.x+q.r-x)<1.5&&!q.wireHigh&&!q.hiRoute&&q.v30!=='low'&&!q.mv&&!q.nors);
+    if(last){last.w+=ext;last.r+=ext}else deck('bridge',x,ext,Math.max(122,Math.min(136,Math.round(y)))).v33n=1}
+  }
  }
+ v33Seal(base,finish,spd);
  placeSt({type:'st',x:finish,w:260,top:132,l:0,r:260,seed:stop.id*7+8,p4id:stop.id});
+}
+// v33 仕上げ：ふつうの屋根どうしの細い切れ目（はっきり跳ぶ幅より狭い）をふさぐ。仕掛けの部品・上の道・下の道は触らない。
+function v33Seal(base,finish,spd){
+ const mj=v33MinJ(spd),ok=q=>q.x>=base-2&&q.x<finish&&!q.nors&&!q.pp&&!q.mv&&!q.sl&&!q.wireHigh&&!q.hiRoute&&q.v30!=='low'&&!['st','roof','lightp','v12boom'].includes(q.type)&&q.r<1e4;
+ const L=plats.filter(ok).sort((a,b)=>(a.x+a.l)-(b.x+b.l));
+ for(let k=0;k+1<L.length;k++){const a=L[k],b=L[k+1],h=b.x+b.l-(a.x+a.r);
+  // ふつうのつなぎ（v33n）がからむ所だけ。仕掛けの中の細い足場どうしは触らない。
+  if(!(a.v33n||b.v33n))continue;
+  if(h>=-2&&h<mj){if(b.top<a.top&&b.top>a.top-10&&b.v33n)b.top=a.top;
+   if(b.top>=a.top){a.w+=h;a.r+=h}
+   // 少しだけ高い仕掛けの入口：つなぐと小さな壁になるので、手前の屋根を縮めてはっきり跳ぶ幅にする。
+   else if(b.top>a.top-10&&a.v33n&&a.r-a.l-(mj-h)>=20){a.w-=mj-h;a.r-=mj-h}
+   else if(b.top>a.top-10&&a.v33n){a.top=b.top;a.w+=Math.max(0,h);a.r+=Math.max(0,h)}
+   else{b.x-=h;b.w+=h;b.r+=h}}}
 }
 const V10_CITY_RUNS=[1,2,11,12,14,15,18,19,20,27,28,29,30];
 // v30：ビル街の区間に入れる高低差の山場（区間番号:[[位置,種類]]）。climb=1本道で上って一気に下りる、upper=上下2層。
@@ -1415,6 +1503,8 @@ V30_HEIGHT[21].push([.62,'uchiwa']);
 V30_HEIGHT[30].unshift([.06,'escal']);
 // 狭い足場が続く難所：13 原宿→代々木「タワーの細道」。19 は区間のはじめ（電線リレーの先は場所がない）、30 はジャングルジムの出口の先に続ける。
 V30_HEIGHT[13]=[[.58,'tnarrow']];V30_HEIGHT[19].unshift([.14,'tnarrow']);V30_HEIGHT[19].push([.74,'updraft']);
+// v33 回転看板をほかの区間にも（コンビニはどこにでもある）。看板を踏まないと先へ進めない。
+V30_HEIGHT[9].push([.74,'spinsign']);V30_HEIGHT[13].unshift([.30,'spinsign']);V30_HEIGHT[17].push([.66,'spinsign']);
 // ---- v30 区間限定の装着アイテム ----
 // ロケットの靴：ジャンプ中にもう一度押して長押しすると足から炎が出て、少しだけ上へ飛べる（1回の空中で RK_MAX 秒）。区間の終わりで壊れて外れる。
 // パンダ：乗って走る。落ちそうになると自動でパンダを手放し、その反動で上へはね上がって助かる（1回）。区間を出ても乗ったまま。
@@ -1599,7 +1689,7 @@ function v30GearPiece(kind,x,y,spd,deck,g,n){
   // 看板は角丸の正方形 18×18（いちばん広がった時に縦と横が同じ。マスター指摘 2026-12-17）。
   // 小さい看板でも乗りやすいよう、乗れる幅は見た目より左右に少し広い（広い時3ドット、真横に近いほど1ドット。spin.m）。看板の高さはそろえる。
   // 看板の上はコインが多い上の道。下は低い通り（base+27。パンダに乗っていても頭が看板の下端に重なりにくい高さ）で、乗りそこねても走り続けられる。終盤は看板が3枚になり、回るのが速い。
-  const hard=n>=24,cnt=hard?3:2,W=18,lapN=Math.min(2,run?.loop?.laps||0),sp=Math.PI/(hard?1.3:1.7)*(1+.12*lapN),ph0=g()*6.28;
+  const hard=n>=24,cnt=hard?3:n>=13?2+(g()<.5?1:0):1+(g()<.6?1:0),W=18,lapN=Math.min(2,run?.loop?.laps||0),sp=Math.PI/(hard?1.3:1.7)*(1+.12*lapN),ph0=g()*6.28;
   const a=roof(x+S(.22),S(.62),base);trio(a);const signs=[];let cx=a.x+a.w+S(.30)+W/2;
   for(let k=0;k<cnt;k++){const top=base-26,p=deck('csign',Math.round(cx-W/2),W,top);p.v30='sign';p.hiRoute=true;
    p.spin={c:W/2,hw:W/2,m:3,sp,ph:ph0+k*1.15};p.sH=W;if(n===28)p.neon=1;signs.push(p);
@@ -6592,7 +6682,8 @@ if(typeof module!=='undefined')module.exports=API;else G.HandLab=API;
 })(typeof window!=='undefined'?window:globalThis);
 // ゲームの p5Hand と同じ形 {grid,tips,wrist,palette,ox,oy} で返す。部品の足の一番下は1段低いので、1段上へずらす
 const P5HL=(typeof window!=='undefined'?window:globalThis).HandLab;
-function p5Hand(kind,u,opt={}){const h=P5HL.draw('G',kind,u,opt),g=h.grid;g.copyWithin(0,40);g.fill(0,1560);for(const p of [...h.tips,h.wrist])if(p)p[1]-=1;return h}
+// v33 手のひら側（折りたたんだ薬指・小指）の明るい点を落とす：爪(8)と強い光(4)を肌の中間色(3)に。
+function p5Hand(kind,u,opt={}){const h=P5HL.draw('G',kind,u,opt),g=h.grid;if(h.own)for(let i=0;i<g.length;i++){const o=h.own[i];if((o==='ring'||o==='pinky')&&(g[i]===8||g[i]===4))g[i]=3}g.copyWithin(0,40);g.fill(0,1560);for(const p of [...h.tips,h.wrist])if(p)p[1]-=1;return h}
 /*P5_HAND_END*/
 const GR=40,grid=new Uint8Array(GR*GR);
 let lastDraw=0;
@@ -9049,7 +9140,7 @@ function p31Draw(k,p,sx,y){
 {const p31PrevSt=v10Street;v10Street=function(frame,C){if(run?.loop&&mode!=='title'&&frame?.tiles)p31Screens(frame);p31PrevSt(frame,C);const l=run?.loop;if(!l||mode==='title')return;const n=mode==='station'?l.index:l.index+1,a=P31_WIRES[n];if(!a)return;
  const col=mix(P.body,[30,28,40],.2);sagWires(.8,118,52,46,14,4,col,.55*a,2);sagWires(.45,84,20,74,10,2,mix(col,P.mid,.3),.4*a,1)}}
 // 背景の上書きは、背景の表がすべて読み込まれた後（最初に背景を描くとき）に1回だけ行う。
-{const p31PrevMid=p15Midway;let p31WayDone=false;p15Midway=function(frame){if(!p31WayDone){p31WayDone=true;P15_WAY[0]={at:.52,art:p31SiteMid,back:p31FarCranes,backRate:.14};if(P15_WAY[29])P15_WAY[29]=Object.assign({},P15_WAY[29],{back:p31FarCranes,backRate:.14});p15Guides.clear()}return p31PrevMid(frame)}}
+{const p31PrevMid=p15Midway;let p31WayDone=false;p15Midway=function(frame,layer){if(!p31WayDone){p31WayDone=true;P15_WAY[0]={at:.52,art:p31SiteMid,back:p31FarCranes,backRate:.14};if(P15_WAY[29])P15_WAY[29]=Object.assign({},P15_WAY[29],{back:p31FarCranes,backRate:.14});p15Guides.clear()}return p31PrevMid(frame,layer)}}
 // 渋谷と新宿の背景（名所の調べもの 12/17）。文字・ロゴは描かない。画面の中身は架空の映像。
 // 渋谷：銀色の円柱のビル（光の帯＋てっぺんのピンクの帯）と、交差点に面した大きな画面。スクランブルスクエアより低くして、いちばん高い塔は今のまま。
 // 新宿（代々木→新宿）：駅前の角のビルに、大きな猫が出てくる画面。
@@ -9929,11 +10020,15 @@ function p24SakuraBridge(g){
 }
 const P15_WAY={4:{at:.45,art:p15CanalMid},5:{at:.45,art:p15YardMid,back:p15YardFar,backRate:.14},6:{at:.45,art:p15DeckMid},7:{at:.65,art:p18OsakiRail},8:{at:.69,art:p17RiverMid},9:{at:.73,art:p28MeguroHill,back:p28MeguroFar,backRate:.14},10:{at:.70,art:p18EbisuMid},11:{at:.72,art:p18ShibuyaMid},12:{at:.55,art:p19Miyashita},13:{at:.66,art:p19YoyogiTower},14:{at:.66,art:p19ShinjukuDeck},15:{at:.51,art:p19Kabuki},16:{at:.70,art:p20BabaMid},17:{at:.37,art:p20KandaBridge},18:{at:.67,art:p20IkebRail},19:{at:.66,art:p21TramMid},20:{at:.62,art:p21SugamoMarket},21:{at:.62,art:p21KomagomeWall},22:{at:.38,art:p22Crossing},23:{at:.61,art:p22NishiSlope},24:{at:.64,art:p22NipporiBridge},25:{at:.43,art:p23Yanaka},26:{at:.53,art:p23UenoPark},27:{at:.57,art:p23Ameyoko},28:{at:.41,art:p24Workshops},29:{at:.47,art:p24Mansei},0:{at:.52,art:p24SakuraBridge}};
 const p15Guides=new Map();
-function p15Midway(frame){
+// v33 奥行きの順：遠いビル(.085)→奥の層(.087〜.11、駅の景色より少し遅く)→駅の景色(.12〜.17)→途中の名所(.19)→手前の街(.28)。
+// 手前に描く層ほど速く流す。逆になると、奥の層が手前の層より速く動き、手前の建物が右へ動いて見える。
+const V33_BACK_RATE=.11,V33_ART_RATE=.19;
+function p15Midway(frame,layer){
  const d=P15_WAY[frame.to];
  if(!d||(frame.from+1)%30!==frame.to)return;
- const u=frame.world0+(frame.world1-frame.world0)*d.at,ox=Math.round(WW/2-P6_W/2+(u-camX)*.19);
- const bx=d.back?Math.round(WW/2-P6_W/2+(u-camX)*d.backRate):-P6_W;
+ const u=frame.world0+(frame.world1-frame.world0)*d.at,ox=Math.round(WW/2-P6_W/2+(u-camX)*V33_ART_RATE);
+ const len=Math.max(1,frame.world1-frame.world0),tile=Math.max(286,Math.min(355,Math.round(len*.17)))/len,br=Math.max(.087,Math.min(V33_BACK_RATE,tile-.012));
+ const bx=d.back?Math.round(WW/2-P6_W/2+(u-camX)*br):-P6_W;
  if((ox<=-P6_W||ox>=WW)&&(bx<=-P6_W||bx>=WW))return;
  const id=frame.to;
  const guide=(key,art)=>{
@@ -9943,8 +10038,8 @@ function p15Midway(frame){
   return p15Guides.get(key);
  };
  // 奥の層があれば、手前よりゆっくり流して先に描く（重なりと流れる速さで奥行きを出す）。
- if(d.back&&bx>-P6_W&&bx<WW)ctx.drawImage(guide(id+'b',d.back),bx,11);
- if(ox>-P6_W&&ox<WW)ctx.drawImage(guide(id,d.art),ox,11)
+ if(layer!=='art'&&d.back&&bx>-P6_W&&bx<WW)ctx.drawImage(guide(id+'b',d.back),bx,11);
+ if(layer!=='back'&&ox>-P6_W&&ox<WW)ctx.drawImage(guide(id,d.art),ox,11)
 }
 const p15GateGlass=new Map();
 function p15GateConcourse(g){
@@ -10378,8 +10473,9 @@ function p6Ink(frame){
   p14SkyShape(xx,131-h,w,h,Math.floor(x*.31+h)%5,a,b);
  }
  // 地面は画面に固定の境界線ではなく、奥行きに沿った街区でつなぐ。
- p15Midway(frame);
+ p15Midway(frame,'back');
  for(const [id,x,ret] of frame.tiles)ctx.drawImage(p6Tile(id,ret),x-12,11);
+ p15Midway(frame,'art');
  v10Street(frame,C);
  if(frame.night>.55)for(const [x,y] of [[27,14],[73,21],[112,10],[142,28]])rect(x,y,1,1,[216,223,241],(d-.55)*1.25);
 }
