@@ -111,7 +111,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #dex{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 0}.dx{display:flex;gap:8px;align-items:center;padding:8px;border:2px solid var(--line);background:#120d18}.dx canvas{width:48px;height:48px;image-rendering:pixelated;flex:none;background:#1f1828}.dx b{display:block;font-size:13px;line-height:1.3;font-weight:normal;color:var(--gold)}.dx small{display:block;font-size:12px;line-height:1.6;opacity:.85;word-break:auto-phrase}.dx i{font-style:normal;font-size:11px;color:var(--ink);opacity:.7}.dx b .nw{font-style:normal;font-size:11px;line-height:1;margin-left:8px;padding:2px 4px;background:#d63a3a;color:#fff;vertical-align:2px}.dx.un b{color:var(--ink);opacity:.5}
 .rk li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:2px solid var(--line);font-variant-numeric:tabular-nums}
 .rk li b{font:14px "Press Start 2P",monospace;color:var(--gold);font-weight:normal}
-#shareImg{width:100%;max-width:280px;display:block;margin:12px auto 0;image-rendering:pixelated;-webkit-touch-callout:default}
+#sharer .shRow{margin-top:8px}#shareImg{width:auto;max-width:100%;max-height:calc(100svh - 190px);min-height:200px;display:block;margin:12px auto 0;image-rendering:pixelated;-webkit-touch-callout:default}
 .note{font-size:12px;opacity:.65;margin-top:8px;text-align:center}
 </style>
 
@@ -243,9 +243,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <button class="x" id="shX" aria-label="close">×</button>
   <div class="in">
     <h1 data-i="share">シェア</h1>
+    <div class="row shRow"><a class="btn pri" id="shPost" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" data-i="post">Xに投稿</a><a class="btn" id="shSave" download="kinsura.png" style="text-decoration:none;display:inline-flex;align-items:center" data-i="save">画像を保存</a></div>
     <img id="shareImg" alt="">
     <div class="note" data-i="saveNote">スマホは画像を長押しで保存できます</div>
-    <div class="row"><a class="btn pri" id="shPost" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center" data-i="post">Xに投稿</a><a class="btn" id="shSave" download="kinsura.png" style="text-decoration:none;display:inline-flex;align-items:center" data-i="save">画像を保存</a></div>
   </div>
 </div>
 
