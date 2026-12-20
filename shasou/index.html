@@ -1438,7 +1438,7 @@ function loopCourse(base){
 }
 // v34 広い屋根を分ける：1秒より長く安全に走れる屋根は、短い屋根＋はっきり跳ぶすき間に分ける（右端の位置は変えない）。
 // 仕掛けの部品・区間アイテムの屋上・人が歩く屋根・看板が下がる屋根などは触らない。
-const V34_KEEP=new Set(['gear','point','lightway','crowbag','kgate','tram','dashflat','coinrow','skrow','glowrow','sodestep','nobori','catwall','ugpath','rkgap','pdgap','plgap','pngap','fwup','rkup','tnarrow','slope','uchiwa','tramp','updraft']);
+const V34_KEEP=new Set(['gear','point','lightway','crowbag','kgate','tram','dashflat','coinrow','skrow','glowrow','sodestep','nobori','catwall','ugpath','rkgap','pdgap','plgap','pngap','fwup','rkup','tnarrow','uchiwa','tramp','updraft']); // v39 slope は外した（坂の下の長い通りも分ける。上の歩道橋が別ルートになる）
 function v34Split(base,finish,spd,stop,g){
  const S=v=>Math.round(spd*v),mj=v33MinJ(spd),G=Math.max(mj,Math.min(v33MaxJ(spd,0)-6,S(.40)));
  const ok=q=>q.x>=base-2&&q.x+q.w<finish-2&&!q.nors&&!q.pp&&!q.mv&&!q.sl&&!q.wireHigh&&!q.hiRoute&&q.v30!=='low'&&!V34_KEEP.has(q.v30)&&!['st','roof','lightp','v12boom'].includes(q.type)&&q.r<1e4&&q.r-q.l>S(.85)
@@ -1449,7 +1449,7 @@ function v34Split(base,finish,spd,stop,g){
   segs.push([cur,x1]);if(segs.length<2)continue;
   // 最初の屋根はもとの屋根を縮めて使い、残りは同じ見た目の屋根を足す。
   const [a0,a1]=segs[0];q.w=q.l+(a1-a0);q.r=q.l+(a1-a0);
-  for(const [b0,b1] of segs.slice(1)){const p={type:q.type,x:b0,w:b1-b0,top:q.top,l:0,r:b1-b0,seed:(q.seed+b0)%1e6|0,cityLook:q.cityLook,v33n:1};if(q.v30)p.v30=q.v30;plats.push(p)}
+  for(const [b0,b1] of segs.slice(1)){const p={type:q.type,x:b0,w:b1-b0,top:q.top,l:0,r:b1-b0,seed:(q.seed+b0)%1e6|0,cityLook:q.cityLook,v33n:1};if(q.v30)p.v30=q.v30;if(q.stairs)p.stairs=1;plats.push(p)}
   for(let k=0;k+1<segs.length;k++){const ga=segs[k][1],gb=segs[k+1][0];coins=coins.filter(c=>!(c.wx>ga-2&&c.wx<gb+2&&c.y>q.top-12&&c.y<q.top+2));
    for(let j=-1;j<=1;j++)coins.push({wx:Math.round((ga+gb)/2)+j*6,y:q.top-18+(j?3:0),got:0})}
  }
