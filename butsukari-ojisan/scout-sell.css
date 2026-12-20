@@ -1,0 +1,113 @@
+ 
+main[data-mode=scout] .scoutSheet:has(.scoutSaleLinks)>.scoutHero{height:clamp(94px,min(24cqh,49cqw),194px)}
+main[data-mode=scout] .scoutSheet:has(.scoutSaleLinks)>.ticketPanel{padding-block:clamp(8px,1.9cqh,18px);gap:clamp(8px,1.6cqh,14px)}
+main[data-mode=scout] .scoutSaleLinks{display:grid;gap:7px;flex:none}
+main[data-mode=scout] .scoutSheet .scoutSaleLinks .row.nav{margin:0}
+main[data-mode=scout] .scoutSheet .scoutSellEntry{
+ min-height:44px;color:#dcf3ff;background:#153a50;border:1px solid #66a5c3;box-shadow:none;
+ font-size:clamp(14px,4.2cqw,18px);font-weight:850
+}
+main[data-mode=scout-sale]>.boardAtmosphere{display:block}
+main[data-mode=scout-sale]{--board-index:"SHOULDER LEAGUE  /  MARKET"}
+main[data-mode=scout-sale] .bar strong{min-width:0;font-size:clamp(17px,5.25cqw,27px);overflow-wrap:anywhere}
+main[data-mode=scout-sale] .bar .scoutSaleBack{flex:none;min-width:0;padding-inline:7px}
+.scoutSaleDesk,.scoutSaleDesk *,.scoutSaleDialog,.scoutSaleDialog *{touch-action:pan-y}
+.scoutSaleDesk{
+ position:absolute;inset:calc(max(2.2cqh,env(safe-area-inset-top,0px) + 7px) + clamp(49px,8.1cqh,71px) + clamp(8px,1.35cqh,14px))
+ 4% max(2.25cqh,env(safe-area-inset-bottom,0px) + 5px);
+ pointer-events:auto;display:flex;flex-direction:column;gap:7px;color:#e7f3fb;text-align:left;overflow:auto
+}
+.scoutSaleDesk h2,.scoutSaleDesk p{margin:0}
+.scoutSaleLead{padding:9px 11px 8px;border-top:2px solid #76cee9;background:#112c3d;border-radius:4px}
+.scoutSaleLead h2{font-size:clamp(15px,4.4cqw,22px);line-height:1.14}
+.scoutSaleLead small,.scoutSaleLead p{font-size:clamp(10px,3.2cqw,13px);line-height:1.45}
+.scoutSaleLead small{color:#ead093}
+.scoutSaleLead p{color:#a9cfe3}
+.scoutSaleDetail{display:grid;grid-template-columns:60px minmax(0,1fr);gap:8px;min-height:55px;align-items:center;
+ border:1px solid #3a677e;border-radius:4px;background:linear-gradient(to right,transparent 60px,#102938 60px)}
+.scoutSaleFigure{width:100%;height:100%;min-height:56px;border-radius:3px}
+.scoutSaleDetail b{display:block;font-size:clamp(15px,4.5cqw,21px);overflow-wrap:anywhere}
+.scoutSaleDetail dl,.scoutSaleDetail dd{margin:0}
+.scoutSaleDetail dl{display:flex;flex-wrap:wrap;gap:6px;font-size:clamp(11px,3.4cqw,15px);font-feature-settings:"tnum"}
+.scoutSaleDetail dl div{display:flex;gap:3px;color:#a8cde1}.scoutSaleDetail dd{color:#fff}
+.scoutSaleToolbar,.scoutSaleTotals,.scoutSalePages,.scoutSaleButtons{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.scoutSaleDesk :is(button,select),.scoutSaleDialog button{
+ min-height:44px;border:1px solid #5d8da8;border-radius:4px;padding:4px 7px;background:#153449;color:#eaf7ff;
+ font:850 clamp(11px,3.5cqw,16px)/1.2 "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;box-shadow:none
+}
+.scoutSaleDesk button:disabled{opacity:.66;cursor:not-allowed}
+.scoutSaleDesk button:focus-visible,.scoutSaleDialog :focus-visible{outline:2px solid #b8e8ff;outline-offset:-3px}
+.scoutSaleDesk select{min-width:min(100px,43%);text-align:left;padding-right:3px}
+.scoutSaleRows{
+ flex:1 1 auto;min-height:72px;display:flex;flex-direction:column;gap:4px;overflow:auto;
+ overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#72b5d7 #0d2636;
+ background:#0e2533;padding:5px;border:1px solid #345769;border-radius:4px
+}
+.scoutSaleRows>.scoutSaleRow{
+ flex:none;min-height:46px;display:grid;grid-template-columns:17px minmax(29px,auto) minmax(0,1fr) auto;
+ align-items:center;justify-items:start;gap:clamp(3px,1.25cqw,7px);text-align:left
+}
+.scoutSaleRows>.scoutSaleRow[aria-pressed=true]{border-color:#f4d59c;background:#204c65}
+.scoutSaleRows>.scoutSaleRow:disabled{opacity:1;background:#172a36;border-color:#385362;color:#bed1df}
+.scoutSaleCheck{width:17px;height:17px;display:grid;place-items:center;border:1px solid #7aadc7;border-radius:3px;font-size:12px;color:#ffe79f}
+.scoutSaleRow:disabled .scoutSaleCheck{border-color:#415867}
+.scoutSaleName{min-width:0;overflow-wrap:anywhere;font-size:clamp(13px,4.0cqw,18px)}
+.scoutSaleName small,.scoutSaleLock{font-size:clamp(9px,2.7cqw,12px);color:#b8d0de}
+.scoutSaleName small{display:block}
+.scoutSaleLock{white-space:nowrap}
+.scoutSaleRows :is(.tier,.scoutCoin),.scoutSaleDialog .tier{white-space:nowrap}
+.scoutSaleFooter{padding:8px 9px;flex:none;display:grid;gap:7px;background:#112c3e;border:1px solid #5686a2;border-radius:4px}
+.scoutSaleTotals{font-size:clamp(12px,4.1cqw,18px);flex-wrap:wrap}
+.scoutSaleTotals .scoutCoin{font-size:1.13em}
+.scoutSaleDesk .scoutCoin,.scoutSaleDialog .scoutCoin{
+ display:inline-flex;align-items:center;gap:.23em;padding:2px 4px;border:1px solid #a3885c;
+ border-radius:4px;white-space:nowrap;color:#ffe3a9;background:#2b2215;font-variant-numeric:tabular-nums
+}
+.scoutSaleDesk .scoutCoin svg,.scoutSaleDialog .scoutCoin svg{
+ fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;width:.9em;height:.9em;flex:none
+}
+.scoutSaleDesk .scoutDenom,.scoutSaleDialog .scoutDenom{font-size:.72em}
+.scoutSalePages{justify-content:center;font-size:13px;color:#bddef0}.scoutSalePages button{min-width:48px}
+.scoutSaleButtons button{flex:1}.scoutSaleButtons .scoutSaleProceed{color:#141b28;background:#ebc477;border-color:#fbe8b5}
+.scoutSaleNotice,.scoutSaleError{font-size:clamp(11px,3.45cqw,15px);color:#ffe4a6;line-height:1.3}
+.scoutSaleDialog{background:#112c3e;color:#ecf6ff;text-align:left;width:min(92vw,400px);max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.scoutSaleDialog h2{font-size:clamp(19px,6cqw,25px);margin:0 0 8px}
+.scoutSaleReview{list-style:none;margin:0;padding:5px;max-height:27dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #426c83;border-radius:4px;background:#0d2433}
+.scoutSaleReview li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 0;line-height:1.25}
+.scoutSaleReview li b{overflow-wrap:anywhere}
+.scoutSaleDue{display:flex;justify-content:space-between;align-items:center;gap:5px;color:#e2f5ff}
+.scoutSaleError{color:#ffd7bc}.scoutSaleDialog .scoutSaleYes{color:#111d2a;background:#edc577;border-color:#fde5a8}
+#scoutSaleWarning{font-size:clamp(12px,4.25cqw,16px);line-height:1.4;color:#c4dce7}
+@container (max-height:510px){
+ main[data-mode=scout] .scoutSheet:has(.scoutSaleLinks)>.scoutHero{height:clamp(79px,20cqh,105px)}
+ .scoutSaleDesk{gap:4px}
+ .scoutSaleDesk .scoutSaleDetail{display:none}
+}
+
+main[data-mode=scout] .scoutSheet .scoutCapacity{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:22px;
+ padding:2px 6px;color:#cde6f7;background:#142b3a;border-left:2px solid #7cc9e8;font-size:clamp(11px,3.55cqw,15px)
+}
+main[data-mode=scout] .scoutSheet .scoutCapacity small{color:#a9cae2;font-size:clamp(10px,3cqw,13px)}
+main[data-mode=scout] .scoutSheet .scoutCapacity.scoutFull{border-color:#ffd98c;color:#ffe8b8}
+main[data-mode=scout] .scoutSheet .scoutCapacity.scoutFull small{color:#ffe8b8}
+main[data-mode=scout] .scoutSheet .scoutCapacityHint{
+ margin:0;color:#d1e8f6;font-size:clamp(10px,3.15cqw,13px);line-height:1.35
+}
+main[data-mode=scout] .scoutSheet:has(.scoutFull) .scoutSellEntry{
+ background:#1b5471;border-color:#86cdee
+}
+.scoutSaleDialog .ojiDialogActions button.scoutSaleYes{
+ background:#273449;border-color:#baad82;color:#ffefc5
+}
+.scoutSaleDialog .ojiDialogActions button.scoutSaleCancel:focus-visible{
+ box-shadow:0 0 0 1px #addef4 inset
+}
+main[data-mode=scout] .scoutSheet:has(.scoutCapacityHint)>.scoutHero{height:clamp(76px,min(20cqh,435px),155px)}
+main[data-mode=scout] .scoutSheet:has(.scoutCapacityHint)>.ticketPanel{gap:6px}
+main[data-mode=list] .rosterCapacity{font-size:clamp(10px,3cqw,14px);color:#c4dfef;white-space:nowrap}
+@container (max-height:610px){
+ main[data-mode=scout] .scoutSheet:has(.scoutSaleLinks)>.scoutHero{height:clamp(79px,20cqh,117px)}
+ main[data-mode=scout] .scoutSheet:has(.scoutCapacityHint)>.scoutHero{height:clamp(65px,14.2cqh,110px)}
+ main[data-mode=scout] .scoutSheet:has(.scoutCapacityHint)>.ticketPanel{gap:4px}
+}

@@ -1,0 +1,17 @@
+ 
+main #ui>.ojiRightDrawer .ojiHints{display:grid;gap:7px;color:#e6f2fa;text-align:left;font:650 13px/1.4 system-ui,sans-serif}
+main #ui>.ojiRightDrawer .ojiHints>p{margin:1px 0 4px;font-weight:570;color:#c6dce8}
+main #ui>.ojiRightDrawer .ojiHintTopic{border:1px solid #59788c;border-radius:6px;min-width:0;background:#172f43}
+main #ui>.ojiRightDrawer .ojiHintTopic>summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 12px;align-items:center;gap:5px;min-height:48px;padding:6px 8px;list-style:none;touch-action:manipulation}
+main #ui>.ojiRightDrawer .ojiHintTopic>summary::-webkit-details-marker{display:none}
+main #ui>.ojiRightDrawer .ojiHintTopic>summary::after{content:"";display:block;border-right:2px solid #a9ccdf;border-bottom:2px solid #a9ccdf;width:7px;height:7px;transform:rotate(45deg);justify-self:end;margin-right:2px}
+main #ui>.ojiRightDrawer .ojiHintTopic[open]>summary::after{transform:rotate(225deg)}
+main #ui>.ojiRightDrawer .ojiHintTopic>summary:focus-visible{outline:2px solid #caecff;outline-offset:-2px;border-radius:5px}
+main #ui>.ojiRightDrawer .ojiHintTopic strong{display:block;font-size:14px;color:#f0fbff;line-height:1.3}
+main #ui>.ojiRightDrawer .ojiHintTopic small{display:block;font:570 11px/1.4 system-ui,sans-serif;color:#bdd6e5}
+main #ui>.ojiRightDrawer .ojiHintAnswers{padding:8px;border-top:1px solid #49697e;background:#142939;color:#e1eff7}
+main #ui>.ojiRightDrawer .ojiHintAnswers>div+div{margin-top:8px;padding-top:7px;border-top:1px solid #45657975}
+main #ui>.ojiRightDrawer .ojiHintAnswers h3{margin:0 0 2px;font:790 13px/1.25 system-ui,sans-serif;color:#ffe0a8}
+main #ui>.ojiRightDrawer .ojiHintAnswers p{margin:0;font-size:12px;line-height:1.5}
+main #ui>.ojiRightDrawer .ojiDrawerRows>button[data-oji-menu-item="tutorial"],
+main #ui>.ojiRightDrawer .ojiDrawerRows>button[data-oji-menu-item="settings"]{margin-top:4px}

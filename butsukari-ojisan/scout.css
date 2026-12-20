@@ -1,0 +1,132 @@
+ 
+:root{--warm:#f2c785;--track:#e85233}
+main{background:#0b1017;color:#f0f1f5}
+main #ui{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif; font-variant-numeric:tabular-nums}
+button{touch-action:manipulation;min-height:36px;font-weight:800;border-radius:.68cqw}
+button:focus-visible{outline:3px solid #82d8ef;outline-offset:2px}
+button:disabled{cursor:default;filter:saturate(.37);opacity:.72}
+button:active:not(:disabled){transform:scale(.979);filter:brightness(1.26)}
+main .bar button{min-height:39px;white-space:nowrap}
+.leagueTitle{position:absolute;left:6%;top:44.4%;text-align:left;color:#f1f2f3;font-weight:1000;letter-spacing:-.012em;transform:skewX(-8deg);line-height:1}
+.leagueTitle small{display:block;font:bold min(2.6cqw,1.45cqh)/1 Arial,sans-serif;letter-spacing:.16em;color:#ffd7a3;border-left:.9cqw solid var(--track);padding-left:2cqw;margin-bottom:.9cqh}
+.leagueTitle strong{display:block;font-size:min(7.2cqw,3.65cqh);letter-spacing:.02em;margin-bottom:.3cqh}
+.leagueTitle b{display:block;font-size:min(17.8cqw,8.3cqh);-webkit-text-stroke:.21cqw;line-height:.99;letter-spacing:-.088em}
+.leagueTitle b+b{color:var(--warm)}
+main[data-mode=title] .foot{padding-top:1.4cqh;background:linear-gradient(#0a101500,#0a1017aa 52%,#0a1017d9)}
+main[data-mode=title] .solo{top:max(2.3cqh,env(safe-area-inset-top));min-width:18cqw}
+main .ownerLine,main .fineprint{text-align:center;font-size:min(3.9cqw,2.06cqh);margin:1.2cqh 0;line-height:1.22;color:#eef1f1;letter-spacing:.055em}
+main .fineprint{font-size:min(3.4cqw,1.81cqh);margin-bottom:0;color:#cad0d6;font-weight:600}
+.scoutStart{display:block;width:100%;min-height:48px;letter-spacing:.05em!important}
+main .quietLink{background:none;box-shadow:none;border:0;min-height:37px;font-size:3.45cqw}
+main .record{position:relative;overflow:hidden;animation:plate .22s .25s both;background:linear-gradient(114deg,#0e1926f5 52%,#151e26e8);border-top:3px solid var(--grade);padding:min(3.2cqw,1.7cqh) 4cqw 2cqh;color:#edf0f3;text-align:left;box-shadow:0 5px 18px #05090e5c}
+main .playerLine,.vitals,.wallet,.rates,.folio{display:flex;align-items:center;justify-content:space-between}
+main .playerLine h2{font-size:min(8.6cqw,4.3cqh);letter-spacing:.04em;margin:.2cqh 0 0;line-height:1.2}
+main .playerLine span{font-weight:700;color:var(--grade);font-size:min(3.7cqw,1.93cqh);letter-spacing:.08em}
+main .playerLine>b{font:italic 900 min(12.5cqw,6.7cqh)/1 Arial;color:var(--grade);letter-spacing:-.06em}
+main .vitals{margin-top:1cqh;gap:4cqw;border-top:1px solid #ffffff2e;padding-top:.7cqh;justify-content:start}
+main .vitals strong{font:italic 900 min(5.4cqw,3cqh)/1 Arial,sans-serif;color:#fff}
+main .vitals small{font:700 3cqw/1 Arial;color:#c0c5c9}
+main .vitals span{font-size:min(3.5cqw,1.85cqh);margin-left:auto}
+main .record .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.95cqh 4cqw;margin:1.4cqh 0 0;font-size:min(3.45cqw,1.8cqh)}
+main .record .stats b{color:var(--grade);font-size:1.05em}
+main .record .stats i{height:.58cqh;display:block;border-radius:0;background:#40505c;margin-top:.1cqh}
+main .record .stats i b{background:var(--grade);animation:powerUp .28s .43s both;transform-origin:left}
+main .nextOne{margin-top:1.25cqh;display:block;width:100%;box-shadow:none;font-size:min(3.9cqw,2cqh);padding:1cqh}
+main .jersey{position:absolute;left:6%;top:12%;color:transparent;opacity:.52;font:italic 900 16cqw/.86 Arial;letter-spacing:-.068em;-webkit-text-stroke:.35cqw var(--grade)}
+main .ticketPanel{background:#0c141ff2;border-top:3px solid var(--warm);padding:2.7cqh 4cqw}
+main .ticketPanel p,main .ticketPanel small{font-size:3.4cqw;font-weight:600;color:#cdd8e0}
+main .ticketPanel p{margin:.65cqh 0 1.7cqh}
+main .ticketPanel>small{font-size:2.97cqw;margin-top:1.6cqh;display:block}
+main .wallet{justify-content:center;gap:2cqw;font-size:4.6cqw}
+main .wallet b{color:var(--warm);font:italic 900 7.2cqw/1 Arial,sans-serif}
+main .rates{gap:2cqw}
+main button.offer{flex:1;padding:1.4cqh .1cqw;background:#273543}
+main .offer b,main .offer span,main .offer small{display:block}
+main .offer b{font-size:5.5cqw;line-height:1.3}
+main .offer span{font-size:4.8cqw;margin:.7cqh 0}
+main .offer small{font-size:2.9cqw}
+main button.groupOffer{border-color:#dbad63;background:linear-gradient(135deg,#604528,#3e2e24)}
+main .folio{font-size:min(3.2cqw,1.88cqh);margin-top:.8cqh}
+main .folio button{min-height:30px;padding:.55cqh 4cqw}
+main[data-mode=list] .nav button.big{font-size:min(4.35cqw,2.45cqh)}
+main[data-mode=list] .grid button{min-height:clamp(32px,4.74cqh,46px);padding:.56cqh .2cqw}
+main[data-mode=list] .grid{gap:.65cqh 1.6cqw}
+main[data-mode=list] .panel p{margin:.6cqh}
+@keyframes plate{from{opacity:0;transform:translateY(1.7cqh)}to{opacity:1;transform:none}}
+@keyframes powerUp{from{transform:scaleX(0)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){main .record,main .record .stats i b{animation:none!important}}
+ 
+main[data-mode=scout]{--board-index:"SHOULDER LEAGUE"}
+main[data-mode=scout] .ticketPanel .scoutWallet{
+ display:flex;justify-content:flex-start;align-items:center;gap:8px;margin:0 0 9px;
+ text-align:left;font-size:clamp(13px,3.95cqw,17px);color:#eaf5fb;font-weight:800
+}
+main[data-mode=scout] .ticketPanel .scoutCoin{
+ display:inline-flex;align-items:baseline;justify-content:center;white-space:nowrap;gap:.29em;
+ margin:0;padding:4px 7px 3px;border:1px solid #d3a86670;border-radius:5px;
+ background:#251f13;color:#ffe0a2;font-size:clamp(16px,5.12cqw,23px);line-height:1.14
+}
+main[data-mode=scout] .ticketPanel .scoutCoin svg{
+ width:.82em;height:.82em;align-self:center;flex:none;
+ fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round
+}
+main[data-mode=scout] .ticketPanel .scoutCoin :is(.scoutAmount,.scoutDenom){margin:0;display:inline;font-size:inherit}
+main[data-mode=scout] .ticketPanel .scoutCoin .scoutAmount{
+ font:900 1em/1 ui-monospace,monospace;letter-spacing:-.03em
+}
+main[data-mode=scout] .ticketPanel .scoutCoin .scoutDenom{font-size:.61em;letter-spacing:.01em}
+main[data-mode=scout] .ticketPanel .scoutOffers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:clamp(4px,1.55cqw,7px)}
+main[data-mode=scout] .ticketPanel .scoutOffers>.scoutOffer{
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:3px;
+ min-width:0;min-height:44px;padding:8px 4px 6px
+}
+main[data-mode=scout] .ticketPanel .scoutOffer .scoutDrawName{
+ display:block;margin:0;color:#f6fcff;font-size:clamp(17px,5.6cqw,26px);font-weight:950;line-height:1.02
+}
+main[data-mode=scout] .ticketPanel .scoutOffer .scoutDrawCount{
+ display:block;margin:0;color:#d3ebfa;font-size:clamp(10px,3.05cqw,14px);line-height:1.18
+}
+main[data-mode=scout] .ticketPanel .scoutOffers>.scoutBulk:not(:disabled){border-color:#9ed0ff;background:#2057ad}
+main[data-mode=scout] .ticketPanel .scoutOffer .scoutCoin{
+ margin:2px 0 0;gap:.19em;padding:4px 4px 3px;font-size:clamp(15px,4.95cqw,22px)
+}
+main[data-mode=scout] .ticketPanel .scoutOffer .scoutOfferDetail{
+ display:block;color:#f4d89f;min-height:1.15em;line-height:1.15;font-size:clamp(9px,2.85cqw,13px)
+}
+main[data-mode=scout] .ticketPanel .scoutOffer:disabled{opacity:1;color:#d2e1ea}
+ 
+main[data-mode=scout] .foot.scoutSheet{
+ top:calc(max(2.2cqh,env(safe-area-inset-top,0px) + 7px) + clamp(49px,8.1cqh,71px) + clamp(8px,1.35cqh,14px));
+ max-height:none;display:flex;flex-direction:column;gap:clamp(9px,1.75cqh,16px);
+ scrollbar-width:thin;scrollbar-gutter:auto
+}
+main[data-mode=scout] .scoutSheet>.scoutHero{
+ width:100%;height:clamp(112px,min(30cqh,55cqw),224px);min-height:0;flex:none;
+ background:transparent;border-radius:6px;overflow:hidden
+}
+main[data-mode=scout] .scoutSheet>.ticketPanel{
+ flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-height:363px;
+ gap:clamp(9px,1.9cqh,16px);padding:clamp(10px,2.22cqh,20px) clamp(10px,3.2cqw,16px)
+}
+main[data-mode=scout] .scoutSheet .scoutWallet{margin:0;min-height:33px}
+main[data-mode=scout] .scoutSheet .scoutWallet .scoutCoin{
+ padding:5px 9px 4px;font-size:clamp(18px,6.25cqw,27px)
+}
+main[data-mode=scout] .scoutSheet .scoutOffers>.scoutOffer{
+ min-height:clamp(95px,16cqh,134px);padding:clamp(7px,1.6cqh,13px) 3px 7px;align-content:center;
+ gap:clamp(3px,.64cqh,6px);touch-action:manipulation
+}
+main[data-mode=scout] .scoutSheet .scoutOffer .scoutCoin{margin:0}
+main[data-mode=scout] .scoutSheet .boardRates{
+ margin:0;padding:clamp(8px,1.55cqh,13px) 0 2px;border-top:1px solid #4d7690;
+ color:#eef8ff
+}
+main[data-mode=scout] .scoutSheet > .row.nav{flex:0 0 auto;margin:0}
+main[data-mode=scout] .scoutSheet .scoutOffer:enabled:focus-visible{outline-offset:-3px}
+@container (max-height:510px){
+ main[data-mode=scout] .scoutSheet>.scoutHero{height:clamp(93px,22cqh,112px)}
+ main[data-mode=scout] .scoutSheet>.ticketPanel{padding-block:8px;gap:8px}
+ main[data-mode=scout] .scoutSheet .scoutOffers>.scoutOffer{min-height:86px;padding-block:5px}
+ main[data-mode=scout] .scoutSheet .scoutOffer .scoutCoin{font-size:14px;padding-inline:3px;gap:.14em}
+ main[data-mode=scout] .scoutSheet .scoutOffer .scoutDrawCount{font-size:9px}
+}

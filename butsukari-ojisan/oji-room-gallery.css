@@ -1,0 +1,236 @@
+ 
+main #ui .ojiShopStockBar{
+ justify-content:flex-end;min-height:35px;padding:2px 4px 5px;background:none;box-shadow:none;border-bottom:1px solid #8c7957a0;
+}
+main #ui .ojiRoomGallery{
+ position:absolute;max-height:min(44%,360px);
+ inset:auto 0 max(0px,env(safe-area-inset-bottom,0px));background:linear-gradient(177deg,#172937f9,#101c25fa 65%);
+ border-top:1px solid #aebfcb;border-radius:7px 7px 0 0;padding:5px clamp(8px,3.3cqw,20px) 7px;
+ overflow:auto;scrollbar-width:thin;
+}
+main #ui .ojiRoomGallery .ojiRoomTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:1px 0 5px}
+main #ui .ojiRoomGallery .ojiRoomTabs button{
+ min-height:38px;border-radius:4px;text-shadow:none;background:#183748;color:#d9e9f0;font-weight:780;white-space:nowrap;
+}
+main #ui .ojiRoomGallery .ojiRoomTabs button[aria-current=page]{background:#523b29;border-color:#d5a974;color:#fff0cd;box-shadow:inset 0 -2px #e5b17d}
+main #ui .ojiRoomFilters{
+ display:flex;justify-content:flex-start;gap:5px;align-items:center;margin:0 0 5px;
+ min-height:26px;color:#dfdad2;
+}
+main #ui .ojiRoomFilters button{font-size:clamp(10px,2.8cqw,14px);min-height:27px;padding:3px 9px;white-space:nowrap}
+main #ui .ojiRoomGallery .ojiRoomChoices{
+ max-height:clamp(88px,15.5cqh,152px);margin:0;padding-bottom:4px;gap:5px;
+ overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;
+}
+main #ui .ojiRoomGallery .ojiRoomTiles{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+main #ui .ojiRoomGallery .ojiRoomTile{
+ position:relative;min-height:65px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+ overflow:hidden;gap:2px;padding:2px 2px 3px;border-radius:4px;border:1px solid #6b8291;
+ color:#eff6fa;background:#1e3441;
+}
+main #ui .ojiRoomGallery .ojiRoomTile[aria-pressed=true]{border-color:#f3c887;background:#5d442c;box-shadow:inset 0 0 0 1px #ba945d}
+main #ui .ojiRoomGallery .ojiRoomTileImage{
+ display:grid;place-items:center;position:relative;overflow:hidden;width:100%;height:clamp(36px,11cqw,61px);
+ background:#314752;color:#b1cedf;border-radius:3px;pointer-events:none;
+}
+main #ui .ojiRoomTileImage img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain;pointer-events:none;}
+main #ui .ojiRoomTileImage svg{width:52%;height:55%}
+main #ui .ojiRoomGallery .ojiRoomTile strong{
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.09;
+ font-size:clamp(9px,2.7cqw,14px);font-weight:760;text-shadow:none;color:#ebf2f3;
+}
+main #ui .ojiRoomGallery .ojiRoomTileBadge{
+ position:absolute;top:3px;right:3px;padding:2px 3px;background:#143252db;border:1px solid #b6d9ed;
+ border-radius:2px;color:#f0fcff;font-size:clamp(8px,2.2cqw,11px);line-height:1;white-space:nowrap;
+}
+main #ui .ojiRoomGallery .ojiRoomHint{margin:1px 0 3px;font-size:clamp(10px,2.8cqw,13px);color:#cadde5}
+main #ui .ojiRoomGallery .ojiRoomCombos{
+ grid-template-columns:repeat(3,minmax(0,1fr));max-height:clamp(134px,20cqh,212px);
+}
+main #ui .ojiRoomGallery .ojiRoomCodeCard{
+ min-height:0;display:grid;gap:2px;align-content:start;padding:3px;min-width:0;overflow:hidden;color:#edf5fb;text-shadow:none;
+}
+main #ui .ojiRoomGallery .ojiRoomCodeCard[aria-current=page]{color:#ffebc7;border-color:#e9c389}
+main #ui .ojiRoomGallery .ojiRoomCodeCard strong{
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,3cqw,15px);
+}
+main #ui .ojiRoomGallery .ojiRoomCodeCard small{font-size:clamp(8px,2.4cqw,12px)}
+main #ui .ojiRoomGallery .ojiRoomMapPic{display:block;max-height:74px;width:100%;height:auto;aspect-ratio:108/78;object-fit:contain;background:#172832}
+main #ui .ojiRoomGallery .ojiRoomName{grid-column:1/-1;margin:0;padding:0;min-height:32px}
+main #ui .ojiRoomGallery .ojiRoomTools{margin:1px 0 3px}
+main #ui .ojiRoomGallery #ojiRoomMessage{padding:0;margin:2px 0 4px;color:#cbdde4;text-align:left;font-size:clamp(10px,2.8cqw,14px)}
+main #ui .ojiRoomGallery .ojiRoomSave{margin:1px 0 0}
+main #ui .ojiRoomGallery .ojiRoomSave button{min-height:40px}
+main #ui .ojiRoomGallery .ojiRoomSave .big{color:#fff4dc;background:#6b4d32;border-color:#d1a879;}
+main #ui .ojiRoomGalleryFull{border-radius:0;overflow:hidden;padding-top:3px}
+main #ui .ojiRoomGalleryFull .ojiRoomGallerySummary{display:flex;justify-content:flex-start;align-items:center;gap:8px;padding:2px 0 4px;color:#d2e2ea;font-size:11px}
+main #ui .ojiRoomGalleryFull .ojiRoomGallerySummary strong{font-size:clamp(11px,3.3cqw,15px)}
+main #ui>.ojiRoomCamera{
+ position:absolute;z-index:4;right:4.1%;bottom:calc(var(--oji-view-dock,38%) + 9px);display:flex;flex-direction:column;gap:5px;
+ width:clamp(48px,14cqw,68px);pointer-events:auto;touch-action:none;
+}
+main #ui>.ojiRoomCamera .ojiViewKey{
+ display:grid;place-items:center;align-content:center;gap:2px;min-height:46px;width:100%;padding:3px 2px;
+ border:1px solid #8bb9d2;border-radius:5px;background:#153447ed;color:#e8f7ff;text-align:center;white-space:nowrap;
+ box-shadow:0 2px 9px #1020309d;font:800 clamp(9px,2.5cqw,12px)/1.1 system-ui,sans-serif;touch-action:none;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transform:none;
+}
+main #ui>.ojiRoomCamera .ojiViewKey[aria-pressed=true],main #ui>.ojiRoomCamera .ojiViewKey:active{background:#6c4a2c;border-color:#ffdaa4;color:#fff3d5;transform:none}
+main #ui>.ojiRoomCamera .ojiViewKey svg{width:clamp(18px,5.6cqw,25px);height:clamp(18px,5.6cqw,25px);pointer-events:none}
+main #ui>.ojiRoomCamera .ojiViewKey span{pointer-events:none}
+@container (max-height:615px){
+ main #ui .ojiRoomGallery{max-height:47%;padding-top:4px;}
+ main #ui .ojiRoomGalleryFull{max-height:16%;}
+ main #ui .ojiRoomGallery .ojiRoomFilters{margin-bottom:3px}
+ main #ui .ojiRoomGallery .ojiRoomChoices{max-height:105px}
+ main #ui .ojiRoomGallery .ojiRoomCombos{max-height:126px}
+}
+
+ 
+main #ui .ojiRoomGallery .ojiRoomTile[data-new-furniture=true]:not([aria-pressed=true]){border-color:#d8b170;box-shadow:inset 0 0 0 1px #b894595c}
+
+
+ 
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui>section.ojiRoomSheet.ojiRoomFixed:not(.ojiRoomGalleryFull){
+ grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;
+ grid-template-columns:minmax(0,1fr);align-content:stretch;
+ column-gap:0;row-gap:6px;min-width:0;min-height:0;overflow:hidden;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTabs{
+ gap:4px;min-width:0;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTabs>button{
+ min-width:0;width:100%;min-height:43px;margin:0;padding:4px 2px;
+ font:800 13px/1.18 system-ui,sans-serif;white-space:nowrap;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed :is(.ojiRoomContext,.ojiRoomFilters){
+ min-width:0;min-height:29px;height:auto;margin:0;color:#bed6e2;
+ font:750 12px/1.2 system-ui,sans-serif;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomFilters button{
+ min-height:31px;padding:4px 2px;font:750 12px/1.2 system-ui,sans-serif;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomChoices{
+ min-height:0;min-width:0;max-height:none;margin:0;padding:0 3px 4px 0;
+ grid-template-columns:minmax(0,1fr);align-items:start;align-content:start;
+ overflow:auto;overflow-x:hidden;scrollbar-gutter:stable;scroll-padding:4px;gap:5px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomHint{
+ min-width:0;margin:0;padding:4px 3px;color:#bed3df;text-align:left;
+ font:600 12px/1.44 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCards{
+ display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:6px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard{
+ display:grid;grid-template-columns:62px 36px minmax(66px,1fr) max-content;align-items:center;
+ justify-items:start;gap:8px;width:100%;min-width:0;min-height:46px;margin:0;padding:5px 8px;
+ text-align:left;white-space:normal;line-height:1.18;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard .ojiSizePic{
+ display:block;width:62px;height:34px;min-width:0;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard b{
+ color:inherit;font:850 17px/1.15 system-ui,sans-serif;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard small{
+ display:block;color:#bed8e6;font:650 12px/1.18 system-ui,sans-serif;white-space:nowrap;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard small:last-child{
+ justify-self:end;color:#f3d9a5;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard[aria-pressed=true] small{color:#ffefce}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTile{
+ display:grid;grid-template-columns:58px minmax(0,1fr) max-content;gap:6px;align-items:center;
+ padding:4px;min-width:0;width:100%;min-height:48px;margin:0;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTile .ojiRoomTileImage{
+ width:58px;height:40px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed :is(.ojiRoomTile,.ojiRoomCodeCard) strong{
+ display:block;min-width:0;overflow:visible;white-space:normal;overflow-wrap:anywhere;
+ text-overflow:clip;padding:0;font:800 13px/1.21 system-ui,sans-serif;-webkit-line-clamp:unset;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomChoices.ojiRoomPeople{
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomPeople :is(.ojiRoomHint,.ojiRoomAuto,.ojiRoomPager){grid-column:1/-1}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomPeople>button{
+ min-width:0;min-height:43px;width:100%;margin:0;padding:5px 7px;
+ font:740 13px/1.22 system-ui,sans-serif;text-align:left;white-space:normal;overflow-wrap:anywhere;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomPeople>button[aria-pressed=true]{
+ border-color:#8ec6e0;background:#235168;color:#eefaff;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomPeople .ojiRoomPager{
+ display:grid;grid-template-columns:60px minmax(0,1fr) 60px;margin:0;gap:5px;text-align:center;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomPeople .ojiRoomPager button{margin:0;min-height:38px}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomCodeCard{
+ width:100%;min-width:0;min-height:47px;margin:0;padding:4px 6px;
+ display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-rows:auto auto;
+ gap:0 7px;align-items:center;justify-items:start;text-align:left;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomCodeCard .ojiRoomMapPic{
+ grid-row:1/3;width:60px;height:40px;max-height:none;border-radius:3px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomCodeCard small{
+ font:650 11px/1.2 system-ui,sans-serif;color:#c3d7e1;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomName{
+ min-height:37px;min-width:0;padding:0 2px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomName>span{
+ flex:none;font:730 12px/1.2 system-ui,sans-serif;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomName>input{
+ min-width:0;width:100%;font-size:13px;user-select:text;-webkit-user-select:text;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTools{
+ min-width:0;margin:0;gap:4px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomTools button{
+ min-width:0;min-height:39px;margin:0;padding:3px 4px;font:800 13px/1.18 system-ui,sans-serif;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed #ojiRoomMessage{
+ margin:0;padding:1px 2px;min-width:0;font:650 12px/1.27 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomConfirm{
+ min-width:0;margin:0;padding:6px;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomConfirm p{
+ font:650 12px/1.35 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed :is(.ojiRoomConfirm,.ojiRoomSave) button{
+ min-width:0;margin:0;padding:5px;min-height:44px;font:800 13px/1.2 system-ui,sans-serif;white-space:normal;
+}
+
+
+ 
+main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCards{
+ grid-column:1/-1;min-width:0;width:100%;
+}
+
+
+ 
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard{
+ grid-template-columns:58px 87px minmax(64px,1fr) max-content;column-gap:7px;
+}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard .ojiSizePic{width:58px}
+html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard>b{
+ font-size:14px;white-space:nowrap;
+}
+main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiRoomSizeCard[data-tank-locked=true] .ojiRoomSizeState{
+ display:inline-flex;align-items:center;gap:3px;
+}
+main[data-mode=oji-room-edit] #ui .ojiRoomFixed .ojiTankLock{
+ flex:none;width:12px;height:12px;color:#e9be81;vertical-align:middle;
+}
+main:is([data-mode=oji-shop],[data-mode=oji-wardrobe]) #ui .ojiShopThumb.material-tank .ojiTankProductIcon{
+ display:block;width:min(82%,128px);height:82%;margin:auto;overflow:visible;
+}
+main[data-mode=oji-shop] #ui .ojiShopCategory[data-cat=floor]>span{white-space:normal;line-height:1.16}
+ 
+main #ui .ojiRoomGallery .ojiRoomCodeCard[data-unset=true]{border-style:dashed;color:#b9c8cf}
+main #ui .ojiRoomGallery .ojiRoomCodeCard[data-unset=true] small{color:#e9c389}
+main #ui .ojiRoomGallery .ojiRoomCombos .ojiRoomHint{grid-column:1/-1}

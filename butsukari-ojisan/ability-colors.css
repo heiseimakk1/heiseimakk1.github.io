@@ -1,0 +1,19 @@
+ 
+main :is([data-board-stat="0"],[data-fight-stat="0"]){--board-stat:var(--oji-stat-0)}
+main :is([data-board-stat="1"],[data-fight-stat="1"]){--board-stat:var(--oji-stat-1)}
+main :is([data-board-stat="2"],[data-fight-stat="2"]){--board-stat:var(--oji-stat-2)}
+main #ui [data-board-stat] .boardStatName,
+main #ui .boardStatName[data-board-stat],
+main #ui [data-board-stat]>dt,
+main #ui .compare[data-board-stat]>span,
+main #ui .fixedStats [data-fight-stat]>small{color:var(--board-stat);font-style:normal}
+main #ui .leagueReadoutStats em.boardStatName{font:inherit;-webkit-text-stroke:0}
+main #ui .fixedStats [data-fight-stat]{--stat-glow:var(--board-stat)}
+main #ui .leanStats [data-board-stat] .abilityTrack>b,
+main #ui .compare[data-board-stat] i.abilityTrack>b{background:var(--board-stat)}
+main #ui .compare[data-board-stat] i.abilityTrack:last-of-type>b{
+ background:repeating-linear-gradient(135deg,var(--board-stat) 0 3px,color-mix(in srgb,var(--board-stat),#193851 33%) 3px 6px)
+}
+main #ui .rosterStats>div[data-board-stat],
+main #ui .leagueReadoutStats>[data-board-stat]{border-color:var(--board-stat)}
+main #ui .trDeltas [data-board-stat] .rise{color:var(--board-stat)}

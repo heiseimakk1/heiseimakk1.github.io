@@ -1,0 +1,34 @@
+
+ 
+[data-mode=home] .bar strong{border-color:#e1bc80;color:#f1dfc3}
+[data-mode=home] canvas{touch-action:none;cursor:grab}
+ 
+main[data-mode=home]>canvas,
+main[data-mode=home] :is(.caseTop,.caseControls,.tankHomeActions,.visitHint,#msg){
+ -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none
+}
+main[data-mode=home] :is(.caseTop,.caseControls,.tankHomeActions,.visitHint,#msg) :is(input,textarea,select,[contenteditable]:not([contenteditable=false])){
+ -webkit-touch-callout:default;-webkit-user-select:text;user-select:text
+}
+[data-mode=home] canvas:active{cursor:grabbing}
+.caseFeedDock{position:absolute;z-index:3;left:4%;top:max(10.9cqh,calc(env(safe-area-inset-top) + 55px));max-width:75cqw;text-align:left}
+.caseFeedDock .caseFeed{min-height:39px;padding:.85cqw 2.1cqw;border-color:#e1bc806e;background:#121e27db;color:#f1dfc3;font-size:min(3.4cqw,1.76cqh);white-space:nowrap}
+.caseFeedDock #foodChoice:not([hidden]){position:absolute;top:calc(100% + 6px);left:0;width:min(70cqw,270px)}
+.caseFeedDock .mealOptions{margin-bottom:0}
+.caseFeedDock .mealOptions button{white-space:nowrap}
+.tankSelection{display:flex;align-items:baseline;justify-content:center;gap:2.2cqw;margin:.3cqh 0 1.1cqh;padding:.7cqh 2cqw;color:#f1dfc3;background:#10171fe8;border-top:1px solid #eed6a35a;border-bottom:1px solid #eed6a328;text-shadow:0 1px 3px #0008}
+.tankSelection .caseStarter{border-radius:4px;background:#f2cb82;color:#17202a;font-size:min(3.25cqw,1.7cqh);line-height:1.36;padding:0 .45em;white-space:nowrap;flex:none}
+.tankSelection b{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tankSelection span{color:#ead3a4;white-space:nowrap}
+.tankHomeActions{display:grid;grid-template-columns:1fr 1fr 1.18fr;align-items:stretch;gap:1.7cqw}
+.tankHomeActions button{min-width:0;min-height:44px;white-space:nowrap;text-align:center}
+.caseControls{position:absolute;right:4%;top:max(10.9cqh,calc(env(safe-area-inset-top) + 55px));width:auto;display:flex;align-items:center;gap:.8cqw}
+.caseControls button{min-height:39px;padding:1.1cqw 1.8cqw;font-size:min(3cqw,1.66cqh);background:#121e27db}
+.caseControls .zoomKey{min-width:33px;font-family:system-ui;font-size:min(4.85cqw,2.1cqh);line-height:1}
+.visitHint{display:flex;justify-content:center;gap:3.2cqw;margin:.08cqh 0 1.12cqh;padding:.65cqh 0;color:#f4ead5;font-size:min(3.32cqw,1.76cqh);text-shadow:0 1px 4px #120e09cc;font-weight:700}
+.visitHint span+span{padding-left:2.7cqw;border-left:1px solid #eedfc060}
+.mealOptions{position:relative;background:linear-gradient(118deg,#202829f5,#151914f5);border:1px solid #dcca9d8c;box-shadow:0 4px 14px #12141566;padding:1.05cqh 2.6cqw;margin-bottom:.94cqh;color:#f6e4bc}
+.mealOptions>div{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;margin-top:.66cqh}
+.mealOptions button{padding:.7cqh 1cqw;border:1px solid #e3c68780;min-height:39px;background:#c39358;color:#181e1e;font-size:min(3.9cqw,1.85cqh)}
+[data-mode=home] .foot{padding:0 .17cqw}
+@container (max-height: 640px){.visitHint{gap:1.95cqw}.caseControls,.caseFeedDock{top:max(12.7cqh,calc(env(safe-area-inset-top) + 48px))}}

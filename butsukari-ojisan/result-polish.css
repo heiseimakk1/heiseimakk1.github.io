@@ -1,0 +1,10 @@
+main[data-mode=result] #ui>.foot{display:flex;flex-direction:column;gap:5px;overflow:hidden;max-height:68cqh}
+main[data-mode=result] #ui>.foot>.match.report{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0}
+main[data-mode=result] #ui>.foot>.row.nav:last-child{position:static;flex:none;padding-top:2px;background:#0a141cf7}
+main[data-mode=result] #ui .resultOutcome{flex:none;display:flex;align-items:center;gap:clamp(3px,1.2cqw,9px)}
+main[data-mode=result] #ui .resultOutcome .boardOutcome{max-width:none}
+main[data-mode=result] #ui .resultIdentity{flex:1;min-width:0;overflow-wrap:anywhere}
+main[data-mode=result] #ui .resultCoins{display:grid;line-height:1;white-space:nowrap;color:#ffe374;text-align:center}
+main[data-mode=result] #ui .resultCoins b{font-size:clamp(13px,4.1cqw,22px);font-variant-numeric:tabular-nums}
+main[data-mode=result] #ui .resultCoins small{font-size:9px;color:inherit;margin-top:2px}
+html[data-oji-platform=desktop] main[data-mode=result] #ui>.foot{max-height:none}

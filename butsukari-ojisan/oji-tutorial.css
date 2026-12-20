@@ -1,0 +1,348 @@
+ 
+main #ui>.ojiTutor,main #ui .ojiTutorSample{
+ position:absolute;inset:0;z-index:12;user-select:none;pointer-events:auto;touch-action:none;color:#f2f8fe;
+ font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ --ft-blue:#98d7f8;--ft-gold:#f8cf87;--ft-head:12%;--ft-lesson:47%;
+}
+main #ui .ojiTutor > *{pointer-events:none}
+main #ui .ojiTutorActions button{pointer-events:auto}
+main[data-mode=fight] #ui:has(>.ojiTutor) .ojiFloatingNav{visibility:hidden}
+main[data-mode=fight] #ui:has(>.ojiTutor) :is(#shoulderAction,#defenseAction,#ultraAction){pointer-events:none}
+main[data-mode=fight] #ui:has(>.ojiTutor[data-step="2"]) :is(#shoulderAction,#defenseAction,#ultraAction){opacity:.30}
+main #ui .ojiTutorHead{
+ position:absolute;top:var(--ft-head);left:5%;right:5%;padding:0 clamp(6px,2cqw,12px) 5px;
+ text-align:left;background:none;border-left:2px solid var(--ft-blue);min-width:0;
+}
+main #ui .ojiTutorHead small{display:flex;align-items:baseline;gap:9px;font-size:clamp(10px,2.9cqw,13px);letter-spacing:.09em;font-weight:800;color:#c0e4f8;white-space:nowrap}
+main #ui .ojiTutorHead small span{color:var(--ft-gold);font-variant-numeric:tabular-nums}
+main #ui .ojiTutorHead small em{font-style:normal;font-size:.92em}
+main #ui .ojiTutorHead h2{position:static;margin:3px 0 0;letter-spacing:.01em;font-size:clamp(19px,5.5cqw,35px);line-height:1.14;color:#fafcff;text-shadow:0 2px 5px #050b15;font-weight:900;-webkit-text-stroke:0}
+main #ui .ojiTutorLeader{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+main #ui .ojiTutorLeader path{stroke:#acdbefd0;stroke-width:1.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+main #ui .ojiTutorLeader circle{fill:#e9f9ffaa}
+main #ui .ojiTutorNote{
+ position:absolute;left:var(--ft-x,13%);top:var(--ft-y,43%);width:var(--ft-w,114px);min-width:0;
+ box-sizing:border-box;display:grid;gap:2px;padding:5px clamp(4px,1.15cqw,8px) 6px;text-align:left;
+ background:#0d2334ee;border:1px solid #739ebb;border-radius:4px;box-shadow:0 3px 13px #02091091;color:#f3fcff;
+}
+main #ui .ojiTutorNote b{font-size:clamp(11px,3.25cqw,17px);font-weight:900;line-height:1.12;white-space:nowrap}
+main #ui .ojiTutorNote small{font-size:clamp(8.8px,2.55cqw,12px);font-weight:710;color:#c4dfed;line-height:1.16;word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiTutorNote .ojiTutorKeep{white-space:nowrap}
+main #ui .ojiTutorNote[data-tutor-note="move"]{text-align:center;border-color:var(--ft-blue)}
+main #ui .ojiTutorNote[data-tutor-note="ult"]{border-color:#d3a665}
+main #ui .ojiTutorNote[data-tutor-note="ult"] b{color:var(--ft-gold)}
+main #ui .fightStick.ojiTutorJoystick{
+ left:var(--ft-stick-x,24%);top:var(--ft-stick-y,74%);opacity:1;z-index:1;
+ border-color:#b7e9ff;box-shadow:0 0 14px #71d0ff6a,inset 0 0 14px #071723c9;background:#193749a1
+}
+main #ui .ojiTutorJoystick>span{animation:ojiTutorOrbit 1.8s linear infinite;background:#a1e0f4;border-color:#effbff}
+@keyframes ojiTutorOrbit{
+ 0%{transform:translate(0,-18%)}12.5%{transform:translate(12.7%,-12.7%)}25%{transform:translate(18%,0)}37.5%{transform:translate(12.7%,12.7%)}
+ 50%{transform:translate(0,18%)}62.5%{transform:translate(-12.7%,12.7%)}75%{transform:translate(-18%,0)}87.5%{transform:translate(-12.7%,-12.7%)}100%{transform:translate(0,-18%)}
+}
+main[data-mode=fight] #ui:has(>.ojiTutor[data-step="1"]) :is(#shoulderAction,#defenseAction,#ultraAction){
+ outline:1px solid #9edbf6;outline-offset:2px;box-shadow:0 0 13px #8bd2fe7b;
+}
+main[data-mode=fight] #ui:has(>.ojiTutor[data-step="1"]) #ultraAction{outline-color:#fdd791;box-shadow:0 0 13px #fdd7916b}
+main #ui .ojiTutorMeter{
+ position:absolute;left:var(--ft-mx,50%);top:var(--ft-my,37%);width:var(--ft-mw,44%);height:clamp(19px,4.7cqw,26px);
+ transform:translate(-50%,-50%);border:1.5px solid #b1efff;border-radius:6px;
+ box-shadow:0 0 13px #74d4ffbd,inset 0 0 9px #83d3ff65;
+}
+main #ui .ojiTutorMeter[data-meter="enemy"]{border-color:#ffdc96;box-shadow:0 0 13px #ffc767b8,inset 0 0 9px #f9c75865}
+main #ui .ojiTutorMeter span{
+ position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;
+ padding:2px 6px;color:#effaff;background:#10273be8;border:1px solid #7faccc;border-radius:3px;font:bold clamp(9px,2.8cqw,13px)/1.05 system-ui,sans-serif;
+}
+main #ui .ojiTutorMeter[data-meter="enemy"] span{color:#ffe7b8;border-color:#d7b272}
+main #ui .ojiTutorLesson{
+ position:absolute;top:var(--ft-lesson);left:7%;right:var(--ft-lr,7%);text-align:left;margin:0;padding:7px clamp(8px,2.7cqw,16px);
+ background:#101f30ee;border-left:2px solid #a1d8ef;border-radius:4px;line-height:1.35;
+}
+main #ui .ojiTutorLesson p{margin:0;font-size:clamp(11px,3.55cqw,18px);color:#f0f7fd;font-weight:750}
+ 
+main #ui .ojiTutorLesson p{word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiTutorLesson .ojiTutorExtra{margin-top:5px;color:#c1d5e5;font-size:clamp(10px,2.95cqw,14px);font-weight:600}
+main #ui .ojiTutorLesson .ojiTutorTip{margin-top:6px;padding-top:5px;border-top:1px solid #a1d8ef40;color:var(--ft-gold);font-size:clamp(10px,2.95cqw,14px);font-weight:750}
+main #ui .ojiTutorActions{position:absolute;bottom:max(7px,calc(env(safe-area-inset-bottom,0px) + 5px));left:5%;right:5%;display:flex;gap:8px;align-items:center;justify-content:space-between}
+ 
+ 
+main #ui .ojiTutor[data-step="2"][data-compact="1"] .ojiTutorActions{top:var(--ft-nav-top);bottom:auto;right:var(--ft-nav-r,5%)}
+ 
+main #ui>.ojiTutor[data-step="1"] .ojiTutorActions{right:var(--ft-nav-r1,5%)}
+main #ui>.ojiTutor[data-step="1"][data-later="1"] .ojiTutorQuiet{position:absolute;left:0;bottom:var(--ft-later-up)}
+main #ui>.ojiTutor[data-step="1"][data-later="1"] .ojiTutorNext{margin-left:auto}
+ 
+main #ui .ojiTutorSample[data-step="2"] .ojiTutorActions{bottom:max(13.8%,calc(env(safe-area-inset-bottom,0px) + 38px))}
+main #ui .ojiTutorSample .ojiTutorTip{display:none}
+main #ui .ojiTutorActions button{
+ min-height:44px;border-radius:5px;box-shadow:0 3px 12px #0509159e;transform:none;outline-offset:3px;
+ padding:5px clamp(9px,3.2cqw,20px);font:800 clamp(11px,3.25cqw,18px)/1.1 system-ui,sans-serif;text-shadow:none;
+}
+main #ui .ojiTutorQuiet{color:#d4e8f3;background:#10293e;border:1px solid #789ab1}
+main #ui .ojiTutorNext{color:#382816;background:#f6d18b;border:1px solid #ffe5b0}
+main #ui .ojiTutorActions button:focus-visible{outline:2px solid #dcf6ff}
+main #ui>.ojiDialog.ojiTutorialModal{width:min(100% - 14px,520px);max-height:calc(100% - 16px);padding:0;border:none;background:#0a1724;overflow:hidden}
+main #ui>.ojiDialog.ojiTutorialModal>#ojiDialogTitle{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main #ui .ojiTutorMock{width:100%;height:min(74dvh,690px);min-height:300px;position:relative;overflow:hidden}
+main #ui .ojiTutorMockArt{position:absolute;inset:0;width:100%;height:100%}
+main #ui .ojiTutorDemo{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);
+ width:clamp(32px,13.1cqw,62px);aspect-ratio:1;border-radius:50%;background:#25384b;border:1.5px solid #a2cbdc;color:#f8e9c3
+}
+main #ui .ojiTutorDemo svg{width:57%;height:57%}
+main #ui .ojiTutorDemo[data-demo="ult"]{left:85%;top:44%;border-color:#f8cf87}
+main #ui .ojiTutorDemo[data-demo="def"]{left:83%;top:60%}
+main #ui .ojiTutorDemo[data-demo="hit"]{left:85%;top:76%}
+main #ui .ojiTutorMock:has(.ojiTutorSample[data-step="2"]) .ojiTutorDemo{opacity:.25}
+main #ui .ojiTutorDemoBars::before,main #ui .ojiTutorDemoBars::after{
+ content:"";position:absolute;transform:translate(-50%,-50%);height:7px;
+ background:linear-gradient(90deg,#499e74,#c9ed9b 50%,#499e74);border-radius:3px
+}
+main #ui .ojiTutorDemoBars::before{left:44%;top:34%;width:24%}
+main #ui .ojiTutorDemoBars::after{left:50%;top:89.5%;width:47%}
+main #ui .ojiGuideLaunch{display:block;width:100%;margin:0 0 9px;min-height:44px;font-size:14px}
+main #ui .ojiHelpTopics{padding-block:4px;color:#e7f2ff}
+main #ui .ojiHelpTopics details{border-top:1px solid #759aaf51}
+main #ui .ojiHelpTopics details>summary{padding:6px 4px;min-height:33px;font-weight:850;line-height:1.32;cursor:pointer}
+main #ui .ojiHelpTopics p{margin:0 4px 9px;font-size:clamp(11px,3.2cqw,14px);line-height:1.46}
+@media(prefers-reduced-motion:reduce){main #ui .ojiTutorJoystick>span{animation:none}}
+
+ 
+main[data-mode=home] #ui .roomMenuGrid>button.ojiHomeRosterLine{
+ grid-area:2 / 1 / 3 / -1;display:grid;grid-template-columns:max-content minmax(0,1fr) 12px;
+ align-items:center;gap:clamp(5px,1.8cqw,9px);min-width:0;width:100%;margin:0;
+ padding:4px clamp(7px,2.2cqw,12px);min-height:max(46px,6cqh);text-align:left;
+ border:1px solid #60839b;border-radius:5px;background:#122d40;color:#eef8fd;
+ box-shadow:none;text-shadow:none
+}
+main[data-mode=home] #ui .ojiHomeRosterLine:active{transform:none;background:#1b4662}
+main[data-mode=home] #ui .ojiHomeRosterLine:focus-visible{outline:2px solid #c7ebff;outline-offset:1px}
+main[data-mode=home] #ui :is(.ojiHomeRosterLabel,.ojiHomeRosterCurrent){
+ display:flex;align-items:center;gap:clamp(4px,1.25cqw,7px);min-width:0
+}
+main[data-mode=home] #ui .ojiHomeRosterLabel{font-size:clamp(12px,3.8cqw,18px)}
+main[data-mode=home] #ui .ojiHomeRosterLabel .roomMenuMark{width:clamp(15px,4.35cqw,21px);height:clamp(15px,4.35cqw,21px)}
+main[data-mode=home] #ui .ojiHomeRosterCurrent{justify-content:flex-end}
+main[data-mode=home] #ui .ojiHomeRosterStatus{
+ flex:none;padding:2px 3px;border:1px solid #5985a1;border-radius:3px;
+ background:#1c4059;color:#c8e6f7;font-size:clamp(9px,2.6cqw,11px);font-weight:750
+}
+main[data-mode=home] #ui .ojiHomeRosterCurrent strong{
+ min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(12px,3.55cqw,17px)
+}
+main[data-mode=home] #ui .ojiHomeRosterCurrent small{
+ flex:none;color:#c4dae9;font-size:clamp(10px,2.8cqw,13px);font-variant-numeric:tabular-nums
+}
+main[data-mode=home] #ui .ojiHomeRosterArrow{width:12px;height:12px;color:#b9d6e6}
+main[data-mode=home] #ui .roomMenuGrid .ojiRoomFightButton{
+ grid-area:3 / 1 / 4 / -1;width:100%;margin:0;min-height:clamp(44px,5.6cqh,58px);
+}
+main[data-mode=home] #ui .tankHomeActions.roomMenuGrid{
+ grid-template-rows:minmax(40px,auto) auto auto;
+}
+@media(min-width:601px) and (hover:hover) and (pointer:fine){
+ main[data-mode=home] #ui .caseControls{bottom:calc(max(2.3cqh,env(safe-area-inset-bottom,0px)) + 44px + max(46px,6cqh) + clamp(44px,5.6cqh,58px) + 2 * clamp(4px,1.55cqw,8px) + clamp(18px,4cqw,29px))}
+}
+
+
+main #ui .ojiTutorDemoBars{position:absolute;inset:0;pointer-events:none;background:none}
+main #ui .ojiTutorDemoBars::before,main #ui .ojiTutorDemoBars::after{opacity:0}
+main #ui .ojiTutorMock:has(.ojiTutorSample[data-step="2"]) .ojiTutorDemoBars::before,
+main #ui .ojiTutorMock:has(.ojiTutorSample[data-step="2"]) .ojiTutorDemoBars::after{opacity:1}
+main #ui>.ojiDialog.ojiTutorialModal .ojiTutorActions button.ojiTutorNext{
+ color:#382816;background:#f6d18b;border:1px solid #ffe5b0;
+}
+
+
+ 
+main #ui .ojiTutor[data-step="2"] .ojiTutorHead h2{font-size:clamp(17px,4.55cqw,29px)}
+main #ui .ojiTutorMeter[data-label-below="1"] span{bottom:auto;top:calc(100% + 5px)}
+main #ui .ojiTutor [data-tutor-mine]{
+ pointer-events:auto;touch-action:manipulation;min-height:32px;border:1px solid #b5a471;border-radius:4px;
+ background:#2f342f;color:#fff0c8;display:block;width:100%;margin:3px 0 0;padding:3px;
+ font:800 clamp(9px,2.55cqw,13px)/1.1 system-ui,sans-serif;white-space:nowrap;transform:none;
+}
+main #ui .ojiTutorOwn[hidden]{display:none}
+main #ui .ojiTutor .ojiTutorOwn{
+ position:absolute;z-index:5;pointer-events:auto;top:clamp(100px,34%,55%);left:50%;transform:translateX(-50%);
+ width:min(86%,395px);padding:clamp(11px,3cqw,17px);max-height:51%;overflow:auto;touch-action:pan-y;
+ border:1px solid #efcb85;border-radius:7px;background:#12283b;color:#edf7ff;box-shadow:0 10px 36px #000d;text-align:left;
+}
+main #ui .ojiTutorOwnHead{display:flex;align-items:center;gap:10px}
+main #ui .ojiTutorOwnHead>span{display:grid;place-items:center;flex:none;width:37px;height:37px;color:#ffda89;background:#273946;border:1px solid #a89c78;border-radius:6px}
+main #ui .ojiTutorOwnHead svg{width:26px;height:26px}
+main #ui .ojiTutorOwnHead div{min-width:0;display:grid;gap:3px}
+main #ui .ojiTutorOwnHead small{font:700 clamp(9px,2.5cqw,12px)/1.12 system-ui,sans-serif;color:#c3dbe7}
+main #ui .ojiTutorOwnHead strong{font:900 clamp(13px,4cqw,18px)/1.16 system-ui,sans-serif;overflow-wrap:anywhere;color:#fff0c9}
+main #ui .ojiTutorOwn p{margin:8px 0;color:#e7f4ff;font:650 clamp(11px,3cqw,14px)/1.5 system-ui,sans-serif}
+main #ui .ojiTutorOwn button{width:100%;min-height:44px;transform:none;border:1px solid #839eb2;background:#183950;color:#eef6fa}
+main #ui .ojiTutorStart{animation:ojiTutorPulse 2.7s ease-in-out infinite}
+@keyframes ojiTutorPulse{
+ 0%,100%{box-shadow:0 3px 12px #040a13a0,0 0 6px #f0bb5260}
+ 50%{box-shadow:0 3px 12px #040a13a0,0 0 19px 4px #fada87a0}
+}
+@media(prefers-reduced-motion:reduce){main #ui .ojiTutorStart{animation:none}}
+html[data-oji-motion=reduce] main #ui .ojiTutorStart{animation:none}
+
+ 
+main #ui .ojiTutorHead .ojiTutorPhrase{display:inline-block;white-space:nowrap}
+
+ 
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorLeader{display:none}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote{
+ width:232px;padding:7px 10px;gap:3px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote b{white-space:normal}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote[data-tutor-note="move"]{
+ left:52px;top:250px;width:190px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorJoystick{
+ left:147px;top:346px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote[data-tutor-note="hit"]{
+ left:auto;right:45px;top:161px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote[data-tutor-note="def"]{
+ left:auto;right:45px;top:220px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorNote[data-tutor-note="ult"]{
+ left:auto;right:45px;top:279px
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor .ojiTutorActions{
+ bottom:14px;left:var(--pc-edge,24px);right:var(--pc-edge,24px);max-width:none
+}
+
+
+ 
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="1"] .ojiTutorHead{right:34%}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="2"] .ojiTutorHead{
+ left:8%;right:8%
+}
+html[data-oji-platform=desktop] main[data-mode=fight] #ui>.ojiTutor[data-step="2"] .ojiTutorLesson{
+ left:8%;right:var(--ft-lr,8%)
+}
+
+ 
+main #ui .ojiTutorMock{container-type:inline-size}
+main #ui .ojiTutorSample .ojiTutorNote[data-wrap="1"] b{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiTutorSample .fightStick.ojiTutorJoystick{width:clamp(40px,15cqw,77px)}
+ 
+html:not([data-oji-platform=desktop]) main #ui>.ojiRightDrawer .ojiTutorMock{height:max(365px,min(650px,calc(100dvh - 92px)))}
+ 
+main #ui .ojiTutorSample .ojiTutorNote[data-wrap="1"] .ojiTutorKeep{white-space:normal}
+ 
+main #ui .ojiTutorSample[data-step="1"][data-tight="1"] .ojiTutorNote{padding-top:3px;padding-bottom:4px;gap:1px}
+main #ui .ojiTutorSample[data-step="1"][data-tight="1"] .ojiTutorNote[data-tutor-note="move"]{grid-auto-flow:column;justify-content:center;align-items:baseline;column-gap:5px}
+main #ui .ojiTutorSample[data-step="1"][data-tight="1"] .ojiTutorNote small{white-space:nowrap}
+main #ui .ojiTutorSample[data-step="1"][data-tight="1"] .ojiTutorNote small wbr{display:none}
+ 
+main #ui .ojiTutorSample[data-step="1"][data-tight="2"] .ojiTutorNote:not([data-tutor-note="ult"]) small{display:none}
+
+ 
+main #ui .ojiTutor .ojiTutorNote[data-wrap="1"] .ojiTutorKeep{white-space:normal}
+ 
+main #ui .trainingInvite .ojiFirstTrain{margin:.5cqh 0 .2cqh;color:#fff3d6;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+main .ojiFirstLoss{margin:0 0 5px;padding:8px 10px 9px;text-align:left;color:#eef7fd;background:#16374e;border:1px solid #7799b4;border-left:3px solid #98d7f8;border-radius:5px}
+main .ojiFirstLoss small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#98d7f8}
+main .ojiFirstLoss h2{margin:2px 0 3px;font-size:19px;font-weight:900;line-height:1.2;color:#fafcff}
+main .ojiFirstLoss p{margin:0;font-size:14px;line-height:1.5;color:#d6e6f1;word-break:keep-all;overflow-wrap:anywhere}
+main #ui>.ojiRoomIntro{position:absolute;inset:0;z-index:30;display:grid;place-items:end center;padding:0 4% max(14px,calc(env(safe-area-inset-bottom,0px) + 10px));box-sizing:border-box;background:linear-gradient(#0000 25%,#020a12d0 60%);color:#f2f8fe;font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;animation:ojiRoomIntroIn .28s ease-out both}
+main #ui .ojiRoomIntroCard{width:min(100%,460px);box-sizing:border-box;padding:14px 16px 12px;background:#0d2334;border:1px solid #739ebb;border-top:2px solid #98d7f8;position:relative;z-index:1;border-radius:6px;box-shadow:0 8px 28px #020910b0;text-align:left}
+main #ui .ojiRoomIntro .ojiTutorHead{position:static;padding:0;border:0;margin:0 0 8px}
+main #ui .ojiRoomIntro .ojiTutorHead small{font-size:12px;letter-spacing:.09em;color:#c0e4f8}
+main #ui .ojiRoomIntro .ojiTutorHead h2{font-size:clamp(19px,5.4vw,25px);line-height:1.25;margin:3px 0 0}
+main #ui .ojiRoomIntro p{margin:0 0 7px;font-size:15px;font-weight:700;line-height:1.55;color:#dcecf6;word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiRoomIntro p b{color:#f8cf87}
+main #ui .ojiRoomIntro .ojiTutorActions{position:static;display:flex;justify-content:flex-end;margin-top:10px}
+@keyframes ojiRoomIntroIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){main #ui>.ojiRoomIntro{animation:none}}
+ 
+main #ui>.ojiTour{position:fixed;inset:0 auto auto 0;padding:0;background:transparent;border:0;margin:0;max-width:none;max-height:none;overflow:hidden;z-index:40;font-family:system-ui,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;color:#f2f8fe;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+main #ui>.ojiTour::backdrop{background:transparent}
+main #ui>.ojiTour[hidden]{display:none}
+main #ui>.ojiTour .ojiTourShade{position:absolute;inset:0;background:#020a12b8}
+main #ui>.ojiTour[data-spot=on] .ojiTourShade{background:transparent}
+main #ui>.ojiTour .ojiTourRing{position:absolute;box-sizing:border-box;border:2px solid #ffd27a;border-radius:10px;box-shadow:0 0 0 9999px #020a12b8,0 0 14px 2px #ffcf7099;pointer-events:none;animation:ojiTourPulse 1.6s ease-in-out infinite}
+main #ui>.ojiTour .ojiTourHit{position:absolute;margin:0;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer}
+main #ui>.ojiTour .ojiTourHit:active{background:#ffd27a33}
+ 
+main #ui>.ojiTour .ojiTourSlot{position:absolute;left:4%;right:4%;top:28%;display:flex;justify-content:center}
+main #ui>.ojiTour[data-card=top] .ojiTourSlot{top:max(15%,96px)}
+main #ui .ojiTourCard{pointer-events:auto;width:min(100%,440px);box-sizing:border-box;padding:13px 15px 12px;background:#0d2334;border:1px solid #739ebb;border-top:2px solid #ffd27a;border-radius:8px;box-shadow:0 8px 28px #020910b0;text-align:left;animation:ojiRoomIntroIn .24s ease-out both}
+main #ui .ojiTourHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+main #ui .ojiTourHead small{font-size:12px;font-weight:800;letter-spacing:.06em;color:#c0e4f8}
+main #ui .ojiTourDots{display:flex;gap:4px}
+main #ui .ojiTourDots i{width:6px;height:6px;border-radius:50%;background:#3d5f75}
+main #ui .ojiTourDots i.on{background:#ffd27a}
+main #ui .ojiTourCard h2{margin:0 0 6px;font-size:clamp(19px,5.4vw,24px);line-height:1.28;color:#fff;word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiTourCard p{margin:0;font-size:15px;font-weight:700;line-height:1.6;color:#dcecf6;word-break:keep-all;overflow-wrap:anywhere}
+main #ui .ojiTourCard p b{color:#ffd27a}
+main #ui .ojiTourActions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:11px}
+main #ui .ojiTourActions button{min-height:44px;margin:0;padding:0 16px;border-radius:6px;font-size:15px;font-weight:800}
+main #ui .ojiTourSkip{background:transparent;border:1px solid #5d7d91;color:#c9dce7;margin-right:auto!important}
+main #ui .ojiTourSkip:active{background:#ffffff14;transform:translateY(1px)}
+main #ui .ojiTourNext{min-width:118px;background:#1469e3;border:1px solid #79c8ff;color:#fff}
+main #ui .ojiTourNext:active{background:#0f55bb;transform:translateY(1px)}
+main #ui>.ojiRightDrawer.ojiTouring .ojiDrawerRow{opacity:.38}
+main #ui>.ojiRightDrawer.ojiTouring .ojiDrawerRows .ojiDrawerRow.ojiTourLit{opacity:1;border-color:#ffd27a!important;box-shadow:0 0 0 2px #ffd27a,0 0 16px #ffcf7080!important;background:#21465f}
+main #ui>.ojiRightDrawer.ojiTouring .ojiDrawerHead button{opacity:.38}
+main #ui .ojiTourActions button{white-space:nowrap}
+main #ui .ojiTourInMenu .ojiTourActions{gap:6px}
+main #ui .ojiTourInMenu .ojiTourActions button{padding:0 12px;font-size:14px}
+main #ui .ojiTourInMenu .ojiTourNext{min-width:0;flex:1}
+@keyframes ojiTourPulse{50%{border-color:#fff0c4;box-shadow:0 0 0 9999px #020a12b8,0 0 22px 5px #ffcf70b3}}
+@media (prefers-reduced-motion:reduce){main #ui>.ojiTour .ojiTourRing,main #ui .ojiTourCard{animation:none}}
+main #ui>.ojiRightDrawer .ojiTourCard .ojiTourNext{background:#1469e3!important;border-color:#79c8ff!important;color:#fff!important}
+main #ui>.ojiRightDrawer .ojiTourCard .ojiTourNext:active{background:#0f55bb!important}
+ 
+main #ui .ojiTutorNext,main #ui>.ojiDialog.ojiTutorialModal .ojiTutorActions button.ojiTutorNext{color:#fff;background:#1469e3;border:1px solid #79c8ff}
+main #ui .ojiTutorNext:active,main #ui>.ojiDialog.ojiTutorialModal .ojiTutorActions button.ojiTutorNext:active{background:#0f55bb}
+ 
+main #ui>.ojiDialog.ojiRightDrawer.ojiTouring[open]{
+ --tour-l:max(12px,env(safe-area-inset-left,0px));--tour-r:max(12px,env(safe-area-inset-right,0px));
+ --tour-t:max(10px,env(safe-area-inset-top,0px));--tour-b:max(16px,calc(env(safe-area-inset-bottom,0px) + 10px));
+ position:fixed;inset:0 auto auto 0;width:100dvw;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;
+ display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;
+ padding:var(--tour-t) var(--tour-r) var(--tour-b) var(--tour-l);
+ background:transparent;border:0;border-radius:0;box-shadow:none;animation:none;transform:none
+}
+main #ui .ojiTourRail{
+ position:absolute;right:var(--oji-drawer-right);top:var(--oji-drawer-top);
+ width:var(--oji-drawer-w);height:var(--oji-drawer-h);display:grid;grid-template-rows:auto minmax(0,1fr);
+ border-radius:14px 8px 8px 14px;overflow:hidden;
+ background:linear-gradient(153deg,#162f41,#101f2d 68%);
+ box-shadow:-13px 7px 27px #030b1791,-3px 2px 10px #030b175c,inset 0 0 0 1px #a1b8c22e
+}
+main #ui .ojiTouring .ojiDrawerBody::after{content:'';display:block;height:76%}
+main #ui .ojiTourCard.ojiTourInMenu{
+ position:relative;z-index:2;width:min(100%,440px);max-height:100%;margin:0;
+ overflow:auto;touch-action:pan-y;overscroll-behavior:contain;animation:none;box-shadow:0 10px 30px #020910d0
+}
+main #ui .ojiTourCard.ojiTourInMenu :is(h2,p,b,nav){touch-action:pan-y}
+html[data-oji-platform=mobile] main #ui .ojiTouring .ojiTourRail{
+ width:clamp(180px,58vw,318px);right:var(--tour-r);top:var(--tour-t);height:calc(100% - var(--tour-t) - var(--tour-b))
+}
+@media(min-width:500px) and (max-height:490px){
+ html[data-oji-platform=mobile] main #ui>.ojiDialog.ojiRightDrawer.ojiTouring[open]{
+  --tour-panel:clamp(178px,35vw,280px);padding-right:calc(var(--tour-r) + var(--tour-panel) + 16px);align-items:center
+ }
+ html[data-oji-platform=mobile] main #ui .ojiTouring .ojiTourRail{width:var(--tour-panel)}
+}
+@media(max-height:480px){
+ main #ui>.ojiTour .ojiTourSlot{top:26%;left:4%;right:4%}
+ main #ui>.ojiTour[data-card=top] .ojiTourSlot{top:max(12px,env(safe-area-inset-top,0px))}
+ main #ui>.ojiTour .ojiTourCard{padding:8px 9px}
+ main #ui>.ojiTour .ojiTourCard h2{font-size:16px;line-height:1.2;margin-bottom:4px}
+ main #ui>.ojiTour .ojiTourCard p{font-size:13px;line-height:1.4;word-break:normal}
+ main #ui>.ojiTour .ojiTourActions{margin-top:6px;gap:5px}
+ main #ui>.ojiTour .ojiTourActions button{padding:0 8px;min-width:0;font-size:13px}
+ main #ui>.ojiTour .ojiTourHead small{font-size:10px;letter-spacing:0}
+ main #ui>.ojiTour .ojiTourDots{gap:2px}
+ main #ui>.ojiTour .ojiTourDots i{width:4px;height:4px}
+}
+ 
+main .ojiFirstLoss h2{margin:0 0 4px}
+main .ojiFirstLoss p{word-break:normal;overflow-wrap:break-word;line-break:strict;text-wrap:pretty;line-height:1.55}
+main .ojiFirstLoss p+p{margin-top:3px}
+@supports (word-break:auto-phrase){main .ojiFirstLoss p{word-break:auto-phrase}}

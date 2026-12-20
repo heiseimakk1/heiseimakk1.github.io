@@ -1,0 +1,84 @@
+ 
+main[data-mode=home] #ui>.ojiThought{
+ position:absolute;top:0;left:0;z-index:2;box-sizing:border-box;width:44px;height:44px;transition:none;
+ display:grid;place-items:center;pointer-events:auto;touch-action:manipulation;
+ min-height:0;min-width:0;background:none;border:0;margin:0;padding:0;box-shadow:none;cursor:pointer
+}
+main[data-mode=home] #ui>.ojiThought[hidden]{display:none}
+main #ui .ojiThought span{
+ width:35px;height:31px;display:grid;place-items:center;position:relative;isolation:isolate;pointer-events:none;
+ border-radius:13px;border:1.5px solid #382913;color:#382913;background:#ffda50;
+ box-shadow:0 2px 0 #21180366,0 0 9px #ffd84e55,inset 0 1px 1px #ffffc3
+}
+main #ui .ojiThought span::after{
+ content:'';position:absolute;width:8px;height:8px;left:calc(50% - 4px);bottom:-5px;
+ transform:rotate(45deg);background:inherit;border-right:1.5px solid;border-bottom:1.5px solid;
+ border-radius:0 0 2px 0;z-index:-1
+}
+main #ui .ojiThought svg{display:block;width:22px;height:22px;pointer-events:none}
+main #ui .ojiThought[data-thought=food] span{
+ background:#fff4df;border-color:#68382c;color:#803f2b;box-shadow:0 2px 0 #28150755
+}
+main #ui .ojiThought[data-thought=food] svg{width:21px;height:21px}
+main #ui .ojiThought:active span{filter:brightness(.9)}
+main #ui .ojiThought:focus-visible span{outline:3px solid white;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ main #ui .ojiThought[data-thought=bulb] span{animation:ojiThoughtPop .26s ease-out both;transform-origin:50% 100%}
+}
+@keyframes ojiThoughtPop{0%{transform:scale(.68)}65%{transform:scale(1.07)}100%{transform:scale(1)}}
+main #ui>.ojiDialog.ojiLearnDialog{
+ width:min(365px,calc(100vw - max(28px,env(safe-area-inset-left) + env(safe-area-inset-right) + 20px)));
+ max-width:calc(100vw - 24px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 26px);
+ color:#f3f7fc;background:linear-gradient(155deg,#172f44,#0e202f 65%);
+ padding:17px 16px 16px;border:1px solid #7193a8;border-top:3px solid #ffda57;border-radius:14px;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overflow-wrap:anywhere
+}
+main #ui>.ojiLearnDialog::backdrop{background:#04111cb5}
+main #ui>.ojiLearnDialog :is(h2,p,b,span,strong,small,div,section){touch-action:pan-y}
+main #ui>.ojiLearnDialog #ojiDialogTitle{
+ font:850 clamp(17px,4.5vw,20px)/1.32 system-ui,sans-serif;text-align:left;color:#fff;
+ padding-right:61px;margin:0 0 13px
+}
+main #ui>.ojiLearnDialog .ojiLearnLater{
+ position:absolute;right:8px;top:5px;padding-inline:8px;border:0;background:none;
+ color:#bfe0f7;font-size:13px
+}
+main #ui>.ojiLearnDialog :is(p,small,strong){margin:0;letter-spacing:0}
+main #ui>.ojiLearnDialog .ojiLearnSource{
+ display:flex;align-items:center;gap:10px;padding:0 0 13px;
+ text-align:left;font-size:13px;line-height:1.55;color:#d5e5ef
+}
+main #ui>.ojiLearnDialog .ojiLearnSource>span{
+ display:grid;place-items:center;width:34px;height:34px;border-radius:12px;flex:0 0 34px;
+ color:#37270b;background:#ffdb59;box-shadow:inset 0 1px 0 #fff1ad
+}
+main #ui>.ojiLearnDialog .ojiLearnSource svg{width:23px;height:23px}
+main #ui>.ojiLearnDialog .ojiLearnSource b{font-size:14px;color:#fff;font-weight:800}
+main #ui>.ojiLearnDialog .ojiLearnLine{
+ color:#dcecf6;background:#0b1c2a;border:1px solid #405a70;border-radius:9px;
+ padding:9px 12px 11px;text-align:left
+}
+main #ui>.ojiLearnDialog .ojiLearnLine small{display:block;font-size:12px;line-height:1.4;color:#a9c6de}
+main #ui>.ojiLearnDialog .ojiLearnLine strong{display:block;font-size:18px;color:#fff;line-height:1.4;margin:2px 0 4px}
+main #ui>.ojiLearnDialog .ojiLearnLine p{font-size:13px;line-height:1.55}
+main #ui>.ojiLearnDialog .ojiLearnLine.is-new{margin-top:7px;background:#2a2b24;border-color:#d6b559;color:#fff5d7}
+main #ui>.ojiLearnDialog .ojiLearnLine.is-new :is(small,strong){color:#ffe28c}
+main #ui>.ojiLearnDialog .ojiLearnNote{font-size:14px;margin:0 0 14px;line-height:1.65;text-align:left}
+main #ui>.ojiLearnDialog .ojiLearnExplain{font-size:12px;margin:10px 0 13px;color:#bfd4e7;text-align:left;line-height:1.5}
+main #ui>.ojiLearnDialog .ojiLearnDecide{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+main #ui>.ojiLearnDialog button:not(.ojiLearnLater){min-height:45px;width:100%;border-radius:8px;font-size:15px}
+main #ui>.ojiLearnDialog .ojiLearnYes{background:#ffdb62;color:#2c240f;border-color:#ffe38a}
+main #ui>.ojiLearnDialog button:disabled{opacity:.52}
+main #ui>.ojiLearnDialog .ojiLearnError:not(:empty){margin-top:10px;font-size:13px;color:#ffb9a5}
+@media(max-height:500px) and (min-width:520px){
+ main #ui>.ojiDialog.ojiLearnDialog{width:min(600px,calc(100vw - 68px));padding-block:10px}
+ main #ui>.ojiLearnDialog .ojiLearnBody{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ main #ui>.ojiLearnDialog .ojiLearnBody>:not(.ojiLearnLine){grid-column:1/-1}
+ main #ui>.ojiLearnDialog .ojiLearnLine{padding:6px 10px}
+ main #ui>.ojiLearnDialog .ojiLearnLine.is-new{margin-top:0}
+ main #ui>.ojiLearnDialog .ojiLearnSource{padding:0}
+ main #ui>.ojiLearnDialog .ojiLearnSource br{display:none}
+ main #ui>.ojiLearnDialog .ojiLearnExplain{margin:0}
+ main #ui>.ojiLearnDialog #ojiDialogTitle{margin-bottom:5px}
+ main #ui>.ojiLearnDialog .ojiLearnError:empty{display:none}
+}

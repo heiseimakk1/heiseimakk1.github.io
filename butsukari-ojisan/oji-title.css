@@ -1,0 +1,50 @@
+ 
+main[data-mode=home] #ui .caseTop{align-items:flex-start}
+main[data-mode=home] #ui .roomBrand{flex:0 1 clamp(92px,51cqw,226px);min-width:0;display:grid;gap:3px;justify-items:start;pointer-events:none}
+main[data-mode=home] #ui .roomBrand img{width:100%;height:auto;aspect-ratio:3/1;display:block;filter:drop-shadow(0 1px 2px #08111ae8) drop-shadow(0 0 6px #091825a8)}
+main[data-mode=home] #ui .roomBrand .roomAnnounce{min-width:0;min-height:0;padding:0 2px;border:0;border-radius:0;background:transparent;font-size:clamp(9px,3.1cqw,15px);color:#e6edf2;letter-spacing:.09em;text-shadow:0 1px 3px #000,0 0 5px #122337;font-weight:700;text-align:left}
+@container (max-width:265px){main[data-mode=home] #ui .roomBrand{width:min(54cqw,150px);justify-self:start}}
+main[data-mode=brand-title]{background:#030405}
+#ui .brandTitle{position:absolute;inset:0;z-index:5;overflow:hidden;background:#030405;pointer-events:auto;color:#fff}
+.brandFilm,.brandTitle .brandInk,.brandPoster,.brandVideo,.brandFilmGrade{position:absolute;inset:0;width:100%;height:100%}
+.brandFilm{overflow:hidden;transform:scale(1.045);transform-origin:center}
+.brandPoster,.brandVideo{object-fit:cover;object-position:center 53%;display:block}
+.brandVideo{opacity:0}
+.brandTitle[data-motion-video="yes"] .brandVideo{opacity:1;transition:opacity .16s linear}
+.brandFilmGrade{pointer-events:none;background:linear-gradient(180deg,#0711188a 0%,#060b135b 22%,#04080c5c 61%,#02070bd9 100%),radial-gradient(ellipse at center,#05101913 36%,#060b13a2 100%)}
+.brandTitle .brandInk{z-index:1;pointer-events:none}
+.brandTitle .brandInk[hidden]{display:none}
+.brandFrame{position:absolute;z-index:2;left:50%;top:48%;width:83%;max-width:478px;aspect-ratio:3/1;transform:translate(-50%,-49%);pointer-events:none}
+.brandTitle .brandArt,.brandTitle .brandFlat{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)}
+.brandFlat[hidden],.brandArt[hidden]{display:none}
+#ui .brandTap{position:absolute;z-index:3;inset-inline:0;top:min(calc(48% + clamp(62px,19.2cqw,119px)),calc(100% - max(66px,env(safe-area-inset-bottom,0px) + 56px)));display:grid;place-items:center;width:max-content;max-width:92%;min-height:48px;margin-inline:auto;margin-block:0;padding:7px 15px;appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.82);box-shadow:none;transform:none;transition:none;font-size:clamp(12px,3.65cqw,20px);line-height:1.2;letter-spacing:.16em;white-space:nowrap;font-weight:650;-webkit-text-stroke:0;text-shadow:0 1px 4px #000,0 1px 8px #000b;animation:brand-tap-breathe 3.3s ease-in-out infinite}
+#ui .brandStartArea:focus-visible .brandTap{outline:2px solid #fff;outline-offset:2px;animation:none;color:#fff}
+#ui .brandTap[hidden]{display:none}
+@keyframes brand-tap-breathe{0%,100%{color:rgba(255,255,255,.57)}50%{color:rgba(255,255,255,.94)}}
+@media(prefers-reduced-motion:reduce){#ui .brandTap{animation:none;color:rgba(255,255,255,.86)}}
+@media(prefers-reduced-motion:reduce){.brandFilm{transform:none}.brandVideo{display:none}}
+
+.brandTextFallback{height:100%;display:grid;place-items:center;padding:0 4%;font-size:clamp(16px,7.2cqw,35px);line-height:1.12;color:#fffbeb;text-shadow:0 2px 4px #000;font-weight:900}
+
+ 
+#ui .brandTitle .brandStartArea{
+ position:absolute;z-index:3;inset:0;display:block;width:100%;height:100%;padding:0;margin:0;
+ border:0;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent;color:inherit;
+ box-shadow:none;transform:none;transition:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+#ui .brandTitle .brandStartArea:active{background:transparent;box-shadow:none;transform:none}
+#ui .brandTitle .brandStartArea:focus-visible{outline:2px solid #e9f7ff;outline-offset:-4px}
+#ui .brandTitle .brandTap{pointer-events:none}
+.brandTitle .brandTextFallback[hidden]{display:none}
+#ui .brandTitle .ojiTitleTools{
+ position:absolute;z-index:4;display:flex;gap:6px;
+ top:max(9px,env(safe-area-inset-top,0px) + 5px);right:max(11px,env(safe-area-inset-right,0px) + 6px);
+ pointer-events:none;
+}
+main #ui .brandTitle .ojiTitleTools .ojiIconButton{
+ background:#132634c9;border-color:#8da4ab;color:#f2f7f8;
+}
+main #ui .brandTitle .ojiTitleTools .ojiIconButton[aria-pressed=false]{
+ background:#1b2530e8;border-color:#75868e;color:#ccd9df;
+}
+main #ui .brandTitle .ojiTitleTools .ojiIconButton:active{background:#2a4961}

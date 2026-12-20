@@ -1,0 +1,212 @@
+ 
+main[data-mode=home] #ui .roomMenuGrid>.ojiRoomDirect{
+ grid-area:1 / 1 / 2 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:clamp(4px,1.55cqw,8px);min-width:0;align-self:stretch;pointer-events:none
+}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiRoomDirectKey{
+ display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ gap:clamp(3px,1cqw,6px);width:100%;min-width:0;min-height:44px;margin:0;padding:3px 4px;
+ border:1px solid #627d8b;border-radius:5px;background:#1e3544;color:#e6f0f3;
+ font:800 clamp(11.5px,3.35cqw,16px)/1.14 system-ui,sans-serif;
+ text-shadow:none;box-shadow:none;pointer-events:auto;touch-action:manipulation;white-space:nowrap
+}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiRoomDirectKey .roomMenuMark{
+ width:clamp(13px,4.35cqw,19px);height:clamp(13px,4.35cqw,19px);color:#a9cad9
+}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiRoomDirectKey:active{transform:none;background:#274c60}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiRoomDirectKey:focus-visible{outline:2px solid #d5eef9;outline-offset:1px}
+main #ui .ojiCareFoodHead{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:0 5px;align-items:center;margin:0;text-align:left}
+main #ui .ojiCareFoodHead h2{font-size:clamp(14px,4.45cqw,22px);margin:0}
+main #ui .ojiCareFoodHead p{font-size:clamp(9px,2.65cqw,13px);color:#c9e1ec;line-height:1.19;margin:0;text-align:right}
+main #ui .ojiCareFoodHead progress{grid-column:1/-1;width:100%;height:6px;accent-color:#eecb87}
+main #ui .ojiCareFoodHead progress[hidden]{display:none}
+main #ui .ojiCareFoodList{
+ display:grid;grid-auto-rows:minmax(49px,auto);gap:4px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
+ scrollbar-width:thin;align-content:start;-webkit-overflow-scrolling:touch;
+}
+main #ui .ojiCareFoodList .ojiCareMeal{
+ display:grid;grid-template-columns:clamp(42px,13cqw,68px) minmax(0,1fr) max-content;gap:7px;align-items:center;text-align:left;
+ min-height:49px;padding:4px;color:#eaf4f8;border:1px solid #657f90;background:#20364a;border-radius:4px;
+ font:800 clamp(12px,3.6cqw,16px)/1.2 system-ui,sans-serif;text-shadow:none;box-shadow:none;margin:0;
+}
+main #ui .ojiCareFoodList .ojiCareMeal:active{transform:none;background:#58432f}
+main #ui .ojiCareFoodList .ojiCareMeal small{display:block;color:#c2dbe8;font-size:clamp(9px,2.5cqw,12px)}
+main #ui .ojiCareFoodList .ojiCareMealOp{font-size:clamp(10px,3cqw,14px);color:#ffde9b;margin-right:5px}
+main #ui .ojiCareFoodList .ojiCareMealThumb{
+ height:40px;display:grid;place-items:center;background:#2a4557;color:#f1d493;border-radius:3px;overflow:hidden;
+}
+main #ui .ojiCareFoodList .ojiCareMealThumb img{display:block;width:100%;height:40px;object-fit:contain}
+main #ui .ojiCareFoodList .ojiCareMealThumb svg{width:25px;height:25px}
+main #ui .ojiRoomGallery.ojiRoomFixed:not(.ojiRoomGalleryFull){
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;align-content:stretch;
+ top:clamp(202px,49cqh,465px);bottom:0;max-height:none;overflow:hidden;row-gap:4px;
+ padding-bottom:max(7px,env(safe-area-inset-bottom,0px));
+}
+main #ui .ojiRoomFixed .ojiRoomTabs button{min-height:42px;text-align:center}
+main #ui .ojiRoomFixed .ojiRoomTabs{margin:0;grid-template-columns:repeat(4,minmax(0,1fr));align-self:start}
+main #ui .ojiRoomFixed[data-preview=true] .ojiRoomTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+main #ui .ojiRoomFixed .ojiRoomFilters,main #ui .ojiRoomFixed .ojiRoomContext{
+ display:flex;align-items:center;justify-content:flex-start;gap:11px;height:30px;margin:0;padding:0 4px;
+ color:#b4cbd7;border-bottom:1px solid #647f8d65;font-size:clamp(10px,2.75cqw,13px);
+}
+main #ui .ojiRoomFixed .ojiRoomFilters button{
+ color:#b9d5e0;min-height:28px;margin:0;padding:3px 2px;font-size:clamp(10px,2.9cqw,14px);
+ background:none!important;border:0!important;border-radius:0;box-shadow:none;pointer-events:auto;
+}
+main #ui .ojiRoomFixed .ojiRoomFilters button[aria-pressed=true]{
+ color:#ffe1a0;box-shadow:inset 0 -2px #e5b46d;
+}
+main #ui .ojiRoomFixed .ojiRoomChoices{
+ min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 2px 4px 0;align-content:start;
+}
+main #ui .ojiRoomFixed .ojiRoomTiles{display:grid;grid-template-columns:minmax(0,1fr)}
+main #ui .ojiRoomFixed .ojiRoomTiles .ojiRoomTile{
+ display:grid;grid-template-columns:clamp(46px,14cqw,72px) minmax(0,1fr) auto;gap:8px;
+ min-height:54px;align-items:center;justify-items:start;text-align:left;padding:4px;
+}
+main #ui .ojiRoomFixed .ojiRoomTiles .ojiRoomTile .ojiRoomTileImage{height:43px}
+main #ui .ojiRoomFixed .ojiRoomTiles .ojiRoomTile strong{font-size:clamp(11px,3.45cqw,15px);padding:0 0 2px;line-height:1.18}
+main #ui .ojiRoomFixed .ojiRoomTiles .ojiRoomTileBadge{position:static;margin-right:4px}
+main #ui .ojiRoomFixed #ojiRoomMessage{margin:0;min-height:1.3em}
+main #ui .ojiRoomFixed .ojiRoomSave{margin:0;align-self:end;position:relative}
+main #ui .ojiRoomFixed .ojiRoomTools{min-height:36px}
+main #ui .ojiRoomFixed .ojiRoomConfirm:not(:empty){position:relative;z-index:2}
+main #ui .ojiRoomFixed .ojiRoomConfirm:empty,main #ui .ojiRoomFixed .ojiRoomSave:empty{display:none}
+@container (max-height:660px){
+ main #ui .ojiRoomGallery.ojiRoomFixed:not(.ojiRoomGalleryFull){top:clamp(194px,46cqh,303px)}
+}
+
+main #ui .ojiRoomGallery.ojiRoomFixed:not(.ojiRoomGalleryFull){
+ grid-template-areas:"cats" "context" "choices" "tools" "msg" "confirm" "save";
+}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) .ojiRoomTabs{grid-area:cats}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) :is(.ojiRoomFilters,.ojiRoomContext){grid-area:context}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) .ojiRoomChoices{grid-area:choices}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) .ojiRoomTools{grid-area:tools}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) #ojiRoomMessage{grid-area:msg}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) .ojiRoomConfirm{grid-area:confirm}
+main #ui .ojiRoomFixed:not(.ojiRoomGalleryFull) .ojiRoomSave{grid-area:save}
+
+.ojiShopPickBody,.ojiSurgeryPickBody,.scoutSalePagingSlot{display:contents}
+
+ 
+@media (min-width:601px) and (hover:hover) and (pointer:fine){
+ main[data-mode=home] #ui .caseControls{margin-bottom:12px}
+}
+
+ 
+main #ui .ojiCareFeed{position:absolute;inset:0;z-index:80;pointer-events:auto;overflow:hidden}
+main #ui .ojiCareFeed[hidden]{display:none}
+main #ui .ojiCareBackdrop{position:absolute;inset:0;background:transparent;cursor:default;touch-action:manipulation}
+main #ui .ojiCareFoodPane{
+ position:absolute;inset:auto 0 0;margin-inline:auto;width:min(100%,560px);
+ height:min(83cqh,max(292px,46cqh));max-height:calc(100% - 44px);
+ display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;gap:2px;
+ padding:2px max(4cqw,10px) max(9px,env(safe-area-inset-bottom,0px));pointer-events:auto;
+ background:linear-gradient(158deg,#223745,#131f2c 70%);color:#f4f7f7;text-align:left;
+ border:1px solid #7892a0;border-bottom:0;border-radius:13px 13px 0 0;
+ box-shadow:0 -12px 33px #0912197a;
+ transform:translateY(calc(100% + 44px));transition:transform .21s cubic-bezier(.2,.78,.28,1);
+}
+main #ui .ojiCareFeed[data-state=open] .ojiCareFoodPane{transform:translateY(0)}
+main #ui .ojiCareFoodPane .ojiCareClose{
+ position:relative;width:44px;height:44px;min-height:44px;display:grid;place-items:center;justify-self:center;
+ padding:0;margin:0;border:0;border-radius:5px;box-shadow:none;
+ background:transparent;color:#d9e9f5;touch-action:manipulation;transform:none
+}
+main #ui .ojiCareFoodPane .ojiCareClose::before{content:"";position:absolute;width:26px;height:18px;background:#294355;border:1px solid #607f92;border-radius:5px}
+main #ui .ojiCareFoodPane .ojiCareClose svg{position:relative;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main #ui .ojiCareFoodPane .ojiCareClose:active{background:transparent;transform:none}
+main #ui .ojiCareFoodPane .ojiCareClose:active::before{background:#42718a}
+main #ui .ojiCareFoodPane :is(.ojiCareClose,.ojiCareMeal):focus-visible{outline:2px solid #e2eef6;outline-offset:-2px}
+main #ui .ojiCareFoodHead{padding:0 1px;min-height:44px}
+main #ui .ojiCareFoodList{min-block-size:0}
+ 
+main #ui .ojiCareFoodList,main #ui .ojiCareFoodList *{touch-action:pan-y}
+
+ html[data-oji-platform=desktop] main #ui .ojiCareFoodPane{padding-inline:16px;height:min(66cqh,max(310px,48cqh));}
+
+@media(prefers-reduced-motion:reduce){main #ui .ojiCareFoodPane{transition:none}}
+html[data-oji-motion=reduce] main #ui .ojiCareFoodPane{transition:none}
+ 
+main[data-mode=home] #ui .ojiHomeRosterStatus,
+main[data-mode=list] .rosterScoutingSummary .rosterAvatarBadge{
+ color:#fff;background:#1463d5;border-color:#8bbdff;
+}
+main[data-mode=home] #ui .ojiRoomDirect{
+ grid-template-rows:min-content minmax(44px,auto);row-gap:3px;
+}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiRoomDirectKey{grid-row:2}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiHomeWallet{
+ grid-area:1/3;align-self:end;justify-self:center;max-width:100%;min-width:0;
+ display:block;overflow:hidden;padding:2px 5px;
+ border:1px solid #7796a7;border-radius:4px;background:#0b2637ed;color:#f2dfb1;
+ white-space:nowrap;pointer-events:none;line-height:1.14;font-size:clamp(9px,2.75cqw,12px);
+}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiHomeWallet .scoutCoin{max-width:100%;min-width:0}
+main[data-mode=home] #ui .ojiRoomDirect>.ojiHomeWallet .scoutAmount{min-width:0;overflow:hidden;text-overflow:ellipsis}
+main[data-mode=list] #ui .boardRoomRosterBar{
+ display:flex;justify-content:space-between;align-items:center;gap:5px;
+ padding:3px 6px;color:#cadeee;border-top:1px solid #5e84964d;
+ font-size:clamp(10px,2.8cqw,13px);line-height:1.2;
+}
+main[data-mode=list] #ui .boardRoomRosterBar b{color:#c7edff}
+main[data-mode=list] #ui .boardRoomRosterBar>b{min-width:0}
+main[data-mode=list] #ui .boardRoomRosterHead{display:flex;align-items:center;gap:6px;flex:none}
+main[data-mode=list] #ui .boardRoomRosterBar .boardRoomColumnHead{
+ min-width:49px;box-sizing:border-box;text-align:center;padding:1px 4px;
+ border:1px solid #5e8496;border-radius:4px;background:#12324a;color:#e3f6ff;font-weight:800;
+}
+main[data-mode=list] #ui .boardRoomRosterBar [data-room-roster-count]{font-variant-numeric:tabular-nums;white-space:nowrap}
+main[data-mode=list] #ui .boardRosterEntry{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(49px,auto);gap:3px;min-width:0;min-height:44px;
+}
+main[data-mode=list] #ui .boardRosterEntry button.boardRosterRow{width:100%;min-width:0;margin:0}
+main[data-mode=list] #ui .boardRosterEntry[data-room=true] button.boardRosterRow:not(.on){
+ background:#285b71;border-color:#9ad8ee;color:#eefbff;
+}
+main[data-mode=list] #ui .boardRosterEntry button.boardRosterRow.on{background:#1463d5;border-color:#8bbdff;color:#fff}
+main[data-mode=list] #ui .boardRoomResident{
+ min-height:44px;min-width:49px;max-width:68px;padding:3px 4px;margin:0;
+ white-space:nowrap;overflow-wrap:normal;font-size:clamp(10px,2.7cqw,13px);border-radius:4px;
+}
+main[data-mode=list] #ui .boardRoomResident[aria-pressed=true]{
+ color:#d2f5ff;background:#1f4860;border-color:#85cde9;
+}
+main[data-mode=list] #ui .boardRoomEntrant{
+ display:grid;place-content:center;justify-items:center;gap:1px;box-sizing:border-box;border:1px solid #8bbdff;
+ background:#153f72;color:#edf7ff;font-weight:800;cursor:default;
+}
+
+main[data-mode=list] #ui .boardRosterEntry[data-chosen=true] button.boardRosterRow.on{
+ background:#194c89;border-color:#94c4ff;color:#fff;
+}
+main[data-mode=list] #ui .boardRoomResident:focus-visible{outline:2px solid #d7f4ff;outline-offset:-2px}
+
+main[data-mode=list] #ui .boardRoomRosterHead .rosterAuto{margin:0;min-height:30px;min-width:46px;padding:3px 7px;font:700 12px/1.2 system-ui,sans-serif}
+main[data-mode=list] #ui .rosterAuto[hidden]{display:none}
+main #ui .rosterAutoDialog{margin:auto;padding:16px;border:1px solid #6b889b;border-radius:12px;background:#132936;color:#f4faff}
+main #ui .rosterAutoDialog::backdrop{background:#071019a8}
+main #ui .rosterAutoDialog form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+main #ui .rosterAutoDialog p{grid-column:1/-1;text-align:center;font-size:15px;margin:2px 0 10px}
+main #ui .rosterAutoDialog button{min-height:44px;font-size:13px}
+ 
+main #ui .supplyShelf.ojiShopDeck{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+main #ui .supplyShelf>.ojiShopIntro{order:-2}
+main #ui .supplyShelf .ojiShopActor{flex:none;margin:0;padding:6px 8px;background:#183441;border-inline:1px solid #7796a1}
+main #ui .supplyShelf .supplyList{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;background:#183441;border:1px solid #7796a1;border-top:0;padding:8px 6px;border-radius:0 0 8px 8px}
+main #ui .supplyShelf .ojiShopTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+main #ui nav.supplyTabs.supplyTabs{order:-1;display:flex;flex:none;flex-wrap:nowrap;gap:4px;min-width:0;max-width:100%;margin:0;padding:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x;align-items:end;background:linear-gradient(#7796a1,#7796a1) bottom/100% 1px no-repeat}
+main #ui nav.supplyTabs::-webkit-scrollbar{display:none}
+main #ui nav.supplyTabs *{touch-action:pan-x}
+main #ui nav.supplyTabs.supplyTabs>button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1 0 calc(29.4% - 4px);width:auto;min-width:74px;white-space:nowrap;min-height:44px;margin:0;padding:6px 2px 3px;border:1px solid #496373;border-bottom-color:#7796a1;border-radius:16px 16px 0 0;background:#112531;color:#bcd1da;box-shadow:none;font:650 clamp(13px,3.65cqw,16px)/1.2 system-ui,sans-serif;outline-offset:-4px}
+main #ui nav.supplyTabs.supplyTabs>button[aria-current=page]{min-height:49px;background:#183441!important;color:#fff0c9!important;border-color:#7796a1!important;border-bottom-color:#183441!important;box-shadow:inset 0 3px #ecc17c;font-weight:850}
+main #ui .ojiRoomFixed .supplyTabs+:is(.ojiRoomFilters,.ojiRoomContext){margin-top:-4px;padding-inline:8px;background:#183441;border-inline:1px solid #7796a1;height:34px}
+main #ui .ojiRoomFixed .supplyTabs~.supplyList{margin-top:-4px;padding:5px;background:#183441;border:1px solid #7796a1;border-top:0;border-radius:0 0 8px 8px}
+@media(min-width:740px){
+ html[data-oji-platform=desktop] main #ui .supplyShelf .ojiShopTiles{grid-template-columns:repeat(auto-fit,minmax(172px,1fr))}
+ html[data-oji-platform=desktop] main #ui nav.supplyTabs.supplyTabs{gap:4px;margin:0}
+ html[data-oji-platform=desktop] main #ui nav.supplyTabs.supplyTabs>button{flex-basis:78px}
+ html[data-oji-platform=desktop] main[data-mode=oji-room-edit] #ui .ojiRoomFixed nav.supplyTabs+:is(.ojiRoomFilters,.ojiRoomContext){margin-top:-6px;height:36px}
+ html[data-oji-platform=desktop] main #ui .ojiRoomFixed .supplyTabs~.supplyList{margin-top:-6px}
+}
