@@ -1,0 +1,58 @@
+/* v12: layout, not a new guide or a new breeding action. */
+.guideIndexUI12,.guideBlankUI12,.guideHeadingUI12{display:none}
+.guideIntroUI12>p{margin:0 0 9px;color:var(--gold)}
+.guideReadUI12{min-width:0;display:grid;gap:8px}
+.guideReadUI12 details{min-width:0}
+html.pcmode101 body[data-view=guide]:has(>#app>.guide85)>#app>.guide85{
+ grid-template-columns:minmax(230px,29fr) minmax(0,71fr);
+ grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"intro replay" "index reading" "index reading";
+ align-items:stretch;align-content:stretch;gap:10px 14px;height:100%;min-height:0;padding:0;
+}
+html.pcmode101 body[data-view=guide] .guideIntroUI12{grid-area:intro;min-width:0;align-self:center}
+html.pcmode101 body[data-view=guide] .guideIntroUI12 h2{font-size:clamp(17px,2vw,24px);margin:0 0 4px}
+html.pcmode101 body[data-view=guide] .guideIntroUI12 p{margin:0 0 2px;color:var(--gold);font-size:12px;line-height:1.4}
+html.pcmode101 body[data-view=guide] .guideReplay104{
+ grid-area:replay;justify-self:end;align-self:center;width:auto;margin:0;padding-inline:14px;min-height:44px;
+}
+html.pcmode101 body[data-view=guide] .guideIndexUI12{
+ grid-area:index;position:static;display:grid;align-content:start;min-height:0;gap:5px;
+ width:auto;max-height:100%;padding:2px 5px 4px 2px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+html.pcmode101 body[data-view=guide] .guideIndexUI12 button{
+ display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;text-align:left;gap:8px;
+ min-height:44px;font-size:clamp(13px,1.25vw,16px);line-height:1.26;padding:6px 9px;color:#eef0dc;
+}
+html.pcmode101 body[data-view=guide] .guideIndexUI12 button b{color:#eec271;font:700 14px Georgia,serif}
+html.pcmode101 body[data-view=guide] .guideIndexUI12 button[aria-pressed=true]{
+ background:#314a42;border-color:#efcc87;color:#fff5d3;box-shadow:inset 2px 0 #efcc87;
+}
+html.pcmode101 body[data-view=guide] .guideReadUI12{
+ grid-area:reading;display:block;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;
+ border:1px solid #3c6570;border-radius:11px;background:#102c37;scrollbar-width:thin;
+}
+html.pcmode101 body[data-view=guide] .guideReadUI12>details{
+ padding:clamp(12px,2.05vw,26px);border:0;border-radius:0;background:none;
+}
+html.pcmode101 body[data-view=guide] .guideReadUI12>details:not([open]),
+html.pcmode101 body[data-view=guide] .guideReadUI12>details>summary{display:none}
+html.pcmode101 body[data-view=guide] .guideHeadingUI12{
+ display:block;font-size:clamp(21px,2.4vw,30px);line-height:1.2;margin:0 0 15px;color:#fff0cc;
+}
+html.pcmode101 body[data-view=guide] .guideReadUI12 p{max-width:49em}
+html.pcmode101 body[data-view=guide] .guideReadUI12:not(:has(details[open]))>.guideBlankUI12{
+ display:grid;align-content:center;justify-items:center;text-align:center;padding:16px;min-height:100%;
+ font-size:clamp(14px,1.65vw,19px);color:#d5e7e5;
+}
+@media(max-width:480px){
+ body:is([data-view=mix],[data-view=fusion]) .pair21 .parentPick21{min-width:0}
+ body[data-view=mix] .pair21 .parentPick21 select{
+ min-width:0;width:100%;font-size:clamp(13px,3.7vw,15px);text-align:start;padding-inline-start:7px;
+ }
+}
+
+/* Generic game nav styles must not shrink this contents column. */
+html.pcmode101 body[data-view=guide] .guideIndexUI12{
+ grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;align-items:stretch;margin:0;
+}
+html.pcmode101 body[data-view=guide] .guideIndexUI12>button{width:100%;max-width:none;border-radius:6px}
+html.pcmode101 body[data-view=guide] .guideReadUI12>details>summary::after{content:none}

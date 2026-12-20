@@ -1,0 +1,122 @@
+/* v11: desktop safe areas for cinematics, starter choice, and battle actions.
+   Retain the existing 16:9 shell and all original controls/game rules. */
+html.pcmode101 body[data-view=movie]:has(>#app>.movie):not(:has(#trialMenu21)){
+ grid-template-rows:auto minmax(0,1fr);
+}
+html.pcmode101 body[data-view=movie]:has(>#app>.movie):not(:has(#trialMenu21))>#app{
+ grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;
+ align-content:stretch;justify-items:center;gap:clamp(4px,1dvh,9px);padding-block:clamp(6px,1dvh,12px);
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>:is(.route,.trialHead21,.movie,#callout,#lessonNav21){
+ width:min(100%,calc(var(--pcHeight101) * 1.52));min-width:0;margin:0;
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>:is(.route,.trialHead21){grid-row:1}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>.movie{
+ grid-row:2;container-type:size;position:relative;display:grid;place-items:center;min-height:0;align-self:stretch;
+ background:#071823;border:1px solid #47636b;border-radius:12px;overflow:hidden;
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>.movie canvas{
+ display:block;width:min(100%,177.7778cqh);height:auto;max-height:100%;aspect-ratio:16/9;object-fit:contain;image-rendering:pixelated;
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>#callout.lesson21{
+ grid-row:3;min-height:46px;padding:4px 8px;line-height:1.3;font-size:clamp(13px,1.1vw,16px);
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>#callout.lesson21>strong{
+ font-size:clamp(18px,2.8dvh,25px);line-height:1.16;
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>#callout.lesson21 .changes21{
+ font-size:clamp(12px,1.85dvh,15px);gap:5px 13px;line-height:1.2;
+}
+html.pcmode101 body[data-view=movie] #app:not(:has(#trialMenu21))>#lessonNav21:not([hidden]){grid-row:4}
+
+/* Center the whole 4:5 reveal artwork within the desktop area's available height. */
+html.pcmode101 body[data-view=rite]:has(>#app){
+ grid-template-rows:auto minmax(0,1fr);place-items:stretch;
+}
+html.pcmode101 body[data-view=rite]:has(>#app)>#app{
+ grid-row:2;display:grid;place-items:center;align-content:center;container-type:size;
+ padding:clamp(7px,1.35dvh,12px);overflow:hidden;
+}
+html.pcmode101 body[data-view=rite] #app>#lightShow{width:min(100%,80cqh);margin:0}
+html.pcmode101 body[data-view=rite] #lightCanvas{display:block;width:100%;height:auto;aspect-ratio:4/5}
+html.pcmode101 body[data-view=rite] #skip12{min-height:40px;z-index:2}
+html.pcmode101 body[data-view=rite] #birthCall{
+ bottom:4%;margin:0;padding:.32em .3em .52em;font-size:clamp(19px,5cqh,36px);line-height:1.22;
+ letter-spacing:.045em;text-wrap:balance;overflow-wrap:anywhere;
+}
+html.pcmode101 body[data-view=rite] #birthCall span{font-size:clamp(11px,2.45cqh,15px)}
+html.pcmode101 body:is([data-view=movie],[data-view=rite]) #pcBar101 .pcHint101{visibility:hidden}
+
+/* Compact intro and keep choose/reselect/later visible together. */
+html.pcmode101 body[data-view=starter104]:has(>#app)>#app{
+ display:grid;place-items:center;align-content:stretch;container-type:size;
+}
+html.pcmode101 body[data-view=starter104] #app>.starter104{
+ display:grid;align-self:center;grid-template-rows:auto minmax(112px,1fr) auto;
+ width:min(100%,995px);height:min(100%,650px);min-height:min(100%,325px);
+ gap:clamp(6px,1dvh,12px);padding:0;margin:0;
+}
+html.pcmode101 body[data-view=starter104] .starterHead104{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+ text-align:left;align-items:center;padding-inline:2px 5px;column-gap:14px;
+}
+html.pcmode101 body[data-view=starter104] .starterHead104>p{grid-column:1;font-size:clamp(12px,1.8cqh,14px);line-height:1.4;margin:0}
+html.pcmode101 body[data-view=starter104] .starterHead104>p>br{display:none}
+html.pcmode101 body[data-view=starter104] .starterHead104 h2{
+ grid-column:1;margin:2px 0 4px;font-size:clamp(22px,4.7cqh,35px);line-height:1.16;
+}
+html.pcmode101 body[data-view=starter104] .starterRecipe104{
+ grid-area:1/2/4/3;margin:0;align-self:end;padding:5px 7px;
+}
+html.pcmode101 body[data-view=starter104] .starterRecipe104 .gp{width:clamp(18px,4.5cqh,27px);height:auto}
+html.pcmode101 body[data-view=starter104] .starterGrid104{min-height:0;align-items:stretch}
+html.pcmode101 body[data-view=starter104] .starterCard104{
+ min-height:0;grid-template-rows:auto minmax(0,1fr) auto auto;
+ gap:3px;padding-block:5px 6px;
+}
+html.pcmode101 body[data-view=starter104] .starterPortrait104{height:100%;min-height:0}
+html.pcmode101 body[data-view=starter104] .starterPortrait104 canvas{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:contain}
+html.pcmode101 body[data-view=starter104] .starterFoot104{
+ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.85fr);
+ grid-template-areas:"status status" "choose reselect" "later later";align-items:stretch;gap:5px 8px;
+}
+html.pcmode101 body[data-view=starter104] #starterHint104{grid-area:status;margin:0;line-height:1.3;text-align:center}
+html.pcmode101 body[data-view=starter104] #chooseStarter104{grid-area:choose;margin:0;min-height:44px}
+html.pcmode101 body[data-view=starter104] .starterActions107{grid-area:reselect;margin:0;align-items:stretch;width:auto}
+html.pcmode101 body[data-view=starter104] .starterLater112{grid-area:later}
+html.pcmode101 body[data-view=starter104] .starterLater112 button{min-height:40px;padding:4px 10px}
+
+/* The shortcut badge is part of the label row, not overlaid on its text. */
+html.pcmode101 body.battle #app :is(.lensRow22 button.tiny,#orders>.three button)[data-shortcut101]{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;padding-inline:6px;
+}
+html.pcmode101 body.battle #app :is(.lensRow22 button.tiny,#orders>.three button)[data-shortcut101]::after{
+ position:static;top:auto;right:auto;flex:none;min-width:13px;padding:1px 3px;margin:0;line-height:1.15;
+}
+html.pcmode101 body.battle #app:has(>#arena)>header>b{
+ white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere;
+ font-size:clamp(14px,1.34vw,19px);
+}
+html.pcmode101 body.battle #app>#orders:has(>.three)>.two:has(>.skill:nth-child(3):last-child){
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+html.pcmode101 body.battle #app>#orders:has(>.three)>.two>.skill:nth-child(3):last-child{
+ grid-column:auto;flex-direction:column;gap:clamp(4px,1cqh,10px);
+}
+@media(max-width:1000px){
+ html.pcmode101 body.battle #app :is(.lensRow22 button.tiny,#orders>.three button)[data-shortcut101]{gap:3px;padding-inline:4px}
+ html.pcmode101 body.battle #app>#orders .skill b{font-size:clamp(12px,1.55vw,16px)}
+}
+
+/* Keep the art in one position across play/result; give all three faces
+   more room than the labels in the smallest PC window. */
+html.pcmode101 body[data-view=movie]:has(>#app>.movie):not(:has(#trialMenu21))>#app{
+ grid-template-rows:auto minmax(0,1fr) minmax(58px,auto) 46px;
+}
+html.pcmode101 body[data-view=starter104] .starterHead104{margin:0;row-gap:1px}
+html.pcmode101 body[data-view=starter104] .starterCard104{grid-template-rows:minmax(0,1fr) auto auto}
+html.pcmode101 body[data-view=starter104] .starterNumber104{position:absolute;inset:7px auto auto 8px;z-index:1}
+@media(max-width:1000px){
+ html.pcmode101 body.battle #app>#orders .skill small{font-size:10px;white-space:nowrap}
+ html.pcmode101 body.battle #app>#orders .skill .level74{font-size:9px}
+}

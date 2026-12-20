@@ -1,0 +1,58 @@
+/* The hole and backdrop never receive clicks; all choices remain real game controls. */
+#em-tour {
+  position:fixed;inset:0;z-index:2147483645;pointer-events:none;margin:0;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
+    max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  font:14px/1.5 var(--sans,system-ui,sans-serif);text-align:left;color:#fff3d7;
+}
+#em-tour * { box-sizing:border-box; }
+#em-tour .et-hole {
+  position:absolute;border-radius:14px;pointer-events:none;
+  box-shadow:0 0 0 2px #ffe191,0 0 0 5px #ffcf5830,0 0 0 240vmax rgba(1,12,21,.66);
+}
+#em-tour.et-away .et-hole {visibility:hidden}
+#em-tour .et-panel {
+  display:flex;flex-direction:column;position:absolute;isolation:isolate;pointer-events:none;
+  margin:0;padding:0 13px 12px;border:1.5px solid #f3cf82;border-radius:15px;
+  background:linear-gradient(165deg,#224857,#102f3e 75%);color:#fff3d7;
+  box-shadow:inset 0 0 0 3px #163444,inset 0 0 0 4px #8bc0b435,0 4px 0 #041520,0 10px 24px #0005;
+  animation:et-arrive .17s ease-out both;overflow:auto;overscroll-behavior:contain;
+}
+#em-tour .et-head {display:flex;align-items:center;gap:9px;min-height:44px;flex-shrink:0}
+#em-tour .et-count {
+  color:#83e5cf;font:bold 12px/1.1 var(--sans,system-ui);white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+#em-tour #em-tour-title {
+  flex:1;min-width:0;font:700 16px/1.28 var(--serif,serif);color:#ffdf96;overflow-wrap:anywhere;
+}
+#em-tour #em-tour-copy {
+  font:500 14px/1.55 var(--sans,system-ui);color:#fff3d7;overflow-wrap:anywhere;
+  margin:0;padding:0 2px;white-space:pre-line;flex:0 1 auto;min-height:22px;overflow:auto;
+  pointer-events:auto;overscroll-behavior:contain;
+}
+#em-tour button {
+  display:inline-flex;align-items:center;justify-content:center;pointer-events:auto;
+  flex:none;position:relative;inset:auto;cursor:pointer;min-height:44px;
+  margin:0;padding:0 6px;border:0;box-shadow:none;letter-spacing:normal;
+  font:700 13px/1.3 var(--sans,system-ui);background:none;color:#d5e6e8;white-space:nowrap;
+}
+#em-tour button::before,#em-tour button::after{content:none}
+#em-tour .et-skip{margin-right:-4px;text-decoration:underline;text-underline-offset:3px}
+#em-tour .et-next {
+  align-self:flex-end;margin:9px 1px 1px;padding:0 17px;min-width:96px;max-width:100%;white-space:normal;
+  border-radius:10px;background:var(--honey,#ffd582);color:#34200b;box-shadow:var(--press,0 2px #8f5529);
+  font-size:14px;
+}
+#em-tour button:focus-visible{outline:2px solid #93faca;outline-offset:1px}
+@media(max-width:360px){
+  #em-tour .et-panel{padding:0 10px 10px}#em-tour .et-head{gap:6px}
+  #em-tour #em-tour-title{font-size:15px}#em-tour .et-count{font-size:11px}
+}
+@keyframes et-arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#em-tour .et-panel{animation:none}}
+
+#em-tour:not(.et-paused) .et-hole {box-shadow:0 0 0 2px #ffe191,0 0 0 5px #ffcf5830,0 0 0 240vmax rgba(1,12,21,.42)}
+#em-tour.et-paused{pointer-events:auto;background:#06111b89}
+#em-tour.et-paused .et-hole{display:none}
+#em-tour.et-paused .et-panel{pointer-events:auto;padding:4px 15px 13px}
+#em-tour.et-paused .et-next{align-self:stretch;min-height:46px;text-align:center}

@@ -1,0 +1,45 @@
+html:has(body.lab26){background:#0a1120}
+body.lab26,body.battle.lab26{
+ --safe26:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ max-width:none;margin:0;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+ color:#eff2f6;background:radial-gradient(ellipse at top,#142543 0,#0a1120 73%)
+}
+body.lab26 #app,body.lab26 .mast,body.lab26 #tabs{display:none}
+#lab26{--one26:min(100vw,calc((var(--safe26) - 55px)*.621),500px);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:var(--safe26)}
+#lab26 *{box-sizing:border-box}
+#lab26 [hidden]{display:none!important}
+#lab26 button{background:transparent;color:inherit;box-shadow:none;min-height:0;min-width:0;border:none;font-weight:600;line-height:1.15;padding:0;border-radius:0;touch-action:manipulation}
+#lab26 button:focus-visible,#lab26 a:focus-visible{outline:2px solid white;outline-offset:-2px}
+#chooser26{width:var(--one26);height:54px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 39px;align-items:center;gap:4px;padding:0 5px}
+#lab26 #chooser26 button{font-size:clamp(12px,3.5vw,14px);color:#ecf0fa;height:44px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;background:#20304a;border-radius:6px;border:1px solid #44516a;box-shadow:inset 0 1px #54658169,0 2px 0 #020510}
+#lab26 #chooser26 button b{font-family:ui-monospace,monospace;display:inline-block;font-size:11px;color:#aebfdb;line-height:1.05}
+#lab26 #chooser26 button[aria-pressed=true]{color:#231a14;border-color:#ffe4a9;background:linear-gradient(#ffefc0,#ecc479);box-shadow:inset 0 1px #fff4df,0 2px 0 #825235}
+#lab26 #chooser26 button[aria-pressed=true] b{color:#715025}
+#chooser26 .gameIcon26{width:17px;height:17px}
+#lab26 #chooser26 button:active{transform:translateY(2px)}
+#panes26{display:flex;gap:15px}
+#lab26 .thumb27{display:none}
+.view26{width:var(--one26);position:relative}
+.screen26{position:relative;aspect-ratio:390/628;isolation:isolate}
+.screen26 canvas,.buttons26{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lab26 .buttons26 button{display:block;position:absolute;touch-action:manipulation}
+#lab26 .buttons26 button:active{background:#fff1be12}
+#lab26 footer{display:flex;align-items:center;gap:10px;width:var(--one26);height:40px;justify-content:flex-end;font-size:12px;padding:0 6px;color:#c0cadd;white-space:nowrap}
+#hint26{margin-right:auto}
+#lab26 a{color:#fff1cf;text-decoration:underline;text-underline-offset:4px}
+#read26{position:fixed;top:-1000px;max-width:1px;overflow:hidden;height:1px;clip-path:inset(50%)}
+@media(max-height:765px),(min-aspect-ratio:53/100){#lab26 footer{display:none}}
+
+#lab26 footer button.back28,.label28{display:none}
+@media(min-width:1000px) and (min-height:620px){
+ #lab26{--one26:min(calc((100vw - 62px)/3),calc((var(--safe26) - 100px)*.62),512px)}
+ #lab26 #chooser26{display:none}
+ #lab26 footer{display:flex;width:calc(var(--one26)*3 + 30px);height:45px;font-size:14px;gap:24px}
+ #lab26 footer button.back28{display:block;padding:10px;color:#f4cf88}
+ .view26{box-shadow:0 0 0 1px #fff0c715}
+ .label28{display:flex;align-items:center;justify-content:center;height:45px;gap:12px;letter-spacing:.2em;color:#ffe2aa;font-size:16px;font-weight:700}
+ .label28 b{font-size:14px;letter-spacing:.07em}
+ [data-pane="1"] .label28{color:#bacedf}
+ [data-pane="2"] .label28{color:#a5e3d6}
+ #lab26 .buttons26 button:hover{box-shadow:inset 0 0 12px #fff1d44f}
+}
