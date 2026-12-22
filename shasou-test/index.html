@@ -161,6 +161,17 @@ button{font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:non
 #mapc .go{display:block;width:100%;min-height:40px;padding:calc(var(--u)*1.6);margin-top:calc(var(--u)*2);font-size:calc(var(--u)*7);background:var(--lc);color:#fff;border-radius:calc(var(--u)*2);box-shadow:0 calc(var(--u)*1) 0 rgba(0,0,0,.35)}
 #toast{position:absolute;left:6%;right:6%;top:6%;text-align:center;color:#fff;background:rgba(10,12,30,.78);border-radius:calc(var(--u)*2);padding:calc(var(--u)*2.4);font-size:calc(var(--u)*5.6);opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
+#gcard{position:absolute;left:7%;right:7%;top:24%;display:flex;align-items:center;gap:calc(var(--u)*3);padding:calc(var(--u)*2.6) calc(var(--u)*3.4);background:#fff7e6;color:#2a2233;border:calc(var(--u)*.9) solid #2a2233;border-radius:calc(var(--u)*2.4);box-shadow:0 calc(var(--u)*1.2) 0 rgba(20,14,30,.45);opacity:0;transform:translateY(-30%) scale(.94);transition:opacity .22s,transform .28s cubic-bezier(.2,1.4,.4,1);pointer-events:none;z-index:6}
+#gcard.on{opacity:1;transform:none}
+#gcic{width:calc(var(--u)*19);height:calc(var(--u)*19);image-rendering:pixelated;flex:none;background:#ffe9b8;border-radius:calc(var(--u)*1.6)}
+#gcard .gct{min-width:0}
+#gco{margin:0;font-size:calc(var(--u)*4.2);line-height:1.25;color:#a05a2a;letter-spacing:.04em}
+#gcn{margin:calc(var(--u)*.4) 0 0;font-size:calc(var(--u)*6.4);line-height:1.2;font-weight:800}
+#gce{margin:calc(var(--u)*.8) 0 0;font-size:calc(var(--u)*4.6);line-height:1.35}
+#gpop{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;padding:calc(var(--u)*1) calc(var(--u)*2.2);border-radius:calc(var(--u)*5);background:#2a2233;color:#fff3c8;font-size:calc(var(--u)*4.6);font-weight:800;opacity:0;pointer-events:none;z-index:5}
+#gpop.on{animation:gpop 1.1s ease-out both}
+@keyframes gpop{0%{opacity:0;margin-top:calc(var(--u)*2)}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:calc(var(--u)*-4)}}
+@media (prefers-reduced-motion:reduce){#gcard{transition:opacity .2s;transform:none}#gpop.on{animation:none;opacity:1}}
 #info{position:absolute;left:calc(var(--u)*11);right:auto;width:calc(var(--u)*157);top:calc(var(--u)*281);min-height:calc(var(--u)*33);display:flex;align-items:center;justify-content:center;z-index:5;text-align:center;color:#ffb347;font-family:'DotGothic16',monospace;background:#0d0f14;border:calc(var(--u)*.9) solid #3a3d44;box-sizing:border-box;border-radius:calc(var(--u)*2.2);padding:calc(var(--u)*3);font-size:calc(var(--u)*5.6);line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #info.on{opacity:1;transform:none;white-space:pre-line}#info.idle:empty{display:none}#info.idle{opacity:1;color:#e8b860;box-shadow:none;justify-content:flex-start;padding-left:calc(var(--u)*2.4);padding-right:calc(var(--u)*2.4)}
 #info .tk{flex:1;overflow:hidden;position:relative;height:3em;line-height:1.5em;}
@@ -664,6 +675,8 @@ body.prc #prc button{min-height:44px;width:calc(var(--u)*25);font-size:11px;line
     <div id="map" class="hide"><div id="mapt"></div><div id="mapleg"></div><div id="mapS"><svg id="mapsvg" viewBox="0 0 396 178"></svg></div><div id="mapc"></div></div>
     <div id="gacha" class="hide"></div>
     <div id="toast"></div>
+    <div id="gcard" aria-live="polite"><canvas id="gcic" width="14" height="14"></canvas><div class="gct"><p id="gco"></p><p id="gcn"></p><p id="gce"></p></div></div>
+    <div id="gpop"></div>
     <div id="ovc" class="card hide">
       <h2>ミスしてしまった…</h2>
       <p id="ovp"></p>
@@ -1552,41 +1565,58 @@ for(const k of [6,7,14,23,29])delete GEAR_AT[k];
 {const swap={6:[[.40,'rgird']],23:[[.48,'spinsign']],29:[[.62,'point']]};
  for(const k of [6,7,14,23,29]){V30_HEIGHT[k]=(V30_HEIGHT[k]||[]).filter(h=>!['gear','plgap','pngap','dashflat'].includes(h[1])).concat(swap[k]||[]).sort((a,b)=>a[0]-b[0])}}
 // 拾ったときの説明（日本語・英語）。
-const GEAR_TIP={plane:['空中で 長押しすると まっすぐ 滑空できる','Hold in the air to glide straight'],bubble:['鳥や 人に 1回 ぶつかっても あわが 割れるだけ','Pops once instead of you when a bird or person hits you'],collar:['落ちそうになると 1回だけ 犬が 拾い上げてくれる','If you are about to fall, a dog lifts you up once'],sneaker:['原宿に 着くと 人だかりで コイン+30','Reach Harajuku for a crowd and +30 coins'],umb:['落ちるときに 長押しすると ゆっくり 降りる','Hold while falling to float down slowly'],feather:['空中で 押すと 小さく 羽ばたく（3回まで）','Press in the air to flap a little (3 times)'],pen:['空中で 押すと その場で 一瞬 止まれる','Press in the air to pause for a moment'],bag:['この区間は コインが 2倍','Coins are doubled in this section'],sakura:['鳥に 下から ぶつかっても 花びらが 吹き飛ばす（+1）','Bump a bird from below and the petals blow it away (+1)'],glow:['持っている間 ネオン看板が 光って 乗れる','While you hold it, the neon signs light up and you can stand on them'],ticket:['路面電車の 屋根に 乗れる','You can ride on the roof of the tram'],haramaki:['落ちそうになると 1回だけ 腹巻きが 助けてくれる','If you are about to fall, the belly band saves you once'],neko:['近くを 通ると ねこが 跳ねて コインを くれる','Pass by a cat and it leaps and gives you a coin'],uguisu:['鳥が うぐいすに なる。踏むと コイン2倍','Birds turn into warblers: stomp them for double coins'],batt:['この区間は 少しだけ 速く 走れる','You run a little faster in this section'],spice:['長い 平らな 所で 炎の ダッシュ','Fire dash on long flat stretches']};
+const GEAR_TIP={plane:['空中で 長押しすると まっすぐ 滑空できる','Hold in the air to glide straight'],bubble:['鳥や 人に 1回 ぶつかっても あわが 割れるだけ','Pops once instead of you when a bird or person hits you'],collar:['落ちそうになると 1回だけ 犬が 拾い上げてくれる','If you are about to fall, a dog lifts you up once'],sneaker:['原宿に 着くと 人だかりで コイン+30','Reach Harajuku for a crowd and +30 coins'],umb:['落ちるときに 長押しすると ゆっくり 降りる','Hold while falling to float down slowly'],feather:['空中で 押すと 小さく 羽ばたく（3回まで）','Press in the air to flap a little (3 times)'],pen:['空中で 押すと その場で 一瞬 止まれる','Press in the air to pause for a moment'],bag:['この区間は コインが 2倍','Coins are doubled in this section'],sakura:['鳥に 下から ぶつかっても 花びらが 吹き飛ばす（+1）','Bump a bird from below and the petals blow it away (+1)'],glow:['持っている間 ネオン看板が 光って 乗れる','While you hold it, the neon signs light up and you can stand on them'],ticket:['路面電車の 屋根に 乗れる','You can ride on the roof of the tram'],haramaki:['落ちそうになると 1回だけ 腹巻きが 助けてくれる','If you are about to fall, the belly band saves you once'],neko:['近くを 通ると ねこが 跳ねて コインを くれる','Pass by a cat and it leaps and gives you a coin'],uguisu:['鳥が うぐいすに なる。踏むと コイン2倍','Birds turn into warblers: stomp them for double coins'],batt:['この区間だけ スキルが ぜんぶ Lv+1','All your skills get +1 level in this section'],rocket:['ジャンプ中に もう一度 長押しで 足から炎、少し飛べる','In the air, press again and hold to fly a little on flames'],panda:['パンダに 乗って走る。落ちそうになると 1回だけ 助けてくれる','Ride the panda. If you are about to fall, it saves you once'],spice:['長い 平らな 所で 炎の ダッシュ','Fire dash on long flat stretches']};
 let gearPick=null,gearFly=[],crowS=null,fanS=null;
+// 拾ったときのカード：元ネタ・名前・効果を一瞬だけ大きく見せる（操作は止めない）。
+const GEAR_ORIGIN={sakura:['目黒川の 桜','Meguro River blossoms'],collar:['渋谷 ハチ公','Hachiko, Shibuya'],sneaker:['原宿の 厚底','Harajuku platforms'],glow:['新大久保の 推し活','Shin-Okubo idol fans'],rocket:['高田馬場の 空とぶ靴','Takadanobaba flying boots'],feather:['池袋 いけふくろう','Ikebukuro owl statue'],ticket:['都電荒川線','Toden Arakawa Line'],haramaki:['巣鴨 おばあちゃんの原宿','Sugamo, grannies\' Harajuku'],neko:['谷中の 猫','Yanaka cats'],uguisu:['鶯谷','Uguisudani'],panda:['上野動物園','Ueno Zoo'],bag:['アメ横の たたき売り','Ameyoko bargain sale'],batt:['秋葉原 電気街','Akihabara Electric Town']};
+let gcardT=0;
+function gearCard(k){const e=$('gcard');if(!e||demoMute)return;const en=LANG==='en'?1:0;
+ $('gco').textContent=(GEAR_ORIGIN[k]||['',''])[en];$('gcn').textContent=gearNm(k);$('gce').textContent=(GEAR_TIP[k]||['',''])[en];
+ const c=$('gcic'),nm=k==='rocket'?'boot':GSPR[k]?k:null;
+ if(nm){const sp=GSPR[nm],w=sp[0].length,h=sp.length;c.width=c.height=Math.max(w,h)+4}const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ if(nm){const sp=GSPR[nm],w=sp[0].length,h=sp.length,x0=Math.floor((c.width-w)/2),y0=Math.floor((c.height-h)/2);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=sp[j][i];if(ch==='.')continue;const col=GCOL[ch];g.fillStyle='rgb('+col+')';g.fillRect(x0+i,y0+j,1,1)}}
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(gcardT);gcardT=setTimeout(()=>e.classList.remove('on'),3200)}
+// 効果が出た瞬間の短い文字（手の上にふわっと出る）。同じ種類は少し間をあける。
+const gpopT={};
+function gPop(key,ja,en,gap=1.2){if(demoMute||!RN)return;if(time-(gpopT[key]??-99)<gap)return;gpopT[key]=time;const e=$('gpop');if(!e)return;
+ e.textContent=LANG==='en'?en:ja;e.style.left=Math.max(14,Math.min(86,(RN.x+2)/WW*100))+'%';e.style.top=Math.max(8,Math.min(62,(RN.y-(gearOn('panda')?34:24))/WH*100))+'%';
+ e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
 const gearOn=k=>!!run?.loop?.gear?.[k],gearNm=k=>GEAR_NAME[k][LANG==='en'?1:0];
 // 絵（ドット）：S=銀 B=青 D=靴底 W=白 K=黒 。1文字=1ドット。
 const GSPR={
  boot:['SS...','SB...','SBSS.','SBBBS','DDDDD'],
- panda:['............KK.KK.','...WWWWWWWW.KWWWWK','..WWWWWWWWWWWWKKWW','.WWWWWWWWKKWWWKWWW','WWWWWWWWKKKKWWWWWK','KWWWWWWKKKKKWWWWW.','KKWWWWKKKKKK.WWW..','KKKWWW.KKKKK......','.KKK...KKK........','.KKK...KKK........','.KK....KK.........'],
- panda2:['............KK.KK.','...WWWWWWWW.KWWWWK','..WWWWWWWWWWWWKKWW','.WWWWWWWWKKWWWKWWW','WWWWWWWWKKKKWWWWWK','KWWWWWWKKKKKWWWWW.','KKWWWWKKKKKK.WWW..','KKKWWW.KKKKK......','..KKK...KKK.......','...KK...KKK.......','...KK....KK.......']};
+ panda:['............KK..KK','...mWWWWWm..KWWWWK','..mWWWWWWKKWWWWWWW','.mWWWWWWWKKWWKqWWW','mWWWWWWWKKKKWKKWWK','WWWWWWWKKKKKWWWWmK','KmWWWmKKKKKKmWWm..','KKmmm.KKKKK..mm...','.KKK...KKK........','.KKK...KKK........','.KK....KK.........'],
+ panda2:['............KK..KK','...mWWWWWm..KWWWWK','..mWWWWWWKKWWWWWWW','.mWWWWWWWKKWWKqWWW','mWWWWWWWKKKKWKKWWK','WWWWWWWKKKKKWWWWmK','KmWWWmKKKKKKmWWm..','KKmmm.KKKKK..mm...','..KKK...KKK.......','...KK...KKK.......','...KK....KK.......']};
 Object.assign(GSPR,{
  collar:['.AAAAA.','A.....A','A.....A','.AAGAA.','...GG..','...GG..'],
  dog:['.......OO.','O.....OOOK','.OOOOOOOO.','.OOOOOOO..','.O.O..O.O.','.O.O..O.O.'],
  sneaker:['..PP....','.PPPP...','.PWPPPP.','PPPPPPPP','WWWWWWWW','WWWWWWWW'],
  umb:['..LLLL..','.LLLLLL.','LLLlLLLL','LLLlLLLL','...l....','...l....','..l.....'],
  plane:['W.......','WWW.....','.WWWW...','.WWWWWW.','.ffWWWWW','..ff....'],
- feather:['......F.','.....FF.','....FFf.','...FFf..','..FFf...','.FFf....','.f......','f.......'],
+ feather:['.....hT.','....hhT.','...hdhT.','...hhh..','..hdhT..','..hhh...','.hdhT...','.hhh....','.d......','d.......'],
  pen:['......N','.....NN','....NN.','...NN..','..NN...','.GN....','G......'],
  bag:['..YY..','.Y..Y.','YYYYYY','YYRRYY','YRRRRY','YYRRYY','YYYYYY'],
  bubble:['..QQQ..','.Q...Q.','Q.q...Q','Q.....Q','Q.....Q','.Q...Q.','..QQQ..']});
-const GCOL={S:[208,214,226],B:[70,128,232],D:[58,64,84],W:[244,244,238],K:[28,28,36],A:[60,110,220],G:[240,200,80],O:[184,124,72],P:[240,130,170],L:[86,176,84],l:[40,110,50],f:[118,118,130],F:[186,186,196],N:[44,54,120],Y:[240,206,88],R:[206,62,52],Q:[170,222,250],q:[255,255,255],k:[250,196,214],n:[255,110,214],T:[238,226,188],e:[200,220,90],u:[132,150,64],c:[236,96,40],g:[110,240,150]};
+const GCOL={S:[208,214,226],B:[70,128,232],D:[58,64,84],W:[244,244,238],K:[28,28,36],A:[60,110,220],G:[240,200,80],O:[184,124,72],P:[240,130,170],L:[86,176,84],l:[40,110,50],f:[118,118,130],F:[186,186,196],N:[44,54,120],Y:[240,206,88],R:[206,62,52],Q:[170,222,250],q:[255,255,255],k:[250,196,214],n:[255,110,214],T:[238,226,188],e:[200,220,90],u:[132,150,64],c:[236,96,40],g:[110,240,150],m:[206,206,214],h:[150,98,58],d:[96,62,40]};
 Object.assign(GSPR,{
  sakura:['.k.k...','kkkkk..','.kPk...','..O....','...O.k.','....Okk','.....kk'],
  glow:['.n.','nqn','nqn','nqn','nqn','.n.','.K.','.K.'],
  ticket:['TTTTTTTT','TRTTKKKT','TTTTTTTT','TRTTKKTT','TTTTTTTT'],
  haramaki:['RRRRRRR','RGRRRGR','RRRRRRR','RYRYRYR'],
  neko:['.ee..','eeee.','.ee..','..O..','..O..','...O.','...O.','....O'],
- uguisu:['..uu..','.uuKu.','uuuuuu','.uuuu.','..O...'],
+ uguisu:['...uuu...','..uuuuKuY','uuuuuuuu.','.uueeeuu.','..uuuuu..','...O..O..'],
  batt:['.SS.','KKKK','KggK','KggK','KggK','KSSK','KSSK','KKKK'],
  spice:['.KK.','.WW.','cccc','cRRc','cRRc','cccc']});
 // rot：0〜3 の4分の1回転。ドットがずれないように、回すときも1ドット単位で描く。
+// 手に持っている時は黒いふちをつけて、背景に溶けないようにする。
+function gSprO(name,x,y){const sp=GSPR[name];for(let j=0;j<sp.length;j++)for(let i=0;i<sp[0].length;i++){if(sp[j][i]==='.')continue;for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){const c=(sp[j+dy]||'')[i+dx];if(!c||c==='.')rect(x+i+dx,y+j+dy,1,1,[28,22,34],.75)}}gSpr(name,x,y)}
 function gSpr(name,x,y,rot=0,flip=false){const sp=GSPR[name],h=sp.length,w=sp[0].length;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=sp[j][flip?w-1-i:i];if(ch==='.')continue;let dx=i,dy=j;
   if(rot===1){dx=h-1-j;dy=i}else if(rot===2){dx=w-1-i;dy=h-1-j}else if(rot===3){dx=j;dy=w-1-i}
   rect(x+dx,y+dy,1,1,GCOL[ch])}}
 function gearStep(r,dt){
- if(r.rkWait!=null){if(r.fly&&time-r.rkWait>=.07)r.fly=false;if(!r.holding||r.onGround||r.wire||r.ride||!gearOn('rocket'))r.rkWait=null;else if(time-r.rkWait>=.07&&(r.rkF??RK_MAX)>0){r.rk=true;r.rkWait=null;r.flip=0;r.mo=null;r.rkS=0;tone(140,90,.2,'sawtooth',.05);tone(900,1500,.08,'square',.025)}}
+ if(r.rkWait!=null){if(r.fly&&time-r.rkWait>=.07)r.fly=false;if(!r.holding||r.onGround||r.wire||r.ride||!gearOn('rocket'))r.rkWait=null;else if(time-r.rkWait>=.07&&(r.rkF??RK_MAX)>0){r.rk=true;r.rkWait=null;r.flip=0;r.mo=null;r.rkS=0;gPop('rk','ロケット噴射！','Rocket boost!',2);tone(140,90,.2,'sawtooth',.05);tone(900,1500,.08,'square',.025)}}
  if(r.rk&&(!r.holding||(r.rkF??0)<=0||r.onGround||r.dead||!gearOn('rocket')))r.rk=false;
  for(const f of gearFly){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=f.g*dt;if(f.spin)f.rot+=dt*f.spin}
  gearFly=gearFly.filter(f=>f.t<f.l);
@@ -1620,7 +1650,7 @@ function gearTake(r){const q=gearPick;if(!q||q.got||!run?.loop)return;const sx=q
  if(Math.abs(sx-(r.x+2))<8&&q.y>r.y-30&&q.y<r.y+4){q.got=1;const G=run.loop.gear||(run.loop.gear={});if(G[q.k])return;G[q.k]=1;
   tone(660,990,.1,'square',.05);tone(990,1480,.14,'square',.04,.08);tone(1480,1980,.18,'triangle',.035,.16);
   for(let i=0;i<14;i++){const a=i/14*6.283;parts.push({x:sx,y:q.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,l:.45,c:i%2?[255,240,170]:[170,220,255]})}
-  toast(LANG==='en'?`Got the ${gearNm(q.k)}!`:`${gearNm(q.k)}を 手に入れた！`);
+  gearCard(q.k);if(q.k==='batt')setTimeout(()=>gPop('batt','ぜんぶの スキル Lv+1！','All skills Lv+1!'),600);
   if(q.k==='rocket')ctip('rocket',LANG==='en'?'In the air, press again and hold: flames from your feet carry you up a little':'ジャンプ中に もう一度 長押しすると、足から炎が出て 少し飛べる');
   else if(q.k==='panda')ctip('panda',LANG==='en'?'Riding the panda! If you are about to fall, it saves you once':'パンダに のった！ 落ちそうになると 1回だけ 助けてくれる');
   else if(GEAR_TIP[q.k])ctip('g_'+q.k,GEAR_TIP[q.k][LANG==='en'?1:0]);
@@ -1654,20 +1684,18 @@ function drawGearPick(){const q=gearPick;if(!q||q.got)return;const sx=Math.round
 function drawGearOn(){const r=RN;if(!run?.loop)return;
  if(!r.dead){const dy=gearOn('panda')?-9:0,X=Math.round(r.x),Y=Math.round(r.y)+dy;
   if(gearOn('bubble')){const pu=Math.floor(time*4)%2;for(let a=0;a<16;a++){const t=a/16*6.283;rect(X+2+Math.round(Math.cos(t)*(8+pu)),Y-6+Math.round(Math.sin(t)*9),1,1,[170,222,250],.75)}rect(X-3,Y-12,1,1,[255,255,255])}
-  if(gearOn('collar')){rect(X,Y-9,5,1,[60,110,220]);rect(X+2,Y-8,1,1,[240,200,80])}
   
   if(gearOn('umb')){if(time-(r.umOn??-9)<.06)gSpr('umb',X-1,Y-21);else gSpr('umb',X-6,Y-13)}
   if(gearOn('plane')){if(time-(r.plOn??-9)<.06)gSpr('plane',X-2,Y-19);else gSpr('plane',X-8,Y-12)}
-  if(gearOn('feather'))gSpr('feather',X-7,Y-14);
+  if(gearOn('feather'))gSprO('feather',X-8,Y-16);
   if(gearOn('pen'))gSpr('pen',X+4,Y-11);
-  if(gearOn('bag'))gSpr('bag',X-6,Y-10);
-  if(gearOn('sakura'))gSpr('sakura',X-5,Y-17);
-  if(gearOn('glow')){gSpr('glow',X+5,Y-13);rect(X+4,Y-14,5,10,[255,110,214],.14+.08*Math.sin(time*8))}
-  if(gearOn('ticket'))gSpr('ticket',X-9,Y-11);
-  if(gearOn('haramaki')){rect(X-1,Y-6,7,2,[206,62,52]);rect(X+1,Y-6,1,1,[240,200,80])}
-  if(gearOn('neko'))gSpr('neko',X+4+Math.round(Math.sin(time*7)*1.5),Y-15);
-  if(gearOn('uguisu'))gSpr('uguisu',X+4,Y-10);
-  if(gearOn('batt'))gSpr('batt',X-6,Y-13);
+  if(gearOn('bag'))gSprO('bag',X-7,Y-10);
+  if(gearOn('sakura'))gSprO('sakura',X-5,Y-17);
+  if(gearOn('glow')){gSprO('glow',X+5,Y-13);rect(X+4,Y-14,5,10,[255,110,214],.14+.08*Math.sin(time*8))}
+  if(gearOn('ticket'))gSprO('ticket',X-10,Y-11);
+  if(gearOn('neko'))gSprO('neko',X+4+Math.round(Math.sin(time*7)*1.5),Y-15);
+  if(gearOn('uguisu'))gSprO('uguisu',X+3,Y-13);
+  if(gearOn('batt'))gSprO('batt',X-7,Y-13);
   if(gearOn('spice'))gSpr('spice',X-6,Y-12);}
  if(gearOn('sneaker')&&!r.dead){const dy=gearOn('panda')?-9:0;for(const f of r.feet||[]){const x0=f.x0-1,w=f.x1-f.x0+3,y=f.y+dy;rect(x0+1,y-3,w-2,1,[240,130,170]);rect(x0,y-2,w,2,[240,130,170]);rect(x0+1,y-2,1,1,[255,255,255]);rect(x0,y,w,1,[248,246,238]);rect(x0,y+1,w,1,[214,208,200])}}
   if(gearOn('rocket')){const dy=gearOn('panda')?-9:0;for(const f of r.feet||[]){const x0=f.x0-1,w=f.x1-f.x0+3,y=f.y+dy;rect(x0,y-2,w,3,[208,214,226]);rect(x0,y-1,w,1,[70,128,232]);rect(x0,y+1,w,1,[58,64,84]);rect(x0,y-2,1,3,[150,158,176])}
@@ -2241,9 +2269,9 @@ const TRAM_RUN=3.6;
 function v30Tick(dt){if(!run?.loop)return;const r=RN,fx=camX+(r?r.x:HOME);
  const glow=gearOn('glow'),tk=gearOn('ticket');
  for(const q of plats){
-  if(q.gsw){q.l=glow?0:1e5;q.r=glow?q.w:1e5}
+  if(q.gsw){q.l=glow?0:1e5;q.r=glow?q.w:1e5;if(glow&&!q.gpd&&q.x-camX<WW-12&&q.x-camX>0){q.gpd=1;gPop('glow','看板が 光った！ 乗れる','Signs lit up! Hop on',5)}}
   else if(q.tram){const T=q.tram;q.l=tk?0:1e5;q.r=tk?q.w:1e5;
-   if(!T.go&&fx>q.x+4&&['run','depart'].includes(mode)){T.go=1;tone(1100,1100,.07,'square',.03);tone(880,880,.09,'square',.03,.12)}
+   if(!T.go&&fx>q.x+4&&['run','depart'].includes(mode)){T.go=1;if(tk)gPop('tram','路面電車が 発車！','The tram departs!',3);tone(1100,1100,.07,'square',.03);tone(880,880,.09,'square',.03,.12)}
    if(T.go&&!T.st){const ride=r&&!r.dead&&r.onGround&&r.on===q,rem=(T.stop??T.x0+seg.spd*9)-q.x,vm=Math.sqrt(Math.max(0,2*70*rem));
     if(!T.bell&&vm<speed*.9&&rem>2){T.bell=1;tone(1320,1320,.06,'square',.03);tone(1320,1320,.06,'square',.03,.18)}
     T.v+=(Math.min(speed*(ride?.9:.75),vm)-T.v)*Math.min(1,dt*2.2);if(T.v>vm)T.v=vm;q.x+=T.v*dt;if(rem<1.5&&T.v<4){T.st=1;T.v=0}}}
@@ -2303,7 +2331,7 @@ function v30Tick(dt){if(!run?.loop)return;const r=RN,fx=camX+(r?r.x:HOME);
    if(R()<dt*14)parts.push({x:r.x+R()*6,y:r.y+2,vx:-speed,vy:-70-R()*40,l:.35,c:[236,242,250]})}
   if(!inC)w.snd=0}
  if(gearOn('sakura')&&R()<dt*5)parts.push({x:r.x-2+R()*8,y:r.y-16-R()*4,vx:-20-R()*20,vy:5+R()*10,l:.9,c:R()<.5?[250,196,214]:[255,232,240]});
- if(gearOn('neko'))for(const c of seg.cats||[])if(c.st===0&&c.wx-fx>6&&c.wx-fx<34){c.st=1;c.t=0;money++;coinBurst(c.wx-camX,c.y-8,1);tone(1320,1760,.07,'square',.03);tone(700,1050,.08,'triangle',.03,.05)}
+ if(gearOn('neko'))for(const c of seg.cats||[])if(c.st===0&&c.wx-fx>6&&c.wx-fx<34){c.st=1;c.t=0;money++;coinBurst(c.wx-camX,c.y-8,1);gPop('neko','ねこから コイン！','The cat gave a coin!',.5);tone(1320,1760,.07,'square',.03);tone(700,1050,.08,'triangle',.03,.05)}
  for(const c of seg.cats||[])if(c.st===1){c.t+=dt;if(c.t>.6)c.st=2}
  r.spCd=Math.max(0,(r.spCd||0)-dt);
  if(gearOn('spice')&&mode==='run'&&r.onGround&&r.on&&!(r.spT>0)&&r.spCd<=0&&r.on.x+r.on.r-fx>seg.spd*1.7){r.spT=.9;r.spCd=2.6;tone(180,520,.18,'sawtooth',.05);tone(900,1400,.1,'square',.03,.05)}
@@ -2633,13 +2661,20 @@ function v30Deco(){if(!run?.loop)return;const bt=gearOn('batt');drawWinds();draw
   if(bt)rect(x-1,y-1,6,16,[110,240,150],.16+.08*Math.sin(time*6+p.seed));
   rect(x,y,4,14,[40,44,56]);rect(x+1,y+1,2,12,c);rect(x+1,y+4,2,1,[30,34,44]);rect(x+1,y+8,2,1,[30,34,44])}
  for(const c of seg.cats||[]){const sx=Math.round(c.wx-camX);if(sx<-8||sx>WW+8)continue;let y=c.y;if(c.st===1)y-=Math.round(Math.sin(c.t/.6*Math.PI)*16);
-  const col=[[60,56,60],[230,150,70],[240,240,236]][c.c];
-  rect(sx-2,y-4,5,3,col);rect(sx+2,y-6,3,3,col);rect(sx+2,y-7,1,1,col);rect(sx+4,y-7,1,1,col);rect(sx+3,y-5,1,1,[30,30,30]);
-  rect(sx-3,y-6+Math.round(Math.sin(time*3+c.wx)),1,3,col);if(c.st===1){rect(sx-1,y-1,1,1,col);rect(sx+1,y-1,1,1,col)}}}
+  drawCat(c,sx,y)}}
 // 光り物とカラス（区間26）。st：0 袋が浮かんでいる／1 鳴き声と影の予告／2 後ろの上で様子を見る／3 目が光って鳴く（予告）／4 低く飛んで来る／5 上へ抜ける
 // 区間の8割を過ぎたら、もう低く飛んでは来ない（後ろの上で見張るだけ、駅でおしまい）。
 // 近くまで来てから（低く飛び始めて0.2秒より後）一度でも宙にいれば、その回は当たらない（すき間を跳ぶのもよけたことになる。着地と重なって取られることはない）。
 // ／6 袋をくわえて去る／7 追い払われて去る／8 おしまい。カラスの位置 cx,cy は画面の座標（主人公は画面の左寄り HOME を走る）。
+// 谷中の猫（ねこじゃらしの区間）：すわった猫。0=さばとら 1=茶トラ 2=三毛。しっぽがゆれて、ときどきまばたき。
+const CAT_SP=['.b..b....','.bbbb....','bbbbbb...','bebebb...','bwnwbbbb.','.wwbbdbbb','.wwbbbdbb','.ww.bb.bb'];
+const CAT_COL=[{b:[128,126,136],d:[84,82,94],w:[232,232,228]},{b:[234,150,72],d:[192,100,42],w:[252,242,226]},{b:[244,242,236],d:[230,140,60],w:[255,255,250]}];
+function drawCat(c,sx,y){const C=CAT_COL[c.c]||CAT_COL[0],x0=sx-4,y0=y-8,jump=c.st===1,blink=((time+c.wx*.37)%3.4)<.12;
+ const px=(i,j)=>{const ch=CAT_SP[j][i];if(ch==='.')return null;if(ch==='e')return blink?C.d:[150,206,70];if(ch==='n')return [236,130,150];if(c.c===2&&j>=1&&j<=2&&i>=3&&i<=4)return [52,46,54];if(c.c===2&&ch==='d')return j%2?[52,46,54]:C.d;return C[ch]};
+ const pts=[];for(let j=0;j<8;j++)for(let i=0;i<9;i++){const col=px(i,j);if(col)pts.push([i,j+(jump&&j===7?1:0),col])}
+ const sw=Math.round(Math.sin(time*3+c.wx)),tail=[[9,5],[9,4],[9+sw,3],[9+sw,2]];for(const[i,j]of tail)pts.push([i,j,C.d]);
+ const has=new Set(pts.map(p=>p[0]+','+p[1]));for(const[i,j]of pts)for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])if(!has.has((i+dx)+','+(j+dy)))rect(x0+i+dx,y0+j+dy,1,1,[30,24,30],.55);
+ for(const[i,j,col]of pts)rect(x0+i,y0+j,1,1,col)}
 function crowCaw(d=0){tone(760,520,.11,'sawtooth',.035,d);tone(700,480,.13,'sawtooth',.03,d+.16)}
 // お祭りのうちわ：取った区間の次の区間だけ run.loop.fest にその区間の番号が入る。
 function v30FanCourse(base){const l=run.loop;if(l.fest!=null&&l.fest!==l.index)l.fest=null;if(l.fest!==l.index)return;
@@ -3103,7 +3138,7 @@ function v10Facade(p){
  }
 }
 function v10Person(q,x,y,sc,rc){
- const flip=q.vx>0?-1:1,p=(a,b,w,h,c,alpha)=>rect(x+flip*a-(flip<0?w-1:0),y+b,w,h,c,alpha);
+ const flip=q.vx<0?-1:1,p=(a,b,w,h,c,alpha)=>rect(x+flip*a-(flip<0?w-1:0),y+b,w,h,c,alpha);
  const skin=mix(rc,[233,186,148],.58),walk=!q.hit&&Math.sin(q.ph)>0,shoe=mix(sc,[30,25,36],.34),bag=mix(rc,[150,103,71],.47);
  const coat=q.v10==='inspector'?mix(sc,[121,148,136],.57):q.v10==='shopper'?mix(sc,[169,118,105],.53):mix(sc,[74,92,111],.58);
  p(-2,-12,4,3,sc);p(-1,-11,3,2,skin);p(0,-9,2,1,skin);
@@ -5234,7 +5269,7 @@ function press(){initAudio();if(PAUSE)return;if(mode==='title'){if($('dia').clas
  else if(sk.step&&!r.stU&&r.y>14){r.stU=1;const w=24+10*LV('step'),p={type:'lightp',x:camX+r.x-3,w,top:Math.round(r.y)+1,l:0,r:w,seed:0,life:2.6,born:time};plats.push(p);r.y=p.top;r.vy=0;r.onGround=true;r.on=p;r.coy=0;r.flip=0;r.fly=false;r.flt=false;r.wire=null;tone(1200,1800,.1,'sine',.05);tone(1800,2400,.12,'triangle',.03,.05);for(let k=0;k<w;k+=2)parts.push({x:r.x-3+k,y:p.top,vx:0,vy:-10-Math.random()*15,l:.35,c:[170,240,255]})}
  else if(sk.birdride&&!r.brU&&birds.some(b=>!b.hit&&Math.abs(b.wx-camX-(r.x+2))<30&&Math.abs(b.y-(r.y-10))<30)){const b=birds.find(b=>!b.hit&&Math.abs(b.wx-camX-(r.x+2))<30&&Math.abs(b.y-(r.y-10))<30);r.brU=1;r.ride={b,t:1.2+.25*LV('birdride')};b.vs=1;tone(700,1100,.1,'triangle',.05)}
  else if(gearOn('rocket')&&(r.rkF??RK_MAX)>0&&r.coy<=0&&!(sk.wire&&r.wn>0)){r.buf=.12;r.rkWait=time}
- else if(gearOn('feather')&&(r.fw??3)>0&&r.coy<=0&&!(sk.wire&&r.wn>0)){r.fw=(r.fw??3)-1;r.vy=Math.min(r.vy,-105);r.holdT=9;r.flip=0;r.mo=null;r.buf=.12;tone(520,760,.08,'triangle',.05);for(let i=0;i<6;i++)parts.push({x:r.x+2+(R()-.5)*10,y:r.y-6,vx:(R()-.5)*40-speed*.3,vy:20+R()*30,l:.4,c:[186,186,196]})}
+ else if(gearOn('feather')&&(r.fw??3)>0&&r.coy<=0&&!(sk.wire&&r.wn>0)){r.fw=(r.fw??3)-1;r.vy=Math.min(r.vy,-105);r.holdT=9;r.flip=0;r.mo=null;r.buf=.12;tone(520,760,.08,'triangle',.05);gPop('fth',r.fw?`ぱたっ あと${r.fw}回`:'ぱたっ（おしまい）',r.fw?`Flap! ${r.fw} left`:'Flap! (last one)',.2);for(let i=0;i<6;i++)parts.push({x:r.x+2+(R()-.5)*10,y:r.y-6,vx:(R()-.5)*40-speed*.3,vy:20+R()*30,l:.4,c:[186,186,196]})}
  else if(gearOn('pen')&&!r.pnU&&r.coy<=0&&!(sk.wire&&r.wn>0)){r.pnU=1;r.pen=.45;r.vy=0;r.flip=0;r.mo=null;r.buf=.12;tone(1500,1500,.05,'square',.03);tone(700,700,.1,'triangle',.04,.05);for(let i=0;i<5;i++)parts.push({x:r.x+6,y:r.y-8+i*2,vx:-speed*.4,vy:0,l:.5,c:[44,54,120]})}
  else if(sk.dive&&!r.dvU){r.dvU=1;r.vy=290;r.flip=0;r.holdT=0;tone(1000,180,.18,'square',.05);for(let i=0;i<8;i++)parts.push({x:r.x+2,y:r.y-6-i*2,vx:-speed*.2,vy:-20,l:.3,c:[255,255,255]})}
  else if(sk.tenku&&r.tg>0){r.fly=true;r.flip=0;tone(110,70,.35,'sawtooth',.05)}
@@ -5749,7 +5784,7 @@ function card(title,text,btns){$('stc').p3Token=null;$('chs').className='ch';$('
  $('chs').innerHTML=btns.map((b,i)=>`<button data-i="${i}" ${b.ic&&SK[b.ic]?`data-r="${rar(b.ic)}"`:''} class="${b.cls||''}${b.ic?' wi':''}" ${b.dis?'disabled':''}>${b.ic?`<img src="${iconURL(b.ic)}" alt="">`:''}<span>${b.tag?`<i class="tg" style="background:${b.tc}">${b.tag}</i>`:''}<b>${b.b}</b>${b.s?`<small>${b.s}</small>`:''}</span></button>`).join('');
  $('chs').querySelectorAll('button').forEach(e=>e.onclick=()=>{const b=btns[+e.dataset.i];if(!b.dis){rfx.last=e.getBoundingClientRect();b.f()}});show('stc');{const mx=Math.max(0,...btns.map(b=>b.ic&&SK[b.ic]?rar(b.ic):0));if(mx>=2)setTimeout(()=>sfxReveal(mx),120)}}
 const toMap={b:'路線図へ',f:openMap};
-const lvOf=k=>sk[k]||skOff[k]||0,LV=k=>Math.max(0,(sk[k]||0)-1),maxOf=k=>SK[k]&&(rar(k)===1||SK[k].lvAll)?(SK[k].max||1):1;
+const lvOf=k=>sk[k]||skOff[k]||0,LV=k=>Math.max(0,(sk[k]||0)-1)+(sk[k]&&gearOn('batt')?1:0),maxOf=k=>SK[k]&&(rar(k)===1||SK[k].lvAll)?(SK[k].max||1):1;
 function pickSkills(n,rare){const pool=Object.keys(SK).filter(k=>loopSkillAllowed(k)&&!SK[k].gone&&!SK[k].rare&&lvOf(k)<maxOf(k)&&(!SK[k].need||sk[SK[k].need])&&!(k==='tsuna'&&(sk.slash||sk.wing)));const wt=k=>rar(k)===1?1:Math.min(1.2,.3+1.6*(rare||.2));const key={};pool.forEach(k=>key[k]=Math.pow(loopReward(),1/wt(k)));pool.sort((a,b)=>key[b]-key[a]);const a=pool.slice(0,n);
  {const rs=Object.keys(SK).filter(k=>loopSkillAllowed(k)&&SK[k].rare&&!sk[k]&&!skOff[k]);if(rs.length&&loopReward()<rare){const rk=rs[loopReward()*rs.length|0];if(a.length>=n)a[loopReward()*a.length|0]=rk;else a.push(rk)}}return a}
 function skBtn(k,extra,f){const s=SK[k],lv=lvOf(k),c=CAT[s.c],full=!lv&&Object.keys(sk).filter(o=>SK[o].c===s.c).length>=c[1];
@@ -5861,7 +5896,7 @@ function stepRunner(dt){const r=RN;for(const p of plats)if(p.type==='lightp'){p.
    if(sk.crowd){q.hit=1;continue}if(gearOn('bubble')){q.hit=1;bubblePop(r);continue}q.hit=1;r.pen=0;r.y=Math.min(r.y,q.y-1);r.vy=-150;r.vx=0;r.holdT=0;r.onGround=false;r.on=null;r.flt=false;r.wire=null;r.squash=.25;tone(260,180,.12,'square',.05);toast(['あいたっ','すみません！','おっとっと'][R()*3|0]);ctip('ped','人は 上から 踏むと コイン+5。正面から ぶつかると 跳ね飛ばされる');break}
   for(const h of hangs){const hx=h.wx-camX;if(rx1<=hx-6||rx0>=hx+6)continue;if(r.y-hg<h.top-8&&r.y>h.top-17){if(sk.helmet){if(!h.hel){h.hel=1;tone(880,660,.06,'triangle',.04)}continue}r.x=hx-6-RW-.1;if(r.x<-6){miss();return}}}}
  if(!r.onGround&&r.vy<0)for(const b of birds){if(b.hit)continue;const bx=b.wx-camX;if(Math.abs(bx-(r.x+2))<6&&b.y>=r.y-15&&b.y<=r.y-7){if(sk.helmet){if(b===r.rideB&&time-(r.rideT||-9)<.45)continue;b.hit=1;b.vy=-70;money++;coinBurst(bx,b.y,1);tone(880,660,.08,'triangle',.05);toast('ヘルメットで 鳥を はじいた +1');break}if(gearOn('sakura')){sakuraBlow(b,bx);break}if(gearOn('bubble')){b.hit=1;b.vy=-70;bubblePop(r);break}b.hit=1;b.vy=-70;r.pen=0;r.vy=80;r.flt=false;r.wire=null;r.squash=.2;r.bonkT=time;ctip('bird','鳥は 上から 踏めば 倒せる。踏んだ瞬間に タップで 大ジャンプ');tone(300,120,.15,'square',.06);for(let i=0;i<8;i++)parts.push({x:bx,y:b.y,vx:(R()-.5)*60,vy:(R()-.5)*50,l:.5,c:TH.bird==='crow'?[40,36,50]:[245,242,236]});break}}
- if(!r.onGround&&r.vy>0&&!(r.sl>0))for(const b of birds){if(b.hit||(b===r.rideB&&time-(r.rideT||-9)<.45))continue;const bx=b.wx-camX;if(Math.abs(bx-(r.x+2))<(b.wide||6)&&r.y>=b.y-3&&r.y<=b.y+4){b.hit=1;b.vy=-60;money++;coinBurst(bx,b.y,1);if(gearOn('uguisu')){money++;coinBurst(bx,b.y-4,1);tone(1760,2350,.09,'triangle',.04,.04)}r.y=b.y-3;r.wire=null;r.flt=false;r.stompT=time;const sup=time-(r.pressT||-9)<.14;r.vy=(sup?-235:-160)*(1+(b.flock?0:.15)*(sk.bird||0));r.mo={k:'bkick',v0:r.vy};recAdd('birds');r.awc=0;if(sup){r.stompT=-9;superFx()}r.holdT=9;resetAir();r.fly=false;r.squash=.3;
+ if(!r.onGround&&r.vy>0&&!(r.sl>0))for(const b of birds){if(b.hit||(b===r.rideB&&time-(r.rideT||-9)<.45))continue;const bx=b.wx-camX;if(Math.abs(bx-(r.x+2))<(b.wide||6)&&r.y>=b.y-3&&r.y<=b.y+4){b.hit=1;b.vy=-60;money++;coinBurst(bx,b.y,1);if(gearOn('uguisu')){money++;coinBurst(bx,b.y-4,1);gPop('ug','ホーホケキョ ×2','Warbler ×2',.5);tone(1760,2350,.09,'triangle',.04,.04)}r.y=b.y-3;r.wire=null;r.flt=false;r.stompT=time;const sup=time-(r.pressT||-9)<.14;r.vy=(sup?-235:-160)*(1+(b.flock?0:.15)*(sk.bird||0));r.mo={k:'bkick',v0:r.vy};recAdd('birds');r.awc=0;if(sup){r.stompT=-9;superFx()}r.holdT=9;resetAir();r.fly=false;r.squash=.3;
   tone(520,980,.12,'square',.05);if(TH.bird==='crow')tone(820,560,.14,'sawtooth',.025,.03);else if(['drone','bot','sat'].includes(TH.bird))tone(1600,900,.09,'square',.035,.02);else tone(1900,2500,.07,'sine',.04,.03);for(let i=0;i<6;i++)parts.push({x:bx,y:b.y,vx:(R()-.5)*50-speed*.3,vy:-R()*30,l:.5,c:TH.bird==='crow'?[40,36,50]:['drone','bot','sat'].includes(TH.bird)?(R()<.5?[120,230,255]:[255,180,90]):[245,242,236]});break}}
  if(r.onGround){const p=r.on,sx=p?p.x-camX:0;if(!p||r.x+RW<=sx+p.l||r.x>=sx+p.r){const nq=v36Next(r,p);if(nq){r.on=nq[0];r.y=nq[1]}else{r.onGround=false;r.on=null;r.coy=.08;r.vy=0}}else if(p.sl)r.y=surfY(p,r.x+2-sx)}
  r.phase+=dt*(speed>1?7+speed*.09:2);r.airB+=((r.onGround?0:1)-r.airB)*Math.min(1,dt*11);r.squash=Math.max(0,r.squash-dt*4);
@@ -5870,13 +5905,13 @@ function stepRunner(dt){const r=RN;for(const p of plats)if(p.type==='lightp'){p.
  gearTake(r);
  for(const c of coins){if(c.got)continue;if(c.fall){c.y+=c.fall*dt;if(c.y>WH+8){c.got=1;continue}}const sx=c.wx-camX;
   if(sk.mag){const dx=cx-sx,dy=cy-c.y;if(dx*dx+dy*dy<(26+16*(sk.mag-1))**2){c.wx+=dx*Math.min(1,dt*9);c.y+=dy*Math.min(1,dt*9)}}
-  if(Math.abs(c.wx-camX-cx)<5&&Math.abs(c.y-cy)<7){c.got=1;money++;if(gearOn('bag'))money++;if(sk.kakum&&seg.type==='kaku'){money++;if(LV('kakum')){run.frac=(run.frac||0)+.2*LV('kakum');if(run.frac>=1){run.frac-=1;money++}}}if(sk.star1&&p29IsNight()){run.frac=(run.frac||0)+.5+.15*LV('star1');if(run.frac>=1){run.frac-=1;money++}}if(sk.hiup&&c.hi&&run){run.frac=(run.frac||0)+.5+.25*LV('hiup');if(run.frac>=1){run.frac-=1;money++}}tone(1320,1760,.07,'square',.03);for(let i=0;i<4;i++)parts.push({x:c.wx-camX,y:c.y,vx:(R()-.5)*40,vy:-R()*30,l:.3,c:[255,226,120]})}}
+  if(Math.abs(c.wx-camX-cx)<5&&Math.abs(c.y-cy)<7){c.got=1;money++;if(gearOn('bag')){money++;gPop('bag','たたき売り ×2','Bargain ×2',8)}if(sk.kakum&&seg.type==='kaku'){money++;if(LV('kakum')){run.frac=(run.frac||0)+.2*LV('kakum');if(run.frac>=1){run.frac-=1;money++}}}if(sk.star1&&p29IsNight()){run.frac=(run.frac||0)+.5+.15*LV('star1');if(run.frac>=1){run.frac-=1;money++}}if(sk.hiup&&c.hi&&run){run.frac=(run.frac||0)+.5+.25*LV('hiup');if(run.frac>=1){run.frac-=1;money++}}tone(1320,1760,.07,'square',.03);for(let i=0;i<4;i++)parts.push({x:c.wx-camX,y:c.y,vx:(R()-.5)*40,vy:-R()*30,l:.3,c:[255,226,120]})}}
  if((gearOn('collar')||gearOn('haramaki')||gearOn('panda'))&&!r.onGround&&!r.dead&&r.vy>0&&(r.y>152||!sk.wallk&&r.x<HOME-3&&time-(r.wallT||-9)<.05)&&!plats.some(p=>{const sx=p.x-camX;return r.x+RW>sx+p.l&&r.x<sx+p.r&&p.top>=r.y-1}))(gearOn('collar')?collarSave:gearOn('haramaki')?haraSave:pandaSave)(r);
  if(r.y>WH+12||r.x<-8)miss()}
 
 function update(dt){if(run?.loop&&(run.loop.finished||mode==='station'||mode==='gacha')){if(mode==='station'&&RN){RN.hT=(RN.hT||0)+dt;for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;p.l-=dt}parts=parts.filter(p=>p.l>0)}/* 駅でも火の粉などを消していく（駅で描き続けるとたまるため） */return refreshRouteLed()}time+=dt;if(run?.loop&&RN.dead&&lives===0){speed=0;stepRunner(dt);return}if(TUT.wantRun&&(mode==='depart'||mode==='run')&&!TUT.on){TUT.wantRun=0;tutRunSteps();return}
  if(mode==='run'||mode==='depart'){if(slowT<=0)slowWhy=0;if(delayAt>0&&camX>delayAt){delayAt=-1;slowT=7;slowWhy=0;tone(660,660,.25,'square',.03)}if(slowT>0)slowT-=dt;
-  const tg=seg.spd*(slowT>0?.55:1)*(gearOn('batt')?1.08:1)*(RN?.spT>0?1.45:1);if(departHold>0){departHold-=dt;speed=0}else speed+=(tg-speed)*Math.min(1,dt*(mode==='depart'?(seg.p16?2.5:.9):1.6));if(mode==='depart'&&speed>tg*.97)mode='run';
+  const tg=seg.spd*(slowT>0?.55:1)*(RN?.spT>0?1.45:1);if(departHold>0){departHold-=dt;speed=0}else speed+=(tg-speed)*Math.min(1,dt*(mode==='depart'?(seg.p16?2.5:.9):1.6));if(mode==='depart'&&speed>tg*.97)mode='run';
   if(stationPlat&&stopCam-camX<150)mode='arrive'}
  if(mode==='arrive'){
   if(seg.p16){if(p16ShortStop(dt))return refreshRouteLed()}
@@ -6395,7 +6430,7 @@ const DESIGNS={
  E:mk({name:'E　Dを大きく',sub:'Dを約1.25倍。爪・こぶし・親指・袖口のボタンまで見える',cuff:{len:4.6,w:3.6,col:'navy',inner:'shirt'},scale:1.25,band:null}),
 };
 const CLOTH={shirt:['#f6f2ea','#c9c0b6','#7d726c'],glove:['#f2eefa','#b6aecb','#6e6688'],suit:['#5a5274','#463f5e','#2a2538'],navy:['#3c4f7a','#2b3a5e','#18213a']};
-const SCARF={red:['#c52b46','#ff5140','#ffb173'],gold:['#97501e','#ffba38','#fff1a0'],sakura:['#bf516f','#ffa3be','#ffe1dd'],neon:['#08768e','#37eedf','#dcfff4'],ice:['#4384bc','#8bd6ff','#efffff'],thunder:['#c46318','#ffde3a','#fffbdd'],flame:['#ad2034','#ff6425','#ffda5f']};
+const SCARF={red:['#c52b46','#ff5140','#ffb173'],collar:['#1d3a86','#3d7ae4','#f6cf4e'],haramaki:['#7a1a1e','#ee4c3e','#f8d98a'],gold:['#97501e','#ffba38','#fff1a0'],sakura:['#bf516f','#ffa3be','#ffe1dd'],neon:['#08768e','#37eedf','#dcfff4'],ice:['#4384bc','#8bd6ff','#efffff'],thunder:['#c46318','#ffde3a','#fffbdd'],flame:['#ad2034','#ff6425','#ffda5f']};
 const RB=['#ff5452','#ffab36','#ffda55','#63e493','#54bafd','#cf8aff','#ff72a1'];
 function palette(d,sc,tm){const p=d.pal,ri=Math.floor(tm*7)%7,s=sc==='rainbow'?[RB[(ri+5)%7],RB[ri],RB[(ri+1)%7]]:SCARF[sc]||SCARF.red,c=CLOTH[d.cuff.col]||CLOTH.shirt;
  const c2=CLOTH[d.cuff.inner]||c;return [null,p.o,p.s,p.m,p.h,...s,p.n,p.fd,p.f,p.in,...c,...c2,'#e8c46a']}
@@ -6784,10 +6819,16 @@ function draw(key,kind,u,opt={}){
    wrist=[X0,Y0];
   }else{ // 手首のマフラー：短く結んで、端を少しだけ
    const band=[];for(let s=-pm.w1;s<=pm.w1;s+=.5)band.push(W(...at(knotT,s)));
-   for(const [X,Y] of band){put(R(X-.5),R(Y-.5),5);put(R(X-.5+n[0]),R(Y-.5+n[1]),6)}
-   const X0=R(kn[0]-.5),Y0=R(kn[1]-.5);put(X0,Y0,7);put(X0-1,Y0,5);
+   if(sc==='haramaki'){ // 区間アイテムの赤い腹巻き：太い3段で手首に巻く（毛糸のうね＋金の糸）
+    band.forEach(([X,Y],i)=>{put(R(X-.5-n[0]),R(Y-.5-n[1]),5);put(R(X-.5),R(Y-.5),6);put(R(X-.5+n[0]),R(Y-.5+n[1]),i%2?7:6);put(R(X-.5+2*n[0]),R(Y-.5+2*n[1]),6);put(R(X-.5+3*n[0]),R(Y-.5+3*n[1]),5)})
+   }else if(sc==='collar'){ // 区間アイテムの犬の首輪：青い輪＋金の札がぶら下がる
+    for(const [X,Y] of band){put(R(X-.5),R(Y-.5),6);put(R(X-.5+n[0]),R(Y-.5+n[1]),5)}
+    const m=band[Math.floor(band.length/2)],sw=R(sin(tm*12));put(R(m[0]-.5-n[0]),R(m[1]-.5-n[1]),7);put(R(m[0]-.5-2*n[0])+sw,R(m[1]-.5-2*n[1]),7);put(R(m[0]+.5-2*n[0])+sw,R(m[1]-.5-2*n[1]),7)
+   }else{
+   for(const [X,Y] of band){put(R(X-.5),R(Y-.5),5);put(R(X-.5+n[0]),R(Y-.5+n[1]),6)}}
+   const X0=R(kn[0]-.5),Y0=R(kn[1]-.5);if(sc!=='collar'&&sc!=='haramaki'){put(X0,Y0,7);put(X0-1,Y0,5)}
    const stand=kind==='idle'||kind==='tired';
-   if(!bandOnly)for(let tail=0;tail<2;tail++){let Yp=Y0+tail;for(let j=0;j<3-tail;j++){const X=X0-2-j,Y=Y0+tail+R(sin(j*.8-tm*15+tail)*Math.min(1,j*.35)+j*(stand?.6:.15));
+   if(!bandOnly&&sc!=='collar'&&sc!=='haramaki')for(let tail=0;tail<2;tail++){let Yp=Y0+tail;for(let j=0;j<3-tail;j++){const X=X0-2-j,Y=Y0+tail+R(sin(j*.8-tm*15+tail)*Math.min(1,j*.35)+j*(stand?.6:.15));
      for(let yy=Math.min(Y,Yp);yy<=Math.max(Y,Yp);yy++)put(X,yy,tail?6:5);Yp=Y}}
   }
  }
@@ -6861,7 +6902,7 @@ function drawRunner(){const r=RN,dt=Math.min(.05,Math.max(0,time-lastDraw));last
   else if(mo)k=mo.k;
   else k=r.holding||r.longJ||r.holdT>.1?'jump':'short';
  }
- const sc=SKIN.scarf,hand=p5Hand(k,u,{time,phase:k==='awalk'?u:phase,scarf:!sc||sc==='none'?'red':sc,h:mo?.h,floor});
+ const sc=SKIN.scarf,hand=p5Hand(k,u,{time,phase:k==='awalk'?u:phase,scarf:gearOn('haramaki')?'haramaki':gearOn('collar')?'collar':!sc||sc==='none'?'red':sc,h:mo?.h,floor});
  grid.set(hand.grid);
  if(gearOn('rocket')||gearOn('sneaker')){let by=-1;for(let y=GR-1;y>=0&&by<0;y--)for(let x=0;x<GR;x++)if(grid[y*GR+x]){by=y;break}const xs=[];if(by>=0)for(let x=0;x<GR;x++)for(let y=by-1;y<=by;y++)if(grid[y*GR+x]){xs.push(x);break}const F=[];for(const x of xs){const f=F.at(-1);if(f&&x-f.x1<=2)f.x1=x;else F.push({x0:x,x1:x})}r.feet=F.slice(0,2).map(f=>({x0:ox+f.x0,x1:ox+f.x1,y:oy+by}))}
  const hip=[20,28],sh=hand.wrist;
