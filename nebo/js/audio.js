@@ -14,14 +14,18 @@ export const SFX = {
 };
 const LOOPS = ['charge', 'charge_max_loop', 'slide', 'slide_mud', 'slide_ice', 'air', 'snore'];
 export class Audio {
-  constructor() { this.ctx = null; this.on = true; this.bgmMul = 1; }
+  constructor() { this.ctx = null; this.on = true; this.bgmMul = 1; this.vol = 1; this.sfxMul = 1; this.uiMul = 1; }
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     const ctx = this.ctx = new C();
-    this.master = ctx.createGain(); this.master.gain.value = this.on ? 0.7 : 0;
+    this.master = ctx.createGain(); this.master.gain.value = this.on ? 0.7 * this.vol : 0;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 6;
     this.master.connect(comp).connect(ctx.destination);
+    // 音の通り道を分ける：効果音（sfx）と操作音（ui）はそれぞれの大きさを通してから全体へ。BGMは別の通り道
+    this.sfx = ctx.createGain(); this.sfx.gain.value = this.sfxMul; this.sfx.connect(this.master);
+    this.ui = ctx.createGain(); this.ui.gain.value = this.uiMul; this.ui.connect(this.master);
+    this.out = this.sfx;
     const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     let b = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = w * 0.5 + b * 3; }
     this.noise = buf;
@@ -29,15 +33,19 @@ export class Audio {
     const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
     this.scrapeF = ctx.createBiquadFilter(); this.scrapeF.type = 'bandpass'; this.scrapeF.frequency.value = 300; this.scrapeF.Q.value = 0.8;
     this.scrapeG = ctx.createGain(); this.scrapeG.gain.value = 0;
-    src.connect(this.scrapeF).connect(this.scrapeG).connect(this.master); src.start();
+    src.connect(this.scrapeF).connect(this.scrapeG).connect(this.sfx); src.start();
     // 溜めの音
     this.chargeO = ctx.createOscillator(); this.chargeO.type = 'triangle'; this.chargeO.frequency.value = 120;
     this.chargeG = ctx.createGain(); this.chargeG.gain.value = 0;
-    this.chargeO.connect(this.chargeG).connect(this.master); this.chargeO.start();
+    this.chargeO.connect(this.chargeG).connect(this.sfx); this.chargeO.start();
     this.loadSfx();
     this.startBgm();
   }
-  setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? 0.7 : 0; }
+  setOn(v) { this.on = v; if (this.master) this.master.gain.value = v ? 0.7 * this.vol : 0; }
+  // 設定画面：全体・効果音・操作音の大きさ（0〜1）
+  setVol(m) { this.vol = m; this.setOn(m > 0); }
+  setSfx(m) { this.sfxMul = m; if (this.sfx) this.sfx.gain.value = m; }
+  setUi(m) { this.uiMul = m; if (this.ui) this.ui.gain.value = m; }
   // ---- BGM（朝／グリーグ「ペール・ギュント」より）：長い曲なので、全部を読み込まずに流しながら鳴らす ----
   startBgm(url = 'bgm/morning_mood.mp3') {
     if (!this.ctx || this.bgmEl) return;
@@ -66,7 +74,7 @@ export class Audio {
   play(k, vol = 1, rate = 1, jit = 0.06, delay = 0, dur = 0) {   // dur＝この秒数で音を消す（0なら最後まで）
     if (!this.has(k)) return false;
     const s = this.ctx.createBufferSource(); s.buffer = this.buf[k]; s.playbackRate.value = rate * (1 + (Math.random() * 2 - 1) * jit);
-    const g = this.ctx.createGain(), t0 = this.t + delay; g.gain.value = vol; s.connect(g).connect(this.master); s.start(t0);
+    const g = this.ctx.createGain(), t0 = this.t + delay; g.gain.value = vol; s.connect(g).connect(this.out || this.master); s.start(t0);
     if (dur > 0) { g.gain.setValueAtTime(vol, t0 + Math.max(0, dur - 0.08)); g.gain.linearRampToValueAtTime(0, t0 + dur); s.stop(t0 + dur + 0.02); }
     return true;
   }
@@ -74,7 +82,7 @@ export class Audio {
   loop(k, vol, rate = 1, tc = 0.05) {
     if (!this.has(k)) return false;
     let L = this.loops[k];
-    if (!L) { if (vol <= 0.001) return true; const s = this.ctx.createBufferSource(); s.buffer = this.buf[k]; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0; s.connect(g).connect(this.master); s.start(); L = this.loops[k] = { s, g }; }
+    if (!L) { if (vol <= 0.001) return true; const s = this.ctx.createBufferSource(); s.buffer = this.buf[k]; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0; s.connect(g).connect(this.out || this.master); s.start(); L = this.loops[k] = { s, g }; }
     L.g.gain.setTargetAtTime(Math.max(0, vol), this.t, tc); L.s.playbackRate.setTargetAtTime(rate, this.t, tc); return true;
   }
   stopLoops(except = []) { if (!this.loops) return; for (const k in this.loops) if (this.loops[k] && !except.includes(k)) this.loops[k].g.gain.setTargetAtTime(0, this.t, 0.08); }
@@ -84,7 +92,7 @@ export class Audio {
     if (this.amb) { const o = this.amb; o.g.gain.setTargetAtTime(0, this.t, 0.4); setTimeout(() => { try { o.s.stop(); } catch (e) { } }, 2000); this.amb = null; }
     if (!k || !this.has(k)) return;
     const s = this.ctx.createBufferSource(); s.buffer = this.buf[k]; s.loop = true; const g = this.ctx.createGain(); g.gain.value = 0;
-    s.connect(g).connect(this.master); s.start(); g.gain.setTargetAtTime(0.16, this.t, 0.8); this.amb = { s, g };
+    s.connect(g).connect((this.out || this.master)); s.start(); g.gain.setTargetAtTime(0.16, this.t, 0.8); this.amb = { s, g };
   }
   get t() { return this.ctx.currentTime; }
   burst(dur, freq, q, gain, type = 'lowpass', sweep = 0, delay = 0) {
@@ -94,14 +102,14 @@ export class Audio {
     const g = this.ctx.createGain(); const t = this.t + delay;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     if (sweep) f.frequency.exponentialRampToValueAtTime(Math.max(40, freq * sweep), t + dur);
-    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    s.connect(f).connect(g).connect((this.out || this.master)); s.start(t, Math.random()); s.stop(t + dur + 0.05);
   }
   tone(freq, dur, gain, type = 'sine', slide = 0, delay = 0) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(); o.type = type; const g = this.ctx.createGain(); const t = this.t + delay;
     o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, freq * slide), t + dur);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g).connect(this.master); o.start(t); o.stop(t + dur + 0.05);
+    o.connect(g).connect((this.out || this.master)); o.start(t); o.stop(t + dur + 0.05);
   }
   crash(size = 1) { // 家が崩れる
     const s = Math.min(1.6, size);
@@ -124,7 +132,8 @@ export class Audio {
       return;
     } this.tone(140, 0.25, 0.6 * p + 0.2, 'sine', 0.4); this.burst(0.5, 800, 0.5, 0.5 * p + 0.2, 'bandpass', 3); }
   pop(n = 0) { if (this.play('combo_pop', 0.55, Math.pow(2, Math.min(n, 18) / 12), 0)) return; this.tone(660 * Math.pow(1.06, Math.min(n, 18)), 0.12, 0.18, 'square', 1.5); }
-  click() { if (this.play('ui_tap', 0.7, 1, 0.03)) return; this.tone(880, 0.05, 0.12, 'square'); }
+  uiPlay(k, v = 0.6) { const o = this.out; this.out = this.ui || o; const r = this.play(k, v, 1, 0); this.out = o; return r; }   // 操作音として鳴らす
+  click() { const o = this.out; this.out = this.ui; if (!this.play('ui_tap', 0.7, 1, 0.03)) this.tone(880, 0.05, 0.12, 'square'); this.out = o; }   // 操作音は「操作音」の大きさを通す
   charge(p, on) {
     if (!this.ctx) return;
     if (this.has('charge')) {   // 引き絞る：引くほど高く大きく。目盛りで「カチッ」、最大ゾーンで「キィン」

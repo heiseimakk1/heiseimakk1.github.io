@@ -93,6 +93,7 @@ const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), tmpM = new THREE.
 })().catch((e) => { console.error(e); $('loadtext').textContent = '読み込みに失敗しました：' + e.message; });
 
 function startCourse(i) {
+  clipReset();
   const def = S.destroy ? destroyDef(COURSES[i]) : COURSES[i];
   S.remShown = false; for (const f of fallViz) scene.remove(f.piv); fallViz.length = 0;
   document.body.classList.toggle('destroy', !!S.destroy);
@@ -124,7 +125,7 @@ function startCourse(i) {
 }
 
 // ---------- 画面とUI ----------
-function showTitle() { $('title').hidden = false; setHud(false); startDemo(); }
+function showTitle() { $('title').hidden = false; setHud(false); startDemo(); if (firstPlay()) startChoose(true); }   // はじめての人は「はじめる」を挟まず、ロゴの下ですぐ学校か会社を選ぶ
 // ---------- タイトルの背景：学校と会社が交互に打ち出されて街を壊すループ ----------
 // 工場地帯で、誘爆が派手に連鎖する打ち方（試し打ちで壊れた数が多かったもの）を交互に流す
 const DEMO = { course: 5, shots: [ // [キャラ, 角度（自宅方向からのずれ）, 回転]
@@ -187,10 +188,11 @@ const markPlayed = () => { try { localStorage.setItem(PLAYED_KEY, '1'); } catch 
 // タイトル画面で最初にどこかを触った時に音を始める（ブラウザは触るまで音を出せない）。BGMはここから流れる
 for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio.init(), { once: true, capture: true });
 $('startbtn').addEventListener('click', () => { audio.init(); audio.click(); if (firstPlay()) startChoose(); else { $('title').hidden = true; showStages(); } });
-function startChoose() {
+function startChoose(direct) {
   if (S.choosing) return;
   const logo = $('logo3d'), r0 = logo.getBoundingClientRect();
   $('title').classList.add('choosing'); $('choose').hidden = false; S.choosing = true;
+  if (direct) return;   // 最初から選ぶ画面で出す時は、ロゴを動かさない
   const r1 = logo.getBoundingClientRect();
   logo.animate([{ transform: `translateY(${r0.top - r1.top}px)` }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3,0,.2,1)' });
 }
@@ -199,7 +201,7 @@ function pickChar(c) {
   audio.init(); audio.click();
   CHAR = c; try { localStorage.setItem(CHAR_KEY, CHAR); } catch (e) { }
   $('title').hidden = true; endChoose();
-  if (firstPlay()) { S.tutorial = true; startCourse(0); startIntro(); } else showStages();
+  if (firstPlay()) { S.tutorial = true; markPlayed(); startCourse(0); startIntro(); } else showStages();   // 選んだ時点で「遊んだ」扱い（途中で閉じても、次はステージ選択から）
 }
 addEventListener('pickchar', (e) => pickChar(e.detail));
 for (const b of document.querySelectorAll('.pv')) b.addEventListener('click', () => pickChar(b.dataset.c));
@@ -235,7 +237,7 @@ const TUT = [
 ];
 // 破壊者モードのはじめて：かんたんな説明
 const DTUT = [
-  { at: null, home: true, text: () => W('<b>破壊者モード</b>夜の町を、決められた打数以内に家まで届けよう（ステージごとに違う。左上に表示）。たどり着くまでに壊した金額が記録になる。届かなければ失敗') },
+  { at: null, home: true, text: () => W('<b>破壊モード</b>夜の町を、決められた打数以内に家まで届けよう（ステージごとに違う。左上に表示）。たどり着くまでに壊した金額が記録になる。届かなければ失敗') },
   { at: null, text: () => '<b>超パワー</b>引っぱっている間、ゲージの中を青いバーが上へ走る。バーと同じ強さで離すと威力アップ。上で合わせるほど強い' },
   { at: () => { const o = C.movers.find((m) => m.kind === 'lorry'); return o && { x: o.x, z: o.z }; }, text: () => '<b>タンクローリー</b>ぶつけると大爆発。車が走っていた向きへ吹っ飛ぶ' },
   { at: null, text: () => '<b>町は電線で囲まれている</b>外周の高圧線は雷つき。当たると2倍の力で弾き返され、周りに衝撃波が出る。沈んだり場外になったりしても、壊した物はそのまま' },
@@ -254,7 +256,7 @@ function tutShow(i) {
 // はじめて遊ぶ時：まず「遊び方を見ますか？」と聞く
 function tutAsk() {
   S.tut = -2; $('tut').hidden = false; $('aimhint').hidden = true;
-  $('tuttext').innerHTML = S.dtut ? '<b>破壊者モードの遊び方を見ますか？</b>いつもと違うところを、かんたんに説明します' : '<b>遊び方を見ますか？</b>はじめての方は、30秒ほどで分かる説明があります';
+  $('tuttext').innerHTML = S.dtut ? '<b>破壊モードの遊び方を見ますか？</b>いつもと違うところを、かんたんに説明します' : '<b>遊び方を見ますか？</b>はじめての方は、30秒ほどで分かる説明があります';
   $('tutnext').textContent = S.dtut ? 'はい' : '見る'; $('tutskip').textContent = S.dtut ? 'いいえ' : '見ないで始める'; $('tutskip').hidden = false;
 }
 function tutEnd() { if (S.dtut) { S.dtut = false; try { localStorage.setItem('gakko_dtut_seen', '1'); } catch (e) { } } $('tut').hidden = true; $('tutmark').hidden = true; $('tutskip').hidden = true; S.tut = -1; S.tutorial = false; S.tutP = null; S.pan.set(0, 0); markPlayed(); $('aimhint').hidden = false; }
@@ -288,8 +290,8 @@ function saveDBest(b) { try { localStorage.setItem(DBEST_KEY, JSON.stringify(b))
 const FORCE_D = !!window.FORCE_DESTROY;   // お試し版のページ：はじめから破壊者モード
 const STAR_KEY = 'gakko_stars_v1';
 const totalStars = () => Object.values(loadStars()).reduce((a, v) => a + (Number(v) || 0), 0);
-const D_STARS = 10;   // 破壊者モードは、スターを10個集めると解放
-const allCleared = () => FORCE_D || totalStars() >= D_STARS;
+const D_STARS = 0;
+const allCleared = () => true;   // 破壊モードは最初から選べる（以前は★10個で解放）
 S.destroy = FORCE_D || (() => { try { return allCleared() && localStorage.getItem(DMODE_KEY) === '1'; } catch (e) { return false; } })();
 function loadStars() { try { return JSON.parse(localStorage.getItem(STAR_KEY) || '{}') || {}; } catch (e) { return {}; } }
 function saveStars(b) { try { localStorage.setItem(STAR_KEY, JSON.stringify(b)); } catch (e) { } }
@@ -332,7 +334,7 @@ function showStages() {
     startCourse(i); startIntro();
   });
 }
-for (const b of document.querySelectorAll('#charsel button')) b.addEventListener('click', () => { if (!audio.play('ui_toggle', 0.6, 1, 0)) audio.click(); CHAR = b.dataset.c; try { localStorage.setItem(CHAR_KEY, CHAR); } catch (e) { } showStages(); });
+for (const b of document.querySelectorAll('#charsel button')) b.addEventListener('click', () => { if (!audio.uiPlay('ui_toggle', 0.6, 1, 0)) audio.click(); CHAR = b.dataset.c; try { localStorage.setItem(CHAR_KEY, CHAR); } catch (e) { } showStages(); });
 // 打って動いている最中・沈んでいる最中でも、やり直し・ステージ選択はできる
 const CAN_LEAVE = ['aim', 'settle', 'moving', 'sinking'];
 function stopShot() { audio.scrape(0); audio.air(false); $('speedlines').style.opacity = 0; fx.hitstop = 0; S.acc = 0; S.wacc = 0; }
@@ -341,8 +343,10 @@ $('dbtn').addEventListener('click', () => { if (!allCleared()) { lockMsg(`破壊
 // ---------- 設定（右上の歯車）：音・画面・遊び方・テクニック。この端末に保存 ----------
 const SET_KEY = 'gakko_settings';
 const SET = Object.assign({ snd: 1, bgm: 2, shake: 1, q: 1, shadow: 1 }, (() => { try { return JSON.parse(localStorage.getItem(SET_KEY) || '{}') || {}; } catch (e) { return {}; } })());
+if (SET.vol === undefined) SET.vol = SET.snd === 0 ? 0 : 2;   // 以前の「音 ON/OFF」から引き継ぐ
+for (const [k, v] of [['se', 2], ['uis', 1], ['flash', 0]]) if (SET[k] === undefined) SET[k] = v;
 function applySettings(first) {
-  audio.setOn(!!SET.snd); audio.setBgm([0, 0.45, 1][SET.bgm] ?? 1);
+  audio.setVol([0, 0.5, 1][SET.vol] ?? 1); audio.setBgm([0, 0.45, 1][SET.bgm] ?? 1); audio.setSfx([0, 0.5, 1][SET.se] ?? 1); audio.setUi(SET.uis ? 1 : 0);
   if (!RES_Q) { const h = [300, 400, 560][SET.q] ?? 400; if (h !== RES_H) { RES_H = h; resize(); } }
   if (sun.castShadow !== !!SET.shadow) { sun.castShadow = !!SET.shadow; scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); }
   for (const seg of document.querySelectorAll('#settings .seg[data-k]')) for (const b of seg.children) b.classList.toggle('on', String(SET[seg.dataset.k]) === b.dataset.v);
@@ -350,7 +354,9 @@ function applySettings(first) {
 function openSettings() {
   audio.init(); audio.click();
   const inPlay = document.body.classList.contains('playing') && $('stages').hidden && $('result').hidden;
-  $('tutagain').hidden = !(inPlay && S.mode === 'aim'); $('splay').hidden = !inPlay;
+  $('tutagain').hidden = !(inPlay && S.mode === 'aim');
+  for (const b of document.querySelectorAll('#settings .inplay')) b.hidden = !inPlay;   // やり直す・ステージ選択はプレイ中だけ
+  $('setclose').textContent = inPlay ? 'ゲームにもどる' : 'もどる'; wipeArm(false);
   for (const t of document.querySelectorAll('#settabs button')) t.classList.toggle('on', t.dataset.t === 'cfg');
   for (const pn of document.querySelectorAll('#settings .setpane')) pn.hidden = pn.dataset.p !== 'cfg';
   $('settings').hidden = false;
@@ -360,11 +366,6 @@ for (const seg of document.querySelectorAll('#settings .seg[data-k]')) seg.addEv
   SET[seg.dataset.k] = Number(b.dataset.v); try { localStorage.setItem(SET_KEY, JSON.stringify(SET)); } catch (er) { }
   audio.init(); applySettings(); audio.click();
 });
-{ // 全画面（PCだけ表示）
-  const fs = $('fsSeg'), sync = () => { for (const b of fs.children) b.classList.toggle('on', b.dataset.f === (document.fullscreenElement ? '1' : '0')); };
-  if (!document.documentElement.requestFullscreen) fs.closest('.srow').remove();
-  else { sync(); document.addEventListener('fullscreenchange', sync); fs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; audio.click(); const on = b.dataset.f === '1'; if (on !== !!document.fullscreenElement) (on ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { }); }); }
-}
 for (const t of document.querySelectorAll('#settabs button')) t.addEventListener('click', () => {
   audio.click();
   for (const u of document.querySelectorAll('#settabs button')) u.classList.toggle('on', u === t);
@@ -373,6 +374,28 @@ for (const t of document.querySelectorAll('#settabs button')) t.addEventListener
 });
 $('gear').addEventListener('click', openSettings); $('sgear').addEventListener('click', openSettings);
 $('retry').addEventListener('click', () => { $('settings').hidden = true; }); $('menu').addEventListener('click', () => { $('settings').hidden = true; });
+{ // 全画面（PCだけ表示）
+  const fs = $('fsSeg'), sync = () => { for (const b of fs.children) b.classList.toggle('on', b.dataset.f === (document.fullscreenElement ? '1' : '0')); };
+  if (!document.documentElement.requestFullscreen) fs.closest('.srow').remove();
+  else { sync(); document.addEventListener('fullscreenchange', sync); fs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; audio.click(); const on = b.dataset.f === '1'; if (on !== !!document.fullscreenElement) (on ? document.documentElement.requestFullscreen() : document.exitFullscreen()).catch(() => { }); }); }
+}
+// タイトルへ：今の打ちを止めて、タイトル画面（昼の町のデモ）に戻る
+$('totitle').addEventListener('click', () => {
+  audio.click(); $('settings').hidden = true;
+  stopShot(); $('stages').hidden = true; $('result').hidden = true; setHud(false); $('tut').hidden = true; $('aimhint').hidden = true; hideGuide();
+  if (S.success) { S.success.parts.forEach(dropBubble); S.success = null; }
+  { const d = S.destroy; S.destroy = false; startCourse(DEMO.course); S.destroy = d; }
+  showTitle();
+});
+// データを消す：1回目で確かめる表示に変わり、3秒以内にもう1回押すと、記録・設定をすべて消して最初からにする
+let wipeT = 0;
+function wipeArm(on) { const b = $('wipe'); b.classList.toggle('armed', on); b.textContent = on ? 'もう一度押すと、記録と設定がすべて消えます' : 'データを消す'; clearTimeout(wipeT); if (on) wipeT = setTimeout(() => wipeArm(false), 3000); }
+$('wipe').addEventListener('click', () => {
+  audio.click();
+  if (!$('wipe').classList.contains('armed')) { wipeArm(true); return; }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('gakko_')) localStorage.removeItem(k); } catch (e) { }
+  location.reload();
+});
 $('setclose').addEventListener('click', () => { audio.click(); $('settings').hidden = true; });
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').hidden = true; });
 $('tutagain').addEventListener('click', () => { $('settings').hidden = true; S.dtut = !!S.destroy; tutShow(0); });
@@ -1130,6 +1153,7 @@ function computeAim() {
 const aimPath = [];
 const CANCEL_P = 0.2; // これより弱く引いて離すとキャンセル
 function shoot(a) {
+  CLIP.ring = []; CLIP.acc = 0;   // 1打ごとに録画を区切る（打つ前の待ち時間はつながない）
   let L = a.L;
   S.superShot = 0; S.whirl = 0;
   if (S.destroy && S.zpos != null && a.power >= 0.3 && Math.abs(a.power - S.zpos) < zTol(a.power)) {   // 超パワー：バーが上にあるほど強い
@@ -1323,6 +1347,7 @@ function showBanner(l1, c1, l2, c2, ws) {
   if (S.success) S.success.parts.forEach(dropBubble);
   const a = titleSprite(l1, 150, 0.16, c1), b = titleSprite(l2, 150, 0.16, c2);
   a.center.set(0.5, 0); b.center.set(0.5, 1);   // 1行目は下端、2行目は上端を基準に：大きくなっても互いに重ならない
+  a.renderOrder = 20; b.renderOrder = 21;   // 2行が重なる行間で、上下の描く順が毎フレーム入れ替わってチラつかないよう、2行目を常に上に固定
   S.success = { parts: [a, b], t: 0, hit: [false, false], ws, snd: showBanner.snd || null }; showBanner.snd = null;
 }
 function showSuccess() {
@@ -1746,7 +1771,7 @@ function showDestroyResult() {
   $('rnums').innerHTML = `<div><small>打数</small><b>${fail ? `${dLimit()}打で届かず` : n + '打'}</b></div>`
     + `<div><small>最高記録</small><b class="${record ? 'rec' : ''}">${(record ? S.damage : prev) ? yenH(record ? S.damage : prev) : '—'}</b>${record ? '<em class="rec">記録更新</em>' : ''}</div>`
     + (fail ? '<div><small>記録</small><b>失敗のため記録なし</b></div>' : '');
-  $('rlabel').textContent = W(`破壊者モード　ステージ ${S.course + 1}　${C.def.name}`);
+  $('rlabel').textContent = W(`破壊モード　ステージ ${S.course + 1}　${C.def.name}`);
   $('again').textContent = 'もう一度';
   S.res = { n, cnt: 0, mt: '' };
   $('result').hidden = false; $('result').dataset.kind = fail ? 'fail' : S.outcome;
@@ -1974,9 +1999,92 @@ function retroCard(src) {
 // iPhoneは「押してから時間がたつ」と共有を止めることがある）
 let SHARE = null;
 // 共有する文に入れる、遊べるページのURL（ページの中から見える自分のURLは、外の人には開けない仮のものなので使わない）
-const GAME_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://claude.ai/artifact/7sgi9KCCgHKFCWpvyV12qT';   // GitHubに置いた版はそのページのURL
+const GAME_URL = /(^|\.)(github\.io|heiseimakki\.com|heiseimakki\.games|pages\.dev)$/.test(location.hostname) ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://claude.ai/artifact/7sgi9KCCgHKFCWpvyV12qT';   // GitHubに置いた版はそのページのURL
+// ---------- いちばん壊した5秒を動画にする ----------
+// 打っている間だけ、画面の絵を小さく（長い辺640px）JPEGにして1秒12枚ためる。
+// 「直前3.5秒で被害額がいちばん増えた所」を見つけたら、その後1.5秒も足した5秒をとっておく。結果画面で動画にする
+const CLIP = { fps: 12, ring: [], best: null, gain: 0, until: 0, acc: 0, cv: null, g: null, video: null, id: 0 };
+function clipReset() { CLIP.ring = []; CLIP.best = null; CLIP.gain = 0; CLIP.until = 0; CLIP.acc = 0; CLIP.id++; CLIP.making = false; if (CLIP.video && CLIP.video.url) URL.revokeObjectURL(CLIP.video.url); CLIP.video = null; }
+function clipCapture(dt) {
+  if (!dt || S.silent || !document.body.classList.contains('playing')) return;
+  if (S.mode !== 'moving' && S.mode !== 'settle' && S.mode !== 'sinking') return;
+  CLIP.acc += dt; if (CLIP.acc < 1 / CLIP.fps) return; CLIP.acc %= 1 / CLIP.fps;
+  const src = renderer.domElement, k = 640 / Math.max(src.width, src.height), w = Math.round(src.width * k / 2) * 2, h = Math.round(src.height * k / 2) * 2;
+  if (!CLIP.cv) { CLIP.cv = document.createElement('canvas'); CLIP.g = CLIP.cv.getContext('2d'); }
+  if (CLIP.cv.width !== w || CLIP.cv.height !== h) { CLIP.cv.width = w; CLIP.cv.height = h; }
+  try { CLIP.g.drawImage(src, 0, 0, w, h); } catch (e) { return; }
+  const f = { t: S.t, dmg: S.damage, w, h, blob: null };
+  CLIP.cv.toBlob((b) => { f.blob = b; }, 'image/jpeg', 0.72);
+  const ring = CLIP.ring; ring.push(f);
+  while (ring.length && f.t - ring[0].t > 5) ring.shift();
+  if (CLIP.best && f.t <= CLIP.until) { CLIP.best.push(f); while (f.t - CLIP.best[0].t > 5) CLIP.best.shift(); }   // 見つけた後の1.5秒を足す
+  let i0 = 0; while (i0 < ring.length - 1 && f.t - ring[i0].t > 3.5) i0++;
+  const gain = f.dmg - ring[i0].dmg;
+  if (gain > CLIP.gain * 1.05 && gain > 0) { CLIP.gain = gain; CLIP.best = ring.slice(); CLIP.until = f.t + 1.5; }
+}
+// 動画を作る（約5秒かかる。録画は画面の絵を2倍に拡大してドットのまま。上にタイトル、下にステージ名と被害額）
+const clipLogo = new Image(); clipLogo.src = 'logo/title.webp';
+async function makeClip() {
+  const stageNo = S.course + 1, stageName = C.def.name, stageId = C.def.id;   // 時間のかかる処理の前に控える（途中でステージが変わってもずれない）
+  const fr = (CLIP.best || []).filter((f) => f.blob); if (fr.length < CLIP.fps * 1.5 || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return null;
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const type = types.find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }); if (!type) return null;
+  const imgs = []; for (const f of fr) { try { imgs.push(await createImageBitmap(f.blob)); } catch (e) { } }
+  if (imgs.length < fr.length * 0.8) return null;
+  const sc = 2, CW = fr[0].w * sc, CH = fr[0].h * sc, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+  const g = cv.getContext('2d'), name = stageName, d0 = fr[0].dmg, U = Math.min(CW, CH) / 720;
+  const draw = (i) => {
+    g.imageSmoothingEnabled = false; g.drawImage(imgs[Math.min(i, imgs.length - 1)], 0, 0, CW, CH);
+    g.fillStyle = 'rgba(0,0,0,.42)'; g.fillRect(0, 0, CW, 150 * U); g.fillRect(0, CH - 170 * U, CW, 170 * U);
+    g.imageSmoothingEnabled = true;
+    if (clipLogo.complete && clipLogo.naturalWidth) { const lw = Math.min(CW * 0.62, 520 * U), lh = lw * clipLogo.naturalHeight / clipLogo.naturalWidth; g.drawImage(clipLogo, (CW - lw) / 2, (150 * U - lh) / 2, lw, lh); }
+    const f = fr[Math.min(i, fr.length - 1)];
+    g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+    const txt = (t, x, y, size, col, al = 'left', font = 'var(--jp)') => { g.font = `900 ${size}px ${font === 'num' ? '"Saira", sans-serif' : '"Hiragino Sans","Noto Sans JP",sans-serif'}`; g.textAlign = al; g.lineWidth = size * 0.22; g.strokeStyle = '#121216'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); };
+    txt(`ステージ${stageNo}　${name}`, 28 * U, CH - 112 * U, 30 * U, '#fff');
+    txt('被害', 28 * U, CH - 40 * U, 30 * U, 'rgba(255,255,255,.85)');
+    txt(yen(f.dmg), 108 * U, CH - 38 * U, 58 * U, '#ffb020');
+    txt('#ボケモン', CW - 28 * U, CH - 112 * U, 28 * U, 'rgba(255,255,255,.85)', 'right');
+  };
+  draw(0);
+  const stream = cv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 }), parts = [];
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  const done = new Promise((r) => { rec.onstop = r; });
+  rec.start();
+  const step = 1000 / CLIP.fps, t0 = performance.now(), total = imgs.length + Math.round(CLIP.fps * 0.6);   // 最後に0.6秒止める
+  for (let i = 0; i < total; i++) { draw(i); const wait = t0 + (i + 1) * step - performance.now(); await new Promise((r) => setTimeout(r, Math.max(0, wait))); }
+  rec.stop(); await done; stream.getTracks().forEach((t) => t.stop()); imgs.forEach((b) => b.close && b.close());
+  const mime = type.split(';')[0], blob = new Blob(parts, { type: mime }); if (!blob.size) return null;
+  const ext = mime === 'video/mp4' ? 'mp4' : 'webm';
+  return { blob, url: URL.createObjectURL(blob), file: new File([blob], `bokemon_${stageId}.${ext}`, { type: mime }), ext };
+}
+function prepareClip() {
+  const id = CLIP.id; if (CLIP.video || CLIP.making || !CLIP.best) return;
+  CLIP.making = true; setShareTab();
+  // 最後の数コマのJPEG変換が終わるのを少し待ってから作る（最大0.6秒）
+  const ready = () => new Promise((r) => { const t0 = performance.now(); const chk = () => ((CLIP.best || []).every((f) => f.blob) || performance.now() - t0 > 600) ? r() : setTimeout(chk, 50); chk(); });
+  ready().then(makeClip).then((v) => { if (CLIP.id === id) CLIP.video = v; else if (v) URL.revokeObjectURL(v.url); })
+    .catch((e) => console.error(e)).finally(() => { if (CLIP.id === id) { CLIP.making = false; setShareTab(); } });
+}
+// 共有の箱：「動画」「画像」の切り替え（動画は作れた時だけ）
+let SHARE_TAB = 'video';
+function setShareTab(tab) {
+  if (tab) SHARE_TAB = tab;
+  const hasV = !!CLIP.video, can = hasV || CLIP.making, vid = SHARE_TAB === 'video' && can;
+  $('sharetabs').hidden = !can;
+  for (const b of $('sharetabs').children) b.classList.toggle('on', b.dataset.t === (vid ? 'video' : 'img'));
+  $('sharevid').hidden = !vid || !hasV; $('shareimg').hidden = vid; $('clipwait').hidden = !(vid && !hasV);
+  if (vid && hasV && $('sharevid').src !== CLIP.video.url) { $('sharevid').src = CLIP.video.url; $('sharevid').play().catch(() => { }); }
+  if (!vid) $('sharevid').pause();
+  $('sharehint').textContent = vid ? (hasV ? 'いちばん壊した5秒の動画' : '') : '画像を長押しして「写真に保存」';
+  $('sharesave').textContent = vid ? '動画を保存' : '画像を保存';
+  $('sharego').textContent = vid ? '動画と文をいっしょに共有' : '画像と文をいっしょに共有';
+}
+for (const b of document.querySelectorAll('#sharetabs button')) b.addEventListener('click', () => { audio.click(); setShareTab(b.dataset.t); });
+const shareFile = () => (SHARE_TAB === 'video' && CLIP.video ? CLIP.video.file : SHARE && SHARE.file);
 function prepareShare() {
   SHARE = null; const id = Symbol(); prepareShare.id = id; $('share').classList.add('wait');
+  SHARE_TAB = 'video'; prepareClip();
   setTimeout(async () => {
     if (prepareShare.id !== id || $('result').hidden) return;
     try {
@@ -1993,7 +2101,7 @@ function prepareShare() {
 // 画像と文をいっしょに共有メニューへ（文は自動で入る。受け取るアプリによっては画像だけになることがある）
 function nativeShare() {
   if (!SHARE) return Promise.resolve(false);
-  const data = { files: [SHARE.file], text: SHARE.text };
+  const data = { files: [shareFile()], text: SHARE.text };
   try {
     if (!navigator.share || (navigator.canShare && !navigator.canShare(data))) return Promise.resolve(false);
     return navigator.share(data).then(() => true, (e) => !!(e && e.name === 'AbortError'));
@@ -2005,6 +2113,7 @@ function openShareBox() {
   $('shareimg').src = SHARE.data || SHARE.url;   // 長押しで保存しやすい形（data URL）で表示
   $('sharebox').hidden = false; $('sharego').hidden = !navigator.share; $('sharesave').hidden = !navigator.share;
   $('sharehint').textContent = '画像を長押しして「写真に保存」';
+  $('sharesave').hidden = false; setShareTab();
 }
 $('sharecopy').addEventListener('click', () => {   // 文とURLをコピー（LINEなどに貼り付ける用）
   audio.click(); if (!SHARE) return;
@@ -2016,22 +2125,24 @@ $('crbtn').addEventListener('click', () => { audio.click(); $('credits').hidden 
 $('crclose').addEventListener('click', () => { audio.click(); $('credits').hidden = true; });
 $('share').addEventListener('click', () => {
   if (!SHARE) return;   // 準備中（ボタンは薄く表示）
-  if (!audio.play('shutter', 0.6, 1, 0)) audio.click();
+  if (!audio.uiPlay('shutter', 0.6)) audio.click();
+  if (CLIP.making) { openShareBox(); return; }   // 動画を作っている途中なら、箱を開いて待てるように（できたら「共有」で動画を送れる）
   nativeShare().then((ok) => { if (!ok) openShareBox(); });
 });
 $('sharego').addEventListener('click', () => { audio.click(); nativeShare().then((ok) => { if (!ok) $('sharego').hidden = true; }); });
 $('sharesave').addEventListener('click', () => {   // 画像だけ保存
   audio.click(); if (!SHARE) return;
   // iPhoneなどは共有メニューの「画像を保存」で保存する（ダウンロードの形だと、外では開けない仮のURLが開いてしまうため）
-  const data = { files: [SHARE.file] };
+  const data = { files: [shareFile()] };
   try { if (navigator.share && (!navigator.canShare || navigator.canShare(data))) { navigator.share(data).catch(() => { }); return; } } catch (e) { }
+  if (SHARE_TAB === 'video' && CLIP.video) { try { const a = document.createElement('a'); a.href = CLIP.video.url; a.download = CLIP.video.file.name; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { } $('sharehint').textContent = '保存できない時は、遊べるページ（公開版）で試してね'; return; }
   $('sharehint').textContent = '画像を長押しして「写真に保存」してね';   // ダウンロードはClaudeのページでは使えない
 });
 $('sharex').addEventListener('click', () => {   // X：文は自動で入る（画像は保存してから添付）
   audio.click(); if (!SHARE) return;
   window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(SHARE.text), '_blank', 'noopener');
 });
-$('shareclose').addEventListener('click', () => { audio.click(); $('sharebox').hidden = true; });
+$('shareclose').addEventListener('click', () => { audio.click(); $('sharebox').hidden = true; $('sharevid').pause(); });
 // ---------- 学校の輪郭線（画面上でシルエットを広げて外側だけ描く） ----------
 const rimRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true });
 const maskMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
@@ -2185,10 +2296,11 @@ function loop(now) {
   const nearHome = Math.hypot(body.x - H.obstacle.x, body.z - H.obstacle.z);
   H.pillar.material.uniforms.uAlpha.value = S.mode === 'replay' ? 0 : S.mode === 'intro' ? (S.pillarA ?? 0) : Math.min(1, Math.max(0.15, (nearHome - 20) / 60));
   school.flag.rotation.y = Math.sin(S.t * 5) * 0.3;
-  $('flash').style.opacity = fx.flash;
+  $('flash').style.opacity = fx.flash * (SET.flash ? 0.25 : 1);   // 設定「点滅をひかえめにする」で白い光を弱める
   { const now = performance.now(), dt = Math.min(0.05, (now - (S.sucT || now)) / 1000); S.sucT = now; updateSuccess(dt); }
   if (S.debugCam) { camera.position.copy(S.debugCam[0]); camera.lookAt(S.debugCam[1]); camera.near = 0.1; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
   renderMain();
+  clipCapture(dt);   // いちばん壊した5秒の録画（画面の絵を小さく保存）
   // 止まっている間だけ、学校全体のシルエットの外側に白い縁
   const want = (S.mode === 'aim' || S.mode === 'settle') ? 1 : 0;
   S.rimA += (want - S.rimA) * Math.min(1, dt * 8);
@@ -2249,4 +2361,4 @@ window.__game = {
   // 開発用：打ってから n ステップだけ進め、状態を記録する
   stepLog: (ang, power, lever, n, every = 12) => { const L = launchParams(effProfile(body), Math.sin(ang), -Math.cos(ang), power, lever); Object.assign(body, { vx: L.vx, vz: L.vz, w: L.w, moving: true, still: 0, t: 0, shotOri: body.ori || 0 }); const out = []; for (let i = 0; i < n && body.moving; i++) { simStep(); if (i % every === 0) out.push([Math.round(body.x), Math.round(body.z), +body.y.toFixed(1), Math.round(Math.hypot(body.vx, body.vz)), body.wire ? 'W' : '', body.air ? 'A' : '', body.ghost ? 'G' : '', body._wireT, +body.t.toFixed(2), body.tripping ? 'T' : '']); } return out; },
   rootC: () => { const c = lbox(school.root).getCenter(new THREE.Vector3()); school.root.updateMatrixWorld(true); c.applyMatrix4(school.root.matrixWorld); return [c.x, c.y, c.z]; },
-  course: (i) => { $('title').hidden = true; startCourse(i); endIntro(); }, drop: (x, z, y, vx = 0, vz = 0) => { const sn = snapshot(); Object.assign(body, { x, z, y, vx, vz, vy: 0, w: 0, air: true, moving: true }); const ys = []; for (let i = 0; i < 600 && body.moving; i++) { simStep(); if (i % 20 === 0) ys.push(Math.round(body.y)); } const r = { ys, x: Math.round(body.x), z: Math.round(body.z), broke: C.world.obs.filter(o => !o.alive && o.roof).length }; restore(sn); return r; }, place: (x, z, a) => { Object.assign(body, { x, z, a, y: C.world.height(x, z), vy: 0, air: false, vx: 0, vz: 0, w: 0 }); S.yaw = S.yawT = yawToHome(); }, topView: () => { const [x0, x1, z0, z1] = C.bounds; const cam = new THREE.OrthographicCamera(x0 - 10, x1 + 10, -(z0 - 10), -(z1 + 10), 1, 500); cam.position.set(0, 300, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); const s0 = renderer.getSize(new THREE.Vector2()); renderer.setSize(900, Math.round(900 * (z1 - z0 + 20) / (x1 - x0 + 20)), false); renderer.render(scene, cam); const url = renderer.domElement.toDataURL(); renderer.setSize(s0.x, s0.y, false); return url; }, S, get body() { return body; }, get C() { return C; }, fx: () => fx, renderer, shootTest: (dx, dz, power, lever) => { const L = launchParams(effProfile(body), dx, dz, power, lever); shoot({ L, power }); }, skip: skipCinematic };
+  course: (i) => { $('title').hidden = true; startCourse(i); endIntro(); }, drop: (x, z, y, vx = 0, vz = 0) => { const sn = snapshot(); Object.assign(body, { x, z, y, vx, vz, vy: 0, w: 0, air: true, moving: true }); const ys = []; for (let i = 0; i < 600 && body.moving; i++) { simStep(); if (i % 20 === 0) ys.push(Math.round(body.y)); } const r = { ys, x: Math.round(body.x), z: Math.round(body.z), broke: C.world.obs.filter(o => !o.alive && o.roof).length }; restore(sn); return r; }, place: (x, z, a) => { Object.assign(body, { x, z, a, y: C.world.height(x, z), vy: 0, air: false, vx: 0, vz: 0, w: 0 }); S.yaw = S.yawT = yawToHome(); }, topView: () => { const [x0, x1, z0, z1] = C.bounds; const cam = new THREE.OrthographicCamera(x0 - 10, x1 + 10, -(z0 - 10), -(z1 + 10), 1, 500); cam.position.set(0, 300, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); const s0 = renderer.getSize(new THREE.Vector2()); renderer.setSize(900, Math.round(900 * (z1 - z0 + 20) / (x1 - x0 + 20)), false); renderer.render(scene, cam); const url = renderer.domElement.toDataURL(); renderer.setSize(s0.x, s0.y, false); return url; }, S, get body() { return body; }, get C() { return C; }, fx: () => fx, renderer, shootTest: (dx, dz, power, lever) => { const L = launchParams(effProfile(body), dx, dz, power, lever); shoot({ L, power }); }, skip: skipCinematic, clip: CLIP, makeClip };

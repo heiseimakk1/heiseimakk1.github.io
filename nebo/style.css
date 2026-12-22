@@ -330,7 +330,7 @@ body.cinema #bars i { height: 9vh; }
 
 /* ---------- 破壊者モード（裏ステージ） ---------- */
 #stages .scard { position: relative; }
-#dbtn { position: absolute; top: 14px; right: 14px; z-index: 2; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 64px; height: 32px; padding: 3px 0 0 .12em; border-radius: 16px; border: 1px solid rgba(255,96,64,.7); background: rgba(255,80,50,.12); color: #ffd2c4; font: 900 14px/1 var(--jp); letter-spacing: .12em; text-align: center; }
+#dbtn { position: absolute; top: 14px; right: 14px; z-index: 2; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: auto; height: 32px; padding: 3px 14px 0 calc(14px + .06em); border-radius: 16px; border: 1px solid rgba(255,96,64,.7); background: rgba(255,80,50,.12); color: #ffd2c4; font: 900 13px/1 var(--jp); letter-spacing: .06em; white-space: nowrap; text-align: center; }
 #dbtn.on { background: linear-gradient(#ff6a3c, #b81a0c); color: #fff; box-shadow: 0 0 18px rgba(255,70,30,.6); }
 body.destroy .sheet { background: rgba(48,8,10,.82); }
 body.destroy #startotal { visibility: hidden; }
@@ -390,9 +390,6 @@ body.destroy #hud .st em { display: none; }
 #settabs button { flex: 1; height: 34px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--fg2); }
 #settabs button.on { background: rgba(255,255,255,.16); color: #fff; }
 #setbody { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; min-height: 0; flex: 1 1 auto; }
-.sgh { margin: 12px 2px 2px; font-size: 12px; color: var(--sub, #8a8f99); font-weight: 700; letter-spacing: .08em; }
-.pconly { display: none !important; }
-@media (hover: hover) and (pointer: fine) { .pconly { display: flex !important; } }
 .srow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: .5px solid var(--line); }
 .srow > span { font-size: 15px; font-weight: 700; white-space: nowrap; }
 .seg { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.07); }
@@ -421,3 +418,48 @@ body.destroy .splay button:first-child { background: #ff5a36; color: #fff; }
   #gear { width: 40px; height: 40px; }
   #hud .htop { gap: 6px; }
 }
+/* はじめての人の選ぶ画面：ロゴが出そろうまで、選ぶボタンは出さない（ロゴ → 選ぶ、の順に見せる） */
+#title .logo3d.wait + .choose { opacity: 0; animation: none; pointer-events: none; }
+/* ★の合計は左上（設定ボタンのすぐ右）。右上の「破壊モード」と重ならない */
+#startotal { align-self: flex-start; margin-left: 44px; }
+
+/* 遊び方・テクニック：手順は番号つき、知識は見出しごとにまとめる */
+.hlead { margin: 2px 2px 14px; font-size: 14px; line-height: 1.75; font-weight: 700; color: #fff; }
+.hsteps { list-style: none; margin: 0 0 6px; padding: 0; counter-reset: hs; }
+.hsteps li { counter-increment: hs; position: relative; padding: 10px 4px 11px 44px; border-top: .5px solid var(--line); }
+.hsteps li::before { content: counter(hs); position: absolute; left: 4px; top: 11px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--acc); color: #1c1206; font: italic 800 15px/1 var(--num); padding-right: 1px; box-sizing: border-box; }
+.hsteps b { display: block; font-size: 15px; line-height: 1.4; color: #fff; }
+.hsteps span { display: block; margin-top: 2px; font-size: 13px; line-height: 1.6; color: var(--fg2); }
+.hsec { margin: 18px 2px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--acc); }
+.setpane > .hsec:first-child { margin-top: 2px; }
+.hsec.night { color: #ff7a5c; }
+.hlist { margin: 0; }
+.hlist > div { display: grid; grid-template-columns: 6.6em 1fr; gap: 10px; padding: 9px 2px; border-top: .5px solid var(--line); }
+.hlist dt { font-size: 13.5px; line-height: 1.6; font-weight: 700; color: #fff; }
+.hlist dd { margin: 0; font-size: 13px; line-height: 1.6; color: var(--fg2); }
+@media (max-width: 520px) { .hlist > div { grid-template-columns: 1fr; gap: 1px; } }
+
+/* 設定：見出しで「音・画面・その他」に分ける（共通の並び） */
+.sgh { margin: 14px 2px 2px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--acc); }
+.setpane > .sgh:first-child { margin-top: 2px; }
+.pconly { display: none !important; }
+@media (hover: hover) and (pointer: fine) { .pconly { display: flex !important; } }
+.sbtn { display: block; width: 100%; height: 42px; margin-top: 8px; border-radius: 12px; background: rgba(255,255,255,.1); color: #fff; font: 700 14px var(--jp); }
+.sbtn.danger { background: transparent; border: 1px solid rgba(255,90,70,.7); color: #ff8a78; }
+.sbtn.danger.armed { background: rgba(255,70,50,.85); border-color: transparent; color: #fff; font-size: 13px; }
+.sbtn:active, .splay button:active, #setclose:active { transform: scale(.97); filter: brightness(1.15); }
+#settings .splay { margin: 12px 0 0; }
+#settings .splay button { height: 40px; font-size: 14px; }
+#settings .splay button#totitle { flex: 1; background: rgba(255,255,255,.08); color: var(--fg2); }
+#setclose { margin-top: 8px; height: 50px; border-radius: 16px; background: var(--acc); color: #1a1206; font-size: 16px; }
+body.destroy #setclose { background: #ff5a36; color: #fff; }
+#settings .splay button, body.destroy #settings .splay button:first-child { background: rgba(255,255,255,.12); color: #fff; }
+.srow > span { min-width: 0; white-space: normal; line-height: 1.35; }
+
+/* 共有：5秒動画と画像の切り替え */
+#sharetabs { display: flex; gap: 4px; padding: 3px; margin: 0 auto 10px; width: min(100%, 260px); border-radius: 12px; background: rgba(255,255,255,.08); }
+#sharetabs button { flex: 1; height: 34px; border-radius: 9px; font: 700 14px var(--jp); color: var(--fg2); }
+#sharetabs button.on { background: rgba(255,255,255,.18); color: #fff; }
+#sharevid { display: block; width: 100%; max-height: 62vh; object-fit: contain; border-radius: 14px; background: #000; }
+#sharevid[hidden], #shareimg[hidden] { display: none; }
+#clipwait { margin: 0; padding: 40px 0; text-align: center; font-size: 14px; color: var(--fg2); }
