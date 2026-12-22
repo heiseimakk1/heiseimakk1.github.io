@@ -1318,6 +1318,23 @@ function v33Must(k0,r,kind,spd,deck,n){
  if(E!==old){for(const c of coins)if(c.wx>=exit.x&&c.wx<=exit.x+exit.w&&Math.abs(c.y-(old-7))<3)c.y+=E-old;exit.top=E}
  return {x:exit.x+exit.r,y:exit.top,calm:r.calm};
 }
+// 取りにくい場所の大きいコイン（★＝5枚分）。建物と建物のすき間の真ん中、長押しジャンプでやっと届く高さ。1区間に2〜3個。
+const STAR_ROOF=new Set(['apt','office','machiya','house','ware','cont','school','ippan','roof','yaka','tank','tower','truss']);
+function loopStars(base){const g=loopRng(run.loop.laps,run.loop.index+1,41),sp=seg.spd||100;
+ // 3種類：①すき間の真ん中・長押しでやっと届く高さ ②落ちる高さ（すき間の下）＝2段ジャンプや浮く系がないと戻れない ③建物の上の高い所＝2段ジャンプ等がないと届かない
+ const main=plats.filter(p=>p.x>=base-4&&p.x+p.w<secEnd-60&&STAR_ROOF.has(p.type)&&!p.sl).sort((a,b)=>a.x-b.x),gaps=[],roofs=[];
+ const clear=(x0,x1,yTop)=>!plats.some(q=>q.x+q.l<x1&&q.x+q.r>x0&&q.top<yTop);
+ for(let i=0;i+1<main.length;i++){const a=main[i],b=main[i+1],ax=a.x+a.r,bx=b.x+b.l,gap=bx-ax;
+  if(gap<18||gap>sp*.55||Math.abs(a.top-b.top)>14)continue;
+  if(plats.some(q=>q!==a&&q!==b&&q.x+q.l<bx&&q.x+q.r>ax))continue; // 下に足場がある所は「すき間」ではないので使わない
+  const t=Math.min(a.top,b.top);if(t-28<28)continue;gaps.push({wx:Math.round((ax+bx)/2),t,mx:Math.max(a.top,b.top)})}
+ for(const p of main){if(p.r-p.l<20||p.top-48<22)continue;const cx=p.x+Math.round((p.l+p.r)/2);if(clear(cx-8,cx+8,p.top-2)&&plats.every(q=>q===p||q.x+q.l>cx+8||q.x+q.r<cx-8||q.top>p.top-1))roofs.push({wx:cx,t:p.top})}
+ const pick=(arr,k0,k1)=>{if(!arr.length)return null;const lo=Math.floor(arr.length*k0),hi=Math.max(lo+1,Math.floor(arr.length*k1));return arr.splice(lo+Math.floor(g()*(Math.min(hi,arr.length)-lo)),1)[0]};
+ const add=(st,y,kind)=>{if(!st)return;coins=coins.filter(c=>Math.hypot(c.wx-st.wx,c.y-y)>10);coins.push({wx:st.wx,y,got:0,big:1,kind})};
+ const a=pick(gaps,0,.5);add(a,a&&a.t-28,'gap');                       // ① 前半のすき間
+ const c=pick(roofs,.35,1);add(c,c&&c.t-48,'high');                    // ③ 後半の高い所
+ if(g()<.6){const b=pick(gaps,0,1);add(b,b&&b.mx+16,'drop')}else{const b=pick(gaps,0,1);add(b,b&&b.t-28,'gap')} // ② か ①
+}
 function loopCourse(base){
  plats=plats.filter(p=>p.x+p.w>camX-40);coins=[];peds=[];pots=[];props=[];hangs=[];perch=[];
  const {index,laps,stops}=run.loop,n=index+1,stop=stops[n%30],g=loopRng(laps,n,2);
@@ -2675,6 +2692,13 @@ function drawCat(c,sx,y){const C=CAT_COL[c.c]||CAT_COL[0],x0=sx-4,y0=y-8,jump=c.
  const sw=Math.round(Math.sin(time*3+c.wx)),tail=[[9,5],[9,4],[9+sw,3],[9+sw,2]];for(const[i,j]of tail)pts.push([i,j,C.d]);
  const has=new Set(pts.map(p=>p[0]+','+p[1]));for(const[i,j]of pts)for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]])if(!has.has((i+dx)+','+(j+dy)))rect(x0+i+dx,y0+j+dy,1,1,[30,24,30],.55);
  for(const[i,j,col]of pts)rect(x0+i,y0+j,1,1,col)}
+// ★コイン（5枚分）：7×7の星。ふち＋光の粒がくるっと回る。
+const STAR_SP=['...#...','..###..','#######','.#####.','..###..','.##.##.','.#...#.'];
+function drawStarCoin(x,y){const x0=x-3,y0=y-3,on=(i,j)=>(STAR_SP[j]||'')[i]==='#';
+ rect(x-5,y-5,11,11,[255,210,80],.10+.06*Math.sin(time*6));
+ for(let j=-1;j<8;j++)for(let i=-1;i<8;i++)if(!on(i,j)&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))rect(x0+i,y0+j,1,1,[120,64,16],.85);
+ for(let j=0;j<7;j++)for(let i=0;i<7;i++)if(on(i,j))rect(x0+i,y0+j,1,1,j<3?[255,232,110]:[255,196,50]);
+ rect(x,y-1,1,1,[255,255,230]);const a=time*4,sx=Math.round(x+Math.cos(a)*6),sy=Math.round(y+Math.sin(a)*6);rect(sx,sy,1,1,[255,250,210],.9)}
 function crowCaw(d=0){tone(760,520,.11,'sawtooth',.035,d);tone(700,480,.13,'sawtooth',.03,d+.16)}
 // お祭りのうちわ：取った区間の次の区間だけ run.loop.fest にその区間の番号が入る。
 function v30FanCourse(base){const l=run.loop;if(l.fest!=null&&l.fest!==l.index)l.fest=null;if(l.fest!==l.index)return;
@@ -5721,7 +5745,7 @@ function chooseEdge(e){if(e.virt)run.tfUsed=1;show('');sweepFx();if(e.hard)ctip(
  TH=run?.loop?THEMES[loopThemes[e.b]]:window.FORCE&&THEMES[window.FORCE]||themeFor(e);(run.used||(run.used=[])).push(TH.id);recSeen('st',TH.id);seg=segFor(e);const st=plats.find(p=>p.type==='st'&&p.x-camX<WW&&p.x+p.w>camX),base=st?st.x+st.w:camX+200;secStart=camX;secEnd=base+seg.len;stationPlat=null;
  seg.stops.forEach(s=>s.p=base+seg.len*s.f);if(e.type!=='kaku'&&hsh(SEED,e.a*7+e.b,11)<.7)seg.pstAt=base+seg.len*(.3+hsh(SEED,e.b,12)*.3);Rg=rng(SEED*131+e.a*17+e.b);slowT=0;delayAt=e.type==='kaku'&&R()<.3?camX+seg.len*(.15+R()*.2):-1;
  {const cut=base+2;plats=plats.filter(p=>p.x<cut);coins=coins.filter(c=>c.wx<cut);pots=pots.filter(q=>q.wx<cut);props=props.filter(q=>q.wx<cut);perch=perch.filter(q=>q.wx<cut);hangs=hangs.filter(q=>q.wx<cut);peds=peds.filter(q=>q.wx<cut);fcars=[];lastPole=null;genX=base;lastTop=132;ter={m:'n',n:3}}
- if(run?.loop){loopCourse(base);v30FanCourse(base);RN.mo=null;resetAir();secProg=0}mode='depart';departHold=seg.p16?.26:.45;resetClones();run.snap=0;{const le=run.edges&&run.edges[run.edges.length-1];if(le)le.th=TH.id}if(!run?.loop)tone(440,440,.15,'square',.03)}
+ if(run?.loop){loopCourse(base);v30FanCourse(base);loopStars(base);RN.mo=null;resetAir();secProg=0}mode='depart';departHold=seg.p16?.26:.45;resetClones();run.snap=0;{const le=run.edges&&run.edges[run.edges.length-1];if(le)le.th=TH.id}if(!run?.loop)tone(440,440,.15,'square',.03)}
 let departHold=0;
 function arrive(){if(run?.loop)return loopArrive();if(!PRAC&&seg&&seg.type==='shin')recAdd('shin');{const r=RN,ok=misses===(r.m0??0);r.m0=misses;if(ok&&r.onGround&&!r.dead){r.mo=handArriveMo();if(!PRAC)recAdd('bdance')}}speed=0;camX=stopCam;const st=stationPlat;
  if(st.mid){mode='halt';haltT=4.5;tone(784,784,.4,'sine',.08);tone(988,988,.5,'sine',.07,.18);
@@ -5905,7 +5929,7 @@ function stepRunner(dt){const r=RN;for(const p of plats)if(p.type==='lightp'){p.
  gearTake(r);
  for(const c of coins){if(c.got)continue;if(c.fall){c.y+=c.fall*dt;if(c.y>WH+8){c.got=1;continue}}const sx=c.wx-camX;
   if(sk.mag){const dx=cx-sx,dy=cy-c.y;if(dx*dx+dy*dy<(26+16*(sk.mag-1))**2){c.wx+=dx*Math.min(1,dt*9);c.y+=dy*Math.min(1,dt*9)}}
-  if(Math.abs(c.wx-camX-cx)<5&&Math.abs(c.y-cy)<7){c.got=1;money++;if(gearOn('bag')){money++;gPop('bag','たたき売り ×2','Bargain ×2',8)}if(sk.kakum&&seg.type==='kaku'){money++;if(LV('kakum')){run.frac=(run.frac||0)+.2*LV('kakum');if(run.frac>=1){run.frac-=1;money++}}}if(sk.star1&&p29IsNight()){run.frac=(run.frac||0)+.5+.15*LV('star1');if(run.frac>=1){run.frac-=1;money++}}if(sk.hiup&&c.hi&&run){run.frac=(run.frac||0)+.5+.25*LV('hiup');if(run.frac>=1){run.frac-=1;money++}}tone(1320,1760,.07,'square',.03);for(let i=0;i<4;i++)parts.push({x:c.wx-camX,y:c.y,vx:(R()-.5)*40,vy:-R()*30,l:.3,c:[255,226,120]})}}
+  if(Math.abs(c.wx-camX-cx)<5&&Math.abs(c.y-cy)<7){c.got=1;money++;if(gearOn('bag')){money++;gPop('bag','たたき売り ×2','Bargain ×2',8)}if(c.big){const b2=gearOn('bag')?2:1;money+=4*b2;coinBurst(c.wx-camX,c.y,6);tone(880,1320,.07,'triangle',.06);tone(1320,1980,.12,'triangle',.05,.07);gPop('star','★ +'+5*b2,'★ +'+5*b2,0)}if(sk.kakum&&seg.type==='kaku'){money++;if(LV('kakum')){run.frac=(run.frac||0)+.2*LV('kakum');if(run.frac>=1){run.frac-=1;money++}}}if(sk.star1&&p29IsNight()){run.frac=(run.frac||0)+.5+.15*LV('star1');if(run.frac>=1){run.frac-=1;money++}}if(sk.hiup&&c.hi&&run){run.frac=(run.frac||0)+.5+.25*LV('hiup');if(run.frac>=1){run.frac-=1;money++}}tone(1320,1760,.07,'square',.03);for(let i=0;i<4;i++)parts.push({x:c.wx-camX,y:c.y,vx:(R()-.5)*40,vy:-R()*30,l:.3,c:[255,226,120]})}}
  if((gearOn('collar')||gearOn('haramaki')||gearOn('panda'))&&!r.onGround&&!r.dead&&r.vy>0&&(r.y>152||!sk.wallk&&r.x<HOME-3&&time-(r.wallT||-9)<.05)&&!plats.some(p=>{const sx=p.x-camX;return r.x+RW>sx+p.l&&r.x<sx+p.r&&p.top>=r.y-1}))(gearOn('collar')?collarSave:gearOn('haramaki')?haraSave:pandaSave)(r);
  if(r.y>WH+12||r.x<-8)miss()}
 
@@ -10769,7 +10793,7 @@ function drawScene(){
    for(let j=0;j<hh;j++)for(let i=0;i<w;i++){if(m[j][i]!=='#')continue;const rt=i+1>=w||m[j][i+1]!=='#',tp=j===0||m[j-1][i]!=='#';rect(ox+i,oy+j,1,1,rt||tp?rc:sc)}
    if(q.t==='st'&&L>.3){rect(ox+5,oy+4,1,1,[170,220,255]);rect(ox+4,oy+2,3,3,[170,220,255],.12)}
    if(q.hit){rect(x,oy-7,1,3,[255,255,255]);rect(x,oy-3,1,1,[255,255,255])}}}
- for(const c of coins){if(c.got)continue;const sx=Math.round(c.wx-camX),y=Math.round(c.y);if(sx<-3||sx>WW+3)continue;const w=Math.abs(Math.cos(time*5+c.wx*.3));
+ for(const c of coins){if(c.got)continue;const sx=Math.round(c.wx-camX),y=Math.round(c.y);if(sx<-3||sx>WW+3)continue;if(c.big){drawStarCoin(sx,y+Math.round(Math.sin(time*3+c.wx)*1));continue}const w=Math.abs(Math.cos(time*5+c.wx*.3));
   if(S.light>.4)rect(sx-3,y-3,7,7,[255,200,80],.12*S.light);
   if(w>.6){rect(sx-1,y-2,3,5,[190,120,30]);rect(sx-1,y-1,3,3,[255,206,70]);rect(sx,y-2,1,5,[255,206,70]);rect(sx,y-1,1,1,[255,246,200])}
   else if(w>.25){rect(sx-1,y-2,2,5,[255,206,70]);rect(sx-1,y-1,1,1,[255,246,200])}else rect(sx,y-2,1,5,[220,160,50])}
