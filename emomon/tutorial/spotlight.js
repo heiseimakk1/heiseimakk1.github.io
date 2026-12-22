@@ -42,7 +42,13 @@
     if(step && total) count.textContent=step+' / '+total;
     else count.remove();
     get('#em-tour-title').textContent=title;
-    if(hasNext) next.textContent=primaryLabel; else next.remove();
+    if(hasNext) {
+      next.textContent=primaryLabel;
+      if(!modalPause){
+        next.textContent='×';next.setAttribute('aria-label','この案内を閉じる');
+        get('.et-head').appendChild(next);
+      }
+    } else next.remove();
     const modal=el.closest('dialog[open]');
     (modal||document.body).appendChild(root);
     copy.textContent=text;
@@ -95,7 +101,7 @@
       root.classList.toggle('et-away',!visible);
       pos(hole,l,u);
       hole.style.width=Math.ceil(Math.max(0,r-l))+'px';hole.style.height=Math.ceil(Math.max(0,d-u))+'px';
-      const gap=14, W=right-left, H=bottom-top, midX=(l+r)/2, midY=(u+d)/2;
+      const gap=10, W=right-left, H=bottom-top, midX=(l+r)/2, midY=(u+d)/2;
       const above=u-gap-top, below=bottom-d-gap, before=l-gap-left, after=right-r-gap;
       if(modalPause){
         const width=Math.min(360,W);
@@ -118,7 +124,7 @@
         x=midX-width/2;
         const preferBelow=below>=ideal || below>=above;
         const room=preferBelow?below:above;
-        if(visible && room<ideal) panel.style.maxHeight=Math.min(H,Math.max(82,Math.floor(room)))+'px';
+        if(visible && room<ideal) panel.style.maxHeight=Math.min(H,Math.max(48,Math.floor(room)))+'px';
         y=preferBelow?d+gap:u-gap-panel.offsetHeight;
       }
       pos(panel,clamp(x,left,right-width),clamp(y,top,bottom-panel.offsetHeight));
@@ -165,7 +171,7 @@
       clean.push(()=>observer.disconnect());
     }
     const rect=el.getBoundingClientRect(),bound=bounds();
-    if(rect.top<bound.ceiling || rect.bottom>bound.floor || rect.left<bound.west || rect.right>bound.east)
+    if(!modalPause && (rect.bottom<=bound.ceiling || rect.top>=bound.floor || rect.right<=bound.west || rect.left>=bound.east))
       el.scrollIntoView({behavior:'instant',block:'center',inline:'nearest'});
     layout();
     // Do not summon a phone keyboard, interrupt text entry or trap focus on the coach mark.
@@ -174,7 +180,7 @@
     else if((!focus||focus===document.body||focus.matches(':focus-visible')) &&
        !focus?.matches('input,textarea,select,[contenteditable]') &&
        !el.contains(focus) && matchMedia('(pointer:fine)').matches){
-      if(hasNext)next.focus({preventScroll:true});
+      if(hasNext&&modalPause)next.focus({preventScroll:true});
       else if(anchor.matches('button,a[href]'))anchor.focus({preventScroll:true});
     }
     return active===state;
