@@ -4966,9 +4966,9 @@ function genSplit(){const G=Rg,s=seg.spd/50,x0=genX+Math.round((8+G()*8)*s),et=M
 // at = 打点(秒)、tail = 発音終了(秒)、ring = 控えの響き [主音の何番目(0起点), MIDI, 音色]。
 // 東京のミ→ソ→レ→ドを、帰着時には低い「問い」と高い「答え」に分ける。
 const P7_SCORE=[
- {name:'東京',en:'Tokyo',title:'双つのドーム',voice:'bronze',notes:[76,79,74,72],at:[0,.18,.45,.60],tail:1.14,ring:[3,60,'felt']},
+ {name:'東京',en:'Tokyo',title:'双つのドーム',voice:'harp',notes:[72,76,79,84,77,81,84,89,79,83,86,91,86],at:[0,.14,.28,.42,.56,.70,.84,.98,1.12,1.26,1.40,1.54,1.68],tail:2.6,gn:.8,ex:[[0,48,.9,'pad',.34],[0,60,.9,'pad',.22],[0,64,.9,'pad',.18],[.56,53,.55,'pad',.30],[.56,65,.55,'pad',.18],[.56,69,.55,'pad',.16],[1.12,55,1.4,'pad',.32],[1.12,67,1.4,'pad',.18],[1.12,71,1.4,'pad',.16],[1.68,98,.6,'glass',.16]]},
  {name:'有楽町',en:'Yurakucho',title:'煉瓦のアーチ',voice:'felt',notes:[72,79,76,79],at:[0,.16,.40,.56],tail:.97,ring:[0,60,'bronze']},
- {name:'新橋',en:'Shimbashi',title:'黒い動輪',voice:'mallet',notes:[69,69,76,74],at:[0,.11,.38,.57],tail:.88,ring:[2,57,'bronze']},
+ {name:'新橋',en:'Shimbashi',title:'黒い動輪',voice:'mallet',notes:[76,79],at:[2.1,2.1],tail:2.9,gn:.4,ex:[[0,79,0.75,'whistle',0.36],[0,83,0.75,'whistle',0.3],[0.05,86,0.6,'whistle',0.16],[0.7,43,0.16,'felt',0.55],[0.98,50,0.16,'felt',0.55],[1.22,43,0.16,'felt',0.55],[1.42,50,0.16,'felt',0.55],[1.58,43,0.16,'felt',0.55],[1.72,50,0.16,'felt',0.55],[1.84,43,0.16,'felt',0.55],[1.95,50,0.16,'felt',0.55],[2.1,88,0.6,'mallet',0.3],[2.1,84,0.6,'bronze',0.22]]},
  {name:'浜松町',en:'Hamamatsucho',title:'塔の灯',voice:'glass',notes:[67,74,76,84],at:[0,.27,.42,.72],tail:1.25,ring:[3,67,'felt']},
  {name:'田町',en:'Tamachi',title:'運河のさざ波',voice:'reed',notes:[81,76,79,76],at:[0,.23,.54,.69],tail:1.19,ring:[1,72,'glass']},
  {name:'高輪ゲートウェイ',en:'Takanawa Gateway',title:'光の折り目',voice:'glass',notes:[76,81,79,74,76],at:[0,.13,.26,.52,.65],tail:1.08,ring:[4,60,'mallet']},
@@ -4976,18 +4976,18 @@ const P7_SCORE=[
  {name:'大崎',en:'Osaki',title:'長いデッキ',voice:'mallet',notes:[76,79,79,72],at:[0,.21,.48,.62],tail:1.03,ring:[3,64,'bronze']},
  {name:'五反田',en:'Gotanda',title:'水鏡',voice:'glass',notes:[79,74,76],at:[0,.31,.51],tail:1.05,ring:[0,64,'felt']},
  {name:'目黒',en:'Meguro',title:'坂の街灯',voice:'felt',notes:[81,79,74,72],at:[0,.14,.32,.58],tail:1.04,ring:[3,67,'glass']},
- {name:'恵比寿',en:'Ebisu',title:'広場の時計',voice:'bronze',notes:[76,76,72,67],at:[0,.16,.56,.73],tail:1.21,ring:[2,60,'felt']},
+ {name:'恵比寿',en:'Ebisu',title:'広場の時計',voice:'zither',notes:[69,72,76,72,77,76,74,71,72],at:[.28,.40,.52,.98,1.06,1.14,1.56,1.64,1.80],tail:2.5,gn:.85,ex:[[0.0,76,0.07,'zither',0.3],[0.045,76,0.07,'zither',0.3],[0.09,76,0.07,'zither',0.3],[0.135,76,0.07,'zither',0.3],[0.18,76,0.07,'zither',0.3],[0.225,76,0.07,'zither',0.3],[0.62,74,0.07,'zither',0.3],[0.665,74,0.07,'zither',0.3],[0.71,74,0.07,'zither',0.3],[0.755,74,0.07,'zither',0.3],[0.8,74,0.07,'zither',0.3],[1.2,72,0.07,'zither',0.3],[1.245,72,0.07,'zither',0.3],[1.29,72,0.07,'zither',0.3],[1.335,72,0.07,'zither',0.3],[1.38,72,0.07,'zither',0.3],[1.425,72,0.07,'zither',0.3],[1.47,72,0.07,'zither',0.3],[1.515,72,0.07,'zither',0.3],[0,45,0.5,'bass',0.4],[0.3,57,0.18,'felt',0.22],[0.6,52,0.5,'bass',0.36],[0.9,59,0.18,'felt',0.2],[1.2,45,0.7,'bass',0.4],[1.5,57,0.18,'felt',0.22],[2.0,60,0.12,'felt',0.45],[2.12,96,0.5,'glass',0.2],[2.16,100,0.5,'glass',0.15]]},
  {name:'渋谷',en:'Shibuya',title:'白線の交差',voice:'mallet',notes:[74,79,76,81,74,79],at:[0,.11,.22,.43,.54,.75],tail:1.03},
  {name:'原宿',en:'Harajuku',title:'緑の切れ目',voice:'reed',notes:[67,72,69],at:[0,.39,.56],tail:1.13,ring:[1,64,'bronze']},
  {name:'代々木',en:'Yoyogi',title:'塔のきざみ',voice:'glass',notes:[67,72,76,76,79],at:[0,.24,.44,.56,.72],tail:1.14,ring:[4,60,'felt']},
  {name:'新宿',en:'Shinjuku',title:'ふたつの頂',voice:'bronze',notes:[76,72,79,74,81],at:[0,.12,.36,.48,.72],tail:1.22,ring:[4,62,'bass']},
  {name:'新大久保',en:'Shin-Okubo',title:'軒先の列',voice:'mallet',notes:[74,69,72,74],at:[0,.19,.30,.45],tail:.80,ring:[0,67,'glass']},
- {name:'高田馬場',en:'Takadanobaba',title:'川へひらく',voice:'felt',notes:[69,74,72,69,67],at:[0,.22,.35,.51,.77],tail:1.30,ring:[4,60,'glass']},
+ {name:'高田馬場',en:'Takadanobaba',title:'川へひらく',voice:'brass',notes:[67,72,72,76,79,84],at:[0,.18,.27,.36,.54,.72],tail:2.1,gn:.9,ex:[[0,48,0.5,'bass',0.42],[0.36,55,0.4,'bass',0.38],[0.72,48,1.2,'bass',0.42],[0.72,60,1.2,'brass',0.2],[0.72,64,1.2,'brass',0.18],[1.0,84,0.25,'glass',0.18],[1.06,88,0.25,'glass',0.18],[1.12,91,0.25,'glass',0.18],[1.18,96,0.25,'glass',0.18],[1.24,100,0.25,'glass',0.18],[1.3,103,0.25,'glass',0.18]]},
  {name:'目白',en:'Mejiro',title:'門を抜けて',voice:'reed',notes:[76,74,69,67,64],at:[0,.16,.42,.64,.82],tail:1.33,ring:[4,60,'bronze']},
  {name:'池袋',en:'Ikebukuro',title:'ひとつの灯台',voice:'bronze',notes:[72,74,79,81,79],at:[0,.12,.25,.40,.68],tail:1.13,ring:[0,60,'bass']},
  {name:'大塚',en:'Otsuka',title:'一両の鈴',voice:'mallet',notes:[69,76,76,79],at:[0,.15,.46,.61],tail:.96,ring:[1,64,'bronze']},
  {name:'巣鴨',en:'Sugamo',title:'のれんの揺れ',voice:'felt',notes:[76,72,69,72],at:[0,.29,.47,.69],tail:1.16,ring:[3,64,'glass']},
- {name:'駒込',en:'Komagome',title:'石の水際',voice:'glass',notes:[79,76,76,72],at:[0,.25,.41,.78],tail:1.32,ring:[3,60,'felt']},
+ {name:'駒込',en:'Komagome',title:'石の水際',voice:'koto',notes:[69,69,71,69,69,71,69,71,72,71,69,71,69,65],at:[0,0.26,0.52,1.04,1.3,1.56,2.08,2.34,2.6,2.86,3.12,3.38,3.51,3.64],tail:4.66,gn:.85,ex:[[0,45,1.6,'pad',.20],[2.08,41,1.6,'pad',.20]]},
  {name:'田端',en:'Tabata',title:'二重の橋桁',voice:'mallet',notes:[67,67,74,79],at:[0,.14,.43,.57],tail:.98,ring:[0,55,'bronze']},
  {name:'西日暮里',en:'Nishi-Nippori',title:'木立の向こう',voice:'reed',notes:[72,76,79],at:[0,.28,.62],tail:1.18,ring:[2,72,'glass']},
  {name:'日暮里',en:'Nippori',title:'線路の束',voice:'bronze',notes:[67,74,76,72,79],at:[0,.13,.32,.55,.68],tail:1.02,ring:[3,60,'bass']},
@@ -5012,12 +5012,13 @@ function p7PlayNotes(kind,id,play){
   return 2.32;
  }
  if(kind!=='depart'||!Number.isInteger(id)||id<0||id>=P7_SCORE.length)return 0;
- const {notes,at,tail,voice,ring}=P7_SCORE[id],last=notes.length-1;
+ const {notes,at,tail,voice,ring,ex,gn=1}=P7_SCORE[id],last=notes.length-1;
+ if(ex)for(const [a,note,dur,v,gain,pan=0] of ex)play({at:a,note,dur,voice:v,gain,pan});
  for(let i=0;i<=last;i++){
   // 短い打点は控えめに、終点に息を残す。先頭と最後を強く、途中は歩幅に合わせて。
   const dur=i===last?tail-at[i]:Math.min(.43,at[i+1]-at[i]+(voice==='reed'?.055:.115));
   const gain=(i===last?.71:i===0?.66:(at[i+1]-at[i]>.22?.63:.53))*(notes[i]>79?.90:1);
-  play({at:at[i],note:notes[i],dur,voice,gain,pan:.16*(i/last-.5)});
+  play({at:at[i],note:notes[i],dur,voice,gain:gain*gn,pan:.16*(i/last-.5)});
   if(ring&&i===ring[0])play({at:at[i]+.012,note:ring[1],dur:Math.min(.51,tail-at[i]-.022),voice:ring[2],gain:.24,pan:0});
  }
  return tail;
@@ -5031,7 +5032,14 @@ const P7_VOICE={
  reed:{a:.025,tau:.24,p:[[1,1],[2,.14],[3,.29],[5,.045]]},
  felt:{a:.012,tau:.19,p:[[1,1],[2,.25],[3,.08]]},
  bass:{a:.028,tau:.50,p:[[1,1],[2,.16],[3,.07]]},
- mallet:{a:.005,tau:.14,p:[[1,1],[2.03,.25],[3.96,.11]]}
+ mallet:{a:.005,tau:.14,p:[[1,1],[2.03,.25],[3.96,.11]]},
+ // v44 駅メロの元ネタ感用：ハープ・ツィター・琴・金管・パッド・汽笛
+ harp:{a:.004,tau:.42,p:[[1,1],[2,.32],[3,.12],[4,.05]]},
+ zither:{a:.002,tau:.20,p:[[1,1],[2,.55],[3,.38],[4,.22],[5,.12]]},
+ koto:{a:.003,tau:.34,p:[[1,1],[2,.42],[3,.30],[5,.10],[6,.06]]},
+ brass:{a:.035,tau:.55,p:[[1,1],[2,.62],[3,.45],[4,.28],[5,.16]]},
+ pad:{a:.16,tau:1.2,p:[[1,1],[2,.12],[3,.05]]},
+ whistle:{a:.07,tau:2.0,p:[[1,1],[2,.05]]}
 };
 const P7_ARR=[{at:0,note:72,dur:.23,voice:'felt',gain:.42},{at:.10,note:76,dur:.31,voice:'bronze',gain:.34}];
 const P7_AMPS={depart:.205,lap:.247,arrive:.165};
